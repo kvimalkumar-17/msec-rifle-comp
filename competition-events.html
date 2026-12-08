@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Competition &amp; Events | MSEC Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Competition &amp; Events</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a aria-current="page" class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+        <div class="mt-3">
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="eventsMain" class="w-full bg-surface flex-1 hidden">
+    <div class="flex flex-col w-full">
+      <!-- Wizard Breadcrumbs & Progress Indicator -->
+      <div class="w-full bg-surface-container-low border-b border-outline-variant/40 px-gutter py-space-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Phase 2 of 3 • Event Selection Matrix</span>
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">Competition Disciplines &amp; Entry Summary</h1>
+          </div>
+          <div class="flex items-center gap-space-xs text-label-md font-semibold">
+            <a href="login.html" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/50 text-primary hover:bg-surface-container">1–4. Profile &amp; Docs ✓</a>
+            <span class="text-outline">→</span>
+            <span class="px-2.5 py-1 rounded bg-primary text-on-primary font-bold">5. Event Matrix</span>
+            <span class="text-outline">→</span>
+            <a href="payment-checkout.html" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/50 text-secondary hover:text-primary">6. Review &amp; Pay</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Viewport Container -->
+      <div class="w-full px-gutter py-space-lg max-w-7xl mx-auto flex flex-col gap-space-lg">
+        <!-- Top Athlete Profile & Eligibility Strip -->
+        <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+          <div class="flex items-start sm:items-center gap-space-md">
+            <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0 shadow-inner">
+              <span class="material-symbols-outlined text-headline-md">person_pin</span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex flex-wrap items-center gap-space-xs">
+                <span id="stripAthleteName" class="font-headline-sm text-headline-sm text-on-surface font-bold">Shooter Profile</span>
+                <span id="stripUidBadge" class="px-space-sm py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-semibold tracking-wide uppercase">UID: --</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant mt-1">
+                <span><strong>Date of Birth:</strong> <span id="stripDob">--</span></span>
+                <span>•</span>
+                <span class="text-primary font-semibold">Calculated Category: <span id="stripCategory">Pending</span></span>
+                <span>•</span>
+                <span><strong>Club Affiliation:</strong> <span id="stripClub">MSEC Rifle &amp; Pistol Shooting Academy</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-xs shrink-0 self-start lg:self-center">
+            <a href="registration-wizard.html" class="inline-flex items-center gap-1.5 px-space-md py-space-xs rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
+              <span class="material-symbols-outlined text-body-md">arrow_back</span>
+              <span>Edit Athlete Details</span>
+            </a>
+            <button type="button" onclick="MSECPortal.logoutParticipant(); window.location.href='login.html';" class="inline-flex items-center gap-1 px-space-sm py-space-xs rounded-lg border border-outline-variant text-secondary hover:text-error font-label-md font-semibold transition-colors">
+              <span class="material-symbols-outlined text-body-md">logout</span>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Asymmetric 2-Column Responsive Layout -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          <!-- LEFT COLUMN: EVENT CATALOGUE & FILTERING (8 COLS) -->
+          <div class="w-full lg:col-span-8 flex flex-col gap-space-lg">
+            <!-- Search & Dynamic Filter Controls -->
+            <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+              <div class="relative w-full">
+                <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline">search</span>
+                <input id="eventSearchInput" oninput="applyFilters()" class="w-full pl-12 pr-space-md py-2.5 bg-surface-container-low border border-outline-variant/40 rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Search by event code (e.g., NOR 2, NPR 2, NP 2), weapon or match division..." type="text">
+              </div>
+
+              <!-- Filter Segment 1: Category Brackets -->
+              <div class="flex flex-col gap-space-xs">
+                <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Category Qualification</span>
+                <div class="flex flex-wrap items-center gap-space-xs" id="categoryFilterBar">
+                  <button data-cat="all" onclick="setCategoryFilter('all', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1" type="button">
+                    <span class="w-2 h-2 rounded-full bg-tertiary-fixed"></span> All Brackets
+                  </button>
+                  <button data-cat="sub-youth" onclick="setCategoryFilter('sub-youth', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Sub Youth (12–16)
+                  </button>
+                  <button data-cat="youth" onclick="setCategoryFilter('youth', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Youth (16–18)
+                  </button>
+                  <button data-cat="junior" onclick="setCategoryFilter('junior', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Junior (18–22)
+                  </button>
+                  <button data-cat="senior" onclick="setCategoryFilter('senior', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Senior (23–45)
+                  </button>
+                  <button data-cat="master" onclick="setCategoryFilter('master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Master (46–60)
+                  </button>
+                  <button data-cat="senior-master" onclick="setCategoryFilter('senior-master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Senior Master (61–69)
+                  </button>
+                  <button data-cat="super-master" onclick="setCategoryFilter('super-master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Super Master (70+)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filter Segment 2: Discipline & Division -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
+                <div class="flex flex-col gap-space-xs">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Discipline &amp; Target Spec</span>
+                  <div class="flex flex-wrap items-center gap-space-xs" id="groupFilterBar">
+                    <button data-group="all" onclick="setGroupFilter('all', this)" class="grp-pill px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-md text-label-md font-medium" type="button">All Types</button>
+                    <button data-group="A" onclick="setGroupFilter('A', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Open Sight</button>
+                    <button data-group="B" onclick="setGroupFilter('B', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Peep Sight</button>
+                    <button data-group="C" onclick="setGroupFilter('C', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Air Pistol</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-space-xs">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Athlete Division</span>
+                  <div class="flex items-center gap-space-xs" id="divisionFilterBar">
+                    <button data-div="all" onclick="setDivisionFilter('all', this)" class="div-pill flex-1 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold text-center" type="button">All</button>
+                    <button data-div="men" onclick="setDivisionFilter('men', this)" class="div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Men / Boys</button>
+                    <button data-div="women" onclick="setDivisionFilter('women', this)" class="div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Women / Girls</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EVENT GROUP A -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="A">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-primary rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group A: NR – Open Sight Air Rifle</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Traditional standard mechanical sights. 10 Metre Distance.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 23 &amp; 24 Jan 2026
+                </span>
+              </div>
+
+              <div id="groupAGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+
+            <!-- EVENT GROUP B -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="B">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-primary-container rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group B: NR – Peep Sight Air Rifle</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Diopter match sight with calibrated front aperture rings. 10 Metre Distance.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 23 &amp; 24 Jan 2026
+                </span>
+              </div>
+
+              <div id="groupBGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+
+            <!-- EVENT GROUP C -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="C">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-secondary rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group C: NR – Air Pistol Events</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Single-shot .177 Match Grade Air Pistol. 60-shot qualification series.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 23 &amp; 24 Jan 2026
+                </span>
+              </div>
+
+              <div id="groupCGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: STICKY REGISTRATION CART & SUMMARY (4 COLS) -->
+          <div class="w-full lg:col-span-4 sticky top-24 flex flex-col gap-space-md">
+            <div class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
+              <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/30">
+                <div class="flex items-center gap-space-xs">
+                  <span class="material-symbols-outlined text-primary text-headline-sm">shopping_cart_checkout</span>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Registration Cart</h3>
+                </div>
+                <span id="cartCountBadge" class="px-space-sm py-0.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold">
+                  0 Events Selected
+                </span>
+              </div>
+
+              <!-- Selected Event Items List -->
+              <div class="flex flex-col gap-space-sm">
+                <div class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Selected Event Entries</div>
+                <div id="cartItemsContainer" class="flex flex-col gap-space-sm"></div>
+              </div>
+
+              <!-- Real-Time Target Cluster Data Visualization Widget -->
+              <div class="p-space-md rounded-xl bg-surface-container flex items-center justify-between gap-space-md">
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Target Simulation</span>
+                  <span class="font-title-md text-title-md font-bold text-primary">Sius 10M Decima</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Calibrated for .177 R10 Match Pellets</span>
+                </div>
+                <svg class="w-16 h-16 shrink-0 text-primary-container" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" fill="#ffffff" opacity="0.3" r="46" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" opacity="0.4" r="36" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" opacity="0.6" r="26" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" fill="currentColor" opacity="0.85" r="16"></circle>
+                  <circle cx="50" cy="50" fill="#f8ca6f" r="6"></circle>
+                  <line opacity="0.3" stroke="currentColor" stroke-width="1" x1="50" x2="50" y1="2" y2="98"></line>
+                  <line opacity="0.3" stroke="currentColor" stroke-width="1" x1="2" x2="98" y1="50" y2="50"></line>
+                  <circle cx="52" cy="49" fill="#ba1a1a" r="2.5"></circle>
+                  <circle cx="49" cy="51" fill="#ba1a1a" r="2.5"></circle>
+                  <circle cx="51" cy="52" fill="#ba1a1a" r="2.5"></circle>
+                </svg>
+              </div>
+
+              <!-- Fee Breakdown Table -->
+              <div class="flex flex-col gap-space-xs pt-space-xs">
+                <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Fee Breakdown Structure</span>
+                <div class="space-y-space-xs text-body-sm font-body-sm pt-space-xs">
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>Category Entry Fee (Temp Rate: ₹1)</span>
+                    <span id="cartBaseFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>Range Ammunition &amp; Target Scrutiny</span>
+                    <span id="cartAmmoFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>NRAI Athlete Affiliation Fee</span>
+                    <span id="cartAffilFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="pt-space-sm border-t border-outline-variant/40 flex justify-between items-baseline">
+                    <div>
+                      <span class="font-title-md text-title-md font-bold text-on-surface">Total Payable Amount</span>
+                      <div class="font-label-sm text-label-sm text-secondary">Temporary ₹1 Test Fee per Category</div>
+                    </div>
+                    <div id="cartGrandTotal" class="font-headline-md text-headline-md font-bold text-primary tabular-nums">
+                      ₹0.00
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Organizer Fee Rule Notification -->
+              <div class="p-space-sm rounded-lg bg-surface-container-low text-body-sm font-body-sm text-secondary flex items-start gap-space-xs">
+                <span class="material-symbols-outlined text-primary text-body-sm mt-0.5 shrink-0">verified_user</span>
+                <span>Total fee calculated using configured <strong>Column 1</strong> values. Column 2 denotes on-spot/late rate pending organizer confirmation.</span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col gap-space-sm pt-space-xs">
+                <button onclick="proceedToCheckout()" class="w-full py-3 px-space-md bg-primary text-on-primary font-label-lg text-label-lg font-bold rounded-lg shadow-sm hover:bg-primary-container transition-all flex items-center justify-center gap-space-xs" type="button">
+                  <span>Proceed to Review &amp; Confirm</span>
+                  <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+                </button>
+                <a href="registration-wizard.html#sec-documents" class="w-full py-2.5 px-space-md bg-surface-container-low text-secondary hover:text-primary hover:bg-surface-container font-label-lg text-label-lg font-semibold rounded-lg transition-all flex items-center justify-center gap-space-xs">
+                  <span class="material-symbols-outlined text-title-md">arrow_back</span>
+                  <span>Back to Documents</span>
+                </a>
+              </div>
+
+              <div class="p-space-sm rounded bg-surface-container text-secondary flex items-center justify-between text-label-sm font-label-sm">
+                <span class="flex items-center gap-1 font-semibold text-primary">
+                  <span class="material-symbols-outlined text-body-sm">gavel</span> NRAI Match Code 2026
+                </span>
+                <span class="font-medium text-on-surface-variant">Clearance: #MSEC-2026-9921</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Official College & Club Heritage Footer Banner -->
+        <div class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+          <div class="flex items-center gap-space-md">
+            <div class="w-14 h-14 rounded-full bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-headline-lg text-primary">shield</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Mepco Schlenk Engineering College (Autonomous)</span>
+              <span class="font-title-md text-title-md font-bold text-on-surface">MSEC Rifle Club • Department of Physical Education AND MSEC AIR RIFLE CLUB</span>
+              <span class="font-body-sm text-body-sm text-secondary italic">"Work is Worship" • Fostering Olympic Ballistic Excellence Since 1984</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-space-md">
+            <div class="px-space-md py-space-sm bg-surface-container-lowest rounded-lg shadow-sm font-label-md text-label-md font-bold text-secondary">
+              Certified Host Institution • TNSSA Affiliate
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    let activeCat = 'all';
+    let activeGroup = 'all';
+    let activeDiv = 'all';
+
+    function renderEventMatrix(athlete) {
+      const cats = MSECPortal.getCategoriesByGender();
+      const userSlug = (athlete && athlete.categorySlug) || '';
+      const userGender = (athlete && athlete.gender || '').toLowerCase();
+      const userDiv = userGender === 'male' ? 'men' : (userGender === 'female' ? 'women' : '');
+
+      const groups = [
+        { codePrefix: 'NOR', group: 'A', gridId: 'groupAGrid', desc: '10M Open Sight Air Rifle', shortPrefix: '10M Open Sight', bayPrefix: 'Bay Alpha' },
+        { codePrefix: 'NPR', group: 'B', gridId: 'groupBGrid', desc: '10M Peep Sight Air Rifle', shortPrefix: '10M Peep Sight', bayPrefix: 'Bay Bravo' },
+        { codePrefix: 'NP', group: 'C', gridId: 'groupCGrid', desc: '10M Air Pistol', shortPrefix: '10M Air Pistol', bayPrefix: 'Bay Charlie' }
+      ];
+
+      groups.forEach((g) => {
+        const grid = document.getElementById(g.gridId);
+        if (!grid) return;
+        grid.innerHTML = cats.map((cat, idx) => {
+          const eventCode = `${g.codePrefix} ${idx + 1}`;
+          const isMatched = Boolean(userSlug && cat.slug === userSlug && (!userDiv || cat.divCode === userDiv));
+          const title = `${g.desc} ${cat.name} | NR`;
+          const shortTitle = `${g.shortPrefix} ${cat.name}`;
+          const subtitle = `${cat.ageLabel} (${cat.bornLabel}) • ${g.bayPrefix}-${(idx % 6) + 1}`;
+          return `
+            <label class="event-card group relative rounded-xl p-space-md ${isMatched ? 'bg-surface-container-low border-2 border-primary-container shadow-sm' : 'bg-surface-container-low/60 border border-outline-variant/30'} hover:bg-surface-container-low transition-all duration-200 cursor-pointer flex flex-col justify-between gap-space-sm" data-cat="${cat.slug}" data-div="${cat.divCode}" data-group="${g.group}">
+              <div class="flex items-start justify-between gap-space-sm">
+                <div class="flex items-start gap-space-sm">
+                  <div class="pt-0.5">
+                    <input class="event-checkbox w-5 h-5 rounded text-primary focus:ring-primary-container cursor-pointer accent-primary" type="checkbox"
+                      data-code="${eventCode}" data-title="${title}" data-short="${shortTitle}" data-subtitle="${subtitle}" data-catlabel="${cat.name}" data-dates="23–24 Jan 2026" data-fee="1" data-spot="1" data-group="${g.group}">
+                  </div>
+                  <div>
+                    <span class="font-label-sm text-label-sm font-bold uppercase tracking-wider ${isMatched ? 'text-primary' : 'text-secondary'}">Event Code: ${eventCode} • ${cat.gender}</span>
+                    <h4 class="font-title-md text-title-md font-bold text-on-surface mt-0.5">${title}</h4>
+                    <span class="font-body-sm text-body-sm text-secondary">${cat.ageLabel} • ${cat.bornLabel}</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined ${isMatched ? 'text-primary' : 'text-outline-variant'} text-headline-sm shrink-0">${isMatched ? 'verified' : 'target'}</span>
+              </div>
+              ${isMatched ? `
+              <div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold self-start">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                Matched for Your Age &amp; Gender
+              </div>` : ''}
+              <div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm text-secondary">
+                <div>Entry Fee: <strong class="text-primary font-bold">₹1</strong></div>
+                <div class="font-label-sm text-secondary uppercase">${cat.gender} Division</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      });
+    }
+
+    function setCategoryFilter(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-pill').forEach((p) => {
+        p.className = 'cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors';
+      });
+      btn.className = 'cat-pill px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1';
+      applyFilters();
+    }
+
+    function setGroupFilter(grp, btn) {
+      activeGroup = grp;
+      document.querySelectorAll('.grp-pill').forEach((p) => {
+        p.className = 'grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors';
+      });
+      btn.className = 'grp-pill px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-md text-label-md font-medium';
+      applyFilters();
+    }
+
+    function setDivisionFilter(div, btn) {
+      activeDiv = div;
+      document.querySelectorAll('.div-pill').forEach((p) => {
+        p.className = 'div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors';
+      });
+      btn.className = 'div-pill flex-1 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold text-center';
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('eventSearchInput').value || '').toLowerCase().trim();
+      document.querySelectorAll('.event-group').forEach((groupEl) => {
+        const grp = groupEl.getAttribute('data-group');
+        const groupVisibleByFilter = activeGroup === 'all' || activeGroup === grp;
+        let visibleCards = 0;
+
+        groupEl.querySelectorAll('.event-card').forEach((card) => {
+          const cCat = card.getAttribute('data-cat');
+          const cDiv = card.getAttribute('data-div');
+          const text = card.textContent.toLowerCase();
+
+          const matchCat = activeCat === 'all' || (cCat || '').split(',').includes(activeCat);
+          const matchDiv = activeDiv === 'all' || activeDiv === cDiv;
+          const matchText = !q || text.includes(q);
+
+          const show = groupVisibleByFilter && matchCat && matchDiv && matchText;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleCards++;
+        });
+
+        groupEl.style.display = visibleCards > 0 ? '' : 'none';
+      });
+    }
+
+    function getCheckedEvents() {
+      const events = [];
+      document.querySelectorAll('.event-checkbox:checked').forEach((cb) => {
+        events.push({
+          code: cb.dataset.code,
+          title: cb.dataset.title,
+          shortTitle: cb.dataset.short,
+          subtitle: cb.dataset.subtitle,
+          categoryLabel: cb.dataset.catlabel,
+          dates: cb.dataset.dates,
+          fee: Number(cb.dataset.fee),
+          spotFee: Number(cb.dataset.spot),
+          group: cb.dataset.group
+        });
+      });
+      return events;
+    }
+
+    function removeEventByCode(code) {
+      const cb = Array.from(document.querySelectorAll('.event-checkbox')).find((el) => el.dataset.code === code);
+      if (cb) {
+        cb.checked = false;
+        syncCartAndSave();
+      }
+    }
+
+    function syncCartAndSave() {
+      const selectedEvents = getCheckedEvents();
+      const state = MSECPortal.updateState((st) => {
+        st.selectedEvents = selectedEvents;
+      });
+      const totals = MSECPortal.calculateTotals(state);
+
+      document.getElementById('cartCountBadge').textContent = `${selectedEvents.length} Event${selectedEvents.length === 1 ? '' : 's'} Selected`;
+      const listEl = document.getElementById('cartItemsContainer');
+      if (selectedEvents.length === 0) {
+        listEl.innerHTML = `<div class="p-space-md rounded-lg bg-surface-container-low text-center text-body-sm text-secondary">No events selected yet. Choose one or more disciplines on the left.</div>`;
+      } else {
+        listEl.innerHTML = selectedEvents.map((ev) => `
+          <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30 flex flex-col gap-space-xs">
+            <div class="flex items-start justify-between gap-space-xs">
+              <div>
+                <div class="flex items-center gap-space-xs">
+                  <span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">${ev.code}</span>
+                  <span class="font-label-lg text-label-lg font-semibold text-on-surface">${ev.shortTitle}</span>
+                </div>
+                <div class="font-body-sm text-body-sm text-secondary mt-0.5">${ev.categoryLabel} • ${ev.dates}</div>
+              </div>
+              <button onclick="removeEventByCode('${ev.code}')" class="text-outline hover:text-error transition-colors p-1" title="Remove Entry" type="button">
+                <span class="material-symbols-outlined text-title-md">cancel</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-body-sm font-body-sm pt-1">
+              <span class="text-on-surface-variant">Base Match Fee (Col 1)</span>
+              <span class="font-semibold text-on-surface tabular-nums">${MSECPortal.formatINR(ev.fee)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('cartBaseFee').textContent = MSECPortal.formatINR(totals.baseTotal);
+      document.getElementById('cartAmmoFee').textContent = MSECPortal.formatINR(totals.ammo);
+      document.getElementById('cartAffilFee').textContent = MSECPortal.formatINR(totals.affiliation);
+      document.getElementById('cartGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+    }
+
+    function proceedToCheckout() {
+      const selected = getCheckedEvents();
+      if (selected.length === 0) {
+        MSECPortal.showToast('Please select at least one championship event before proceeding to checkout.', 'warning');
+        return;
+      }
+      syncCartAndSave();
+      window.location.href = 'payment-checkout.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const activeUser = MSECPortal.requireParticipantAuth();
+      if (!activeUser) return;
+      document.getElementById('eventsMain').classList.remove('hidden');
+      const st = MSECPortal.getState();
+      renderEventMatrix(st.athlete);
+
+      if (st.athlete) {
+        document.getElementById('stripAthleteName').textContent = st.athlete.name || activeUser.name || 'Shooter';
+        document.getElementById('stripUidBadge').textContent = `UID: ${st.uid || activeUser.uid}`;
+        document.getElementById('stripDob').textContent = st.athlete.dob
+          ? `${MSECPortal.formatDisplayDob(st.athlete.dob)}${st.athlete.ageYears ? ` (Age ${st.athlete.ageYears})` : ''}${st.athlete.gender ? ` • ${st.athlete.gender}` : ''}`
+          : '--';
+        document.getElementById('stripCategory').textContent = st.athlete.categoryBadge || st.athlete.category || 'Category Pending';
+        document.getElementById('stripClub').textContent = st.athlete.clubName || 'MSEC Rifle & Pistol Shooting Academy';
+      }
+
+      // Auto-filter by shooter's Gender & DOB category bracket if chosen
+      if (st.athlete && st.athlete.gender) {
+        const div = st.athlete.gender.toLowerCase() === 'male' ? 'men' : 'women';
+        const divBtn = document.querySelector(`.div-pill[data-div="${div}"]`);
+        if (divBtn) setDivisionFilter(div, divBtn);
+      }
+      if (st.athlete && st.athlete.categorySlug) {
+        const catBtn = document.querySelector(`.cat-pill[data-cat="${st.athlete.categorySlug}"]`);
+        if (catBtn) setCategoryFilter(st.athlete.categorySlug, catBtn);
+      }
+
+      // Restore checked events from state
+      const savedCodes = new Set((st.selectedEvents || []).map((e) => e.code));
+      document.querySelectorAll('.event-checkbox').forEach((cb) => {
+        cb.checked = savedCodes.has(cb.dataset.code);
+        cb.addEventListener('change', syncCartAndSave);
+      });
+
+      // Apply group filter if passed via query param
+      const params = new URLSearchParams(window.location.search);
+      const grp = params.get('group');
+      if (grp && ['A', 'B', 'C'].includes(grp)) {
+        const btn = document.querySelector(`.grp-pill[data-group="${grp}"]`);
+        if (btn) setGroupFilter(grp, btn);
+      }
+
+      syncCartAndSave();
+    });
+  </script>
+</body>
+</html>

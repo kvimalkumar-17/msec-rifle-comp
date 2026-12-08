@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>MSEC Rifle Club | Precision Sports Shooting Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; scroll-behavior: smooth; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Home</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a aria-current="page" class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="home" href="index.html">Home<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+        <div class="mt-3">
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full bg-surface flex-1">
+    <div class="flex flex-col w-full">
+      <!-- Hero Section -->
+      <section class="w-full bg-surface py-space-xl px-gutter relative overflow-hidden">
+        <!-- Blended MSEC Indoor Shooting Range Background -->
+        <div class="absolute inset-0 pointer-events-none">
+          <img alt="MSEC Indoor Air Rifle Shooting Range" class="w-full h-full object-cover object-center opacity-75" src="assets/indoor-range.png">
+          <div class="absolute inset-0 bg-gradient-to-b from-surface/65 via-surface/40 to-surface/75"></div>
+        </div>
+        <div class="max-w-7xl mx-auto relative z-10">
+          <!-- Main Hero Content (Centered) -->
+          <div class="max-w-4xl mx-auto flex flex-col items-center text-center space-y-space-md bg-surface-container-lowest/85 backdrop-blur-sm rounded-2xl px-space-md sm:px-space-xl py-space-md sm:py-space-lg border border-outline-variant/40 shadow-sm">
+            <div class="inline-flex items-center gap-2 self-center px-3 py-1 rounded bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm tracking-wider uppercase font-bold">
+              <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> 10M Precision Air Weapons Meet
+            </div>
+            <h1 class="font-display-lg text-display-lg-mobile md:text-display-lg font-black tracking-tight text-on-surface text-balance">2nd Virudhunagar District Air Rifle Shooting Competition - District level</h1>
+            <p class="font-headline-sm text-headline-sm text-primary font-semibold tracking-normal">
+              Precision. Focus. Discipline. Compete with confidence.
+            </p>
+
+            <!-- CTAs -->
+            <div class="pt-space-sm flex flex-wrap items-center justify-center gap-space-md">
+              <a class="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded bg-primary-container text-on-primary font-title-md text-title-md font-semibold hover:bg-primary shadow-sm hover:shadow transition-all group" data-path="registration-wizard" href="login.html">
+                Register Now
+                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+              </a>
+              <a class="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded bg-surface-container-lowest border border-outline-variant/40 text-secondary font-title-md text-title-md font-semibold shadow-sm hover:bg-surface-container transition-all" href="#events-catalogue">
+                <span class="material-symbols-outlined text-primary">sports_score</span>
+                Explore Events Catalogue
+              </a>
+              <a class="inline-flex items-center gap-1.5 text-primary font-label-lg text-label-lg font-bold hover:underline py-space-xs px-space-sm" data-path="participant-status" href="participant-status.html">
+                <span class="material-symbols-outlined text-body-sm">search_check</span>
+                Check Application Status
+              </a>
+            </div>
+
+            <!-- Highlight Metas -->
+            <div class="w-full max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-space-lg pt-space-lg text-center items-stretch">
+              <div class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-center">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Match Window</span>
+                <p class="font-title-md text-title-md text-on-surface font-bold mt-0.5">23-24 Jan 2026</p>
+                <span class="font-body-sm text-body-sm text-secondary font-medium">2-Day District Meet</span>
+              </div>
+              <div class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-center">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Arena Venue</span>
+                <p class="font-title-md text-title-md text-on-surface font-bold mt-0.5">Indoor Firing Range</p>
+                <span class="font-body-sm text-body-sm text-secondary font-medium">MSEC Campus, Sivakasi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-Step Visual Registration Journey -->
+      <section class="w-full bg-surface-container-low py-space-xl px-gutter" id="registration-journey">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col items-center text-center max-w-3xl mx-auto mb-space-xl">
+            <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary bg-primary-fixed px-space-sm py-1 rounded">
+              Protocol &amp; Scrutiny Workflow
+            </span>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-space-xs">
+              Five-Step Registration &amp; Qualification Journey
+            </h2>
+          </div>
+
+          <!-- Timeline Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-space-md relative">
+            <!-- Step 1 -->
+            <a href="login.html" class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-between relative group hover:shadow-md hover:border-primary-container/50 transition-all">
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-bold flex items-center justify-center shadow">1</span>
+                  <span class="material-symbols-outlined text-primary text-headline-sm">app_registration</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface font-bold group-hover:text-primary transition-colors">Register Online</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                  Create athlete profile with valid college roll number, shooter ID, and contact coordinates.
+                </p>
+              </div>
+              <div class="pt-space-md flex items-center justify-between">
+                <span class="font-label-sm text-label-sm font-semibold text-secondary">Shooter Profile Creation</span>
+                <span class="material-symbols-outlined text-body-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Step 2 -->
+            <a href="competition-events.html" class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-between relative group hover:shadow-md hover:border-primary-container/50 transition-all">
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-bold flex items-center justify-center shadow">2</span>
+                  <span class="material-symbols-outlined text-primary text-headline-sm">tune</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface font-bold group-hover:text-primary transition-colors">Select Events</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                  Choose weapon class (Open Sight, Peep Sight, Air Pistol) and appropriate age-group division.
+                </p>
+              </div>
+              <div class="pt-space-md flex items-center justify-between">
+                <span class="font-label-sm text-label-sm font-semibold text-secondary">Category Allotment</span>
+                <span class="material-symbols-outlined text-body-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Step 3 -->
+            <a href="payment-checkout.html" class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-between relative group hover:shadow-md hover:border-primary-container/50 transition-all">
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-bold flex items-center justify-center shadow">3</span>
+                  <span class="material-symbols-outlined text-primary text-headline-sm">payments</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface font-bold group-hover:text-primary transition-colors">Secure Payment</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                  Remit entry fees through UPI, Net Banking, or Institutional Portal. Save reference token.
+                </p>
+              </div>
+              <div class="pt-space-md flex items-center justify-between">
+                <span class="font-label-sm text-label-sm font-semibold text-secondary">Instant Transaction Token</span>
+                <span class="material-symbols-outlined text-body-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Step 4 (Highlighted Verification) -->
+            <a href="participant-status.html" class="bg-surface-container-lowest p-space-md rounded-xl shadow-md flex flex-col justify-between relative border-2 border-primary-container group hover:shadow-lg transition-all">
+              <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary-container text-on-primary font-label-sm text-label-sm px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider whitespace-nowrap shadow-sm">
+                Critical Gate
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-space-sm mt-1">
+                  <span class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary-container font-title-md text-title-md font-bold flex items-center justify-center shadow">4</span>
+                  <span class="material-symbols-outlined text-tertiary text-headline-sm">policy</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-primary font-bold">Admin Verification</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                  Manual inspection of birth certificates, student IDs, and category eligibility by range marshals.
+                </p>
+              </div>
+              <div class="pt-space-md flex items-center justify-between">
+                <span class="font-label-sm text-label-sm font-bold text-error uppercase">Review Required</span>
+                <span class="material-symbols-outlined text-body-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Step 5 -->
+            <a href="official-admit-card.html" class="bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col justify-between relative group hover:shadow-md hover:border-primary-container/50 transition-all">
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <span class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed font-title-md text-title-md font-bold flex items-center justify-center shadow">5</span>
+                  <span class="material-symbols-outlined text-secondary text-headline-sm">badge</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface font-bold group-hover:text-primary transition-colors">Official Admit Card</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                  Barcode-encrypted bay admit slip released with designated reporting hour and lane clearance.
+                </p>
+              </div>
+              <div class="pt-space-md flex items-center justify-between">
+                <span class="font-label-sm text-label-sm font-semibold text-secondary">Final Match Permit</span>
+                <span class="material-symbols-outlined text-body-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Competition Overview & Disciplines -->
+      <section class="w-full bg-surface py-space-xl px-gutter" id="events-catalogue">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-md">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">Target Weapons &amp; Formats</span>
+              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">Official Disciplines &amp; Categories</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-space-sm">
+              <span class="inline-flex items-center gap-1 font-body-sm text-body-sm text-secondary bg-surface-container px-space-sm py-1 rounded">
+                <span class="material-symbols-outlined text-body-sm">schedule</span> Electronic Targets 10M
+              </span>
+              <a href="competition-events.html" class="inline-flex items-center gap-1 font-label-md text-label-md font-bold text-primary hover:underline px-space-sm py-1">
+                <span>Interactive Event Matrix</span>
+                <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Discipline Cards (3 Groups) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-stretch">
+            <!-- Group A -->
+            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+              <div class="h-1.5 w-full bg-primary-container"></div>
+              <div class="p-space-md flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-label-sm text-label-sm font-bold bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded">GROUP A</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-mono">10M NRAI</span>
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">NR – Open Sight Air Rifle</h3>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Standard barrel open sight air rifles. Ideal for beginner &amp; institutional collegiate competitors.
+                  </p>
+                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Scheduled Window:</span>
+                      <strong class="text-on-surface">23 – 24 Jan 2026</strong>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Categories:</span>
+                      <span class="text-primary font-semibold">14 Divisions (7 Male / 7 Female)</span>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Entry Fee (Temp Rate):</span>
+                      <span class="font-bold text-on-surface">₹1 per Category</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md mt-space-md">
+                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors" href="login.html?group=A">
+                    Enrol Group A <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group B -->
+            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+              <div class="h-1.5 w-full bg-secondary"></div>
+              <div class="p-space-md flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-label-sm text-label-sm font-bold bg-secondary-fixed text-on-secondary-fixed px-2 py-0.5 rounded">GROUP B</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-mono">10M NRAI</span>
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">NR – Peep Sight Air Rifle</h3>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Precision diopter sights with match-grade compressed air pellets. National standard classification.
+                  </p>
+                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Scheduled Window:</span>
+                      <strong class="text-on-surface">23 – 24 Jan 2026</strong>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Categories:</span>
+                      <span class="text-primary font-semibold">14 Divisions (7 Male / 7 Female)</span>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Entry Fee (Temp Rate):</span>
+                      <span class="font-bold text-on-surface">₹1 per Category</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md mt-space-md">
+                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors" href="login.html?group=B">
+                    Enrol Group B <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group C -->
+            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+              <div class="h-1.5 w-full bg-primary"></div>
+              <div class="p-space-md flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-label-sm text-label-sm font-bold bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded">GROUP C</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-mono">10M NRAI</span>
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">NR – Air Pistol</h3>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Single-hand hold match pistols under strict dimensional box &amp; trigger weight scrutiny (500g).
+                  </p>
+                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Scheduled Window:</span>
+                      <strong class="text-on-surface">23 – 24 Jan 2026</strong>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Categories:</span>
+                      <span class="text-primary font-semibold">14 Divisions (7 Male / 7 Female)</span>
+                    </div>
+                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+                      <span class="text-on-surface-variant">Entry Fee (Temp Rate):</span>
+                      <span class="font-bold text-on-surface">₹1 per Category</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md mt-space-md">
+                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors" href="login.html?group=C">
+                    Enrol Group C <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Age Eligibility Interactive Guide & Table -->
+      <section class="w-full bg-surface-container-low py-space-xl px-gutter">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-md">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">NRAI Statutory Age Brackets</span>
+              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">Official Age Eligibility Guide</h2>
+            </div>
+            <div class="bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm flex items-center gap-2 border border-outline-variant/40">
+              <span class="material-symbols-outlined text-tertiary">info</span>
+              <span class="font-body-sm text-body-sm text-secondary">Borderline cases undergo Scrutiny Board review</span>
+            </div>
+          </div>
+
+          <!-- Eligibility Table Component -->
+          <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-body-md text-body-md">
+                <thead>
+                  <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+                    <th class="py-space-md px-space-md font-semibold">Category Designation</th>
+                    <th class="py-space-md px-space-md font-semibold">Age Range</th>
+                    <th class="py-space-md px-space-md font-semibold">Cutoff Birth Criteria</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-container">
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Sub Youth</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">12 to 16 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 2010 to 2014 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Youth</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">16 to 18 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 2008 to 2010 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Junior</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">18 to 22 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 2004 to 2008 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Men / Women (Senior)</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">23 to 45 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 1981 to 2003 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Master</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">46 to 60 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 1966 to 1980 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Senior Master</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">61 to 69 Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 1957 to 1965 (Jan 2026)</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low/60 transition-colors">
+                    <td class="py-space-md px-space-md">
+                      <div class="flex items-center gap-space-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim"></span>
+                        <strong class="text-on-surface font-title-md text-title-md">Super Master</strong>
+                      </div>
+                    </td>
+                    <td class="py-space-md px-space-md text-secondary font-medium">70+ Years</td>
+                    <td class="py-space-md px-space-md">
+                      <span class="px-2.5 py-1 bg-surface-container rounded font-label-md text-label-md font-bold text-primary">Born 1956 or before (Jan 2026)</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Participant Document Checklist -->
+      <section class="w-full bg-surface py-space-xl px-gutter">
+        <div class="max-w-7xl mx-auto">
+          <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between pb-space-md mb-space-md border-b border-outline-variant/30 gap-2">
+              <div>
+                <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">Pre-Submission Verification</span>
+                <h2 class="font-headline-md text-headline-md font-bold text-on-surface mt-1">Participant Document Checklist</h2>
+              </div>
+              <a href="registration-wizard.html#sec-documents" class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary font-bold hover:underline">
+                <span>Upload Documents in Wizard</span>
+                <span class="material-symbols-outlined text-body-md">arrow_forward</span>
+              </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-stretch">
+              <!-- Item 1 -->
+              <div class="p-space-md bg-surface-container-low border border-outline-variant/40 rounded-xl flex items-start gap-space-sm h-full">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-primary flex items-center justify-center shadow-sm shrink-0">
+                  <span class="material-symbols-outlined">portrait</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-title-md text-title-md font-bold text-on-surface">Passport Size Photo</h3>
+                    <span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded shrink-0">Max 1 MB</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    White background, formal sporting attire. Without goggles or headgear (except religious). Format: JPEG/PNG.
+                  </p>
+                </div>
+              </div>
+              <!-- Item 2 -->
+              <div class="p-space-md bg-surface-container-low border border-outline-variant/40 rounded-xl flex items-start gap-space-sm h-full">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-primary flex items-center justify-center shadow-sm shrink-0">
+                  <span class="material-symbols-outlined">description</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-title-md text-title-md font-bold text-on-surface">Birth Certificate</h3>
+                    <span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded shrink-0">Max 1 MB</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Issued by Municipal Corp / Govt Authority. School transfer certificate valid for junior divisions. PDF/JPG.
+                  </p>
+                </div>
+              </div>
+              <!-- Item 3 -->
+              <div class="p-space-md bg-surface-container-low border border-outline-variant/40 rounded-xl flex items-start gap-space-sm h-full">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-primary flex items-center justify-center shadow-sm shrink-0">
+                  <span class="material-symbols-outlined">badge</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-title-md text-title-md font-bold text-on-surface">Aadhar Card</h3>
+                    <span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded shrink-0">Masked UID</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Government identity proof. First 8 digits may be masked. Both front and back scans consolidated. Max 1 MB.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQs & Range Information -->
+      <section class="w-full bg-surface-container-low py-space-xl px-gutter">
+        <div class="max-w-7xl mx-auto">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+            <!-- FAQs Left (7 Cols) -->
+            <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/40 p-space-lg rounded-xl shadow-sm space-y-space-md">
+              <div>
+                <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">Competition Guidelines</span>
+                <h2 class="font-headline-md text-headline-md font-bold text-on-surface mt-1">Frequently Asked Questions</h2>
+              </div>
+              <div class="divide-y divide-outline-variant/30">
+                <details class="py-space-sm group" open>
+                  <summary class="flex items-center justify-between cursor-pointer font-title-md text-title-md font-bold text-on-surface list-none">
+                    <span>Can I register for multiple weapon classes in a single entry?</span>
+                    <span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                  </summary>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                    Yes. In the <a href="competition-events.html" class="text-primary font-semibold hover:underline">Competition &amp; Events</a> step, you can select eligible events across Open Sight (NOR), Peep Sight (NPR), and Air Pistol (NP) and remit a consolidated fee via a single UTR reference.
+                  </p>
+                </details>
+                <details class="py-space-sm group">
+                  <summary class="flex items-center justify-between cursor-pointer font-title-md text-title-md font-bold text-on-surface list-none">
+                    <span>When is my Official Admit Card &amp; Firing Bay released?</span>
+                    <span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                  </summary>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                    Once your payment UTR and DOB documents pass scrutiny by the Range Marshal in the <a href="admin-login.html" class="text-primary font-semibold hover:underline">Admin Dashboard</a>, your barcoded pass unlocks immediately in <a href="participant-status.html" class="text-primary font-semibold hover:underline">Participant Status</a>.
+                  </p>
+                </details>
+                <details class="py-space-sm group">
+                  <summary class="flex items-center justify-between cursor-pointer font-title-md text-title-md font-bold text-on-surface list-none">
+                    <span>Are club rifles and .177 pellets available at the range?</span>
+                    <span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                  </summary>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                    Institutional .177 match-grade rifles and range target cards are supported under the Armory Desk. Personal weapons must pass trigger weight and safety flag checks 45 minutes prior to relay start.
+                  </p>
+                </details>
+                <details class="py-space-sm group">
+                  <summary class="flex items-center justify-between cursor-pointer font-title-md text-title-md font-bold text-on-surface list-none">
+                    <span>What if my Birth Certificate or Aadhaar scan is flagged?</span>
+                    <span class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                  </summary>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                    Your status changes to <strong>Action Required</strong> on the <a href="participant-status.html" class="text-primary font-semibold hover:underline">Participant Status</a> tracker with a direct link back to Step 4 of the Registration Wizard to upload a clearer scan.
+                  </p>
+                </details>
+              </div>
+              <div class="pt-space-xs flex flex-wrap gap-space-sm">
+                <a href="about-club.html" class="inline-flex items-center gap-1.5 px-space-md py-space-xs rounded-lg bg-surface-container text-primary font-label-lg text-label-lg font-bold hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-md">info</span>
+                  <span>Explore MSEC Shooting Range</span>
+                </a>
+                <a href="participant-status.html" class="inline-flex items-center gap-1.5 px-space-md py-space-xs rounded-lg border border-outline-variant text-secondary font-label-lg text-label-lg font-semibold hover:bg-surface-container-low transition-colors">
+                  <span class="material-symbols-outlined text-body-md">query_stats</span>
+                  <span>Track Existing Entry</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Venue & Contact Right (5 Cols) -->
+            <div class="lg:col-span-5 flex flex-col space-y-space-md">
+              <div class="bg-surface-container-lowest border border-outline-variant/40 p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">Official Host Arena</span>
+                    <span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-secondary font-bold">Autonomous Campus</span>
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-xs">
+                    MSEC Indoor Shooting Range
+                  </h3>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                    Department of Physical Education &amp; Ballistics Sciences, Mepco Schlenk Engineering College Campus, Sivakasi.
+                  </p>
+                  <!-- Map preview -->
+                  <div class="w-full h-48 bg-cover bg-center rounded-lg mt-space-md shadow-inner flex items-end p-space-sm relative border border-outline-variant/30" data-location="Mepco Schlenk Engineering College, Sivakasi" style="background-image: url('assets/msec-map.png')">
+                    <div class="bg-surface-container-lowest/90 backdrop-blur px-space-sm py-1 rounded text-body-sm font-body-sm text-on-surface font-semibold shadow flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-primary text-body-sm">pin_drop</span>
+                      MSEC Indoor Sports Complex, Sivakasi
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-space-md pt-space-sm border-t border-outline-variant/30 flex items-center justify-between">
+                  <span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Range Marshals Desk</span>
+                  <a class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-bold hover:underline" href="mailto:rifleclub@mepcoeng.ac.in">
+                    Email Match Secretary →
+                  </a>
+                </div>
+              </div>
+
+              <!-- Quick Action Card -->
+              <div class="bg-primary text-on-primary p-space-md rounded-xl shadow-md flex items-center justify-between gap-space-md">
+                <div class="space-y-0.5">
+                  <div class="font-title-md text-title-md font-bold">Ready to take the firing line?</div>
+                  <div class="font-body-sm text-body-sm text-on-primary-container">Complete registration in 5 minutes</div>
+                </div>
+                <a class="px-space-md py-space-xs rounded bg-surface-container-lowest text-primary hover:bg-surface-bright font-title-md text-title-md font-bold shadow transition-all shrink-0" data-path="registration-wizard" href="login.html">
+                  Register
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+</body>
+</html>

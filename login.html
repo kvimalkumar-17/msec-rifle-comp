@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Participant Login | MSEC Air Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Shooter Login</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full bg-surface flex-1 flex items-center justify-center py-space-xl px-gutter">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-stretch">
+      <!-- Left Info Panel -->
+      <div class="lg:col-span-5 bg-primary text-on-primary rounded-2xl p-space-xl shadow-md flex flex-col justify-between gap-space-lg">
+        <div class="space-y-space-md">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary/15 text-on-primary font-label-sm uppercase tracking-wider font-bold">
+            <span class="material-symbols-outlined text-body-sm">lock_person</span>
+            Participant Portal Access
+          </span>
+          <h1 class="font-headline-lg text-headline-lg font-extrabold tracking-tight text-on-primary">
+            Shooter Sign In &amp; Email OTP Registration
+          </h1>
+          <p class="font-body-md text-body-md text-on-primary-container leading-relaxed">
+            Sign in with your Google account or verified Email ID to complete your registration, track admin verification status, update your password, and download your Competitor Card.
+          </p>
+        </div>
+
+        <div class="p-space-md rounded-xl bg-on-primary/10 border border-on-primary/20 space-y-space-xs">
+          <div class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold">New Shooter Steps</div>
+          <ol class="list-decimal pl-4 space-y-1 font-body-sm text-on-primary/90">
+            <li>Enter your Name &amp; Email ID (or click Continue with Google)</li>
+            <li>Verify random 6-digit OTP sent to your Email ID</li>
+            <li>Set your password &amp; complete the Registration Portal</li>
+          </ol>
+        </div>
+
+        <div class="pt-space-sm border-t border-on-primary/20 flex items-center justify-between text-body-sm">
+          <span class="text-on-primary-container">Match Secretary / Admin?</span>
+          <a href="admin-login.html" class="font-bold text-on-primary hover:underline inline-flex items-center gap-1">
+            <span>Admin Login</span>
+            <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/50 rounded-2xl p-space-xl shadow-sm flex flex-col justify-center">
+        <!-- Already Signed In Banner -->
+        <div id="alreadyLoggedBox" class="hidden space-y-space-md">
+          <div class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/30 flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-sm">verified_user</span>
+            </div>
+            <div>
+              <div class="font-label-sm uppercase text-secondary font-bold">Active Shooter Session</div>
+              <div id="loggedUserName" class="font-title-md font-bold text-on-surface"></div>
+              <div id="loggedUserUid" class="font-body-sm text-primary font-mono font-semibold"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+            <a id="loggedGoWizardBtn" href="registration-wizard.html" class="py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 sm:col-span-2">
+              <span>Continue Registration Form</span>
+              <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+            </a>
+            <a id="loggedGoDashBtn" href="user-dashboard.html" class="hidden py-3 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 sm:col-span-2">
+              <span>Open My Profile &amp; Status</span>
+              <span class="material-symbols-outlined text-title-md">dashboard</span>
+            </a>
+          </div>
+          <button type="button" onclick="handleLogoutSwitch()" class="w-full py-2.5 px-space-md rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-lg font-semibold transition-colors">
+            Sign Out / Switch Account
+          </button>
+        </div>
+
+        <!-- Auth Tabs & Forms -->
+        <div id="authFormsWrap" class="space-y-space-md">
+          <!-- Google Sign In Button -->
+          <button type="button" onclick="openGoogleModal()" class="w-full py-2.5 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-title-md font-semibold shadow-sm transition-all flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="flex items-center gap-3 text-label-sm uppercase text-outline font-bold">
+            <span class="flex-1 h-px bg-outline-variant/50"></span>
+            <span>Or use Email ID</span>
+            <span class="flex-1 h-px bg-outline-variant/50"></span>
+          </div>
+
+          <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
+            <button id="tabSignInBtn" onclick="switchAuthTab('signin')" type="button" class="flex-1 py-2 px-4 rounded-md bg-surface-container-lowest text-primary font-title-md font-bold shadow-sm transition-all">
+              Existing User Sign In
+            </button>
+            <button id="tabSignUpBtn" onclick="switchAuthTab('signup')" type="button" class="flex-1 py-2 px-4 rounded-md text-secondary hover:text-on-surface font-title-md font-semibold transition-all">
+              New User Sign Up (Email OTP)
+            </button>
+          </div>
+
+          <div id="authErrorBox" class="hidden p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm font-semibold flex items-center gap-2">
+            <span class="material-symbols-outlined text-body-md">error</span>
+            <span id="authErrorMsg"></span>
+          </div>
+
+          <!-- Existing User Sign In Form (Email + Password only) -->
+          <form id="signInForm" class="space-y-space-md" onsubmit="submitSignIn(event)">
+            <div class="space-y-space-xs">
+              <label class="font-label-lg font-semibold text-on-surface block" for="loginEmail">
+                Registered Email ID <span class="text-error">*</span>
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">mail</span>
+                <input id="loginEmail" type="email" required placeholder="Enter your registered email" class="w-full h-11 pl-10 pr-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+            </div>
+
+            <div class="space-y-space-xs">
+              <label class="font-label-lg font-semibold text-on-surface block" for="loginPassword">
+                Password <span class="text-error">*</span>
+              </label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">lock</span>
+                <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full h-11 pl-10 pr-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-title-md">login</span>
+              <span>Sign In to My Dashboard</span>
+            </button>
+          </form>
+
+          <!-- New User Sign Up Form: Email -> Random OTP -> Set Password (NO Phone Number) -->
+          <div id="signUpForm" class="hidden space-y-space-md">
+            <!-- Step A: Name + Email -->
+            <div id="otpStepEmail" class="space-y-space-md">
+              <div class="space-y-space-xs">
+                <label class="font-label-lg font-semibold text-on-surface block" for="regName">
+                  Shooter Full Name <span class="text-error">*</span>
+                </label>
+                <input id="regName" type="text" required placeholder="Enter your full name" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+
+              <div class="space-y-space-xs">
+                <label class="font-label-lg font-semibold text-on-surface block" for="regEmail">
+                  Email ID <span class="text-error">*</span>
+                </label>
+                <input id="regEmail" type="email" required placeholder="you@example.com" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+
+              <button type="button" onclick="sendRandomEmailOtp()" class="w-full py-3 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-title-md">mark_email_read</span>
+                <span>Send Random OTP to Email</span>
+              </button>
+            </div>
+
+            <!-- Step B: Enter OTP -->
+            <div id="otpStepVerify" class="hidden space-y-space-md">
+              <!-- Simulated Email Inbox Delivery Box -->
+              <div class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/40 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label-sm uppercase text-primary font-bold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-body-sm">forward_to_inbox</span>
+                    Email OTP Dispatched
+                  </span>
+                  <span id="otpTargetEmailBadge" class="font-body-sm font-semibold text-secondary"></span>
+                </div>
+                <p class="font-body-sm text-on-surface-variant">
+                  Your random 6-digit verification OTP:
+                  <strong id="otpInboxPreview" class="font-mono text-title-md text-primary bg-surface-container px-2 py-0.5 rounded ml-1"></strong>
+                </p>
+              </div>
+
+              <div class="space-y-space-xs">
+                <div class="flex items-center justify-between">
+                  <label class="font-label-lg font-semibold text-on-surface" for="otpInput">Enter 6-Digit Email OTP <span class="text-error">*</span></label>
+                  <button type="button" onclick="sendRandomEmailOtp()" class="text-label-md font-bold text-primary hover:underline">Resend OTP</button>
+                </div>
+                <input id="otpInput" type="text" maxlength="6" placeholder="6-digit OTP" class="w-full h-11 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono font-bold tracking-widest text-center text-title-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+
+              <div class="flex gap-space-sm">
+                <button type="button" onclick="backToOtpEmail()" class="px-4 py-2.5 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">
+                  Change Email
+                </button>
+                <button type="button" onclick="verifyEmailOtp()" class="flex-1 py-2.5 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all">
+                  Verify OTP →
+                </button>
+              </div>
+            </div>
+
+            <!-- Step C: Set Password -->
+            <form id="otpStepPassword" class="hidden space-y-space-md" onsubmit="completeOtpSignup(event)">
+              <div class="p-space-sm rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-body-sm font-semibold flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-700 text-body-md">verified</span>
+                <span>Email verified! Now set a password for future logins.</span>
+              </div>
+
+              <div class="space-y-space-xs">
+                <label class="font-label-lg font-semibold text-on-surface block" for="regPassword">
+                  Set Password <span class="text-error">*</span>
+                </label>
+                <input id="regPassword" type="password" required minlength="4" placeholder="Minimum 4 characters" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+
+              <div class="space-y-space-xs">
+                <label class="font-label-lg font-semibold text-on-surface block" for="regConfirmPassword">
+                  Confirm Password <span class="text-error">*</span>
+                </label>
+                <input id="regConfirmPassword" type="password" required minlength="4" placeholder="Re-enter password" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+
+              <button type="submit" class="w-full py-3 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-title-md">person_add</span>
+                <span>Set Password &amp; Continue to Registration</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Google Account Modal -->
+  <div id="googleAuthModal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <h3 class="font-headline-sm font-bold text-on-surface">Sign in with Google</h3>
+        </div>
+        <button type="button" onclick="closeGoogleModal()" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-secondary">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <form class="p-6 space-y-4" onsubmit="submitGoogleSignIn(event)">
+        <p class="font-body-sm text-on-surface-variant">Choose or enter your Google account to continue to MSEC Air Rifle Club Portal.</p>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="googleNameInput">Google Account Name *</label>
+          <input id="googleNameInput" type="text" required placeholder="Your Full Name" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="googleEmailInput">Google Email ID *</label>
+          <input id="googleEmailInput" type="email" required placeholder="yourname@gmail.com" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeGoogleModal()" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    let generatedEmailOtp = null;
+
+    function getRedirectTarget(completed) {
+      const params = new URLSearchParams(window.location.search);
+      const redir = params.get('redirect');
+      const grp = params.get('group');
+      if (!completed) {
+        if (redir && (redir.includes('registration-wizard.html') || redir.includes('competition-events.html') || redir.includes('payment-checkout.html'))) {
+          return redir;
+        }
+        return grp ? `registration-wizard.html?group=${encodeURIComponent(grp)}` : 'registration-wizard.html';
+      }
+      if (redir && !redir.includes('login.html') && !redir.includes('registration-wizard.html')) {
+        return redir;
+      }
+      return 'user-dashboard.html';
+    }
+
+    function proceedAfterAuth(completed) {
+      window.location.href = getRedirectTarget(completed);
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      document.getElementById('authErrorMsg').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('authErrorBox').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      hideAuthError();
+      const siForm = document.getElementById('signInForm');
+      const suForm = document.getElementById('signUpForm');
+      const siBtn = document.getElementById('tabSignInBtn');
+      const suBtn = document.getElementById('tabSignUpBtn');
+
+      if (tab === 'signin') {
+        siForm.classList.remove('hidden');
+        suForm.classList.add('hidden');
+        siBtn.className = 'flex-1 py-2 px-4 rounded-md bg-surface-container-lowest text-primary font-title-md font-bold shadow-sm transition-all';
+        suBtn.className = 'flex-1 py-2 px-4 rounded-md text-secondary hover:text-on-surface font-title-md font-semibold transition-all';
+      } else {
+        suForm.classList.remove('hidden');
+        siForm.classList.add('hidden');
+        suBtn.className = 'flex-1 py-2 px-4 rounded-md bg-surface-container-lowest text-primary font-title-md font-bold shadow-sm transition-all';
+        siBtn.className = 'flex-1 py-2 px-4 rounded-md text-secondary hover:text-on-surface font-title-md font-semibold transition-all';
+      }
+    }
+
+    function submitSignIn(e) {
+      e.preventDefault();
+      hideAuthError();
+      const email = document.getElementById('loginEmail').value;
+      const pw = document.getElementById('loginPassword').value;
+      const res = MSECPortal.loginParticipant(email, pw);
+      if (!res.ok) {
+        showAuthError(res.error);
+        return;
+      }
+      MSECPortal.showToast(
+        res.completed
+          ? `Welcome back ${res.user.name}! Opening your Profile...`
+          : `Welcome ${res.user.name}! Opening Registration Portal...`,
+        'success'
+      );
+      setTimeout(() => proceedAfterAuth(res.completed), 350);
+    }
+
+    function sendRandomEmailOtp() {
+      hideAuthError();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      if (!name) {
+        showAuthError('Please enter your Full Name.');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showAuthError('Please enter a valid Email ID.');
+        return;
+      }
+      const existing = (MSECPortal.getState().users || []).some((u) => u.email.toLowerCase() === email.toLowerCase());
+      if (existing) {
+        showAuthError('This Email ID is already registered. Please use Existing User Sign In.');
+        return;
+      }
+
+      generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otpTargetEmailBadge').textContent = email;
+      document.getElementById('otpInboxPreview').textContent = generatedEmailOtp;
+      document.getElementById('otpStepEmail').classList.add('hidden');
+      document.getElementById('otpStepVerify').classList.remove('hidden');
+      document.getElementById('otpStepPassword').classList.add('hidden');
+      document.getElementById('otpInput').value = '';
+      MSECPortal.showToast(`Random OTP ${generatedEmailOtp} sent to ${email}.`, 'info');
+    }
+
+    function backToOtpEmail() {
+      hideAuthError();
+      document.getElementById('otpStepEmail').classList.remove('hidden');
+      document.getElementById('otpStepVerify').classList.add('hidden');
+      document.getElementById('otpStepPassword').classList.add('hidden');
+    }
+
+    function verifyEmailOtp() {
+      hideAuthError();
+      const entered = document.getElementById('otpInput').value.trim();
+      if (!generatedEmailOtp || entered !== generatedEmailOtp) {
+        showAuthError('Invalid OTP. Please check the 6-digit code sent to your Email ID.');
+        return;
+      }
+      document.getElementById('otpStepVerify').classList.add('hidden');
+      document.getElementById('otpStepPassword').classList.remove('hidden');
+      MSECPortal.showToast('Email OTP verified! Set your password to complete registration.', 'success');
+    }
+
+    function completeOtpSignup(e) {
+      e.preventDefault();
+      hideAuthError();
+      const pw = document.getElementById('regPassword').value;
+      const cpw = document.getElementById('regConfirmPassword').value;
+      if (pw !== cpw) {
+        showAuthError('Password and Confirm Password do not match.');
+        return;
+      }
+      const res = MSECPortal.registerParticipant({
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: pw
+      });
+      if (!res.ok) {
+        showAuthError(res.error);
+        return;
+      }
+      MSECPortal.showToast(`Account created (${res.user.uid})! Opening Registration Portal...`, 'success');
+      setTimeout(() => proceedAfterAuth(res.completed), 350);
+    }
+
+    function openGoogleModal() {
+      const m = document.getElementById('googleAuthModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeGoogleModal() {
+      const m = document.getElementById('googleAuthModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitGoogleSignIn(e) {
+      e.preventDefault();
+      hideAuthError();
+      const res = MSECPortal.loginWithGoogle({
+        name: document.getElementById('googleNameInput').value,
+        email: document.getElementById('googleEmailInput').value
+      });
+      closeGoogleModal();
+      if (!res.ok) {
+        showAuthError(res.error);
+        return;
+      }
+      MSECPortal.showToast(
+        res.completed
+          ? `Signed in via Google as ${res.user.name}. Opening Profile...`
+          : `Signed in via Google as ${res.user.name}. Opening Registration Portal...`,
+        'success'
+      );
+      setTimeout(() => proceedAfterAuth(res.completed), 350);
+    }
+
+    function handleLogoutSwitch() {
+      MSECPortal.logoutParticipant();
+      document.getElementById('alreadyLoggedBox').classList.add('hidden');
+      document.getElementById('authFormsWrap').classList.remove('hidden');
+      MSECPortal.showToast('Signed out of participant session.', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sess = MSECPortal.getSession();
+      if (sess.user) {
+        const completed = MSECPortal.isRegistrationCompleted(sess.user.uid);
+        document.getElementById('alreadyLoggedBox').classList.remove('hidden');
+        document.getElementById('authFormsWrap').classList.add('hidden');
+        document.getElementById('loggedUserName').textContent = sess.user.name;
+        document.getElementById('loggedUserUid').textContent = `UID: ${sess.user.uid} • ${sess.user.email}`;
+        if (completed) {
+          document.getElementById('loggedGoWizardBtn').classList.add('hidden');
+          document.getElementById('loggedGoDashBtn').classList.remove('hidden');
+        } else {
+          document.getElementById('loggedGoWizardBtn').classList.remove('hidden');
+          document.getElementById('loggedGoDashBtn').classList.add('hidden');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

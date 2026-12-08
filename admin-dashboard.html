@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Admin Dashboard | MSEC Air Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Admin Dashboard</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm bg-primary text-on-primary border border-primary hover:bg-primary-container transition-all rounded shadow-sm whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-semibold" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center gap-2 shadow-sm" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full bg-surface flex-1">
+    <!-- Restricted Gate (shown when not logged in as Admin) -->
+    <section id="adminRestrictedGate" class="hidden max-w-xl mx-auto px-gutter py-space-xl my-space-xl">
+      <div class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-lg overflow-hidden text-center">
+        <div class="bg-error-container text-on-error-container px-space-xl py-space-lg flex flex-col items-center gap-2">
+          <span class="material-symbols-outlined text-[48px]">gpp_bad</span>
+          <span class="font-label-sm uppercase tracking-widest font-bold">HTTP 403 • Access Restricted</span>
+          <h1 class="font-headline-md text-headline-md font-extrabold">Admin Portal Restricted</h1>
+        </div>
+        <div class="p-space-xl space-y-space-md">
+          <p class="font-body-md text-on-surface-variant">
+            This console is strictly restricted to authorized MSEC Rifle Club Administrators and Range Marshals. Participant accounts and guests cannot view or modify database records.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-space-sm justify-center pt-space-xs">
+            <a href="admin-login.html" class="px-space-lg py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-title-md">lock_open</span>
+              <span>Admin Login</span>
+            </a>
+            <a href="index.html" class="px-space-lg py-2.5 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-lg font-semibold transition-colors">
+              Back to Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="adminAuthorizedContent" class="hidden">
+    <!-- Top Admin Console Header -->
+    <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-space-xs">
+              <span class="material-symbols-outlined text-body-sm text-primary">admin_panel_settings</span>
+              <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
+            </span>
+            <h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
+              Championship Scrutiny &amp; Participant DB Console
+            </h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-sm shrink-0">
+            <a href="participant-status.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
+              <span class="material-symbols-outlined text-body-md">query_stats</span>
+              <span>Participant Tracker</span>
+            </a>
+            <a href="official-admit-card.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-body-md">badge</span>
+              <span>Admit Card Console</span>
+            </a>
+            <button type="button" onclick="handleAdminSignOut()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
+              <span class="material-symbols-outlined text-body-md">logout</span>
+              <span>Admin Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mt-space-lg">
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Total DB Records</span>
+              <div id="kpiTotalCount" class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-0.5 tabular-nums">4</div>
+              <span class="font-body-sm text-body-sm text-primary font-semibold">Active participant entries</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">groups</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Pending Scrutiny</span>
+              <div class="font-headline-lg text-headline-lg font-extrabold text-tertiary mt-0.5 tabular-nums" id="kpiPendingCount">2</div>
+              <span class="font-body-sm text-body-sm text-secondary font-medium">Awaiting marshal review</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-tertiary-fixed/50 text-tertiary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">policy</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Approved &amp; Allotted</span>
+              <div class="font-headline-lg text-headline-lg font-extrabold text-primary mt-0.5 tabular-nums" id="kpiApprovedCount">1</div>
+              <span class="font-body-sm text-body-sm text-secondary font-medium">Admit passes issued</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">verified</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Fee Reconciled</span>
+              <div id="kpiFeeTotal" class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-0.5 tabular-nums">₹0</div>
+              <span class="font-body-sm text-body-sm text-primary font-semibold">Live DB total</span>
+            </div>
+            <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">account_balance_wallet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Workspace -->
+    <div class="max-w-7xl mx-auto px-gutter py-space-xl space-y-space-xl">
+      <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-space-lg border-b border-outline-variant/40 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+          <div>
+            <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Participant Records &amp; Document Scrutiny Queue</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">View full athlete records, edit/update details, approve bays, or delete unwanted entries from DB.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-body-md">search</span>
+              <input class="h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="adminSearch" oninput="filterQueue()" placeholder="Search UID, athlete, UTR..." type="text">
+            </div>
+            <select class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container" id="statusFilter" onchange="filterQueue()">
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending Review</option>
+              <option value="approved">Approved</option>
+              <option value="flagged">Action Required</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
+            <thead>
+              <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+                <th class="py-space-sm px-space-md font-semibold">Candidate UID &amp; Athlete</th>
+                <th class="py-space-sm px-space-md font-semibold">Category &amp; DOB</th>
+                <th class="py-space-sm px-space-md font-semibold">Disciplines</th>
+                <th class="py-space-sm px-space-md font-semibold">Fee &amp; UTR</th>
+                <th class="py-space-sm px-space-md font-semibold">Scrutiny Status</th>
+                <th class="py-space-sm px-space-md font-semibold text-right">Admin Actions (CRUD)</th>
+              </tr>
+            </thead>
+            <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <!-- VIEW FULL DETAILS MODAL -->
+  <div id="viewUserModal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
+        <div>
+          <span class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold">Full Participant Record</span>
+          <h3 id="viewModalTitle" class="font-headline-sm font-bold text-on-primary"></h3>
+        </div>
+        <button type="button" onclick="closeModal('viewUserModal')" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <div id="viewModalBody" class="p-6 overflow-y-auto space-y-4 text-body-sm"></div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" id="viewToEditBtn" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg font-bold hover:bg-primary transition-colors">Edit This Record</button>
+        <button type="button" onclick="closeModal('viewUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT / UPDATE USER MODAL -->
+  <div id="editUserModal" class="fixed inset-0 z-[106] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+        <div>
+          <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Update Database Record</span>
+          <h3 id="editModalHeading" class="font-headline-sm font-bold text-on-surface">Edit Participant</h3>
+        </div>
+        <button type="button" onclick="closeModal('editUserModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-secondary">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <form id="editUserForm" onsubmit="saveEditedUser(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="editUid">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Full Name *</label>
+            <input id="editName" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Number *</label>
+            <input id="editPhone" type="tel" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email Address</label>
+            <input id="editEmail" type="email" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth (DD/MM/YYYY)</label>
+            <input id="editDob" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Category Bracket</label>
+            <select id="editCategory" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+              <option value="Sub Youth Men">Sub Youth Men (12–16)</option>
+              <option value="Youth Men">Youth Men (16–18)</option>
+              <option value="Junior Men">Junior Men (18–22)</option>
+              <option value="Senior Men">Senior Men (23–45)</option>
+              <option value="Master Men">Master Men (46–60)</option>
+              <option value="Senior Master Men">Senior Master Men (61–69)</option>
+              <option value="Super Master Men">Super Master Men (70+)</option>
+              <option value="Sub Youth Women">Sub Youth Women (12–16)</option>
+              <option value="Youth Women">Youth Women (16–18)</option>
+              <option value="Junior Women">Junior Women (18–22)</option>
+              <option value="Senior Women">Senior Women (23–45)</option>
+              <option value="Master Women">Master Women (46–60)</option>
+              <option value="Senior Master Women">Senior Master Women (61–69)</option>
+              <option value="Super Master Women">Super Master Women (70+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editClub">Club / Institution</label>
+            <input id="editClub" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g. NOR 2 • NPR 2)</label>
+            <input id="editDisciplines" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
+            <input id="editAmount" type="number" min="0" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference</label>
+            <input id="editUtr" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editStatus">Scrutiny Status</label>
+            <select id="editStatus" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-semibold">
+              <option value="pending">Pending Review</option>
+              <option value="approved">Approved</option>
+              <option value="flagged">Action Required (Flagged)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editBay">Firing Bay &amp; Lane</label>
+            <input id="editBay" type="text" placeholder="e.g. Bay Alpha-3 • Lane 07" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editRelay">Relay Window</label>
+            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2026 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Postal Address</label>
+          <textarea id="editAddress" rows="2" class="w-full p-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
+        </div>
+        <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('editUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save Changes to DB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="deleteUserModal" class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-error-container text-on-error-container flex items-center gap-3">
+        <span class="material-symbols-outlined text-headline-sm">delete_forever</span>
+        <h3 class="font-headline-sm font-bold">Delete Participant Record?</h3>
+      </div>
+      <div class="p-6 space-y-2 text-body-md text-on-surface-variant">
+        <p>Are you sure you want to permanently remove <strong id="deleteTargetName" class="text-on-surface"></strong> (<span id="deleteTargetUid" class="font-mono text-primary font-bold"></span>) from the database?</p>
+        <p class="text-body-sm text-error font-semibold">This action removes the unwanted/duplicate record immediately.</p>
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('deleteUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" onclick="confirmDeleteUser()" class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION DISPATCHED MODAL (Email + SMS Preview) -->
+  <div id="notifDispatchModal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border-2 border-primary-container rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-headline-sm">notifications_active</span>
+          <h3 class="font-headline-sm font-bold">Email &amp; Mobile Notification Sent</h3>
+        </div>
+        <button type="button" onclick="closeModal('notifDispatchModal')" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-body-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Email Recipient</span><strong id="notifEmailTo" class="text-primary"></strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">SMS / WhatsApp To</span><strong id="notifPhoneTo" class="text-primary"></strong></div>
+        </div>
+        <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2">
+          <div class="font-label-sm uppercase text-secondary font-bold">Message Sent</div>
+          <p id="notifBodyPreview" class="text-on-surface leading-relaxed"></p>
+          <div class="pt-1">
+            <span class="text-outline text-label-sm uppercase font-bold block">Portal Download Link</span>
+            <a id="notifLinkPreview" href="login.html?redirect=user-dashboard.html" class="text-primary font-mono font-bold hover:underline break-all"></a>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a id="notifMailtoBtn" href="#" class="flex-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-body-md">mail</span>
+            <span>Open Email Client</span>
+          </a>
+          <a id="notifWaBtn" target="_blank" rel="noopener" href="#" class="flex-1 py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-body-md">chat</span>
+            <span>Send WhatsApp SMS</span>
+          </a>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end">
+        <button type="button" onclick="closeModal('notifDispatchModal')" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label-lg font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    let pendingDeleteUid = null;
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderQueue() {
+      const apps = MSECPortal.getApplications();
+      const tbody = document.getElementById('scrutinyTableBody');
+
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
+      } else {
+        tbody.innerHTML = apps.map((app) => {
+          const isApproved = app.status === 'approved';
+          const isFlagged = app.status === 'flagged';
+
+          const pillHtml = isApproved
+            ? `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">verified</span> Approved • ${app.bay || 'Bay A-07'}</span>`
+            : isFlagged
+            ? `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">warning</span> Action Required</span>`
+            : `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">hourglass_top</span> Pending Review</span>`;
+
+          const quickDecisionHtml = isApproved
+            ? `<a class="inline-flex items-center gap-1 px-2 py-1 rounded border border-outline-variant text-primary hover:bg-surface-container font-label-sm font-bold transition-all" href="official-admit-card.html?uid=${encodeURIComponent(app.uid)}">Pass</a>`
+            : `<button class="px-2 py-1 rounded bg-primary-container hover:bg-primary text-on-primary font-label-sm font-bold transition-all" onclick="approveRow('${app.uid}')" type="button">Approve</button>`;
+
+          return `
+            <tr class="hover:bg-surface-container-low/50 transition-colors" data-status="${app.status}" data-uid="${app.uid}">
+              <td class="py-space-md px-space-md">
+                <div class="font-mono font-bold text-primary">${app.uid}</div>
+                <div class="font-title-md text-title-md font-bold text-on-surface">${app.name}</div>
+                <div class="text-secondary">${app.club}</div>
+              </td>
+              <td class="py-space-md px-space-md">
+                <span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold">${app.category}</span>
+                <div class="text-on-surface-variant mt-1">${app.dob}</div>
+              </td>
+              <td class="py-space-md px-space-md">
+                <div class="font-semibold text-on-surface">${app.disciplines}</div>
+                <div class="text-secondary">${app.disciplineDesc || ''}</div>
+              </td>
+              <td class="py-space-md px-space-md">
+                <div class="font-bold text-on-surface tabular-nums">${MSECPortal.formatINR(app.amount)}</div>
+                <div class="font-mono text-secondary">UTR ${app.utr}</div>
+              </td>
+              <td class="py-space-md px-space-md">${pillHtml}</td>
+              <td class="py-space-md px-space-md text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <a href="user-dashboard.html?uid=${encodeURIComponent(app.uid)}&adminView=1" title="Open Member User Dashboard" class="px-2 py-1 rounded bg-primary-fixed hover:bg-secondary-container text-on-primary-fixed font-label-sm font-bold inline-flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[15px]">dashboard</span>Portal
+                  </a>
+                  <button onclick="openViewUser('${app.uid}')" type="button" title="View All Details" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>View
+                  </button>
+                  <button onclick="openEditUser('${app.uid}')" type="button" title="Edit / Update Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[15px]">edit</span>Edit
+                  </button>
+                  ${quickDecisionHtml}
+                  <button onclick="openDeleteUser('${app.uid}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[15px]">delete</span>Del
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateKpis(apps);
+      filterQueue();
+    }
+
+    function updateKpis(apps) {
+      const pending = apps.filter((a) => a.status === 'pending').length;
+      const approved = apps.filter((a) => a.status === 'approved').length;
+      const totalFee = apps.reduce((sum, a) => sum + Number(a.amount || 0), 0);
+
+      document.getElementById('kpiTotalCount').textContent = apps.length;
+      document.getElementById('kpiPendingCount').textContent = pending;
+      document.getElementById('kpiApprovedCount').textContent = approved;
+      document.getElementById('kpiFeeTotal').textContent = '₹' + totalFee.toLocaleString('en-IN');
+    }
+
+    function filterQueue() {
+      const q = document.getElementById('adminSearch').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const rows = document.querySelectorAll('#scrutinyTable tbody tr[data-uid]');
+      rows.forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        const rowStatus = row.getAttribute('data-status');
+        const matchesQuery = text.includes(q);
+        const matchesStatus = status === 'all' || rowStatus === status;
+        row.style.display = matchesQuery && matchesStatus ? '' : 'none';
+      });
+    }
+
+    function openViewUser(uid) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+
+      document.getElementById('viewModalTitle').textContent = `${app.name} (${app.uid})`;
+      document.getElementById('viewModalBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${app.phone || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${app.email || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${app.dob} • ${app.category}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Place of Birth</span><strong>${app.placeOfBirth || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Father's Name</span><strong>${app.fatherName || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Mother's Name</span><strong>${app.motherName || 'N/A'}</strong></div>
+        </div>
+        <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2">
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Club / Association / Coach</span><strong>${app.club}</strong> • ${app.assocName || 'VDRA'} • ${app.coachName || 'N/A'}</div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Postal Address</span>${app.address || 'N/A'} ${app.city ? ', ' + app.city : ''} ${app.district ? ', ' + app.district : ''} ${app.pincode ? ' - ' + app.pincode : ''}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Disciplines</span><strong class="text-primary">${app.disciplines}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee &amp; UTR</span><strong>${MSECPortal.formatINR(app.amount)} • ${app.utr}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Bay &amp; Status</span><strong class="uppercase">${app.status} (${app.bay || 'Pending'})</strong></div>
+        </div>
+      `;
+      document.getElementById('viewToEditBtn').onclick = () => {
+        closeModal('viewUserModal');
+        openEditUser(uid);
+      };
+      openModal('viewUserModal');
+    }
+
+    function openEditUser(uid) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+
+      document.getElementById('editModalHeading').textContent = `Edit ${app.uid}`;
+      document.getElementById('editUid').value = app.uid;
+      document.getElementById('editName').value = app.name || '';
+      document.getElementById('editPhone').value = app.phone || '';
+      document.getElementById('editEmail').value = app.email || '';
+      document.getElementById('editDob').value = app.dob || '';
+      document.getElementById('editCategory').value = app.category || 'Youth Men';
+      document.getElementById('editClub').value = app.club || '';
+      document.getElementById('editDisciplines').value = app.disciplines || '';
+      document.getElementById('editAmount').value = app.amount || 0;
+      document.getElementById('editUtr').value = app.utr || '';
+      document.getElementById('editStatus').value = app.status || 'pending';
+      document.getElementById('editBay').value = app.bay || '';
+      document.getElementById('editRelay').value = app.relayWindow || '';
+      document.getElementById('editAddress').value = app.address || '';
+
+      openModal('editUserModal');
+    }
+
+    function showNotificationModal(notif) {
+      if (!notif) return;
+      document.getElementById('notifEmailTo').textContent = notif.email;
+      document.getElementById('notifPhoneTo').textContent = notif.phone;
+      document.getElementById('notifBodyPreview').textContent = notif.message;
+      const linkEl = document.getElementById('notifLinkPreview');
+      linkEl.textContent = notif.link;
+      linkEl.href = notif.link;
+
+      const mailSubject = encodeURIComponent(notif.subject);
+      const mailBody = encodeURIComponent(notif.message);
+      document.getElementById('notifMailtoBtn').href = `mailto:${notif.email}?subject=${mailSubject}&body=${mailBody}`;
+
+      const cleanPhone = (notif.phone || '').replace(/\D/g, '').slice(-10);
+      document.getElementById('notifWaBtn').href = cleanPhone
+        ? `https://wa.me/91${cleanPhone}?text=${mailBody}`
+        : `https://wa.me/?text=${mailBody}`;
+
+      openModal('notifDispatchModal');
+    }
+
+    function saveEditedUser(e) {
+      e.preventDefault();
+      const uid = document.getElementById('editUid').value;
+      const prevApp = MSECPortal.getApplications().find((a) => a.uid === uid);
+      const nextStatus = document.getElementById('editStatus').value;
+      const patch = {
+        name: document.getElementById('editName').value.trim().toUpperCase(),
+        phone: document.getElementById('editPhone').value.trim(),
+        email: document.getElementById('editEmail').value.trim(),
+        dob: document.getElementById('editDob').value.trim(),
+        category: document.getElementById('editCategory').value,
+        club: document.getElementById('editClub').value.trim(),
+        disciplines: document.getElementById('editDisciplines').value.trim(),
+        amount: Number(document.getElementById('editAmount').value || 0),
+        utr: document.getElementById('editUtr').value.trim(),
+        status: nextStatus,
+        bay: document.getElementById('editBay').value.trim() || 'Pending',
+        relayWindow: document.getElementById('editRelay').value.trim() || '23 Jan 2026 • Tentative',
+        address: document.getElementById('editAddress').value.trim()
+      };
+
+      MSECPortal.updateApplication(uid, patch);
+      closeModal('editUserModal');
+      renderQueue();
+      MSECPortal.showToast(`Database record updated for ${patch.name} (${uid}).`, 'success');
+
+      if (!prevApp || prevApp.status !== nextStatus) {
+        const notif = MSECPortal.dispatchStatusNotification(uid, nextStatus);
+        showNotificationModal(notif);
+      }
+    }
+
+    function openDeleteUser(uid) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      pendingDeleteUid = uid;
+      document.getElementById('deleteTargetName').textContent = app.name;
+      document.getElementById('deleteTargetUid').textContent = app.uid;
+      openModal('deleteUserModal');
+    }
+
+    function confirmDeleteUser() {
+      if (!pendingDeleteUid) return;
+      const uid = pendingDeleteUid;
+      pendingDeleteUid = null;
+      MSECPortal.deleteApplication(uid);
+      closeModal('deleteUserModal');
+      renderQueue();
+      MSECPortal.showToast(`Record ${uid} deleted from database.`, 'warning');
+    }
+
+    function approveRow(uid) {
+      MSECPortal.updateApplication(uid, {
+        status: 'approved',
+        bay: 'Bay A-07',
+        relayWindow: '23 Jan 2026 • 08:30 AM'
+      });
+      renderQueue();
+      const notif = MSECPortal.dispatchStatusNotification(uid, 'approved');
+      MSECPortal.showToast(`${uid} approved & Competitor Card notification sent!`, 'success');
+      showNotificationModal(notif);
+    }
+
+    function handleAdminSignOut() {
+      MSECPortal.logoutAdmin();
+      window.location.href = 'admin-login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const admin = MSECPortal.requireAdminAuth();
+      if (!admin) {
+        document.getElementById('adminRestrictedGate').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('adminAuthorizedContent').classList.remove('hidden');
+      document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
+      renderQueue();
+    });
+  </script>
+</body>
+</html>

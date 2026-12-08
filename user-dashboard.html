@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>My Shooter Dashboard | MSEC Air Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">My Dashboard</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="user-dashboard" href="user-dashboard.html">My Dashboard<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="userDashMain" class="w-full bg-surface flex-1 hidden">
+    <!-- Admin Inspection Banner (Only visible when Admin clicks from Member List) -->
+    <div id="adminInspectBanner" class="hidden w-full bg-primary text-on-primary px-gutter py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-body-sm">
+        <div class="flex items-center gap-2 font-semibold">
+          <span class="material-symbols-outlined text-title-md">admin_panel_settings</span>
+          <span>Admin Inspection Mode • Viewing Registered Member Dashboard (<strong id="inspectUidLabel"></strong>)</span>
+        </div>
+        <a href="admin-dashboard.html" class="px-3 py-1 rounded bg-surface-container-lowest text-primary font-bold hover:bg-surface-bright transition-colors">
+          ← Back to Admin Member List
+        </a>
+      </div>
+    </div>
+
+    <!-- Top Shooter Profile Hero -->
+    <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-lg px-gutter">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+        <div class="flex items-center gap-space-md">
+          <div class="w-14 h-14 rounded-2xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-headline-md">account_circle</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant/60 text-primary font-mono font-bold text-label-md" id="dashUidBadge">UID</span>
+              <span id="dashStatusBadge" class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md font-bold">Pending Verification</span>
+            </div>
+            <h1 id="dashUserName" class="font-headline-md text-headline-md font-extrabold text-on-surface mt-1">Shooter Dashboard</h1>
+            <p id="dashUserEmail" class="font-body-sm text-secondary"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-space-sm">
+          <a id="dashAdmitBtn" href="official-admit-card.html" class="hidden inline-flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-bold shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md">badge</span>
+            <span>Download Competitor Card</span>
+          </a>
+          <a id="dashCompleteRegBtn" href="registration-wizard.html" class="hidden inline-flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md">edit_document</span>
+            <span>Complete Registration</span>
+          </a>
+          <button id="userSignOutBtn" type="button" onclick="MSECPortal.logoutParticipant(); window.location.href='login.html';" class="inline-flex items-center gap-1 px-space-md py-2.5 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
+            <span class="material-symbols-outlined text-body-md">logout</span>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Grid -->
+    <div class="max-w-7xl mx-auto px-gutter py-space-xl grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+      <!-- LEFT 8 COLS: Read-Only Profile Details + Documents -->
+      <div class="lg:col-span-8 space-y-space-lg">
+        <!-- Verification & Competitor Card Banner -->
+        <section class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+          <div class="space-y-1">
+            <span class="font-label-sm uppercase tracking-wider text-secondary font-bold">Admin Approval &amp; Competitor Card Status</span>
+            <h2 id="dashStatusHeadline" class="font-title-md text-title-md font-bold text-primary">Awaiting Admin Approval</h2>
+            <p id="dashStatusSubtext" class="font-body-sm text-on-surface-variant">Detailed lane allotment and Competitor Card download unlock once Admin approves your application.</p>
+          </div>
+          <div id="dashApprovedMeta" class="hidden shrink-0 flex flex-col sm:items-end gap-1">
+            <span id="dashBayText" class="font-label-md font-bold text-emerald-900 bg-emerald-100 px-3 py-1 rounded-lg">Bay: Assigned</span>
+            <a href="participant-status.html" class="text-label-md font-bold text-primary hover:underline">View Full Approval Tracker →</a>
+          </div>
+        </section>
+
+        <!-- Submitted Registration Details (View-Only) -->
+        <section class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/40">
+            <div>
+              <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Submitted Profile Details</h2>
+              <p class="font-body-sm text-on-surface-variant">View-only record of the details submitted during registration. Contact Admin for any official correction.</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-secondary font-label-sm font-bold">
+              <span class="material-symbols-outlined text-body-sm">lock</span>
+              <span>View Only</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm text-body-md">
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Full Name</div>
+              <div id="udViewName" class="font-semibold text-on-surface mt-0.5 uppercase">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Date of Birth &amp; Category</div>
+              <div id="udViewDobCat" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Mobile / WhatsApp</div>
+              <div id="udViewPhone" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Registered Email ID</div>
+              <div id="udViewEmail" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Father's Name</div>
+              <div id="udViewFather" class="font-semibold text-on-surface mt-0.5 uppercase">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Mother's Name</div>
+              <div id="udViewMother" class="font-semibold text-on-surface mt-0.5 uppercase">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Club / Academy</div>
+              <div id="udViewClub" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Association &amp; Coach</div>
+              <div id="udViewAssocCoach" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Place of Birth &amp; Marital Status</div>
+              <div id="udViewBirthMarital" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">City / District / State / Pincode</div>
+              <div id="udViewLocation" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="sm:col-span-2 p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+              <div class="font-label-sm uppercase text-secondary font-bold">Postal Address</div>
+              <div id="udViewAddress" class="font-semibold text-on-surface mt-0.5">--</div>
+            </div>
+            <div class="sm:col-span-2 p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="font-label-sm uppercase text-secondary font-bold">Registered Championship Events &amp; Payment Ref</div>
+                <div id="udViewEvents" class="font-semibold text-primary mt-0.5">--</div>
+              </div>
+              <div id="udViewPayment" class="font-mono font-bold text-on-surface text-body-sm">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Uploaded Documents (View-Only) -->
+        <section class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/40">
+            <div>
+              <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Submitted Verification Documents</h2>
+              <p class="font-body-sm text-on-surface-variant">Documents attached to your registration record (View-Only).</p>
+            </div>
+            <span class="material-symbols-outlined text-primary">folder_shared</span>
+          </div>
+
+          <div class="divide-y divide-outline-variant/30">
+            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-title-md font-semibold text-on-surface">1. Passport Size Photograph</div>
+                <div id="udDocPhoto" class="font-body-sm text-secondary">Not uploaded yet</div>
+              </div>
+              <span id="udDocPhotoBadge" class="px-2.5 py-1 rounded bg-surface-container text-secondary font-label-sm font-bold">Pending</span>
+            </div>
+
+            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-title-md font-semibold text-on-surface">2. Birth Certificate (PDF / JPG)</div>
+                <div id="udDocBirth" class="font-body-sm text-secondary">Not uploaded yet</div>
+              </div>
+              <span id="udDocBirthBadge" class="px-2.5 py-1 rounded bg-surface-container text-secondary font-label-sm font-bold">Pending</span>
+            </div>
+
+            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-title-md font-semibold text-on-surface">3. Masked Aadhaar Card</div>
+                <div id="udDocAadhar" class="font-body-sm text-secondary">Not uploaded yet</div>
+              </div>
+              <span id="udDocAadharBadge" class="px-2.5 py-1 rounded bg-surface-container text-secondary font-label-sm font-bold">Pending</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT 4 COLS: Password Edit + Notifications Inbox -->
+      <div class="lg:col-span-4 space-y-space-lg">
+        <!-- Notifications Inbox (Email & Mobile Alerts) -->
+        <section class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/40">
+            <h2 class="font-title-md text-title-md font-bold text-on-surface">Email &amp; SMS Alerts</h2>
+            <span class="material-symbols-outlined text-primary">notifications_active</span>
+          </div>
+          <div id="udNotificationsList" class="space-y-space-sm text-body-sm"></div>
+        </section>
+
+        <!-- Change / Edit Password -->
+        <section id="passwordEditSection" class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/40">
+            <div>
+              <h2 class="font-title-md text-title-md font-bold text-on-surface">Account Password</h2>
+              <p class="font-body-sm text-on-surface-variant">Edit or update your login password.</p>
+            </div>
+            <span class="material-symbols-outlined text-primary">key</span>
+          </div>
+
+          <form onsubmit="handlePasswordUpdate(event)" class="space-y-space-sm">
+            <div id="curPassWrap">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="udCurPass">Current Password</label>
+              <input id="udCurPass" type="password" placeholder="Enter current password" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="udNewPass">New Password *</label>
+              <input id="udNewPass" type="password" required minlength="4" placeholder="Minimum 4 characters" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="udConfPass">Confirm New Password *</label>
+              <input id="udConfPass" type="password" required minlength="4" placeholder="Re-enter new password" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-secondary hover:bg-primary text-on-secondary font-label-lg font-bold transition-colors">
+              Update Password
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    let targetUid = null;
+    let isAdminInspect = false;
+
+    function loadDashboardData() {
+      const st = MSECPortal.getState();
+      const app = st.applications.find((a) => a.uid === targetUid);
+      const userObj = (st.users || []).find((u) => u.uid === targetUid);
+
+      const name = (app && app.name) || (userObj && userObj.name) || st.athlete.name || 'Shooter';
+      const email = (app && app.email) || (userObj && userObj.email) || '';
+      const status = (app && app.status) || (st.uid === targetUid ? st.payment.status : 'pending');
+      const bay = (app && app.bay) || (st.uid === targetUid ? st.allotment.bay : 'Pending');
+
+      document.getElementById('dashUidBadge').textContent = `UID: ${targetUid}`;
+      document.getElementById('dashUserName').textContent = name;
+      document.getElementById('dashUserEmail').textContent = email ? `Registered Email: ${email}` : '';
+
+      const completed = MSECPortal.isRegistrationCompleted(targetUid);
+      const badge = document.getElementById('dashStatusBadge');
+      const headline = document.getElementById('dashStatusHeadline');
+      const subtext = document.getElementById('dashStatusSubtext');
+      const admitBtn = document.getElementById('dashAdmitBtn');
+      const completeRegBtn = document.getElementById('dashCompleteRegBtn');
+      const approvedMeta = document.getElementById('dashApprovedMeta');
+
+      if (!completed && !isAdminInspect) {
+        completeRegBtn.classList.remove('hidden');
+      } else {
+        completeRegBtn.classList.add('hidden');
+      }
+
+      if (status === 'approved') {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-md font-bold';
+        badge.textContent = 'Verified & Approved';
+        headline.textContent = 'Approved • Competitor Card Ready';
+        subtext.textContent = 'Admin has verified your profile, documents, and payment. Download your Official Competitor Card below.';
+        admitBtn.classList.remove('hidden');
+        admitBtn.href = `official-admit-card.html?uid=${encodeURIComponent(targetUid)}`;
+        approvedMeta.classList.remove('hidden');
+        document.getElementById('dashBayText').textContent = `Bay: ${bay || 'Bay Alpha-3 • Lane 07'}`;
+      } else if (status === 'flagged' || status === 'action') {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md font-bold';
+        badge.textContent = 'Action Required';
+        headline.textContent = 'Action Required by Admin';
+        subtext.textContent = 'Admin flagged an issue with your submission. Check your Email & SMS alerts or contact the MSEC office.';
+        admitBtn.classList.add('hidden');
+        approvedMeta.classList.add('hidden');
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md font-bold';
+        badge.textContent = completed ? 'Awaiting Admin Approval' : 'Registration Incomplete';
+        headline.textContent = completed ? 'Submitted • Pending Admin Approval' : 'Registration Not Completed Yet';
+        subtext.textContent = completed
+          ? 'Your profile has been locked and queued for Admin review. Verification status and Competitor Card unlock after approval.'
+          : 'Please finish the Registration Portal steps so your application reaches Admin for verification.';
+        admitBtn.classList.add('hidden');
+        approvedMeta.classList.add('hidden');
+      }
+
+      // Populate Read-Only View Fields
+      const src = app || st.athlete || {};
+      const dobFormatted = app && app.dob ? app.dob : (src.dob ? MSECPortal.formatDisplayDob(src.dob) : '--');
+      const genderLabel = (app && app.gender) || src.gender || '';
+      const catLabel = (app && app.category) || src.categoryBadge || src.category || 'Pending';
+      document.getElementById('udViewName').textContent = src.name || name || '--';
+      document.getElementById('udViewDobCat').textContent = `${dobFormatted}${genderLabel ? ` • ${genderLabel}` : ''} • ${catLabel}`;
+      document.getElementById('udViewPhone').textContent = src.phone ? `+91 ${src.phone}${src.whatsapp ? ` / WA: +91 ${src.whatsapp}` : ''}` : '--';
+      document.getElementById('udViewEmail').textContent = email || '--';
+      document.getElementById('udViewFather').textContent = src.fatherName || '--';
+      document.getElementById('udViewMother').textContent = src.motherName || '--';
+      document.getElementById('udViewClub').textContent = src.club || src.clubName || '--';
+      const assocText = src.assocName || '--';
+      const coachText = src.coachName || '--';
+      document.getElementById('udViewAssocCoach').textContent = `${assocText} / Coach: ${coachText}`;
+      document.getElementById('udViewBirthMarital').textContent = `${src.placeOfBirth || '--'} • ${src.maritalStatus || 'Unmarried'}${src.spouseName ? ` (${src.spouseName})` : ''}`;
+      const locParts = [src.city, src.district, src.state, src.pincode].filter(Boolean);
+      document.getElementById('udViewLocation').textContent = locParts.length ? locParts.join(', ') : '--';
+      document.getElementById('udViewAddress').textContent = src.address || '--';
+
+      const evs = (app && app.selectedEvents) || (st.uid === targetUid ? st.selectedEvents : []) || [];
+      document.getElementById('udViewEvents').textContent = evs.length ? evs.map((e) => `${e.code} (${e.shortTitle || e.title})`).join(' • ') : ((app && app.disciplines) || 'No events selected');
+      const amtText = (app && app.amount) ? MSECPortal.formatINR(app.amount) : '--';
+      const utrText = (app && app.utr) || (st.uid === targetUid && st.payment.utr) || 'Pending';
+      document.getElementById('udViewPayment').textContent = `Fee: ${amtText} • UTR: ${utrText}`;
+
+      // Populate Read-Only Documents
+      const docs = (app && app.docs) || (st.uid === targetUid ? st.athlete.docs : {}) || {};
+      const setDocRow = (textId, badgeId, docObj) => {
+        const hasDoc = Boolean(docObj && docObj.size);
+        document.getElementById(textId).textContent = hasDoc ? `${docObj.name} (${docObj.size})` : 'Not uploaded';
+        const b = document.getElementById(badgeId);
+        if (hasDoc) {
+          b.className = 'px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 font-label-sm font-bold';
+          b.textContent = docObj.status || 'Uploaded';
+        } else {
+          b.className = 'px-2.5 py-1 rounded bg-surface-container text-secondary font-label-sm font-bold';
+          b.textContent = 'Missing';
+        }
+      };
+      setDocRow('udDocPhoto', 'udDocPhotoBadge', docs.photo);
+      setDocRow('udDocBirth', 'udDocBirthBadge', docs.birthCert);
+      setDocRow('udDocAadhar', 'udDocAadharBadge', docs.aadhar);
+
+      // Populate Notifications
+      const notifs = MSECPortal.getUserNotifications(targetUid);
+      const nList = document.getElementById('udNotificationsList');
+      if (notifs.length === 0) {
+        nList.innerHTML = `<div class="p-3 rounded-lg bg-surface-container-low text-secondary">No notifications yet. You will receive Email &amp; SMS alerts here when Admin verifies your entry.</div>`;
+      } else {
+        nList.innerHTML = notifs.map((n) => `
+          <div class="p-3 rounded-xl bg-surface-container-low border border-primary-container/30 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label-sm uppercase font-bold text-primary">${n.status === 'approved' ? 'Verified • Card Ready' : 'Status Update'}</span>
+              <span class="text-[11px] text-outline">${n.timestamp}</span>
+            </div>
+            <div class="font-semibold text-on-surface">${n.subject}</div>
+            <p class="text-on-surface-variant text-body-sm leading-snug">${n.message}</p>
+            ${n.status === 'approved' ? `<a href="official-admit-card.html?uid=${encodeURIComponent(targetUid)}" class="inline-flex items-center gap-1 text-primary font-bold hover:underline pt-1">Download Competitor Card →</a>` : ''}
+          </div>
+        `).join('');
+      }
+
+      if (userObj && !userObj.password) {
+        document.getElementById('curPassWrap').classList.add('hidden');
+      }
+    }
+
+    function handlePasswordUpdate(e) {
+      e.preventDefault();
+      const cur = document.getElementById('udCurPass').value;
+      const nw = document.getElementById('udNewPass').value;
+      const conf = document.getElementById('udConfPass').value;
+      if (nw !== conf) {
+        MSECPortal.showToast('New Password and Confirm Password do not match.', 'error');
+        return;
+      }
+      const res = MSECPortal.changeParticipantPassword({ currentPassword: cur, newPassword: nw });
+      if (!res.ok) {
+        MSECPortal.showToast(res.error, 'error');
+        return;
+      }
+      document.getElementById('udCurPass').value = '';
+      document.getElementById('udNewPass').value = '';
+      document.getElementById('udConfPass').value = '';
+      MSECPortal.showToast('Password updated! You can now sign in with your new password.', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const qUid = params.get('uid');
+      const adminView = params.get('adminView') === '1';
+      const sess = MSECPortal.getSession();
+
+      if (adminView && qUid && sess.admin) {
+        isAdminInspect = true;
+        targetUid = qUid;
+        document.getElementById('adminInspectBanner').classList.remove('hidden');
+        document.getElementById('inspectUidLabel').textContent = qUid;
+        document.getElementById('passwordEditSection').classList.add('hidden');
+        document.getElementById('userSignOutBtn').classList.add('hidden');
+      } else {
+        const activeUser = MSECPortal.requireParticipantAuth();
+        if (!activeUser) return;
+        targetUid = activeUser.uid;
+      }
+
+      document.getElementById('userDashMain').classList.remove('hidden');
+      loadDashboardData();
+    });
+  </script>
+</body>
+</html>

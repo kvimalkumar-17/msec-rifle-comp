@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>About Club | MSEC Air Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">About Club</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a aria-current="page" class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="about-club" href="about-club.html">About Club<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+        <div class="mt-3">
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full bg-surface flex-1">
+    <!-- Top Club Banner -->
+    <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+        <div class="lg:col-span-7 space-y-space-md">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">shield</span>
+            Mepco Schlenk Engineering College (Autonomous) • TNSSA Affiliate
+          </span>
+          <h1 class="font-headline-lg text-headline-lg md:text-display-lg-mobile font-bold tracking-tight text-primary text-balance">
+            MSEC Air Rifle Club &amp; 10M Indoor Ballistics Range
+          </h1>
+          <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Operated under the Department of Physical Education &amp; Ballistics Sciences at Mepco Schlenk Engineering College, Sivakasi, the MSEC Air Rifle Club fosters Olympic-discipline precision marksmanship for collegiate, district, and state-level athletes.
+          </p>
+          <div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+            <a href="login.html" class="inline-flex items-center gap-1.5 px-space-lg py-space-sm rounded bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-semibold shadow-sm transition-all">
+              <span>Register for District Meet</span>
+              <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+            </a>
+            <a href="competition-events.html" class="inline-flex items-center gap-1.5 px-space-lg py-space-sm rounded bg-surface-container-lowest border border-outline-variant text-secondary hover:bg-surface-container font-title-md text-title-md font-semibold transition-all">
+              <span class="material-symbols-outlined text-primary text-title-md">sports_score</span>
+              <span>View Event Catalogue</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-2xl p-2 shadow-md">
+            <img alt="MSEC 10M Indoor Air Rifle Shooting Range" class="w-full h-72 object-cover rounded-xl" src="assets/indoor-range.png">
+            <div class="px-space-sm pt-space-sm pb-1 flex items-center justify-between text-body-sm text-secondary">
+              <span class="font-semibold text-on-surface">17-Lane 10M Indoor Firing Bays</span>
+              <span class="font-label-sm uppercase font-bold text-primary">Sivakasi Campus</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Range Specifications & Leadership -->
+    <section class="max-w-7xl mx-auto px-gutter py-space-xl space-y-space-xl">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+        <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-xs">
+          <div class="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-sm">track_changes</span>
+          </div>
+          <h2 class="font-title-md text-title-md font-bold text-on-surface">10M Precision Infrastructure</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            17 dedicated 10-metre shooting lanes equipped with target-carrier tracks and SIUS Electronic Scoring Target (EST) bays calibrated for .177 (4.5mm) compressed air weapons.
+          </p>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-xs">
+          <div class="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-sm">gavel</span>
+          </div>
+          <h2 class="font-title-md text-title-md font-bold text-on-surface">NRAI &amp; ISSF Governance</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            All district competitions follow National Rifle Association of India (NRAI) statutory age brackets, trigger-weight checks (500g pistol scrutiny), and formal Range Marshal oversight.
+          </p>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm space-y-space-xs">
+          <div class="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-sm">military_tech</span>
+          </div>
+          <h2 class="font-title-md text-title-md font-bold text-on-surface">Coaching &amp; Armory Desk</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Guided by ISSF-certified coaching faculty and Virudhunagar District Rifle Association (VDRA) officials with secure armory storage and athlete scrutiny support.
+          </p>
+        </div>
+      </div>
+
+      <!-- Officials & Campus Location -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-stretch">
+        <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+          <div class="space-y-space-md">
+            <div>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Range Governance &amp; Safety</span>
+              <h2 class="font-headline-md text-headline-md font-bold text-on-surface mt-1">Competition Officials &amp; Range Protocol</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+              <div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <span class="font-label-sm uppercase text-outline font-bold">Chief Coach &amp; Mentor</span>
+                <div class="font-title-md font-bold text-on-surface mt-1">Major Dr. K. Muthukumar</div>
+                <div class="font-body-sm text-secondary">ISSF Level A Certified Coach</div>
+              </div>
+              <div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <span class="font-label-sm uppercase text-outline font-bold">Range Safety Officer (RSO)</span>
+                <div class="font-title-md font-bold text-on-surface mt-1">Dr. N. Lingaraj</div>
+                <div class="font-body-sm text-secondary">Armory &amp; Firing Line Clearance</div>
+              </div>
+              <div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <span class="font-label-sm uppercase text-outline font-bold">Match Secretary</span>
+                <div class="font-title-md font-bold text-on-surface mt-1">Dr. S. Rajkumaran</div>
+                <div class="font-body-sm text-secondary">VDRA &amp; MSEC Scrutiny Board</div>
+              </div>
+              <div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <span class="font-label-sm uppercase text-outline font-bold">Contact Desk</span>
+                <div class="font-title-md font-bold text-primary mt-1">
+                  <a href="mailto:rifleclub@mepcoeng.ac.in" class="hover:underline">rifleclub@mepcoeng.ac.in</a>
+                </div>
+                <div class="font-body-sm text-secondary">Mepco Engineering Campus, 626005</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-space-sm border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-space-sm">
+            <span class="font-body-sm text-on-surface-variant italic">"Work is Worship" • Fostering Olympic Ballistic Excellence Since 1984</span>
+            <a href="participant-status.html" class="inline-flex items-center gap-1 font-label-lg text-primary font-bold hover:underline">
+              <span>Check Registration Status</span>
+              <span class="material-symbols-outlined text-body-md">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+          <div>
+            <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Campus Coordinates</span>
+            <h3 class="font-headline-sm font-bold text-on-surface mt-1">Sivakasi–Virudhunagar Highway</h3>
+            <p class="font-body-sm text-on-surface-variant mt-1">Mepco Schlenk Engineering College Campus, Virudhunagar District, Tamil Nadu – 626005.</p>
+          </div>
+          <div class="w-full h-56 bg-cover bg-center rounded-xl border border-outline-variant/40 shadow-inner flex items-end p-space-sm" style="background-image: url('assets/msec-map.png')">
+            <div class="bg-surface-container-lowest/90 backdrop-blur px-space-sm py-1 rounded text-body-sm text-on-surface font-semibold shadow flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-primary text-body-sm">pin_drop</span>
+              MSEC Indoor Sports Complex
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+</body>
+</html>

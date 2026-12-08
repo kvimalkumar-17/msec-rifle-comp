@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Review &amp; Payment Checkout | MSEC Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter no-print">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40 no-print">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Review &amp; Checkout</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="hidden transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="hidden px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+        <div class="mt-3">
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="checkoutMain" class="w-full bg-surface flex-1 hidden">
+    <div class="flex flex-col w-full">
+      <!-- Top Context Header Bar -->
+      <section class="w-full bg-surface-container-low py-space-md px-gutter no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-space-md">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary-container text-on-primary">
+              <span class="material-symbols-outlined text-headline-sm">verified</span>
+            </span>
+            <div>
+              <div class="flex items-center gap-space-xs">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Phase 3 of 3 • Final Stage</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Ballistic Scrutiny Cycle 2026</span>
+              </div>
+              <h1 class="font-headline-md text-headline-md font-bold text-on-surface">Payment &amp; Verification Gateway</h1>
+            </div>
+          </div>
+          <div class="flex items-center gap-space-md self-start md:self-auto bg-surface-container-lowest px-space-md py-space-xs rounded shadow-sm border border-outline-variant/40">
+            <div class="flex flex-col text-right">
+              <span class="font-label-sm text-label-sm text-secondary font-medium">Session Order Ref</span>
+              <span id="checkoutOrderRef" class="font-title-md text-title-md font-bold tracking-tight text-primary">#MSEC-2026-REG-8942</span>
+            </div>
+            <div class="h-8 w-px bg-outline-variant/30"></div>
+            <div class="flex items-center gap-1.5 text-error">
+              <span class="material-symbols-outlined text-title-md animate-pulse">timer</span>
+              <span class="font-title-md text-title-md font-bold tabular-nums" id="sessionTimer">09:42</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Bar Ribbon -->
+      <div class="w-full bg-surface-container border-y border-outline-variant/30 no-print">
+        <div class="max-w-7xl mx-auto px-gutter py-space-xs">
+          <div class="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 text-secondary">
+            <a href="registration-wizard.html#sec-personal" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">1. Profile &amp; NRAI ID</span>
+            </a>
+            <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
+            <a href="competition-events.html" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">2. Event Selection</span>
+            </a>
+            <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
+            <a href="competition-events.html" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">3. Weapon Specs</span>
+            </a>
+            <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
+            <a href="registration-wizard.html#sec-documents" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">4. Documents</span>
+            </a>
+            <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
+            <div class="flex items-center gap-space-xs">
+              <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">5</span>
+              <span class="font-label-md text-label-md text-primary font-bold">5. Review &amp; Checkout</span>
+            </div>
+            <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
+            <a href="participant-status.html" class="flex items-center gap-space-xs opacity-75 hover:opacity-100 hover:text-primary transition-all">
+              <span class="w-5 h-5 rounded-full bg-surface-variant text-secondary flex items-center justify-center font-label-sm text-label-sm font-bold">6</span>
+              <span class="font-label-md text-label-md text-secondary">6. Admit Card Release</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body Content -->
+      <section class="w-full max-w-7xl mx-auto px-gutter py-space-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+          <!-- LEFT SECTION (Review & Secure Payment) - 7 cols -->
+          <div class="lg:col-span-7 flex flex-col gap-space-lg no-print">
+            <!-- Participant & Event Summary Card -->
+            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl gap-space-xs border-b border-outline-variant/30">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-primary text-headline-sm">person_outline</span>
+                  <div>
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Athlete Roster Details</span>
+                    <h2 id="checkoutAthleteName" class="font-title-md text-title-md font-bold text-on-surface">Shooter Profile</h2>
+                  </div>
+                </div>
+                <div class="flex items-center gap-space-xs">
+                  <span id="checkoutDobBadge" class="px-space-sm py-0.5 bg-surface-container-highest text-primary font-label-sm text-label-sm font-bold rounded">DOB: Pending</span>
+                  <span id="checkoutCatBadge" class="px-space-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold rounded">Category Pending</span>
+                </div>
+              </div>
+
+              <!-- Selected Events Schedule Item List -->
+              <div>
+                <div class="flex items-center justify-between mb-space-xs">
+                  <div id="checkoutEventCountLabel" class="font-label-sm text-label-sm uppercase text-secondary font-bold tracking-wider">Chosen Championship Entries (2)</div>
+                  <a href="competition-events.html" class="font-label-sm text-primary font-bold hover:underline">Modify Events</a>
+                </div>
+                <div id="checkoutEventList" class="space-y-space-xs"></div>
+              </div>
+
+              <!-- Fee Calculation Table -->
+              <div class="bg-surface-container-low p-space-md rounded-lg space-y-space-xs text-body-sm border border-outline-variant/30">
+                <div class="flex justify-between text-on-surface-variant">
+                  <span>Selected Disciplines Subtotal (₹1/Category)</span>
+                  <span id="checkoutBaseTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
+                </div>
+                <div class="flex justify-between text-on-surface-variant">
+                  <span>Range Ammunition &amp; Target Scrutiny</span>
+                  <span id="checkoutAmmoTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
+                </div>
+                <div class="flex justify-between text-on-surface-variant">
+                  <span>NRAI Athlete Affiliation Fee</span>
+                  <span id="checkoutAffilTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
+                </div>
+                <div class="pt-space-xs border-t border-outline-variant/40 flex justify-between items-center">
+                  <span class="font-title-md font-bold text-on-surface">Grand Total Payable</span>
+                  <span id="checkoutGrandTotal" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Mode Select & Interaction -->
+            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-primary text-headline-sm">account_balance_wallet</span>
+                  <h2 class="font-title-md text-title-md font-bold text-on-surface">Select Payment Gateway Instrument</h2>
+                </div>
+              </div>
+
+              <!-- Payment Tabs Nav -->
+              <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
+                  <span class="material-symbols-outlined text-body-md">qr_code_2</span>
+                  <span>UPI &amp; QR Code</span>
+                </button>
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnNet" onclick="switchTab('net')" type="button">
+                  <span class="material-symbols-outlined text-body-md">account_balance</span>
+                  <span>Net Banking</span>
+                </button>
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnCard" onclick="switchTab('card')" type="button">
+                  <span class="material-symbols-outlined text-body-md">credit_card</span>
+                  <span>Debit / Card</span>
+                </button>
+              </div>
+
+              <!-- TAB 1 CONTENT: Direct Bank IFSC-UPI & QR Code -->
+              <div class="flex flex-col gap-space-md" id="tabContentUpi">
+                <div id="bankConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
+                  <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">warning</span>
+                  <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so the live IFSC-UPI QR routes directly to your Rifle Club bank account.</span>
+                </div>
+                <div class="bg-surface-bright rounded-xl p-space-md flex flex-col md:flex-row items-center gap-space-lg border border-outline-variant/30">
+                  <div class="flex flex-col items-center justify-center p-3 bg-surface-container-lowest rounded-xl shadow-sm text-center relative group">
+                    <div class="w-48 h-48 bg-surface-container-low rounded-lg p-2 flex items-center justify-center relative overflow-hidden">
+                      <img id="dynamicQrImg" alt="IFSC UPI Payment QR Code" class="w-full h-full object-contain hidden" src="">
+                      <svg id="qrFallbackSvg" class="w-full h-full text-primary" fill="none" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="12" y="12"></rect>
+                        <rect fill="currentColor" height="20" rx="2" width="20" x="22" y="22"></rect>
+                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="108" y="12"></rect>
+                        <rect fill="currentColor" height="20" rx="2" width="20" x="118" y="22"></rect>
+                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="12" y="108"></rect>
+                        <rect fill="currentColor" height="20" rx="2" width="20" x="22" y="118"></rect>
+                        <circle cx="80" cy="80" fill="#ffffff" r="24" stroke="currentColor" stroke-width="3"></circle>
+                        <circle cx="80" cy="80" fill="currentColor" r="8"></circle>
+                      </svg>
+                      <div class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-primary text-on-primary font-label-sm text-label-sm rounded uppercase font-bold">IFSC QR</div>
+                    </div>
+                    <span id="qrAmountLabel" class="font-label-sm text-label-sm text-secondary mt-2 font-semibold">Amount: ₹0.00 INR</span>
+                  </div>
+
+                  <div class="flex-1 space-y-space-sm w-full">
+                    <div class="font-title-md text-title-md font-bold text-on-surface">Pay Directly to Rifle Club Bank Account (IFSC-UPI QR)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface-container-low p-2.5 rounded-lg border border-outline-variant/40">
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Holder</span>
+                        <span id="bankAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
+                      </div>
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">Bank Account &amp; IFSC</span>
+                        <span id="bankAcctIfsc" class="font-mono font-bold text-primary">--</span>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <label class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct IFSC-UPI Address (Works in GPay / PhonePe / BHIM)</label>
+                      <div class="flex items-center gap-space-xs">
+                        <input class="w-full bg-surface-container-lowest border border-outline-variant/50 px-3 py-2 rounded text-body-sm font-mono font-semibold text-primary focus:outline-none" id="upiIdInput" readonly type="text" value="ACCOUNT@IFSC.ifsc.npci">
+                        <button class="px-space-md py-2 bg-secondary text-on-secondary rounded font-label-sm text-label-sm font-bold hover:bg-secondary/90 transition-all flex items-center gap-1 shrink-0" id="copyBtn" onclick="copyUpiId()" type="button">
+                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                          <span id="copyBtnText">Copy</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 p-2 rounded bg-amber-50 text-amber-900 font-body-sm text-body-sm">
+                      <span class="material-symbols-outlined text-body-md text-amber-700 shrink-0">verified_user</span>
+                      <span>Security Rule: Your Competitor Card stays locked until Admin verifies your 12-digit UTR &amp; payment screenshot against bank credits.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: Net Banking -->
+              <div class="hidden flex flex-col gap-space-sm" id="tabContentNet">
+                <span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Select Institutional Partner Bank</span>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-space-xs">
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input checked class="accent-primary" name="bank" type="radio" value="sbi">
+                    <span class="font-title-md text-title-md text-on-surface">State Bank of India</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input class="accent-primary" name="bank" type="radio" value="hdfc">
+                    <span class="font-title-md text-title-md text-on-surface">HDFC Bank</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input class="accent-primary" name="bank" type="radio" value="icici">
+                    <span class="font-title-md text-title-md text-on-surface">ICICI Bank</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input class="accent-primary" name="bank" type="radio" value="indian">
+                    <span class="font-title-md text-title-md text-on-surface">Indian Bank (Mepco Desk)</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input class="accent-primary" name="bank" type="radio" value="axis">
+                    <span class="font-title-md text-title-md text-on-surface">Axis Bank</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
+                    <input class="accent-primary" name="bank" type="radio" value="canara">
+                    <span class="font-title-md text-title-md text-on-surface">Canara Bank</span>
+                  </label>
+                </div>
+                <p id="netBankingHint" class="font-body-sm text-body-sm text-secondary">Authorize the fee via NEFT / IMPS to the official Rifle Club bank account and record the UTR reference below.</p>
+              </div>
+
+              <!-- TAB 3: Debit / Credit Card -->
+              <div class="hidden flex flex-col gap-space-sm" id="tabContentCard">
+                <div class="space-y-space-xs">
+                  <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">Cardholder Name</label>
+                  <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="Full Name on Card" type="text">
+                </div>
+                <div class="space-y-space-xs">
+                  <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">16-Digit Card Number</label>
+                  <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="4129 •••• •••• 8920" type="text">
+                </div>
+                <div class="grid grid-cols-2 gap-space-sm">
+                  <div>
+                    <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">Expiry MM/YY</label>
+                    <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="09/28" type="text">
+                  </div>
+                  <div>
+                    <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">CVV</label>
+                    <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" maxlength="3" placeholder="•••" type="password">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Transaction Reference UTR & Screenshot Proof Box -->
+              <div class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm">
+                <div>
+                  <label class="font-title-md text-title-md font-bold text-on-surface flex items-center justify-between" for="utrInputField">
+                    <span>Enter Bank UTR / Transaction Reference Number <span class="text-error">*</span></span>
+                    <span class="font-label-sm text-label-sm text-primary font-normal">12-digit UPI / IMPS Ref</span>
+                  </label>
+                  <div class="relative mt-1">
+                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary">tag</span>
+                    <input class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-lg font-bold tracking-widest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono" id="utrInputField" type="text" placeholder="Enter 12-digit UTR / Reference">
+                  </div>
+                </div>
+                <div>
+                  <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
+                    Upload Payment Receipt / UPI Screenshot <span class="text-error">*</span>
+                  </label>
+                  <input id="paymentProofInput" type="file" accept="image/*,.pdf" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
+                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">No screenshot uploaded yet (required for Admin cross-verification).</div>
+                </div>
+                <p id="utrPayTargetHint" class="font-body-sm text-body-sm text-secondary">Ensure your 12-digit UTR and screenshot match the transfer sent to the Rifle Club Account.</p>
+              </div>
+
+              <!-- Scrutiny Undertaking Checkbox -->
+              <label class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40 cursor-pointer">
+                <input id="scrutinyAgreeCheck" checked type="checkbox" class="mt-0.5 rounded accent-primary">
+                <span class="font-body-sm text-body-sm text-on-surface-variant">
+                  I certify that all personal details, DOB records, and weapon categories are accurate under NRAI rules and authorize the MSEC Range Scrutiny Board to verify this transaction.
+                </span>
+              </label>
+
+              <!-- CTAs Row -->
+              <div class="flex flex-col sm:flex-row items-center gap-space-sm pt-space-xs">
+                <button class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2" id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
+                  <span class="material-symbols-outlined text-title-md">task_alt</span>
+                  <span>Submit Payment Proof for Admin Verification</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between pt-space-xs">
+                <a href="competition-events.html" class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
+                  <span class="material-symbols-outlined text-body-md">arrow_back</span>
+                  <span>Back to Event Matrix</span>
+                </a>
+                <a href="participant-status.html" class="inline-flex items-center gap-1 text-body-sm font-bold text-primary hover:underline">
+                  <span>Go to Participant Status</span>
+                  <span class="material-symbols-outlined text-body-md">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT SECTION (Live Payment Status & Receipt Preview) - 5 cols -->
+          <div class="lg:col-span-5 flex flex-col gap-space-lg lg:sticky lg:top-24">
+            <!-- Live Status Flag Ribbon -->
+            <div id="statusRibbon" class="bg-amber-50 border border-amber-200 text-amber-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print">
+              <span id="statusIcon" class="material-symbols-outlined text-headline-md text-amber-700 shrink-0">pending_actions</span>
+              <div>
+                <div id="statusTitle" class="font-title-md text-title-md font-bold">Awaiting Payment Proof Submission</div>
+                <p id="statusDesc" class="font-body-sm text-body-sm text-amber-900/90 mt-0.5">
+                  Enter your 12-digit UTR reference and submit payment proof to enter the Range Scrutiny Queue.
+                </p>
+              </div>
+            </div>
+
+            <!-- Official MSEC Rifle Club Digital Receipt Card -->
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-md p-space-lg relative overflow-hidden flex flex-col gap-space-md">
+              <!-- Bullseye Watermark -->
+              <div class="absolute -right-16 -top-16 w-64 h-64 pointer-events-none opacity-5">
+                <svg class="w-full h-full fill-none stroke-current text-primary" stroke-width="2" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45"></circle>
+                  <circle cx="50" cy="50" r="35"></circle>
+                  <circle cx="50" cy="50" r="25"></circle>
+                  <circle cx="50" cy="50" r="15"></circle>
+                  <circle cx="50" cy="50" fill="currentColor" r="5"></circle>
+                </svg>
+              </div>
+
+              <!-- Receipt Header -->
+              <div class="flex items-center justify-between pb-space-md bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+                <div class="flex items-center gap-space-xs">
+                  <img alt="Mepco Schlenk Engineering College Official Gear Crest" class="w-12 h-12 object-contain" src="assets/msec-crest.png">
+                  <div class="flex flex-col">
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-primary">Mepco Schlenk</span>
+                    <span class="font-label-sm text-label-sm text-secondary">Autonomous • Sivakasi</span>
+                  </div>
+                </div>
+                <div class="h-10 w-px bg-outline-variant/30"></div>
+                <div class="flex items-center gap-space-xs">
+                  <div class="flex flex-col text-right">
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-on-surface">MSEC Rifle Club</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-semibold">Affiliated to TNSSA</span>
+                  </div>
+                  <img alt="MSEC Rifle Club Target &amp; Laurel Shield" class="w-12 h-12 object-contain" src="assets/club-shield.png">
+                </div>
+              </div>
+
+              <!-- Receipt Key Metadata Strip -->
+              <div class="grid grid-cols-2 gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
+                <div>
+                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Official Receipt No</span>
+                  <span id="receiptNumberDisplay" class="font-title-md text-title-md font-bold text-primary font-mono">--</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Issue Timestamp</span>
+                  <span id="receiptTimestampDisplay" class="font-body-sm text-body-sm font-semibold text-on-surface">--</span>
+                </div>
+              </div>
+
+              <!-- Shooter & Match Ledger Breakdown -->
+              <div class="space-y-space-xs text-body-sm">
+                <div class="flex justify-between py-1">
+                  <span class="text-secondary">Shooter Name:</span>
+                  <span id="receiptAthleteName" class="font-semibold text-on-surface">--</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="text-secondary">Category &amp; DOB:</span>
+                  <span id="receiptCategoryDob" class="font-semibold text-on-surface">--</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="text-secondary">Payment Mode:</span>
+                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">UPI QR Transfer</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="text-secondary">Bank UTR / Transaction ID:</span>
+                  <span class="font-mono font-bold text-primary" id="receiptUtrDisplay">Pending</span>
+                </div>
+                <div class="flex justify-between py-1 bg-surface-bright px-2 rounded">
+                  <span class="text-secondary">Selected Disciplines:</span>
+                  <span id="receiptDisciplines" class="font-semibold text-on-surface text-right">--</span>
+                </div>
+              </div>
+
+              <!-- Amount Total -->
+              <div class="bg-primary-container text-on-primary p-space-md rounded-lg flex items-center justify-between">
+                <div class="flex flex-col">
+                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold">Total Amount Payable</span>
+                  <span class="font-label-sm text-label-sm text-on-primary-container">Inclusive of Range &amp; NRAI Fees</span>
+                </div>
+                <div id="receiptGrandTotal" class="font-headline-md text-headline-md font-extrabold tracking-tight tabular-nums">₹0.00</div>
+              </div>
+
+              <!-- Official Status Stamp Indicator -->
+              <div class="p-space-sm rounded-lg bg-surface-container text-center flex flex-col items-center justify-center gap-1" id="receiptStatusStamp">
+                <span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Transaction Authentication State</span>
+                <div class="flex items-center gap-1.5 text-primary font-bold font-title-md text-title-md">
+                  <span class="material-symbols-outlined text-headline-sm">hourglass_top</span>
+                  <span>PENDING ADMIN APPROVAL</span>
+                </div>
+              </div>
+
+              <!-- Official Receipt Action CTAs -->
+              <div class="flex flex-col sm:flex-row gap-space-xs pt-space-xs no-print">
+                <button class="flex-1 py-2.5 px-3 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm" onclick="downloadReceiptPdf()" type="button">
+                  <span class="material-symbols-outlined text-body-md">picture_as_pdf</span>
+                  <span>Download e-Receipt</span>
+                </button>
+                <button class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5" onclick="window.print()" type="button">
+                  <span class="material-symbols-outlined text-body-md">print</span>
+                  <span>Print</span>
+                </button>
+                <a class="py-2.5 px-3 bg-surface-container-highest hover:bg-surface-variant text-primary rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 text-center" data-path="participant-status" href="participant-status.html">
+                  <span class="material-symbols-outlined text-body-md">query_stats</span>
+                  <span>Track Status</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg no-print">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    let currentPaymentMode = 'UPI QR Transfer';
+    let paymentProofMeta = { name: '', size: '' };
+
+    function handlePaymentProofSelect(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
+      paymentProofMeta = { name: file.name, size: sizeStr };
+      document.getElementById('paymentProofLabel').textContent = `Attached: ${file.name} (${sizeStr})`;
+      document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
+    }
+
+    function copyUpiId() {
+      const input = document.getElementById('upiIdInput');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(input.value).then(() => {
+          const copyText = document.getElementById('copyBtnText');
+          copyText.innerText = 'Copied!';
+          MSECPortal.showToast(`Copied ${input.value} to clipboard.`, 'success');
+          setTimeout(() => { copyText.innerText = 'Copy'; }, 2000);
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      const tabUpi = document.getElementById('tabContentUpi');
+      const tabNet = document.getElementById('tabContentNet');
+      const tabCard = document.getElementById('tabContentCard');
+      const btnUpi = document.getElementById('tabBtnUpi');
+      const btnNet = document.getElementById('tabBtnNet');
+      const btnCard = document.getElementById('tabBtnCard');
+
+      [btnUpi, btnNet, btnCard].forEach((b) => {
+        b.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5";
+      });
+
+      tabUpi.classList.add('hidden');
+      tabNet.classList.add('hidden');
+      tabCard.classList.add('hidden');
+
+      if (tab === 'upi') {
+        tabUpi.classList.remove('hidden');
+        btnUpi.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
+        currentPaymentMode = 'UPI QR Transfer';
+      } else if (tab === 'net') {
+        tabNet.classList.remove('hidden');
+        btnNet.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
+        currentPaymentMode = 'Net Banking Transfer';
+      } else if (tab === 'card') {
+        tabCard.classList.remove('hidden');
+        btnCard.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
+        currentPaymentMode = 'Debit / Credit Card';
+      }
+      document.getElementById('receiptPaymentMode').textContent = currentPaymentMode;
+    }
+
+    const utrInput = document.getElementById('utrInputField');
+    utrInput.addEventListener('input', (e) => {
+      document.getElementById('receiptUtrDisplay').innerText = e.target.value.trim() || 'Pending';
+    });
+
+    // Countdown Session Timer
+    let timeLeft = 582;
+    const timerElem = document.getElementById('sessionTimer');
+    setInterval(() => {
+      if (timeLeft > 0) {
+        timeLeft--;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        timerElem.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }
+    }, 1000);
+
+    function syncApplicationRecord(st, totals, statusOverride) {
+      const targetStatus = statusOverride || 'pending';
+      const sess = MSECPortal.getSession();
+      const idx = st.applications.findIndex((app) => app.uid === st.uid);
+      const record = {
+        uid: st.uid,
+        name: st.athlete.name || (sess.user && sess.user.name) || 'Shooter',
+        gender: st.athlete.gender || '',
+        email: (sess.user && sess.user.email) || '',
+        club: st.athlete.clubName || 'Mepco Schlenk Engineering College',
+        assocName: st.athlete.assocName || '',
+        coachName: st.athlete.coachName || '',
+        category: st.athlete.categoryBadge || 'Pending',
+        categorySlug: st.athlete.categorySlug || '',
+        categoryFull: st.athlete.category || st.athlete.categoryBadge || 'Pending',
+        dob: MSECPortal.formatDisplayDob(st.athlete.dob),
+        dobIso: st.athlete.dob || '',
+        phone: st.athlete.phone || '',
+        whatsapp: st.athlete.whatsapp || '',
+        motherName: st.athlete.motherName || '',
+        fatherName: st.athlete.fatherName || '',
+        maritalStatus: st.athlete.maritalStatus || 'Unmarried',
+        spouseName: st.athlete.spouseName || '',
+        placeOfBirth: st.athlete.placeOfBirth || '',
+        address: st.athlete.address || '',
+        state: st.athlete.state || '',
+        district: st.athlete.district || '',
+        city: st.athlete.city || '',
+        pincode: st.athlete.pincode || '',
+        docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
+        selectedEvents: JSON.parse(JSON.stringify(st.selectedEvents || [])),
+        disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • ') || 'Pending',
+        disciplineDesc: (st.selectedEvents || []).map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
+        amount: totals.grandTotal,
+        utr: st.payment.utr || 'Pending',
+        paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
+        paymentProofSize: paymentProofMeta.size || st.payment.proofSize || '',
+        receiptNo: st.payment.receiptNo,
+        orderRef: st.payment.orderRef,
+        paymentMode: st.payment.mode,
+        paymentTimestamp: st.payment.timestamp,
+        registrationCompleted: true,
+        status: targetStatus,
+        bay: targetStatus === 'approved' ? 'Bay Alpha-3 • Lane 07' : 'Pending',
+        relayWindow: targetStatus === 'approved' ? '23 Jan 2026 • 08:30 AM' : '23 Jan 2026 • Tentative'
+      };
+      if (idx >= 0) st.applications[idx] = record;
+      else st.applications.unshift(record);
+    }
+
+    function triggerPaymentSubmission() {
+      const agree = document.getElementById('scrutinyAgreeCheck').checked;
+      const utrVal = utrInput.value.trim();
+      if (!agree) {
+        MSECPortal.showToast('Please accept the NRAI Scrutiny Undertaking before submitting.', 'warning');
+        return;
+      }
+      if (!utrVal || utrVal.length < 8) {
+        MSECPortal.showToast('Please enter a valid 12-digit Bank UTR / Transaction Reference Number (min 8 chars).', 'error');
+        utrInput.focus();
+        return;
+      }
+      if (!paymentProofMeta.name) {
+        MSECPortal.showToast('Please upload your UPI / Bank payment screenshot for Admin verification.', 'warning');
+        document.getElementById('paymentProofInput').focus();
+        return;
+      }
+
+      const btn = document.getElementById('submitPaymentBtn');
+      btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Submitting to Ledger...</span>`;
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const now = new Date();
+        const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+        const st = MSECPortal.updateState((s) => {
+          const totals = MSECPortal.calculateTotals(s);
+          s.payment.utr = utrVal;
+          s.payment.proofName = paymentProofMeta.name;
+          s.payment.proofSize = paymentProofMeta.size;
+          s.payment.mode = currentPaymentMode;
+          s.payment.timestamp = ts;
+          s.payment.submitted = true;
+          s.payment.status = 'pending';
+          s.allotment.bay = 'Pending Clearance';
+          s.allotment.relayWindow = '23 Jan 2026 • Tentative';
+          syncApplicationRecord(s, totals, 'pending');
+        });
+
+        document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
+        document.getElementById('statusRibbon').className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
+        document.getElementById('statusIcon').className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
+        document.getElementById('statusIcon').textContent = 'hourglass_top';
+        document.getElementById('statusTitle').textContent = 'Payment Proof Recorded • In Scrutiny Queue';
+        document.getElementById('statusDesc').textContent = `UTR ${utrVal} logged for ${st.uid}. Track live approval status or wait for Range Marshal verification.`;
+
+        btn.innerHTML = `<span class="material-symbols-outlined text-title-md text-tertiary-fixed">done_all</span><span>Payment Proof Recorded • Track Status</span>`;
+        btn.classList.remove('bg-primary-container');
+        btn.classList.add('bg-primary');
+        btn.disabled = false;
+        btn.onclick = () => { window.location.href = 'user-dashboard.html'; };
+
+        MSECPortal.showToast(`Registration completed! Payment Reference ${utrVal} submitted for Admin verification.`, 'success');
+      }, 700);
+    }
+
+    function simulateVerificationSuccess() {
+      const utrVal = utrInput.value.trim() || 'PENDING';
+      MSECPortal.updateState((s) => {
+        const totals = MSECPortal.calculateTotals(s);
+        s.payment.utr = utrVal;
+        s.payment.mode = currentPaymentMode;
+        s.payment.submitted = true;
+        s.payment.status = 'approved';
+        s.allotment.bay = s.allotment.confirmedBay;
+        s.allotment.relayWindow = s.allotment.confirmedRelay;
+        syncApplicationRecord(s, totals, 'approved');
+      });
+
+      const ribbon = document.getElementById('statusRibbon');
+      const icon = document.getElementById('statusIcon');
+      const title = document.getElementById('statusTitle');
+      const desc = document.getElementById('statusDesc');
+      const stamp = document.getElementById('receiptStatusStamp');
+
+      ribbon.className = "bg-emerald-100 border border-emerald-300 text-emerald-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print";
+      icon.className = "material-symbols-outlined text-headline-md text-emerald-700 shrink-0";
+      icon.innerText = "verified";
+      title.innerText = "Payment Verified & Scrutiny Cleared";
+      desc.innerHTML = `Scrutiny Officer verified all credentials. <a href="official-admit-card.html" class="underline font-bold">Open Official Admit Card →</a>`;
+
+      stamp.className = "p-space-sm rounded-lg bg-emerald-50 text-emerald-900 text-center flex flex-col items-center justify-center gap-1";
+      stamp.innerHTML = `
+        <span class="font-label-sm text-label-sm uppercase tracking-widest text-emerald-700 font-bold">Transaction Authentication State</span>
+        <div class="flex items-center gap-1.5 text-emerald-800 font-bold font-title-md text-title-md">
+          <span class="material-symbols-outlined text-headline-sm text-emerald-600">check_circle</span>
+          <span>VERIFIED &amp; APPROVED BY SCRUTINY OFFICER</span>
+        </div>
+      `;
+      MSECPortal.showToast('Demo state updated to Approved! Admit Card is now unlocked.', 'success');
+    }
+
+    function downloadReceiptPdf() {
+      MSECPortal.showToast('Opening print-ready Official MSEC Rifle Club e-Receipt...', 'info');
+      setTimeout(() => window.print(), 300);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const activeUser = MSECPortal.requireParticipantAuth();
+      if (!activeUser) return;
+      document.getElementById('checkoutMain').classList.remove('hidden');
+      const st = MSECPortal.getState();
+      const totals = MSECPortal.calculateTotals(st);
+      const events = st.selectedEvents || [];
+
+      document.getElementById('checkoutAthleteName').textContent = st.athlete.name || activeUser.name || 'Shooter';
+      document.getElementById('checkoutDobBadge').textContent = `DOB: ${MSECPortal.formatDisplayDob(st.athlete.dob)}`;
+      document.getElementById('checkoutCatBadge').textContent = st.athlete.categoryBadge || 'Category Pending';
+      document.getElementById('checkoutOrderRef').textContent = st.payment.orderRef || `#MSEC-2026-REG-${st.uid.slice(-4)}`;
+
+      document.getElementById('checkoutEventCountLabel').textContent = `Chosen Championship Entries (${events.length})`;
+      document.getElementById('checkoutEventList').innerHTML = events.map((ev) => `
+        <div class="flex items-center justify-between p-space-sm bg-surface-bright rounded border border-outline-variant/30">
+          <div class="flex items-center gap-space-sm">
+            <span class="px-2 h-8 rounded bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold shrink-0">${ev.code}</span>
+            <div>
+              <div class="font-title-md text-title-md font-semibold text-on-surface">${ev.title}</div>
+              <div class="font-body-sm text-body-sm text-secondary">${ev.subtitle || ev.categoryLabel}</div>
+            </div>
+          </div>
+          <div class="font-title-md text-title-md font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(ev.fee)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('checkoutBaseTotal').textContent = MSECPortal.formatINR(totals.baseTotal);
+      document.getElementById('checkoutAmmoTotal').textContent = MSECPortal.formatINR(totals.ammo);
+      document.getElementById('checkoutAffilTotal').textContent = MSECPortal.formatINR(totals.affiliation);
+      document.getElementById('checkoutGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+      document.getElementById('qrAmountLabel').textContent = `Amount: ${MSECPortal.formatINR(totals.grandTotal)} INR`;
+      document.getElementById('netBankingHint').textContent = `Authorize ${MSECPortal.formatINR(totals.grandTotal)} via NEFT / IMPS to ${MSECPortal.BANK_CONFIG.accountName} and record the UTR reference below.`;
+
+      // Populate IFSC-Direct Bank UPI QR Config
+      const bank = MSECPortal.BANK_CONFIG;
+      document.getElementById('bankAcctName').textContent = bank.accountName;
+      document.getElementById('bankAcctIfsc').textContent = bank.isConfigured()
+        ? `A/C: ${bank.accountNumber} • IFSC: ${bank.ifscCode}`
+        : 'Account No & IFSC Pending Setup';
+      document.getElementById('upiIdInput').value = bank.getIfscUpiVpa();
+      if (!bank.isConfigured()) {
+        document.getElementById('bankConfigAlert').classList.remove('hidden');
+      } else {
+        const upiUri = bank.buildUpiUri(totals.grandTotal, st.uid || activeUser.uid);
+        const qrImg = document.getElementById('dynamicQrImg');
+        qrImg.onload = () => {
+          qrImg.classList.remove('hidden');
+          document.getElementById('qrFallbackSvg').classList.add('hidden');
+        };
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+      }
+
+      // Populate Receipt Card
+      document.getElementById('receiptNumberDisplay').textContent = st.payment.receiptNo;
+      document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Submission';
+      document.getElementById('receiptAthleteName').textContent = st.athlete.name || activeUser.name || 'Shooter';
+      document.getElementById('receiptCategoryDob').textContent = `${st.athlete.categoryBadge || 'Pending'} (${MSECPortal.formatDisplayDob(st.athlete.dob)})`;
+      document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending';
+      document.getElementById('utrInputField').value = st.payment.utr || '';
+      document.getElementById('receiptDisciplines').textContent = events.map((e) => e.code).join(' • ') || 'None';
+      document.getElementById('receiptGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+
+      if (st.payment.status === 'approved') {
+        simulateVerificationSuccess();
+      }
+    });
+  </script>
+</body>
+</html>

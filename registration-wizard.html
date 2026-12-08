@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Registration Wizard | MSEC Rifle Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; scroll-behavior: smooth; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#2457a7",
+            "outline-variant": "#c3c6d3",
+            "on-surface": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#edc066",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f8ca6f",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#004493",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#3d5982",
+            "on-secondary-fixed-variant": "#2b486f",
+            "surface-container": "#e5eeff",
+            "primary-fixed": "#d8e2ff",
+            "secondary-fixed": "#d5e3ff",
+            "on-error-container": "#93000a",
+            "primary": "#003f8a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#5d4200",
+            "surface-tint": "#2b5cad",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "outline": "#737783",
+            "surface-container-low": "#eff4ff",
+            "on-tertiary-fixed": "#261900",
+            "on-secondary-fixed": "#001c3b",
+            "tertiary-fixed": "#ffdea3",
+            "tertiary": "#573e00",
+            "on-surface-variant": "#434751",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#adc6ff",
+            "secondary-container": "#b4d0ff",
+            "surface": "#f8f9ff",
+            "secondary": "#435f89",
+            "on-primary-fixed": "#001a41",
+            "inverse-surface": "#213145",
+            "tertiary-container": "#745400",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#acc8f7",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#bcd0ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter-mobile": "0.75rem",
+            "space-xl": "2rem",
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin-tablet": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            gutter: "1.5rem",
+            "gutter-tablet": "1rem"
+          },
+          fontFamily: {
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "title-md": ["16px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+            "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }],
+            "headline-lg": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }],
+            "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.025em", fontWeight: "800" }],
+            "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+  <!-- Top Institutional Crest Header & Accreditation Banner -->
+  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      </a>
+      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
+          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Official State &amp; National Rules Championship
+          </span>
+          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
+          </span>
+        </div>
+      </div>
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+      </a>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation -->
+  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <div class="flex xl:hidden items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Registration Wizard</span>
+        </div>
+        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="hidden transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <div class="hidden sm:flex items-center gap-space-sm">
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
+          <div class="relative group admin-portal-wrapper">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+              <span>Admin Portal</span>
+              <span class="material-symbols-outlined text-body-sm">expand_more</span>
+            </button>
+            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+                <span>Admin Dashboard</span>
+              </a>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+                <span>Official Admit Card</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-headline-sm">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      <nav class="flex flex-col gap-1">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page" class="hidden px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+      </nav>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40">
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="flex flex-col gap-1">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+            <span>Admin Dashboard</span>
+          </a>
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
+            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
+            <span>Official Admit Card</span>
+          </a>
+        </div>
+        <div class="mt-3">
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="wizardMain" class="w-full bg-surface flex-1 hidden">
+    <div class="flex flex-col w-full">
+      <!-- Top Registration Wizard Sub-Header & Status Ribbon -->
+      <div class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-md px-gutter">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">2nd Virudhunagar District Meet • Phase 1 of 3</span>
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">Athlete Registration &amp; Document Verification Wizard</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-sm">
+            <span class="px-space-sm py-1 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-primary font-label-md text-label-md font-bold">
+              Draft UID: <span id="wizardUidLabel">--</span>
+            </span>
+            <button type="button" onclick="handleParticipantSignOut()" class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full border border-outline-variant bg-surface-container-lowest text-secondary hover:text-error hover:border-error/40 font-label-md font-semibold transition-colors">
+              <span class="material-symbols-outlined text-body-sm">logout</span>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Step Navigation Tracker -->
+      <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 shadow-sm py-space-sm">
+        <div class="max-w-7xl mx-auto px-gutter overflow-x-auto">
+          <div class="flex items-center justify-between gap-space-md min-w-[680px]">
+            <button type="button" onclick="scrollToStep('sec-personal')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md font-bold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[11px]">1</span>
+              <span>Personal &amp; DOB</span>
+            </button>
+            <span class="flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" onclick="scrollToStep('sec-residential')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">2</span>
+              <span>Residential</span>
+            </button>
+            <span class="flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" onclick="scrollToStep('sec-club')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">3</span>
+              <span>Club &amp; Coach</span>
+            </button>
+            <span class="flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" onclick="scrollToStep('sec-documents')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">4</span>
+              <span>Documents</span>
+            </button>
+            <span class="flex-1 h-px bg-outline-variant/40"></span>
+            <a href="competition-events.html" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px]">5</span>
+              <span>Event Matrix</span>
+            </a>
+            <span class="flex-1 h-px bg-outline-variant/40"></span>
+            <a href="payment-checkout.html" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px]">6</span>
+              <span>Checkout</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Content Workspace -->
+      <div class="max-w-7xl mx-auto px-gutter py-space-lg w-full flex flex-col gap-space-lg">
+        <form class="flex flex-col gap-space-lg" id="registrationForm" onsubmit="event.preventDefault();">
+          <!-- ========================================== -->
+          <!-- SECTION 1: STEP 1 - PERSONAL INFORMATION   -->
+          <!-- ========================================== -->
+          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-personal">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-xs pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+              <div class="flex items-center gap-space-sm">
+                <span class="w-7 h-7 rounded bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">01</span>
+                <div>
+                  <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-tight">Step 1: Personal Information &amp; DOB Qualification</h2>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-primary text-title-md">person_pin</span>
+            </div>
+
+            <!-- Form Grid Row 1 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
+              <div class="md:col-span-5 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="participantName">
+                  Participant Full Name <span class="text-error font-bold">*</span>
+                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(As per Govt ID)</span>
+                </label>
+                <div class="relative">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="participantName" placeholder="e.g. S. RAJESHWARI" required type="text">
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md">badge</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-3 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="genderSelect">
+                  Gender <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="genderSelect" onchange="calculateShooterCategory()" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male (Men / Boys)</option>
+                    <option value="Female">Female (Women / Girls)</option>
+                  </select>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
+                  Date of Birth <span class="text-error font-bold">*</span>
+                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(Jan 2026 Cutoff)</span>
+                </label>
+                <div class="relative">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2026-01-24" onchange="calculateShooterCategory()" required type="date">
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">calendar_month</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Calculated Age & Gender-Based Category Dropdown Container -->
+            <div class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/30 space-y-space-sm">
+              <div class="flex flex-wrap items-center justify-between gap-space-sm">
+                <div class="flex items-center gap-2 text-body-sm font-semibold text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-title-md">verified</span>
+                  <span id="categoryTitle">Select Gender and Date of Birth above to calculate your age &amp; category list</span>
+                </div>
+                <span id="badgeCategory" class="px-space-sm py-0.5 rounded-full bg-surface-container text-secondary font-label-md text-label-md font-bold">Pending Gender / DOB</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-end">
+                <div class="md:col-span-7 flex flex-col gap-space-xs">
+                  <label class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider" for="categorySelect">
+                    Calculated Category Selection (Gender &amp; Age Wise) <span class="text-error">*</span>
+                  </label>
+                  <div class="relative">
+                    <select class="w-full h-10 px-space-md pr-8 rounded border border-primary-container/50 bg-surface-container-lowest text-on-surface font-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="categorySelect" required>
+                      <option value="">Select Gender &amp; DOB first...</option>
+                    </select>
+                    <span class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">expand_more</span>
+                  </div>
+                </div>
+                <div class="md:col-span-5 text-body-sm text-on-surface-variant bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-2">
+                  <strong class="text-primary">7 Categories per Gender:</strong> Backend computes exact age as of Jan 2026 and lists eligible Male/Female brackets.
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact Numbers Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="phoneNumber">
+                  Mobile Phone Number <span class="text-error font-bold">*</span>
+                </label>
+                <div class="flex items-center">
+                  <div class="h-10 px-space-md bg-surface-container border border-r-0 border-outline-variant/60 rounded-l flex items-center gap-space-xs text-on-surface font-label-md text-label-md font-bold select-none">
+                    <span class="text-body-sm">🇮🇳</span> +91
+                  </div>
+                  <input class="w-full h-10 px-space-md rounded-r border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="phoneNumber" maxlength="10" oninput="syncWhatsapp(this.value)" pattern="[6-9][0-9]{9}" placeholder="9842100000" required type="tel">
+                </div>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">10-digit Indian mobile registered for SMS alerts &amp; match calls.</span>
+              </div>
+
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <div class="flex items-center justify-between">
+                  <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="whatsappNumber">
+                    WhatsApp Dispatch Number <span class="text-error font-bold">*</span>
+                  </label>
+                  <label class="inline-flex items-center gap-space-xs cursor-pointer">
+                    <input checked class="rounded text-primary-container focus:ring-primary-container" id="samePhoneCheck" onchange="toggleSamePhone(this)" type="checkbox">
+                    <span class="font-label-sm text-label-sm font-semibold text-secondary">Same as phone number</span>
+                  </label>
+                </div>
+                <div class="flex items-center">
+                  <div class="h-10 px-space-md bg-surface-container border border-r-0 border-outline-variant/60 rounded-l flex items-center gap-space-xs text-on-surface font-label-md text-label-md font-bold select-none">
+                    <span class="text-body-sm">🟢</span> +91
+                  </div>
+                  <input class="w-full h-10 px-space-md rounded-r border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" id="whatsappNumber" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9842100000" readonly required type="tel">
+                </div>
+              </div>
+            </div>
+
+            <!-- Parents & Marital Status Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="motherName">
+                  Mother's Name <span class="text-error font-bold">*</span>
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="motherName" placeholder="Mother's full name" required type="text">
+              </div>
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="fatherName">
+                  Father's Name <span class="text-error font-bold">*</span>
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="fatherName" placeholder="Father's full name" required type="text">
+              </div>
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="maritalStatus">
+                  Marital Status <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="maritalStatus" onchange="handleMaritalChange(this.value)" required>
+                    <option selected value="Unmarried">Unmarried</option>
+                    <option value="Married">Married</option>
+                  </select>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conditional Spouse Name Field -->
+            <div class="hidden grid-cols-1 md:grid-cols-12 gap-space-md transition-all" id="spouseContainer">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="spouseName">
+                  Spouse Name <span class="text-error font-bold">*</span>
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="spouseName" placeholder="Full name of spouse as per records" type="text">
+              </div>
+              <div class="md:col-span-6 flex items-center p-space-sm bg-surface-container rounded-lg">
+                <span class="font-body-sm text-body-sm text-secondary">In compliance with National Shooting Code section 4A regarding dependent registrations.</span>
+              </div>
+            </div>
+
+            <!-- Place of Birth & Nationality Row -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="placeOfBirth">
+                  Place of Birth <span class="text-error font-bold">*</span>
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="placeOfBirth" placeholder="Town / City &amp; District" required type="text">
+              </div>
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface flex items-center justify-between" for="nationality">
+                  <span>Nationality <span class="text-error font-bold">*</span></span>
+                  <span class="font-label-sm text-label-sm font-bold text-primary flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-body-sm">verified</span> Verified Citizen
+                  </span>
+                </label>
+                <div class="relative">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md font-bold uppercase shadow-sm" id="nationality" readonly type="text" value="INDIAN">
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md">lock</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- SECTION 2: STEP 2 - RESIDENTIAL DETAILS    -->
+          <!-- ========================================== -->
+          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-residential">
+            <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+              <div class="flex items-center gap-space-sm">
+                <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">02</span>
+                <div>
+                  <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-tight">Step 2: Residential Address &amp; State Quota</h2>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-secondary text-title-md">home_pin</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resState">
+                  Residential State <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resState" required>
+                    <option selected value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Other">Other State / UT</option>
+                  </select>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resDistrict">
+                  District <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resDistrict" required>
+                    <option selected value="Virudhunagar">Virudhunagar</option>
+                    <option value="Madurai">Madurai</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                    <option value="Tirunelveli">Tirunelveli</option>
+                    <option value="Theni">Theni</option>
+                    <option value="Dindigul">Dindigul</option>
+                  </select>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resCity">
+                  City / Taluk <span class="text-error font-bold">*</span>
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="resCity" placeholder="e.g. Sivakasi" required type="text">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-8 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resAddress">
+                  Permanent Postal Address (Door No, Street Name, Landmark) <span class="text-error font-bold">*</span>
+                </label>
+                <textarea class="w-full p-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="resAddress" placeholder="Door No, Street Name, Landmark" required rows="2"></textarea>
+              </div>
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resPincode">
+                  Postal Pincode <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="resPincode" maxlength="6" pattern="[0-9]{6}" placeholder="626005" required type="text">
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md">location_on</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- SECTION 3: STEP 3 - CLUB & COACH DETAILS   -->
+          <!-- ========================================== -->
+          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-club">
+            <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+              <div class="flex items-center gap-space-sm">
+                <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">03</span>
+                <div>
+                  <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-tight">Step 3: Club Affiliation &amp; Coach Endorsement</h2>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-secondary text-title-md">military_tech</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-5 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="clubName">
+                  Club / Shooting Range Name <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="clubName" list="clubSuggestions" placeholder="Select or type your club / academy" required type="text">
+                  <datalist id="clubSuggestions">
+                    <option value="MSEC Rifle &amp; Pistol Shooting Academy"></option>
+                    <option value="Mepco Sports Sciences Precision Cell"></option>
+                    <option value="Virudhunagar District Rifle Club"></option>
+                    <option value="Madurai Rifle Club (MRC)"></option>
+                    <option value="Chennai Rifle Club (CRC)"></option>
+                    <option value="Royal Pudukkottai Sports Shooting Academy"></option>
+                  </datalist>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md">search</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="assocName">
+                  District Rifle Association
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="assocName" placeholder="e.g. Virudhunagar District Rifle Association" type="text">
+              </div>
+
+              <div class="md:col-span-3 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="coachName">
+                  Mentor / Chief Coach
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="coachName" placeholder="Coach full name" type="text">
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- SECTION 4: STEP 4 - MANDATORY DOCUMENTS    -->
+          <!-- ========================================== -->
+          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-documents">
+            <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+              <div class="flex items-center gap-space-sm">
+                <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">04</span>
+                <div>
+                  <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-tight">Step 4: Mandatory Document Uploads &amp; Verification</h2>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-secondary text-title-md">attachment</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md pt-space-xs">
+              <!-- Card 1: Passport Size Photo -->
+              <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+                <div>
+                  <div class="flex items-center justify-between pb-space-xs">
+                    <span class="font-label-lg text-label-lg font-bold text-on-surface">1. Passport Photograph <span class="text-error">*</span></span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">JPG / PNG</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Recent color photo with white background. Max file size: 1 MB.</p>
+                  <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
+                    <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[36px] text-primary/70">person</span>
+                      <div class="absolute bottom-0 inset-x-0 bg-primary/80 text-on-primary text-[8px] font-bold text-center py-0.5">3.5x4.5cm</div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div id="docPhotoName" class="font-label-md text-label-md font-bold text-on-surface truncate">No file selected</div>
+                      <div id="docPhotoSize" class="font-body-sm text-body-sm text-secondary">Pending upload</div>
+                      <div class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1 mt-0.5">
+                        <span class="material-symbols-outlined text-[13px]">upload_file</span> 3.5x4.5cm Portrait
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                  <span id="docPhotoBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
+                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
+                    Choose File
+                    <input type="file" accept="image/*" class="hidden" onchange="handleDocReplace('photo', this)">
+                  </label>
+                </div>
+              </div>
+
+              <!-- Card 2: Birth Certificate -->
+              <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+                <div>
+                  <div class="flex items-center justify-between pb-space-xs">
+                    <span class="font-label-lg text-label-lg font-bold text-on-surface">2. Birth Certificate <span class="text-error">*</span></span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">PDF / JPG</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Issued by Municipal Corp or Gram Panchayat. Max 1 MB.</p>
+                  <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
+                    <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[34px] text-primary/70">description</span>
+                      <span class="absolute top-1 right-1 px-1 rounded bg-primary-container text-on-primary text-[8px] font-bold">PDF</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div id="docBirthName" class="font-label-md text-label-md font-bold text-on-surface truncate">No file selected</div>
+                      <div id="docBirthSize" class="font-body-sm text-body-sm text-secondary">Pending upload</div>
+                      <div class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1 mt-0.5">
+                        <span class="material-symbols-outlined text-[13px]">upload_file</span> Municipal / Govt PDF or JPG
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                  <span id="docBirthBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
+                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
+                    Choose File
+                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('birthCert', this)">
+                  </label>
+                </div>
+              </div>
+
+              <!-- Card 3: Aadhar Card (Masked UID) -->
+              <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+                <div>
+                  <div class="flex items-center justify-between pb-space-xs">
+                    <span class="font-label-lg text-label-lg font-bold text-on-surface">3. Aadhar Identification <span class="text-error">*</span></span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">Masked PDF</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Front and Back combined. UID must show only last 4 digits.</p>
+                  <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
+                    <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[34px] text-primary/70">badge</span>
+                      <span class="absolute bottom-1 inset-x-1 px-1 rounded bg-on-surface/80 text-surface text-[8px] font-mono text-center">4812</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div id="docAadharName" class="font-label-md text-label-md font-bold text-on-surface truncate">No file selected</div>
+                      <div id="docAadharSize" class="font-body-sm text-body-sm text-secondary">Pending upload</div>
+                      <div class="font-mono text-label-sm text-primary font-bold mt-0.5">Masked UID (Last 4 digits)</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                  <span id="docAadharBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
+                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
+                    Choose File
+                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('aadhar', this)">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Bottom Action Bar & Navigation Footer -->
+          <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-md p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md sticky bottom-4 z-40">
+            <div class="flex items-center gap-space-sm w-full sm:w-auto">
+              <button class="w-full sm:w-auto px-space-md py-space-sm rounded bg-surface-container-high text-secondary hover:bg-surface-container font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-all shadow-sm" onclick="saveDraftOnly()" type="button">
+                <span class="material-symbols-outlined text-body-lg">bookmark</span>
+                <span>Save &amp; Continue Later</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+              <a href="index.html" class="w-1/2 sm:w-auto px-space-md py-space-sm rounded bg-surface-container text-secondary hover:bg-surface-container-high font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors">
+                <span class="material-symbols-outlined text-body-lg">arrow_back</span>
+                <span>Back to Home</span>
+              </a>
+              <button class="w-1/2 sm:w-auto px-space-lg py-space-sm rounded bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs shadow-sm transition-all transform active:scale-95" onclick="validateAndAdvance()" type="button">
+                <span>Proceed to Event Selection</span>
+                <span class="material-symbols-outlined text-body-lg">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
+    <div class="w-full px-gutter max-w-7xl mx-auto">
+      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div class="flex items-center gap-space-md font-label-md text-label-md">
+          <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">Armory Safety Rules</a>
+          <span class="text-outline-variant">•</span>
+          <a class="hover:text-primary transition-colors" href="#">System Architecture</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/portal.js?v=20261210"></script>
+  <script>
+    function calculateShooterCategory() {
+      const dobString = document.getElementById("dobInput").value;
+      const gender = document.getElementById("genderSelect").value;
+      const titleEl = document.getElementById("categoryTitle");
+      const badgeEl = document.getElementById("badgeCategory");
+      const catSelect = document.getElementById("categorySelect");
+
+      if (!dobString) {
+        catSelect.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
+        titleEl.textContent = "Select Gender and Date of Birth above to calculate your age & category list";
+        badgeEl.textContent = "Pending Gender / DOB";
+        return null;
+      }
+
+      const res = MSECPortal.computeAgeAndCategories(dobString, gender);
+      if (!res) return null;
+      if (res.error) {
+        MSECPortal.showToast(res.error, "error");
+        document.getElementById("dobInput").value = "";
+        catSelect.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
+        return null;
+      }
+
+      if (!gender) {
+        titleEl.innerHTML = `Calculated Age: ${res.years} yrs ${res.months} mos &bull; Select <strong>Gender (Male / Female)</strong> above to populate category dropdown`;
+        badgeEl.innerText = `Age ${res.years} yrs • Select Gender`;
+        catSelect.innerHTML = `<option value="">Select Gender (Male or Female) above...</option>`;
+        return res;
+      }
+
+      titleEl.innerHTML = `Calculated Age (Jan 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Auto-Selected: <strong>${res.matchedName}</strong>`;
+      badgeEl.innerText = `NR / ${res.matchedName}`;
+
+      if (res.under12) {
+        catSelect.innerHTML = `<option value="">Age ${res.years} yrs is below 12 yrs — Requires Special Scrutiny</option>`;
+        MSECPortal.showToast("Age below 12 years requires Match Secretary special approval.", "warning");
+        return res;
+      }
+
+      catSelect.innerHTML = res.availableCategories.map((c) => {
+        const suffix = c.isMatched
+          ? '✓ Recommended (Exact Age Match)'
+          : (c.isEligible ? 'Eligible Open Senior Division' : `Age ${c.ageLabel} only`);
+        const disabledAttr = c.isEligible ? '' : 'disabled';
+        const selectedAttr = c.isMatched ? 'selected' : '';
+        return `<option value="${c.name}" data-slug="${c.slug}" ${selectedAttr} ${disabledAttr}>${c.name} (${c.ageLabel} • ${c.bornLabel}) — ${suffix}</option>`;
+      }).join('');
+
+      return res;
+    }
+
+    function syncWhatsapp(phoneVal) {
+      const isChecked = document.getElementById("samePhoneCheck").checked;
+      if (isChecked) {
+        document.getElementById("whatsappNumber").value = phoneVal;
+      }
+    }
+
+    function toggleSamePhone(checkElem) {
+      const waField = document.getElementById("whatsappNumber");
+      const phoneVal = document.getElementById("phoneNumber").value;
+      if (checkElem.checked) {
+        waField.value = phoneVal;
+        waField.readOnly = true;
+        waField.classList.remove("bg-surface");
+        waField.classList.add("bg-surface-container");
+      } else {
+        waField.readOnly = false;
+        waField.classList.remove("bg-surface-container");
+        waField.classList.add("bg-surface");
+        waField.focus();
+      }
+    }
+
+    function handleMaritalChange(status) {
+      const spouseBox = document.getElementById("spouseContainer");
+      const spouseInput = document.getElementById("spouseName");
+      if (status === "Married") {
+        spouseBox.classList.remove("hidden");
+        spouseBox.classList.add("grid");
+        spouseInput.required = true;
+      } else {
+        spouseBox.classList.add("hidden");
+        spouseBox.classList.remove("grid");
+        spouseInput.required = false;
+        spouseInput.value = "";
+      }
+    }
+
+    function scrollToStep(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function handleDocReplace(docKey, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
+
+      if (docKey === 'photo') {
+        document.getElementById('docPhotoName').textContent = file.name;
+        document.getElementById('docPhotoSize').textContent = `Uploaded (${sizeLabel})`;
+        document.getElementById('docPhotoBadge').textContent = '✓ Uploaded';
+      } else if (docKey === 'birthCert') {
+        document.getElementById('docBirthName').textContent = file.name;
+        document.getElementById('docBirthSize').textContent = `Uploaded (${sizeLabel})`;
+        document.getElementById('docBirthBadge').textContent = '✓ Uploaded';
+      } else if (docKey === 'aadhar') {
+        document.getElementById('docAadharName').textContent = file.name;
+        document.getElementById('docAadharSize').textContent = `Uploaded (${sizeLabel})`;
+        document.getElementById('docAadharBadge').textContent = '✓ Uploaded';
+      }
+
+      MSECPortal.updateState((st) => {
+        st.athlete.docs[docKey].name = file.name;
+        st.athlete.docs[docKey].size = sizeLabel;
+      });
+      MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
+    }
+
+    function persistFormToState() {
+      const dobVal = document.getElementById("dobInput").value;
+      const genderVal = document.getElementById("genderSelect").value;
+      const catSelect = document.getElementById("categorySelect");
+      const selectedCatName = catSelect.value || '';
+      const selectedOpt = catSelect.options[catSelect.selectedIndex];
+      const selectedSlug = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.slug) || '';
+      const calc = MSECPortal.computeAgeAndCategories(dobVal, genderVal) || { years: '', months: '', fullDescription: 'Pending', matchedSlug: '' };
+      const chosenObj = (calc.availableCategories || []).find((c) => c.name === selectedCatName);
+      const finalCategoryFull = chosenObj ? `${chosenObj.name} (${chosenObj.ageLabel}) [${chosenObj.bornLabel}]` : calc.fullDescription;
+      const finalSlug = selectedSlug || calc.matchedSlug || '';
+      const finalBadge = selectedCatName || calc.matchedName || 'Pending';
+      const params = new URLSearchParams(window.location.search);
+      const groupParam = params.get('group');
+
+      return MSECPortal.updateState((st) => {
+        st.athlete.name = document.getElementById("participantName").value.trim() || st.athlete.name;
+        st.athlete.gender = genderVal;
+        st.athlete.dob = dobVal;
+        st.athlete.ageYears = calc.years;
+        st.athlete.ageMonths = calc.months;
+        st.athlete.category = finalCategoryFull;
+        st.athlete.categorySlug = finalSlug;
+        st.athlete.categoryBadge = finalBadge;
+        st.athlete.phone = document.getElementById("phoneNumber").value.trim();
+        st.athlete.whatsapp = document.getElementById("whatsappNumber").value.trim();
+        st.athlete.samePhone = document.getElementById("samePhoneCheck").checked;
+        st.athlete.motherName = document.getElementById("motherName").value.trim();
+        st.athlete.fatherName = document.getElementById("fatherName").value.trim();
+        st.athlete.maritalStatus = document.getElementById("maritalStatus").value;
+        st.athlete.spouseName = document.getElementById("spouseName").value.trim();
+        st.athlete.placeOfBirth = document.getElementById("placeOfBirth").value.trim();
+        st.athlete.state = document.getElementById("resState").value;
+        st.athlete.district = document.getElementById("resDistrict").value;
+        st.athlete.city = document.getElementById("resCity").value.trim();
+        st.athlete.address = document.getElementById("resAddress").value.trim();
+        st.athlete.pincode = document.getElementById("resPincode").value.trim();
+        st.athlete.clubName = document.getElementById("clubName").value.trim();
+        st.athlete.assocName = document.getElementById("assocName").value.trim();
+        st.athlete.coachName = document.getElementById("coachName").value.trim();
+        if (groupParam) st.preferredGroup = groupParam;
+
+        const sess = MSECPortal.getSession();
+        const idx = st.applications.findIndex((a) => a.uid === st.uid);
+        const baseRec = {
+          uid: st.uid,
+          name: st.athlete.name,
+          gender: genderVal,
+          email: (sess.user && sess.user.email) || '',
+          club: st.athlete.clubName || 'Pending',
+          assocName: st.athlete.assocName || '',
+          coachName: st.athlete.coachName || '',
+          category: finalBadge,
+          categorySlug: finalSlug,
+          categoryFull: finalCategoryFull,
+          dob: st.athlete.dob ? MSECPortal.formatDisplayDob(st.athlete.dob) : 'Not set',
+          dobIso: st.athlete.dob || '',
+          phone: st.athlete.phone || '',
+          whatsapp: st.athlete.whatsapp || '',
+          motherName: st.athlete.motherName || '',
+          fatherName: st.athlete.fatherName || '',
+          placeOfBirth: st.athlete.placeOfBirth || '',
+          address: st.athlete.address || '',
+          state: st.athlete.state || '',
+          district: st.athlete.district || '',
+          city: st.athlete.city || '',
+          pincode: st.athlete.pincode || '',
+          docs: JSON.parse(JSON.stringify(st.athlete.docs || {}))
+        };
+        if (idx >= 0) {
+          st.applications[idx] = Object.assign({}, st.applications[idx], baseRec);
+        } else {
+          st.applications.unshift(Object.assign({
+            disciplines: 'Draft (Events Pending)',
+            disciplineDesc: 'Registration in progress',
+            amount: 0,
+            utr: 'Pending',
+            status: 'pending',
+            bay: 'Pending',
+            relayWindow: 'Tentative'
+          }, baseRec));
+        }
+      });
+    }
+
+    function saveDraftOnly() {
+      const st = persistFormToState();
+      MSECPortal.showToast(`Draft progress saved to Registration UID ${st.uid}.`, 'success');
+    }
+
+    function validateAndAdvance() {
+      const form = document.getElementById("registrationForm");
+      if (form.checkValidity()) {
+        const st = persistFormToState();
+        const target = st.preferredGroup ? `competition-events.html?group=${encodeURIComponent(st.preferredGroup)}` : 'competition-events.html';
+        window.location.href = target;
+      } else {
+        form.reportValidity();
+      }
+    }
+
+    function handleParticipantSignOut() {
+      MSECPortal.logoutParticipant();
+      window.location.href = 'login.html';
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const activeUser = MSECPortal.requireParticipantAuth();
+      if (!activeUser) return;
+      if (MSECPortal.isRegistrationCompleted(activeUser.uid)) {
+        window.location.replace('user-dashboard.html');
+        return;
+      }
+      document.getElementById("wizardMain").classList.remove("hidden");
+      const st = MSECPortal.getState();
+      document.getElementById("wizardUidLabel").textContent = st.uid;
+      if (st.athlete) {
+        const a = st.athlete;
+        if (a.name) document.getElementById("participantName").value = a.name;
+        if (a.gender) document.getElementById("genderSelect").value = a.gender;
+        if (a.dob) {
+          document.getElementById("dobInput").value = a.dob;
+          calculateShooterCategory();
+        }
+        if (a.categoryBadge) {
+          const catEl = document.getElementById("categorySelect");
+          if (Array.from(catEl.options).some((o) => o.value === a.categoryBadge && !o.disabled)) {
+            catEl.value = a.categoryBadge;
+          }
+        }
+        if (a.phone) document.getElementById("phoneNumber").value = a.phone;
+        if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;
+        if (typeof a.samePhone === 'boolean') {
+          document.getElementById("samePhoneCheck").checked = a.samePhone;
+          toggleSamePhone(document.getElementById("samePhoneCheck"));
+        }
+        if (a.motherName) document.getElementById("motherName").value = a.motherName;
+        if (a.fatherName) document.getElementById("fatherName").value = a.fatherName;
+        if (a.maritalStatus) {
+          document.getElementById("maritalStatus").value = a.maritalStatus;
+          handleMaritalChange(a.maritalStatus);
+        }
+        if (a.spouseName) document.getElementById("spouseName").value = a.spouseName;
+        if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
+        if (a.state) document.getElementById("resState").value = a.state;
+        if (a.district) document.getElementById("resDistrict").value = a.district;
+        if (a.city) document.getElementById("resCity").value = a.city;
+        if (a.address) document.getElementById("resAddress").value = a.address;
+        if (a.pincode) document.getElementById("resPincode").value = a.pincode;
+        if (a.clubName) document.getElementById("clubName").value = a.clubName;
+        if (a.assocName) document.getElementById("assocName").value = a.assocName;
+        if (a.coachName) document.getElementById("coachName").value = a.coachName;
+        if (a.docs) {
+          if (a.docs.photo && a.docs.photo.size) {
+            document.getElementById("docPhotoName").textContent = a.docs.photo.name;
+            document.getElementById("docPhotoSize").textContent = `Uploaded (${a.docs.photo.size})`;
+            document.getElementById("docPhotoBadge").textContent = '✓ Uploaded';
+          }
+          if (a.docs.birthCert && a.docs.birthCert.size) {
+            document.getElementById("docBirthName").textContent = a.docs.birthCert.name;
+            document.getElementById("docBirthSize").textContent = `Uploaded (${a.docs.birthCert.size})`;
+            document.getElementById("docBirthBadge").textContent = '✓ Uploaded';
+          }
+          if (a.docs.aadhar && a.docs.aadhar.size) {
+            document.getElementById("docAadharName").textContent = a.docs.aadhar.name;
+            document.getElementById("docAadharSize").textContent = `Uploaded (${a.docs.aadhar.size})`;
+            document.getElementById("docAadharBadge").textContent = '✓ Uploaded';
+          }
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const grp = params.get('group');
+      if (grp) {
+        MSECPortal.updateState((s) => { s.preferredGroup = grp; });
+        MSECPortal.showToast(`Pre-selected Group ${grp}. Complete your profile to proceed to event selection.`, 'info');
+      }
+    });
+  </script>
+</body>
+</html>
