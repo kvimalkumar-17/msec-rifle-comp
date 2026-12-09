@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>Registration Wizard | MSEC Rifle Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <style>
     @layer base {
@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club 10M Indoor Shooting Range</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -188,6 +188,10 @@
               </a>
             </div>
           </div>
+          <button type="button" onclick="handleParticipantSignOut()" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:text-error hover:border-error/40 hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+            <span class="material-symbols-outlined text-body-sm">logout</span>
+            <span>Sign Out</span>
+          </button>
         </div>
         <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
           <span class="material-symbols-outlined text-headline-sm">menu</span>
@@ -224,56 +228,37 @@
 
   <main id="wizardMain" class="w-full bg-surface flex-1 hidden">
     <div class="flex flex-col w-full">
-      <!-- Top Registration Wizard Sub-Header & Status Ribbon -->
-      <div class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-md px-gutter">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
-          <div>
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">2nd Virudhunagar District Meet • Phase 1 of 3</span>
-            <h1 class="font-headline-md text-headline-md font-bold text-primary">Athlete Registration &amp; Document Verification Wizard</h1>
-          </div>
-          <div class="flex flex-wrap items-center gap-space-sm">
-            <span class="px-space-sm py-1 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-primary font-label-md text-label-md font-bold">
-              Draft UID: <span id="wizardUidLabel">--</span>
-            </span>
-            <button type="button" onclick="handleParticipantSignOut()" class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full border border-outline-variant bg-surface-container-lowest text-secondary hover:text-error hover:border-error/40 font-label-md font-semibold transition-colors">
-              <span class="material-symbols-outlined text-body-sm">logout</span>
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Wizard Step Navigation Tracker -->
       <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 shadow-sm py-space-sm">
-        <div class="max-w-7xl mx-auto px-gutter overflow-x-auto">
-          <div class="flex items-center justify-between gap-space-md min-w-[680px]">
-            <button type="button" onclick="scrollToStep('sec-personal')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md font-bold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[11px]">1</span>
+        <div class="max-w-7xl mx-auto px-gutter">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between gap-space-sm">
+            <button type="button" data-step-target="sec-personal" onclick="scrollToStep('sec-personal')" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md font-bold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[11px] shrink-0">1</span>
               <span>Personal &amp; DOB</span>
             </button>
-            <span class="flex-1 h-px bg-outline-variant/40"></span>
-            <button type="button" onclick="scrollToStep('sec-residential')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">2</span>
+            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" data-step-target="sec-residential" onclick="scrollToStep('sec-residential')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px] shrink-0">2</span>
               <span>Residential</span>
             </button>
-            <span class="flex-1 h-px bg-outline-variant/40"></span>
-            <button type="button" onclick="scrollToStep('sec-club')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">3</span>
+            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" data-step-target="sec-club" onclick="scrollToStep('sec-club')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px] shrink-0">3</span>
               <span>Club &amp; Coach</span>
             </button>
-            <span class="flex-1 h-px bg-outline-variant/40"></span>
-            <button type="button" onclick="scrollToStep('sec-documents')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px]">4</span>
+            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
+            <button type="button" data-step-target="sec-documents" onclick="scrollToStep('sec-documents')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-primary flex items-center justify-center text-[11px] shrink-0">4</span>
               <span>Documents</span>
             </button>
-            <span class="flex-1 h-px bg-outline-variant/40"></span>
-            <a href="competition-events.html" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px]">5</span>
+            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
+            <a href="competition-events.html" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">5</span>
               <span>Event Matrix</span>
             </a>
-            <span class="flex-1 h-px bg-outline-variant/40"></span>
-            <a href="payment-checkout.html" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px]">6</span>
+            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
+            <a href="payment-checkout.html" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
+              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">6</span>
               <span>Checkout</span>
             </a>
           </div>
@@ -286,8 +271,8 @@
           <!-- ========================================== -->
           <!-- SECTION 1: STEP 1 - PERSONAL INFORMATION   -->
           <!-- ========================================== -->
-          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-personal">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-xs pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+          <section class="scroll-mt-24 bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-personal">
+            <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
               <div class="flex items-center gap-space-sm">
                 <span class="w-7 h-7 rounded bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">01</span>
                 <div>
@@ -460,12 +445,28 @@
                 </div>
               </div>
             </div>
+
+            <!-- NRAI ID & Aadhaar Number Row -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="nraiId">
+                  NRAI ID
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="nraiId" oninput="syncPersonalExtraField('nraiId', this.value.trim())" placeholder="Enter your NRAI ID." type="text">
+              </div>
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="aadhaarNumber">
+                  Aadhaar Number
+                </label>
+                <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="aadhaarNumber" inputmode="numeric" maxlength="12" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); syncPersonalExtraField('aadhaarNumber', this.value)" placeholder="Enter your Aadhaar Number." type="text">
+              </div>
+            </div>
           </section>
 
           <!-- ========================================== -->
           <!-- SECTION 2: STEP 2 - RESIDENTIAL DETAILS    -->
           <!-- ========================================== -->
-          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-residential">
+          <section class="scroll-mt-24 bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-residential">
             <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
               <div class="flex items-center gap-space-sm">
                 <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">02</span>
@@ -542,7 +543,7 @@
           <!-- ========================================== -->
           <!-- SECTION 3: STEP 3 - CLUB & COACH DETAILS   -->
           <!-- ========================================== -->
-          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-club">
+          <section class="scroll-mt-24 bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-club">
             <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
               <div class="flex items-center gap-space-sm">
                 <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">03</span>
@@ -591,7 +592,7 @@
           <!-- ========================================== -->
           <!-- SECTION 4: STEP 4 - MANDATORY DOCUMENTS    -->
           <!-- ========================================== -->
-          <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-documents">
+          <section class="scroll-mt-24 bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md" id="sec-documents">
             <div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
               <div class="flex items-center gap-space-sm">
                 <span class="w-7 h-7 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md text-label-md font-bold">04</span>
@@ -634,43 +635,12 @@
                 </div>
               </div>
 
-              <!-- Card 2: Birth Certificate -->
+              <!-- Card 2: Aadhar Card -->
               <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
                 <div>
                   <div class="flex items-center justify-between pb-space-xs">
-                    <span class="font-label-lg text-label-lg font-bold text-on-surface">2. Birth Certificate <span class="text-error">*</span></span>
-                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">PDF / JPG</span>
-                  </div>
-                  <p class="font-body-sm text-body-sm text-on-surface-variant">Issued by Municipal Corp or Gram Panchayat. Max 1 MB.</p>
-                  <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
-                    <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
-                      <span class="material-symbols-outlined text-[34px] text-primary/70">description</span>
-                      <span class="absolute top-1 right-1 px-1 rounded bg-primary-container text-on-primary text-[8px] font-bold">PDF</span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <div id="docBirthName" class="font-label-md text-label-md font-bold text-on-surface truncate">No file selected</div>
-                      <div id="docBirthSize" class="font-body-sm text-body-sm text-secondary">Pending upload</div>
-                      <div class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1 mt-0.5">
-                        <span class="material-symbols-outlined text-[13px]">upload_file</span> Municipal / Govt PDF or JPG
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between pt-space-md mt-space-md">
-                  <span id="docBirthBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
-                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
-                    Choose File
-                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('birthCert', this)">
-                  </label>
-                </div>
-              </div>
-
-              <!-- Card 3: Aadhar Card (Masked UID) -->
-              <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
-                <div>
-                  <div class="flex items-center justify-between pb-space-xs">
-                    <span class="font-label-lg text-label-lg font-bold text-on-surface">3. Aadhar Identification <span class="text-error">*</span></span>
-                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">Masked PDF</span>
+                    <span class="font-label-lg text-label-lg font-bold text-on-surface">2. Aadhar Card <span class="text-error">*</span></span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">Compulsory</span>
                   </div>
                   <p class="font-body-sm text-body-sm text-on-surface-variant">Front and Back combined. UID must show only last 4 digits.</p>
                   <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
@@ -690,6 +660,37 @@
                   <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
                     Choose File
                     <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('aadhar', this)">
+                  </label>
+                </div>
+              </div>
+
+              <!-- Card 3: Optional Certificate -->
+              <div class="bg-surface border border-outline-variant/40 rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+                <div>
+                  <div class="flex items-center justify-between pb-space-xs">
+                    <span class="font-label-lg text-label-lg font-bold text-on-surface">3. Optional Certificate</span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optional</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">(School/College ID, PAN Card, Driving License)</p>
+                  <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
+                    <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[34px] text-primary/70">description</span>
+                      <span class="absolute top-1 right-1 px-1 rounded bg-primary-container text-on-primary text-[8px] font-bold">PDF</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div id="docBirthName" class="font-label-md text-label-md font-bold text-on-surface truncate">No file selected</div>
+                      <div id="docBirthSize" class="font-body-sm text-body-sm text-secondary">Optional upload</div>
+                      <div class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1 mt-0.5">
+                        <span class="material-symbols-outlined text-[13px]">upload_file</span> Optional PDF or JPG
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                  <span id="docBirthBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optional</span>
+                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
+                    Choose File
+                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('birthCert', this)">
                   </label>
                 </div>
               </div>
@@ -827,6 +828,25 @@
     }
 
     function scrollToStep(sectionId) {
+      document.querySelectorAll('[data-step-target]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-step-target') === sectionId;
+        const badge = btn.querySelector('span:first-child');
+        if (isActive) {
+          btn.classList.remove('hover:bg-surface-container', 'text-secondary', 'font-semibold');
+          btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
+          if (badge) {
+            badge.classList.remove('bg-surface-container', 'text-primary');
+            badge.classList.add('bg-primary', 'text-on-primary');
+          }
+        } else {
+          btn.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
+          btn.classList.add('hover:bg-surface-container', 'text-secondary', 'font-semibold');
+          if (badge) {
+            badge.classList.remove('bg-primary', 'text-on-primary');
+            badge.classList.add('bg-surface-container', 'text-primary');
+          }
+        }
+      });
       const target = document.getElementById(sectionId);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -858,6 +878,12 @@
         st.athlete.docs[docKey].size = sizeLabel;
       });
       MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
+    }
+
+    function syncPersonalExtraField(fieldKey, val) {
+      MSECPortal.updateState((st) => {
+        if (st.athlete) st.athlete[fieldKey] = val;
+      });
     }
 
     function persistFormToState() {
@@ -892,6 +918,8 @@
         st.athlete.maritalStatus = document.getElementById("maritalStatus").value;
         st.athlete.spouseName = document.getElementById("spouseName").value.trim();
         st.athlete.placeOfBirth = document.getElementById("placeOfBirth").value.trim();
+        st.athlete.nraiId = document.getElementById("nraiId").value.trim();
+        st.athlete.aadhaarNumber = document.getElementById("aadhaarNumber").value.replace(/\D/g, '').slice(0, 12);
         st.athlete.state = document.getElementById("resState").value;
         st.athlete.district = document.getElementById("resDistrict").value;
         st.athlete.city = document.getElementById("resCity").value.trim();
@@ -903,6 +931,10 @@
         if (groupParam) st.preferredGroup = groupParam;
 
         const sess = MSECPortal.getSession();
+        const uIdx = (st.users || []).findIndex((u) => u.uid === st.uid);
+        if (uIdx >= 0 && st.athlete.phone) {
+          st.users[uIdx].phone = st.athlete.phone;
+        }
         const idx = st.applications.findIndex((a) => a.uid === st.uid);
         const baseRec = {
           uid: st.uid,
@@ -922,6 +954,8 @@
           motherName: st.athlete.motherName || '',
           fatherName: st.athlete.fatherName || '',
           placeOfBirth: st.athlete.placeOfBirth || '',
+          nraiId: st.athlete.nraiId || '',
+          aadhaarNumber: st.athlete.aadhaarNumber || '',
           address: st.athlete.address || '',
           state: st.athlete.state || '',
           district: st.athlete.district || '',
@@ -952,13 +986,27 @@
 
     function validateAndAdvance() {
       const form = document.getElementById("registrationForm");
-      if (form.checkValidity()) {
-        const st = persistFormToState();
-        const target = st.preferredGroup ? `competition-events.html?group=${encodeURIComponent(st.preferredGroup)}` : 'competition-events.html';
-        window.location.href = target;
-      } else {
+      if (!form.checkValidity()) {
         form.reportValidity();
+        return;
       }
+
+      const currentSt = MSECPortal.getState();
+      const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
+      const hasPhoto = Boolean(docs.photo && docs.photo.size);
+      const hasAadhar = Boolean(docs.aadhar && docs.aadhar.size);
+      if (!hasPhoto || !hasAadhar) {
+        const missing = [];
+        if (!hasPhoto) missing.push("Passport Size Photo");
+        if (!hasAadhar) missing.push("Aadhar Card");
+        scrollToStep("sec-documents");
+        MSECPortal.showToast(`Please upload compulsory document(s): ${missing.join(" and ")}.`, "error");
+        return;
+      }
+
+      const st = persistFormToState();
+      const target = st.preferredGroup ? `competition-events.html?group=${encodeURIComponent(st.preferredGroup)}` : 'competition-events.html';
+      window.location.href = target;
     }
 
     function handleParticipantSignOut() {
@@ -975,7 +1023,6 @@
       }
       document.getElementById("wizardMain").classList.remove("hidden");
       const st = MSECPortal.getState();
-      document.getElementById("wizardUidLabel").textContent = st.uid;
       if (st.athlete) {
         const a = st.athlete;
         if (a.name) document.getElementById("participantName").value = a.name;
@@ -1004,6 +1051,8 @@
         }
         if (a.spouseName) document.getElementById("spouseName").value = a.spouseName;
         if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
+        if (a.nraiId) document.getElementById("nraiId").value = a.nraiId;
+        if (a.aadhaarNumber) document.getElementById("aadhaarNumber").value = a.aadhaarNumber;
         if (a.state) document.getElementById("resState").value = a.state;
         if (a.district) document.getElementById("resDistrict").value = a.district;
         if (a.city) document.getElementById("resCity").value = a.city;

@@ -152,6 +152,8 @@
     maritalStatus: 'Unmarried',
     spouseName: '',
     placeOfBirth: '',
+    nraiId: '',
+    aadhaarNumber: '',
     nationality: 'INDIAN',
     state: 'Tamil Nadu',
     district: 'Virudhunagar',
@@ -286,6 +288,8 @@
           maritalStatus: app.maritalStatus || 'Unmarried',
           spouseName: app.spouseName || '',
           placeOfBirth: app.placeOfBirth || '',
+          nraiId: app.nraiId || '',
+          aadhaarNumber: app.aadhaarNumber || '',
           state: app.state || 'Tamil Nadu',
           district: app.district || 'Virudhunagar',
           city: app.city || '',
@@ -325,7 +329,11 @@
   }
 
   function generateNextUid(users) {
-    const seq = 1001 + (users ? users.length : 0);
+    let seq = 1001 + (users ? users.length : 0);
+    const list = users || [];
+    while (list.some((u) => u.uid === `MSEC-RFC-2026-${seq}`)) {
+      seq++;
+    }
     return `MSEC-RFC-2026-${seq}`;
   }
 
@@ -569,6 +577,8 @@
         if (patch.motherName) s.athlete.motherName = patch.motherName;
         if (patch.fatherName) s.athlete.fatherName = patch.fatherName;
         if (patch.placeOfBirth) s.athlete.placeOfBirth = patch.placeOfBirth;
+        if (patch.nraiId !== undefined) s.athlete.nraiId = patch.nraiId;
+        if (patch.aadhaarNumber !== undefined) s.athlete.aadhaarNumber = patch.aadhaarNumber;
         if (patch.address) s.athlete.address = patch.address;
         if (patch.city) s.athlete.city = patch.city;
         if (patch.district) s.athlete.district = patch.district;
@@ -585,6 +595,258 @@
         if (patch.relayWindow) s.allotment.relayWindow = patch.relayWindow;
       }
     });
+  }
+
+  function normalizeMobile(phone) {
+    return String(phone || '').replace(/\D/g, '').slice(-10);
+  }
+
+  function lookupVerifiedApplication(uid, mobile) {
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    const mobNorm = normalizeMobile(mobile);
+    if (!uidNorm || mobNorm.length !== 10) {
+      return { ok: false, error: 'Please enter both your UID and 10-digit registered mobile number.' };
+    }
+    const apps = getApplications();
+    const match = apps.find((app) => {
+      const appUid = String(app.uid || '').trim().toUpperCase();
+      const appMob = normalizeMobile(app.phone);
+      return appUid === uidNorm && appMob === mobNorm;
+    });
+    if (!match) {
+      return { ok: false, error: 'UID and registered mobile number do not match any participant record.' };
+    }
+    return { ok: true, application: match };
+  }
+
+  function getDocReviewState(doc, isOptional) {
+    const isUploaded = Boolean(doc && doc.size);
+    if (!isUploaded) {
+      return {
+        isUploaded: false,
+        reviewStatus: isOptional ? 'not_uploaded_optional' : 'missing',
+        label: isOptional ? 'Not Uploaded (Optional)' : 'Not Uploaded'
+      };
+    }
+    let rs = doc.reviewStatus;
+    if (!rs) {
+      if (doc.status === 'Approved') rs = 'approved';
+      else if (doc.status === 'Rejected') rs = 'rejected';
+      else rs = 'pending';
+    }
+    const labelMap = {
+      approved: 'Approved',
+      rejected: 'Rejected',
+      pending: 'Pending Verification'
+    };
+    return {
+      isUploaded: true,
+      reviewStatus: rs,
+      label: labelMap[rs] || 'Pending Verification'
+    };
+  }
+
+  function evaluateDocumentVerification(app) {
+    const docs = (app && app.docs) || {};
+    const photo = getDocReviewState(docs.photo, false);
+    const aadhar = getDocReviewState(docs.aadhar, false);
+    const optionalCert = getDocReviewState(docs.birthCert, true);
+
+    const missingCompulsory = !photo.isUploaded || !aadhar.isUploaded;
+    const hasRejected =
+      photo.reviewStatus === 'rejected' ||
+      aadhar.reviewStatus === 'rejected' ||
+      (optionalCert.isUploaded && optionalCert.reviewStatus === 'rejected') ||
+      Boolean(app && app.status === 'flagged');
+    const hasPending =
+      photo.reviewStatus === 'pending' ||
+      aadhar.reviewStatus === 'pending' ||
+      (optionalCert.isUploaded && optionalCert.reviewStatus === 'pending');
+
+    const allSubmittedDocsApproved =
+      !missingCompulsory &&
+      !hasRejected &&
+      !hasPending &&
+      photo.reviewStatus === 'approved' &&
+      aadhar.reviewStatus === 'approved' &&
+      (!optionalCert.isUploaded || optionalCert.reviewStatus === 'approved');
+
+    const canGenerateCards = Boolean(app && app.status === 'approved' && allSubmittedDocsApproved);
+
+    return {
+      photo,
+      aadhar,
+      optionalCert,
+      missingCompulsory,
+      hasRejected,
+      hasPending,
+      allSubmittedDocsApproved,
+      canGenerateCards
+    };
+  }
+
+  function getParticipantCategories(app) {
+    if (!app) return [];
+    const seen = new Set();
+    const list = [];
+    if (Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0) {
+      app.selectedEvents.forEach((ev) => {
+        const label = (ev && (ev.title || ev.shortTitle || ev.code)) ? String(ev.title || ev.shortTitle || ev.code).trim() : '';
+        const key = ((ev && ev.code) ? String(ev.code).trim().toUpperCase() : label.toUpperCase());
+        if (label && !seen.has(key)) {
+          seen.add(key);
+          list.push({
+            code: (ev && ev.code) || '',
+            category: label
+          });
+        }
+      });
+      return list;
+    }
+
+    const rawDisc = String(app.disciplines || '').trim();
+    if (rawDisc && rawDisc !== 'Pending' && rawDisc !== 'Draft (Events Pending)') {
+      rawDisc.split(/[•,]/).map((s) => s.trim()).filter(Boolean).forEach((code) => {
+        const key = code.toUpperCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          const catSuffix = app.category && app.category !== 'Pending' ? ` — ${app.category}` : '';
+          list.push({ code, category: `${code}${catSuffix}` });
+        }
+      });
+    }
+    return list;
+  }
+
+  function isLocalhost5500Origin() {
+    try {
+      return Boolean(
+        window.location &&
+        window.location.protocol === 'http:' &&
+        window.location.hostname === 'localhost' &&
+        window.location.port === '5500'
+      );
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function ensureLocalhostDemoParticipant() {
+    if (!isLocalhost5500Origin()) return null;
+
+    const st = getState();
+    const existingDemoApp = (st.applications || []).find(
+      (a) => a && (a.isDemoLocalhost === true || a.email === 'demo.localhost@msec.edu.in')
+    );
+    const existingDemoUser = (st.users || []).find(
+      (u) => u && (u.isDemoLocalhost === true || u.email === 'demo.localhost@msec.edu.in')
+    );
+
+    if (existingDemoApp && existingDemoUser) {
+      return existingDemoApp;
+    }
+
+    const demoUid = (existingDemoApp && existingDemoApp.uid) ||
+      (existingDemoUser && existingDemoUser.uid) ||
+      generateNextUid(st.users || []);
+    const suffix4 = demoUid.slice(-4);
+
+    let savedApp = existingDemoApp || null;
+    updateState((s) => {
+      if (!s.users.some((u) => u && (u.uid === demoUid || u.email === 'demo.localhost@msec.edu.in'))) {
+        s.users.push({
+          id: 'usr-demo-' + demoUid.toLowerCase(),
+          uid: demoUid,
+          email: 'demo.localhost@msec.edu.in',
+          phone: '9876543210',
+          password: 'DemoUser@123',
+          name: 'DEMO PARTICIPANT',
+          authProvider: 'email',
+          role: 'participant',
+          isDemoLocalhost: true
+        });
+      }
+      if (!s.applications.some((a) => a && (a.uid === demoUid || a.email === 'demo.localhost@msec.edu.in'))) {
+        savedApp = {
+          uid: demoUid,
+          name: 'DEMO PARTICIPANT',
+          gender: 'Male',
+          email: 'demo.localhost@msec.edu.in',
+          club: 'MSEC Rifle & Pistol Shooting Academy',
+          assocName: 'Virudhunagar District Rifle Association',
+          coachName: 'Range Scrutiny Demo Coach',
+          category: 'Youth Men',
+          categorySlug: 'youth',
+          categoryFull: 'Youth Men (16 to 18 Years) [Born 2008–2010]',
+          dob: '15/05/2009',
+          dobIso: '2009-05-15',
+          phone: '9876543210',
+          whatsapp: '9876543210',
+          motherName: 'DEMO MOTHER',
+          fatherName: 'DEMO FATHER',
+          maritalStatus: 'Unmarried',
+          spouseName: '',
+          placeOfBirth: 'SIVAKASI',
+          nraiId: 'NRAI-DEMO-0001',
+          aadhaarNumber: '123456789012',
+          address: 'MSEC Indoor Range Campus, Sivakasi',
+          state: 'Tamil Nadu',
+          district: 'Virudhunagar',
+          city: 'Sivakasi',
+          pincode: '626005',
+          docs: {
+            photo: {
+              name: 'demo-passport-photo.jpg',
+              size: '120 KB (Demo Placeholder)',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            },
+            birthCert: {
+              name: 'Not uploaded yet',
+              size: '',
+              status: 'Pending Upload'
+            },
+            aadhar: {
+              name: 'demo-aadhaar-placeholder.pdf',
+              size: '240 KB (Demo Placeholder)',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            }
+          },
+          selectedEvents: [
+            {
+              code: 'NOR 2',
+              title: '10M Open Sight Air Rifle Youth Men | NR',
+              shortTitle: '10M Open Sight Youth Men',
+              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-2',
+              categoryLabel: 'Youth Men',
+              dates: '23–24 Jan 2026',
+              fee: 1,
+              spotFee: 1,
+              group: 'A'
+            }
+          ],
+          disciplines: 'NOR 2',
+          disciplineDesc: '10M Open Sight Youth Men',
+          amount: 1,
+          utr: 'DEMOUTR20260001',
+          paymentProofName: 'demo-payment-placeholder.png',
+          paymentProofSize: '85 KB (Demo Placeholder)',
+          receiptNo: `RCPT-MSEC-2026-${suffix4}`,
+          orderRef: `#MSEC-2026-REG-${suffix4}`,
+          paymentMode: 'UPI QR Transfer',
+          paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
+          registrationCompleted: true,
+          status: 'approved',
+          bay: 'Bay Alpha-3 • Lane 07',
+          relayWindow: '23 Jan 2026 • 08:30 AM',
+          isDemoLocalhost: true
+        };
+        s.applications.push(savedApp);
+      }
+    });
+
+    return savedApp || (getState().applications || []).find((a) => a.uid === demoUid) || null;
   }
 
   function deleteApplication(uid) {
@@ -704,6 +966,7 @@
   }
 
   function wireGlobalNavigation() {
+    ensureLocalhostDemoParticipant();
     const sess = getSession();
     const completed = sess.user ? isRegistrationCompleted(sess.user.uid) : false;
 
@@ -821,6 +1084,12 @@
     getApplications,
     updateApplication,
     deleteApplication,
+    normalizeMobile,
+    lookupVerifiedApplication,
+    evaluateDocumentVerification,
+    getParticipantCategories,
+    isLocalhost5500Origin,
+    ensureLocalhostDemoParticipant,
     dispatchStatusNotification,
     getUserNotifications,
     formatINR,
