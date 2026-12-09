@@ -241,8 +241,9 @@
             <label class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider" for="lookupUid">UID</label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">badge</span>
-              <input autocomplete="off" class="w-full h-10 pl-10 pr-3 rounded-lg bg-surface border border-outline-variant/60 font-body-md text-body-md font-semibold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container" id="lookupUid" placeholder="Enter your UID (e.g. MSEC-RFC-2026-1001)" required type="text">
+              <input autocomplete="off" class="w-full h-10 pl-10 pr-3 rounded-lg bg-surface border border-outline-variant/60 font-body-md text-body-md font-semibold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container" id="lookupUid" placeholder="e.g. MSEC-VNR-719 (MSEC-&lt;District&gt;-&lt;Last 3 Aadhaar&gt;)" required type="text">
             </div>
+            <span class="font-label-sm text-label-sm text-secondary">UID format: <span class="font-mono font-semibold text-primary">MSEC-&lt;District Code&gt;-&lt;Last 3 digits of Aadhaar&gt;</span> • Codes: MDU, VNR, TVL, KKI, TKS, TTK</span>
           </div>
           <div class="md:col-span-4 flex flex-col gap-space-xs">
             <label class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider" for="lookupMobile">Registered Mobile Number</label>
@@ -739,6 +740,11 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       verifiedCardsData = [];
+      const params = new URLSearchParams(window.location.search);
+      const queryUid = (params.get('uid') || '').trim().toUpperCase();
+      if (queryUid) {
+        document.getElementById('lookupUid').value = queryUid;
+      }
       MSECPortal.ensureLocalhostDemoTestCases(false);
     });
   </script>

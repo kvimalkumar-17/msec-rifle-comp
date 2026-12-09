@@ -79,6 +79,69 @@
     }
   };
 
+  const DISTRICT_CODES = {
+    'Madurai': 'MDU',
+    'Virudhunagar': 'VNR',
+    'Tirunelveli': 'TVL',
+    'Kanyakumari': 'KKI',
+    'Tenkasi': 'TKS',
+    'Thoothukudi': 'TTK'
+  };
+
+  const ELIGIBLE_DISTRICTS = Object.keys(DISTRICT_CODES);
+
+  const CLUB_CATALOG = [
+    { name: 'MSEC 10M Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Rajapalayam Rifle Club (RRC), Virudhunagar', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Virudhunagar District Rifle Association (VDRA)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'The Madurai Rifle Club (MRC), Race Course Road, Madurai', district: 'Madurai', assoc: 'Madurai District Rifle Association' },
+    { name: 'Tamil Nadu Shooting Association (TNSA) Madurai Unit', district: 'Madurai', assoc: 'Madurai District Rifle Association' },
+    { name: 'Tuticorin Rifle Club (TRC), Sankaraperi, Thoothukudi', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
+    { name: 'Tirunelveli District Rifle Club & Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
+    { name: 'Kanyakumari District Rifle Club & Shooting Academy', district: 'Kanyakumari', assoc: 'Kanyakumari District Rifle Association' },
+    { name: 'Tenkasi District Rifle Club & Shooting Unit', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' }
+  ];
+
+  // Weapon Groups for NR Disciplines (₹1 temporary fee)
+  const WEAPON_GROUPS = [
+    { codePrefix: 'NOR', group: 'A', label: 'Open Sight Air Rifle', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight Air Rifle', bayPrefix: 'Bay Alpha' },
+    { codePrefix: 'NPR', group: 'B', label: 'Peep Sight Air Rifle', shortPrefix: '10M Peep Sight', fullPrefix: '10M Peep Sight Air Rifle', bayPrefix: 'Bay Bravo' },
+    { codePrefix: 'NP', group: 'C', label: '10M Air Pistol', shortPrefix: '10M Air Pistol', fullPrefix: '10M Air Pistol', bayPrefix: 'Bay Charlie' }
+  ];
+
+  function getEligibleWeaponEvents(dobIso, gender) {
+    const calc = computeAgeAndCategories(dobIso, gender);
+    if (!calc || calc.error || calc.under12 || !gender) return [];
+    const suffix = gender.toLowerCase() === 'female' ? 'Women' : 'Men';
+    const eligibleCats = calc.eligibleCategories || [];
+    const events = [];
+
+    eligibleCats.forEach((cat) => {
+      const catIndex = AGE_BRACKETS.findIndex((b) => b.slug === cat.slug);
+      const genderOffset = suffix === 'Women' ? 7 : 0;
+      const codeNum = (catIndex >= 0 ? catIndex + 1 : 1) + genderOffset;
+      WEAPON_GROUPS.forEach((wg) => {
+        const code = `${wg.codePrefix} ${codeNum}`;
+        events.push({
+          code,
+          group: wg.group,
+          weaponLabel: wg.label,
+          slug: cat.slug,
+          categoryName: cat.name,
+          categoryLabel: cat.name,
+          isMatched: Boolean(cat.isMatched),
+          title: `${wg.fullPrefix} ${cat.name} | NR`,
+          shortTitle: `${wg.shortPrefix} ${cat.name}`,
+          subtitle: `${cat.ageLabel} (${cat.bornLabel}) • ${wg.bayPrefix}-${(codeNum % 6) + 1}`,
+          dates: '21–22 Jan 2027',
+          fee: 1,
+          spotFee: 1
+        });
+      });
+    });
+    return events;
+  }
+
   // Official NRAI Match Book Eligibility Rules (strictly enforced):
   // - Sub Youth: Sub Youth, Youth, Junior, Senior
   // - Youth: Youth, Junior, Senior
@@ -392,23 +455,42 @@
     });
   }
 
+  function generateDistrictAadhaarUid(district, aadhaar, existingApps) {
+    const distCode = DISTRICT_CODES[district] || 'VNR';
+    const cleanAadhaar = normalizeAadhaar(aadhaar);
+    const last3 = cleanAadhaar.length >= 3 ? cleanAadhaar.slice(-3) : '000';
+    const baseUid = `MSEC-${distCode}-${last3}`;
+
+    const apps = existingApps || getApplications();
+    if (cleanAadhaar.length === 12) {
+      const samePerson = apps.find((a) => normalizeAadhaar(a.aadhaarNumber) === cleanAadhaar);
+      if (samePerson && samePerson.uid) return samePerson.uid;
+    }
+
+    const usedUids = new Set(apps.map((a) => String(a.uid || '').toUpperCase()));
+    if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
+
+    let counter = 2;
+    while (usedUids.has(`${baseUid}-${counter}`.toUpperCase())) {
+      counter++;
+    }
+    return `${baseUid}-${counter}`;
+  }
+
   function generateRandomUid(existingApps) {
-    const used = new Set((existingApps || []).map((a) => String(a.uid || '').toUpperCase()));
-    let uid = '';
-    do {
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      uid = `MSEC-2027-${rand}`;
-    } while (used.has(uid));
-    return uid;
+    return generateDistrictAadhaarUid('Virudhunagar', String(Math.floor(100 + Math.random() * 900)), existingApps);
   }
 
   function ensureRegistrationDraft() {
     let st = getState();
     if (!st.uid) {
+      const dist = (st.athlete && st.athlete.district) || 'Virudhunagar';
+      const aadh = (st.athlete && st.athlete.aadhaarNumber) || '';
+      const genUid = aadh.length >= 3 ? generateDistrictAadhaarUid(dist, aadh, st.applications) : `MSEC-${DISTRICT_CODES[dist] || 'VNR'}-000`;
       st = updateState((s) => {
-        s.uid = generateRandomUid(s.applications);
-        s.payment.receiptNo = `RCPT-MSEC-2027-${s.uid.slice(-4)}`;
-        s.payment.orderRef = `#MSEC-2027-REG-${s.uid.slice(-4)}`;
+        s.uid = genUid;
+        s.payment.receiptNo = `RCPT-MSEC-2027-${genUid.slice(-3)}`;
+        s.payment.orderRef = `#MSEC-2027-REG-${genUid.slice(-3)}`;
       });
     }
     return st;
@@ -416,14 +498,14 @@
 
   function startFreshRegistrationDraft() {
     return updateState((s) => {
-      const newUid = generateRandomUid(s.applications);
+      const newUid = 'MSEC-VNR-000';
       s.uid = newUid;
       s.preferredGroup = '';
       s.athlete = deepClone(EMPTY_ATHLETE);
       s.selectedEvents = [];
       s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
-        receiptNo: `RCPT-MSEC-2027-${newUid.slice(-4)}`,
-        orderRef: `#MSEC-2027-REG-${newUid.slice(-4)}`
+        receiptNo: 'RCPT-MSEC-2027-000',
+        orderRef: '#MSEC-2027-REG-000'
       });
       s.allotment = deepClone(DEFAULT_STATE.allotment);
     });
@@ -1492,6 +1574,10 @@
     RAZORPAY_CONFIG,
     EMAIL_CONFIG,
     COMPETITION_CONFIG,
+    DISTRICT_CODES,
+    ELIGIBLE_DISTRICTS,
+    CLUB_CATALOG,
+    WEAPON_GROUPS,
     ELIGIBLE_BRACKET_MAP,
     MEET_CUTOFF_DATE,
     AGE_BRACKETS,
@@ -1499,6 +1585,8 @@
     EMPTY_ATHLETE,
     isRegistrationLocked,
     openRangeModal,
+    getEligibleWeaponEvents,
+    generateDistrictAadhaarUid,
     generateRandomUid,
     ensureRegistrationDraft,
     startFreshRegistrationDraft,

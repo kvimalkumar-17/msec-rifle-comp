@@ -266,14 +266,14 @@
               <span class="font-label-md text-label-md text-on-surface font-semibold">1. Profile &amp; NRAI ID</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="competition-events.html" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-affiliation" class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
-              <span class="font-label-md text-label-md text-on-surface font-semibold">2. Event Selection</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">2. Category Cart</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="competition-events.html" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-address" class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
-              <span class="font-label-md text-label-md text-on-surface font-semibold">3. Weapon Specs</span>
+              <span class="font-label-md text-label-md text-on-surface font-semibold">3. District &amp; Club</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
             <a href="registration-wizard.html#sec-documents" class="flex items-center gap-space-xs hover:text-primary transition-colors">
@@ -319,7 +319,7 @@
               <div>
                 <div class="flex items-center justify-between mb-space-xs">
                   <div id="checkoutEventCountLabel" class="font-label-sm text-label-sm uppercase text-secondary font-bold tracking-wider">Chosen Championship Entries (2)</div>
-                  <a href="competition-events.html" class="font-label-sm text-primary font-bold hover:underline">Modify Events</a>
+                  <a href="registration-wizard.html#sec-affiliation" class="font-label-sm text-primary font-bold hover:underline">Modify Categories</a>
                 </div>
                 <div id="checkoutEventList" class="space-y-space-xs"></div>
               </div>
@@ -521,9 +521,9 @@
                 </button>
               </div>
               <div class="flex items-center justify-between pt-space-xs">
-                <a href="competition-events.html" class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
+                <a href="registration-wizard.html" class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
                   <span class="material-symbols-outlined text-body-md">arrow_back</span>
-                  <span>Back to Event Matrix</span>
+                  <span>Back to Registration Form</span>
                 </a>
                 <a href="participant-status.html" class="inline-flex items-center gap-1 text-body-sm font-bold text-primary hover:underline">
                   <span>Go to Participant Status</span>
@@ -544,6 +544,23 @@
                   Enter your 12-digit UTR reference and submit payment proof to enter the Range Scrutiny Queue.
                 </p>
               </div>
+            </div>
+
+            <!-- Primary UID Copy Box (Always Save for Status Check) -->
+            <div id="checkoutUidBanner" class="bg-primary text-on-primary p-space-md rounded-xl shadow-sm flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Your Primary Participant UID</span>
+                  <div id="checkoutUidCopyValue" class="font-headline-sm text-headline-sm font-extrabold font-mono tracking-wider mt-0.5">--</div>
+                </div>
+                <button type="button" id="copyCheckoutUidBtn" onclick="copyCheckoutUid()" class="px-3 py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-primary-fixed font-label-md text-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-all shrink-0 no-print">
+                  <span class="material-symbols-outlined text-body-md">content_copy</span>
+                  <span>Copy UID</span>
+                </button>
+              </div>
+              <p class="font-body-sm text-body-sm text-on-primary/90">
+                Format: <span class="font-mono font-semibold">MSEC-&lt;District Code&gt;-&lt;Last 3 Aadhaar Digits&gt;</span>. Save this UID or download your e-Receipt below to check your verification status and Competitor Card anytime.
+              </p>
             </div>
 
             <!-- Official MSEC Rifle Club Digital Receipt Card -->
@@ -592,6 +609,10 @@
 
               <!-- Shooter & Match Ledger Breakdown -->
               <div class="space-y-space-xs text-body-sm">
+                <div class="flex justify-between py-1">
+                  <span class="text-secondary">Primary UID:</span>
+                  <span id="receiptUidDisplay" class="font-mono font-bold text-primary">--</span>
+                </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Shooter Name:</span>
                   <span id="receiptAthleteName" class="font-semibold text-on-surface">--</span>
@@ -670,7 +691,7 @@
   </footer>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/portal.js?v=20261214"></script>
+  <script src="js/portal.js?v=20261215"></script>
   <script>
     let currentPaymentMode = 'Razorpay Checkout';
     let paymentProofMeta = { name: '', size: '' };
@@ -790,13 +811,15 @@
       });
 
       const emailRes = MSECPortal.sendPaymentReceiptEmail(savedRecord);
+      document.getElementById('checkoutUidCopyValue').textContent = st.uid;
+      document.getElementById('receiptUidDisplay').textContent = st.uid;
       document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
       document.getElementById('receiptUtrDisplay').textContent = refId;
       document.getElementById('statusRibbon').className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
       document.getElementById('statusIcon').className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
       document.getElementById('statusIcon').textContent = 'hourglass_top';
-      document.getElementById('statusTitle').textContent = 'Payment Logged & Receipt Generated';
-      document.getElementById('statusDesc').textContent = `Ref ${refId} saved under UID ${st.uid}. Receipt ${emailRes.dispatchedLive ? 'emailed to' : 'ready for'} ${st.athlete.email || 'your email'}.`;
+      document.getElementById('statusTitle').textContent = `Payment Logged • Save UID ${st.uid}`;
+      document.getElementById('statusDesc').textContent = `Ref ${refId} saved under UID ${st.uid}. Copy your UID or click "Download e-Receipt" below before checking status later. Receipt ${emailRes.dispatchedLive ? 'emailed to' : 'ready for'} ${st.athlete.email || 'your email'}.`;
 
       const btn = document.getElementById('submitPaymentBtn');
       btn.innerHTML = `<span class="material-symbols-outlined text-title-md text-tertiary-fixed">done_all</span><span>Completed • View Status (${st.uid})</span>`;
@@ -950,6 +973,20 @@
       MSECPortal.showToast('Demo state updated to Approved! Admit Card is now unlocked.', 'success');
     }
 
+    function copyCheckoutUid() {
+      const uid = document.getElementById('checkoutUidCopyValue').textContent.trim();
+      if (!uid || uid === '--') return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(uid).then(() => {
+          MSECPortal.showToast(`UID ${uid} copied to clipboard!`, 'success');
+        }).catch(() => {
+          MSECPortal.showToast(`Your Primary UID is ${uid}. Note it down safely.`, 'info');
+        });
+      } else {
+        MSECPortal.showToast(`Your Primary UID is ${uid}. Note it down safely.`, 'info');
+      }
+    }
+
     function downloadReceiptPdf() {
       MSECPortal.showToast('Opening print-ready Official MSEC Rifle Club e-Receipt...', 'info');
       setTimeout(() => window.print(), 300);
@@ -1022,7 +1059,9 @@
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
       }
 
-      // Populate Receipt Card
+      // Populate Receipt Card & UID Banner
+      document.getElementById('checkoutUidCopyValue').textContent = st.uid;
+      document.getElementById('receiptUidDisplay').textContent = st.uid;
       document.getElementById('receiptNumberDisplay').textContent = st.payment.receiptNo;
       document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Submission';
       document.getElementById('receiptAthleteName').textContent = st.athlete.name || 'Shooter';

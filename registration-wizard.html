@@ -252,14 +252,9 @@
               <span>Documents</span>
             </button>
             <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
-            <a href="competition-events.html" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">5</span>
-              <span>Event Matrix</span>
-            </a>
-            <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
             <a href="payment-checkout.html" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
-              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">6</span>
-              <span>Checkout</span>
+              <span class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">5</span>
+              <span>Payment Checkout</span>
             </a>
           </div>
         </div>
@@ -335,19 +330,33 @@
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-end">
-                <div class="md:col-span-7 flex flex-col gap-space-xs">
+                <div class="md:col-span-9 flex flex-col gap-space-xs">
                   <label class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider" for="categorySelect">
-                    Calculated Category Selection (Gender &amp; Age Wise) <span class="text-error">*</span>
+                    Eligible Categories &amp; Weapon Disciplines (Open Sight / Peep Sight / Air Pistol) <span class="text-error">*</span>
                   </label>
                   <div class="relative">
-                    <select class="w-full h-10 px-space-md pr-8 rounded border border-primary-container/50 bg-surface-container-lowest text-on-surface font-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="categorySelect" required>
+                    <select class="w-full h-10 px-space-md pr-8 rounded border border-primary-container/50 bg-surface-container-lowest text-on-surface font-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="categorySelect">
                       <option value="">Select Gender &amp; DOB first...</option>
                     </select>
                     <span class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">expand_more</span>
                   </div>
                 </div>
-                <div class="md:col-span-5 text-body-sm text-on-surface-variant bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-2">
-                  <strong class="text-primary">Eligible Categories Only:</strong> Automatically lists only the Men/Women brackets permitted for your DOB up to Dec 31, 2026.
+                <div class="md:col-span-3">
+                  <button type="button" onclick="addSelectedEventToCart()" class="w-full h-10 px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-lg font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-body-md">add_shopping_cart</span>
+                    <span>Add Category</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Multi-Category Selected Cart Preview -->
+              <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-label-sm uppercase tracking-wider font-bold text-secondary">Selected Categories Cart (<span id="wizardCartCount">0</span> Opted)</span>
+                  <span class="font-label-md font-bold text-primary">Total Payable: <span id="wizardCartTotal">₹0.00</span></span>
+                </div>
+                <div id="wizardEventCart" class="space-y-1.5 text-body-sm text-secondary">
+                  Select Gender &amp; DOB above, pick any eligible category (Open Sight / Peep Sight / Air Pistol), and click <strong>Add Category</strong>. You can add multiple events under your single UID.
                 </div>
               </div>
             </div>
@@ -493,31 +502,26 @@
                   Residential State <span class="text-error font-bold">*</span>
                 </label>
                 <div class="relative">
-                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resState" required>
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resState" required>
                     <option selected value="Tamil Nadu">Tamil Nadu</option>
-                    <option value="Kerala">Kerala</option>
-                    <option value="Karnataka">Karnataka</option>
-                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                    <option value="Telangana">Telangana</option>
-                    <option value="Other">Other State / UT</option>
                   </select>
-                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">lock</span>
                 </div>
               </div>
 
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="resDistrict">
-                  District <span class="text-error font-bold">*</span>
+                  Eligible District <span class="text-error font-bold">*</span>
                 </label>
                 <div class="relative">
-                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resDistrict" required>
-                    <option selected value="Virudhunagar">Virudhunagar</option>
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resDistrict" onchange="handleDistrictChange(this.value)" required>
+                    <option value="">Select Eligible District</option>
                     <option value="Madurai">Madurai</option>
-                    <option value="Chennai">Chennai</option>
-                    <option value="Coimbatore">Coimbatore</option>
+                    <option selected value="Virudhunagar">Virudhunagar</option>
                     <option value="Tirunelveli">Tirunelveli</option>
-                    <option value="Theni">Theni</option>
-                    <option value="Dindigul">Dindigul</option>
+                    <option value="Kanyakumari">Kanyakumari</option>
+                    <option value="Tenkasi">Tenkasi</option>
+                    <option value="Thoothukudi">Thoothukudi</option>
                   </select>
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
@@ -566,21 +570,16 @@
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
               <div class="md:col-span-5 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="clubName">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="clubSelect">
                   Club / Shooting Range Name <span class="text-error font-bold">*</span>
                 </label>
                 <div class="relative">
-                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="clubName" list="clubSuggestions" placeholder="Select or type your club / academy" required type="text">
-                  <datalist id="clubSuggestions">
-                    <option value="MSEC Rifle &amp; Pistol Shooting Academy"></option>
-                    <option value="Mepco Sports Sciences Precision Cell"></option>
-                    <option value="Virudhunagar District Rifle Club"></option>
-                    <option value="Madurai Rifle Club (MRC)"></option>
-                    <option value="Chennai Rifle Club (CRC)"></option>
-                    <option value="Royal Pudukkottai Sports Shooting Academy"></option>
-                  </datalist>
-                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md">search</span>
+                  <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="clubSelect" onchange="handleClubSelectChange()" required>
+                    <option value="">Select Surrounding Rifle Club...</option>
+                  </select>
+                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
+                <input class="hidden mt-2 w-full h-10 px-space-md rounded border border-primary-container/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="clubName" placeholder="Enter your Custom Rifle Club / School / Academy name" type="text">
               </div>
 
               <div class="md:col-span-4 flex flex-col gap-space-xs">
@@ -619,9 +618,9 @@
                 <div>
                   <div class="flex items-center justify-between pb-space-xs">
                     <span class="font-label-lg text-label-lg font-bold text-on-surface">1. Passport Photograph <span class="text-error">*</span></span>
-                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">JPG / PNG</span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">JPG Only</span>
                   </div>
-                  <p class="font-body-sm text-body-sm text-on-surface-variant">Recent color photo with white background. Max file size: 1 MB.</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Recent color photo in <strong>JPG/JPEG format only</strong>. Max file size: <strong>500 KB</strong>.</p>
                   <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
                     <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
                       <span class="material-symbols-outlined text-[36px] text-primary/70">person</span>
@@ -640,7 +639,7 @@
                   <span id="docPhotoBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
                   <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
                     Choose File
-                    <input type="file" accept="image/*" class="hidden" onchange="handleDocReplace('photo', this)">
+                    <input type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden" onchange="handleDocReplace('photo', this)">
                   </label>
                 </div>
               </div>
@@ -650,9 +649,9 @@
                 <div>
                   <div class="flex items-center justify-between pb-space-xs">
                     <span class="font-label-lg text-label-lg font-bold text-on-surface">2. Aadhar Card <span class="text-error">*</span></span>
-                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">Compulsory</span>
+                    <span class="px-space-xs py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">JPG / PNG / PDF</span>
                   </div>
-                  <p class="font-body-sm text-body-sm text-on-surface-variant">Front and Back combined. UID must show only last 4 digits.</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Front and Back combined (JPG, PNG, or PDF). Max file size: <strong>1 MB</strong>.</p>
                   <div class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
                     <div class="w-16 h-20 bg-surface-container rounded overflow-hidden shrink-0 relative flex items-center justify-center">
                       <span class="material-symbols-outlined text-[34px] text-primary/70">badge</span>
@@ -669,7 +668,7 @@
                   <span id="docAadharBadge" class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
                   <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
                     Choose File
-                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleDocReplace('aadhar', this)">
+                    <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden" onchange="handleDocReplace('aadhar', this)">
                   </label>
                 </div>
               </div>
@@ -721,7 +720,7 @@
                 <span>Back to Home</span>
               </a>
               <button class="w-1/2 sm:w-auto px-space-lg py-space-sm rounded bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs shadow-sm transition-all transform active:scale-95" onclick="validateAndAdvance()" type="button">
-                <span>Proceed to Event Selection</span>
+                <span>Proceed to Payment Checkout</span>
                 <span class="material-symbols-outlined text-body-lg">arrow_forward</span>
               </button>
             </div>
@@ -746,8 +745,67 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261214"></script>
+  <script src="js/portal.js?v=20261215"></script>
   <script>
+    let eligibleEventMap = {};
+
+    function renderWizardCart() {
+      const st = MSECPortal.getState();
+      const events = st.selectedEvents || [];
+      const totals = MSECPortal.calculateTotals(st);
+      document.getElementById('wizardCartCount').textContent = events.length;
+      document.getElementById('wizardCartTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+      const wrap = document.getElementById('wizardEventCart');
+      if (events.length === 0) {
+        wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (Open Sight / Peep Sight / Air Pistol), and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
+        return;
+      }
+      wrap.innerHTML = events.map((ev) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40">
+          <div class="min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold text-label-sm mr-1.5">${ev.code}</span>
+            <span class="font-semibold text-on-surface">${ev.title}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-bold text-primary tabular-nums">${MSECPortal.formatINR(ev.fee)}</span>
+            <button type="button" onclick="removeCartEvent('${ev.code}')" title="Remove" class="text-outline hover:text-error p-0.5">
+              <span class="material-symbols-outlined text-title-md">cancel</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSelectedEventToCart(silentIfEmpty) {
+      const code = document.getElementById('categorySelect').value;
+      const ev = eligibleEventMap[code];
+      if (!ev) {
+        if (!silentIfEmpty) MSECPortal.showToast('Please select Gender, DOB, and an eligible category first.', 'warning');
+        return false;
+      }
+      let added = false;
+      MSECPortal.updateState((s) => {
+        s.selectedEvents = s.selectedEvents || [];
+        if (!s.selectedEvents.some((x) => x.code === ev.code)) {
+          s.selectedEvents.push(ev);
+          added = true;
+        }
+      });
+      renderWizardCart();
+      if (!silentIfEmpty) {
+        if (added) MSECPortal.showToast(`Added ${ev.code} (${ev.shortTitle}) to your cart!`, 'success');
+        else MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
+      }
+      return true;
+    }
+
+    function removeCartEvent(code) {
+      MSECPortal.updateState((s) => {
+        s.selectedEvents = (s.selectedEvents || []).filter((e) => e.code !== code);
+      });
+      renderWizardCart();
+    }
+
     function calculateShooterCategory() {
       const dobString = document.getElementById("dobInput").value;
       const gender = document.getElementById("genderSelect").value;
@@ -756,6 +814,7 @@
       const catSelect = document.getElementById("categorySelect");
 
       if (!dobString) {
+        eligibleEventMap = {};
         catSelect.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
         titleEl.textContent = "Select Gender and Date of Birth above to calculate your age & category list";
         badgeEl.textContent = "Pending Gender / DOB";
@@ -767,35 +826,52 @@
       if (res.error) {
         MSECPortal.showToast(res.error, "error");
         document.getElementById("dobInput").value = "";
+        eligibleEventMap = {};
         catSelect.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
         return null;
       }
 
       if (!gender) {
-        titleEl.innerHTML = `Calculated Age: ${res.years} yrs ${res.months} mos &bull; Select <strong>Gender (Male / Female)</strong> above to populate category dropdown`;
+        eligibleEventMap = {};
+        titleEl.innerHTML = `Calculated Age: ${res.years} yrs ${res.months} mos &bull; Select <strong>Gender (Male / Female)</strong> above to list eligible events`;
         badgeEl.innerText = `Age ${res.years} yrs • Select Gender`;
         catSelect.innerHTML = `<option value="">Select Gender (Male or Female) above...</option>`;
         return res;
       }
 
-      titleEl.innerHTML = `Calculated Age (until 31 Dec 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong> (${res.eligibleCategories.length} eligible option(s))`;
+      titleEl.innerHTML = `Calculated Age (until 31 Dec 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
       badgeEl.innerText = `NR / ${res.matchedName}`;
 
       if (res.under12) {
+        eligibleEventMap = {};
         catSelect.innerHTML = `<option value="">Age ${res.years} yrs is below 12 yrs — Requires Special Scrutiny</option>`;
         MSECPortal.showToast("Age below 12 years requires Match Secretary special approval.", "warning");
         return res;
       }
 
-      // Show ONLY eligible categories in dropdown
-      catSelect.innerHTML = res.eligibleCategories.map((c) => {
-        const suffix = c.isMatched
-          ? '✓ Primary Age Category'
-          : 'Eligible Permitted Category';
-        const selectedAttr = c.isMatched ? 'selected' : '';
-        return `<option value="${c.name}" data-slug="${c.slug}" ${selectedAttr}>${c.name} (${c.ageLabel}) — ${suffix}</option>`;
-      }).join('');
+      // Build ONLY NRAI-eligible weapon disciplines (Open Sight, Peep Sight, Air Pistol)
+      const events = MSECPortal.getEligibleWeaponEvents(dobString, gender);
+      eligibleEventMap = {};
+      events.forEach((ev) => { eligibleEventMap[ev.code] = ev; });
 
+      const byCat = {};
+      events.forEach((ev) => {
+        const grpLabel = `${ev.categoryName}${ev.isMatched ? ' ★ Primary Age Bracket' : ' (Permitted Step-Up)'}`;
+        if (!byCat[grpLabel]) byCat[grpLabel] = [];
+        byCat[grpLabel].push(ev);
+      });
+
+      catSelect.innerHTML = Object.keys(byCat).map((grpLabel) => `
+        <optgroup label="${grpLabel}">
+          ${byCat[grpLabel].map((ev) => `<option value="${ev.code}">${ev.code}: ${ev.weaponLabel} — ${ev.categoryName} (₹${ev.fee})</option>`).join('')}
+        </optgroup>
+      `).join('');
+
+      // Clear incompatible events if DOB/gender changed
+      MSECPortal.updateState((s) => {
+        s.selectedEvents = (s.selectedEvents || []).filter((x) => Boolean(eligibleEventMap[x.code]));
+      });
+      renderWizardCart();
       return res;
     }
 
@@ -866,6 +942,24 @@
     function handleDocReplace(docKey, input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      const lowerName = (file.name || '').toLowerCase();
+
+      if (docKey === 'photo') {
+        const isJpg = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || file.type === 'image/jpeg';
+        if (!isJpg || file.size > 500 * 1024) {
+          input.value = '';
+          MSECPortal.showToast('Passport Photo must be JPG/JPEG format only and max 500 KB.', 'error');
+          return;
+        }
+      } else if (docKey === 'aadhar') {
+        const isValidType = /\.(jpe?g|png|pdf)$/i.test(lowerName) || ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
+        if (!isValidType || file.size > 1024 * 1024) {
+          input.value = '';
+          MSECPortal.showToast('Aadhaar Card must be JPG, PNG, or PDF format and max 1 MB.', 'error');
+          return;
+        }
+      }
+
       const sizeKb = Math.max(1, Math.round(file.size / 1024));
       const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
 
@@ -896,19 +990,97 @@
       });
     }
 
+    function updateLiveDistrictAadhaarUid() {
+      const dist = document.getElementById('resDistrict').value || 'Virudhunagar';
+      const aadhaar = document.getElementById('aadhaarNumber').value.replace(/\D/g, '').slice(0, 12);
+      const st = MSECPortal.getState();
+      const uid = MSECPortal.generateDistrictAadhaarUid(dist, aadhaar, st.applications);
+      MSECPortal.updateState((s) => {
+        s.uid = uid;
+        s.athlete.district = dist;
+        s.athlete.aadhaarNumber = aadhaar;
+        s.payment.receiptNo = `RCPT-MSEC-2027-${uid.slice(-3)}`;
+        s.payment.orderRef = `#MSEC-2027-REG-${uid.slice(-3)}`;
+      });
+      document.getElementById('wizardUidDisplay').textContent = uid;
+      return uid;
+    }
+
     function handleAadhaarCheck(aadhaar) {
       syncPersonalExtraField('aadhaarNumber', aadhaar);
+      const uid = updateLiveDistrictAadhaarUid();
       if (aadhaar.length === 12) {
         const existing = MSECPortal.findByAadhaar(aadhaar);
         if (existing) {
           MSECPortal.updateState((s) => {
-            s.uid = existing.uid;
             if (Array.isArray(existing.selectedEvents)) {
-              s.selectedEvents = existing.selectedEvents.slice();
+              existing.selectedEvents.forEach((ev) => {
+                if (!s.selectedEvents.some((x) => x.code === ev.code)) s.selectedEvents.push(ev);
+              });
             }
           });
-          document.getElementById('wizardUidDisplay').textContent = existing.uid;
-          MSECPortal.showToast(`Aadhaar matched existing Primary UID ${existing.uid}. Additional events will attach under the same UID.`, 'info');
+          renderWizardCart();
+          MSECPortal.showToast(`Aadhaar matched existing UID ${uid}. Events linked under your same UID.`, 'info');
+        }
+      }
+    }
+
+    function populateClubsForDistrict(district, selectedVal) {
+      const sel = document.getElementById('clubSelect');
+      const localClubs = MSECPortal.CLUB_CATALOG.filter((c) => c.district === district);
+      const otherClubs = MSECPortal.CLUB_CATALOG.filter((c) => c.district !== district);
+      let html = `<option value="">Select Surrounding Rifle Club...</option>`;
+      if (localClubs.length) {
+        html += `<optgroup label="${district} District Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+      }
+      if (otherClubs.length) {
+        html += `<optgroup label="Other Eligible Southern TN Clubs">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+      }
+      html += `<option value="__OTHER__">+ Other / Add Custom Club Name</option>`;
+      sel.innerHTML = html;
+
+      if (selectedVal) {
+        const matchOpt = Array.from(sel.options).find((o) => o.value === selectedVal);
+        if (matchOpt) {
+          sel.value = selectedVal;
+          document.getElementById('clubName').value = selectedVal;
+          document.getElementById('clubName').classList.add('hidden');
+          document.getElementById('clubName').required = false;
+        } else {
+          sel.value = '__OTHER__';
+          document.getElementById('clubName').value = selectedVal;
+          document.getElementById('clubName').classList.remove('hidden');
+          document.getElementById('clubName').required = true;
+        }
+      }
+    }
+
+    function handleDistrictChange(district) {
+      updateLiveDistrictAadhaarUid();
+      const prevClub = document.getElementById('clubSelect').value === '__OTHER__'
+        ? document.getElementById('clubName').value
+        : document.getElementById('clubSelect').value;
+      populateClubsForDistrict(district, prevClub);
+      if (district) {
+        document.getElementById('assocName').value = `${district} District Rifle Association`;
+      }
+    }
+
+    function handleClubSelectChange() {
+      const sel = document.getElementById('clubSelect');
+      const customInput = document.getElementById('clubName');
+      if (sel.value === '__OTHER__') {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+        customInput.value = '';
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = sel.value;
+        const opt = sel.options[sel.selectedIndex];
+        if (opt && opt.dataset && opt.dataset.assoc) {
+          document.getElementById('assocName').value = opt.dataset.assoc;
         }
       }
     }
@@ -917,22 +1089,20 @@
       const dobVal = document.getElementById("dobInput").value;
       const genderVal = document.getElementById("genderSelect").value;
       const emailVal = document.getElementById("participantEmail").value.trim();
-      const catSelect = document.getElementById("categorySelect");
-      const selectedCatName = catSelect.value || '';
-      const selectedOpt = catSelect.options[catSelect.selectedIndex];
-      const selectedSlug = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.slug) || '';
-      const calc = MSECPortal.computeAgeAndCategories(dobVal, genderVal) || { years: '', months: '', fullDescription: 'Pending', matchedSlug: '', eligibleSlugs: [] };
-      const chosenObj = (calc.availableCategories || []).find((c) => c.name === selectedCatName);
-      const finalCategoryFull = chosenObj ? `${chosenObj.name} (${chosenObj.ageLabel}) [${chosenObj.bornLabel}]` : calc.fullDescription;
-      const finalSlug = selectedSlug || calc.matchedSlug || '';
-      const finalBadge = selectedCatName || calc.matchedName || 'Pending';
-      const params = new URLSearchParams(window.location.search);
-      const groupParam = params.get('group');
+      const uid = updateLiveDistrictAadhaarUid();
+      const calc = MSECPortal.computeAgeAndCategories(dobVal, genderVal) || { years: '', months: '', fullDescription: 'Pending', matchedSlug: '', matchedName: 'Pending', eligibleSlugs: [] };
+      const stNow = MSECPortal.getState();
+      const events = stNow.selectedEvents || [];
+      const primaryEv = events[0];
+      const finalSlug = (primaryEv && primaryEv.slug) || calc.matchedSlug || '';
+      const finalBadge = (primaryEv && primaryEv.categoryName) || calc.matchedName || 'Pending';
+      const finalCategoryFull = calc.fullDescription || finalBadge;
+      const resolvedClub = document.getElementById("clubSelect").value === '__OTHER__'
+        ? document.getElementById("clubName").value.trim()
+        : document.getElementById("clubSelect").value;
 
       return MSECPortal.updateState((st) => {
-        if (!st.uid) {
-          st.uid = MSECPortal.generateRandomUid(st.applications);
-        }
+        st.uid = uid;
         st.athlete.name = document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name;
         st.athlete.email = emailVal;
         st.athlete.gender = genderVal;
@@ -954,16 +1124,16 @@
         st.athlete.placeOfBirth = document.getElementById("placeOfBirth").value.trim().toUpperCase();
         st.athlete.nraiId = document.getElementById("nraiId").value.trim();
         st.athlete.aadhaarNumber = document.getElementById("aadhaarNumber").value.replace(/\D/g, '').slice(0, 12);
-        st.athlete.state = document.getElementById("resState").value;
+        st.athlete.state = 'Tamil Nadu';
         st.athlete.district = document.getElementById("resDistrict").value;
         st.athlete.city = document.getElementById("resCity").value.trim();
         st.athlete.address = document.getElementById("resAddress").value.trim();
         st.athlete.pincode = document.getElementById("resPincode").value.trim();
-        st.athlete.clubName = document.getElementById("clubName").value.trim();
+        st.athlete.clubName = resolvedClub;
         st.athlete.assocName = document.getElementById("assocName").value.trim();
         st.athlete.coachName = document.getElementById("coachName").value.trim();
-        if (groupParam) st.preferredGroup = groupParam;
 
+        const totals = MSECPortal.calculateTotals(st);
         const idx = st.applications.findIndex((a) => a.uid === st.uid);
         const baseRec = {
           uid: st.uid,
@@ -988,19 +1158,21 @@
           nraiId: st.athlete.nraiId || '',
           aadhaarNumber: st.athlete.aadhaarNumber || '',
           address: st.athlete.address || '',
-          state: st.athlete.state || '',
+          state: 'Tamil Nadu',
           district: st.athlete.district || '',
           city: st.athlete.city || '',
           pincode: st.athlete.pincode || '',
-          docs: JSON.parse(JSON.stringify(st.athlete.docs || {}))
+          docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
+          selectedEvents: JSON.parse(JSON.stringify(events)),
+          optedCategoryCount: events.length,
+          disciplines: events.map((e) => e.code).join(' • ') || 'Pending',
+          disciplineDesc: events.map((e) => e.shortTitle).join(', ') || 'Pending',
+          amount: totals.grandTotal
         };
         if (idx >= 0) {
           st.applications[idx] = Object.assign({}, st.applications[idx], baseRec);
         } else {
           st.applications.unshift(Object.assign({
-            disciplines: 'Draft (Events Pending)',
-            disciplineDesc: 'Registration in progress',
-            amount: 0,
             utr: 'Pending',
             status: 'pending',
             bay: 'Pending',
@@ -1012,7 +1184,7 @@
 
     function saveDraftOnly() {
       const st = persistFormToState();
-      MSECPortal.showToast(`Draft progress saved to Registration UID ${st.uid}.`, 'success');
+      MSECPortal.showToast(`Draft saved under UID ${st.uid}.`, 'success');
     }
 
     function validateAndAdvance() {
@@ -1022,26 +1194,35 @@
         return;
       }
 
-      const currentSt = MSECPortal.getState();
+      let currentSt = MSECPortal.getState();
+      if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
+        addSelectedEventToCart(true);
+        currentSt = MSECPortal.getState();
+      }
+      if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
+        scrollToStep("sec-personal");
+        MSECPortal.showToast("Please select Gender, DOB, and add at least one eligible category to your cart.", "error");
+        return;
+      }
+
       const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
       const hasPhoto = Boolean(docs.photo && docs.photo.size);
       const hasAadhar = Boolean(docs.aadhar && docs.aadhar.size);
       if (!hasPhoto || !hasAadhar) {
         const missing = [];
-        if (!hasPhoto) missing.push("Passport Size Photo");
-        if (!hasAadhar) missing.push("Aadhar Card");
+        if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
+        if (!hasAadhar) missing.push("Aadhar Card (JPG/PNG/PDF, max 1 MB)");
         scrollToStep("sec-documents");
         MSECPortal.showToast(`Please upload compulsory document(s): ${missing.join(" and ")}.`, "error");
         return;
       }
 
-      const st = persistFormToState();
-      const target = st.preferredGroup ? `competition-events.html?group=${encodeURIComponent(st.preferredGroup)}` : 'competition-events.html';
-      window.location.href = target;
+      persistFormToState();
+      window.location.href = 'payment-checkout.html';
     }
 
     function resetForNewShooter() {
-      const st = MSECPortal.startFreshRegistrationDraft();
+      MSECPortal.startFreshRegistrationDraft();
       window.location.reload();
     }
 
@@ -1053,71 +1234,59 @@
       }
       const st = MSECPortal.ensureRegistrationDraft();
       document.getElementById("wizardMain").classList.remove("hidden");
-      document.getElementById("wizardUidDisplay").textContent = st.uid;
-      if (st.athlete) {
-        const a = st.athlete;
-        if (a.name) document.getElementById("participantName").value = a.name;
-        if (a.email) document.getElementById("participantEmail").value = a.email;
-        if (a.gender) document.getElementById("genderSelect").value = a.gender;
-        if (a.dob) {
-          document.getElementById("dobInput").value = a.dob;
-          calculateShooterCategory();
+      const a = st.athlete || {};
+      const activeDist = (a.district && MSECPortal.ELIGIBLE_DISTRICTS.includes(a.district)) ? a.district : 'Virudhunagar';
+      document.getElementById("resDistrict").value = activeDist;
+      populateClubsForDistrict(activeDist, a.clubName || '');
+      if (a.name) document.getElementById("participantName").value = a.name;
+      if (a.email) document.getElementById("participantEmail").value = a.email;
+      if (a.gender) document.getElementById("genderSelect").value = a.gender;
+      if (a.dob) {
+        document.getElementById("dobInput").value = a.dob;
+        calculateShooterCategory();
+      }
+      if (a.phone) document.getElementById("phoneNumber").value = a.phone;
+      if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;
+      if (typeof a.samePhone === 'boolean') {
+        document.getElementById("samePhoneCheck").checked = a.samePhone;
+        toggleSamePhone(document.getElementById("samePhoneCheck"));
+      }
+      if (a.motherName) document.getElementById("motherName").value = a.motherName;
+      if (a.fatherName) document.getElementById("fatherName").value = a.fatherName;
+      if (a.maritalStatus) {
+        document.getElementById("maritalStatus").value = a.maritalStatus;
+        handleMaritalChange(a.maritalStatus);
+      }
+      if (a.spouseName) document.getElementById("spouseName").value = a.spouseName;
+      if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
+      if (a.nraiId) document.getElementById("nraiId").value = a.nraiId;
+      if (a.aadhaarNumber) document.getElementById("aadhaarNumber").value = a.aadhaarNumber;
+      document.getElementById("resState").value = 'Tamil Nadu';
+      if (a.city) document.getElementById("resCity").value = a.city;
+      if (a.address) document.getElementById("resAddress").value = a.address;
+      if (a.pincode) document.getElementById("resPincode").value = a.pincode;
+      document.getElementById("assocName").value = a.assocName || `${activeDist} District Rifle Association`;
+      if (a.coachName) document.getElementById("coachName").value = a.coachName;
+      if (a.docs) {
+        if (a.docs.photo && a.docs.photo.size) {
+          document.getElementById("docPhotoName").textContent = a.docs.photo.name;
+          document.getElementById("docPhotoSize").textContent = `Uploaded (${a.docs.photo.size})`;
+          document.getElementById("docPhotoBadge").textContent = '✓ Uploaded';
         }
-        if (a.categoryBadge) {
-          const catEl = document.getElementById("categorySelect");
-          if (Array.from(catEl.options).some((o) => o.value === a.categoryBadge)) {
-            catEl.value = a.categoryBadge;
-          }
+        if (a.docs.birthCert && a.docs.birthCert.size) {
+          document.getElementById("docBirthName").textContent = a.docs.birthCert.name;
+          document.getElementById("docBirthSize").textContent = `Uploaded (${a.docs.birthCert.size})`;
+          document.getElementById("docBirthBadge").textContent = '✓ Uploaded';
         }
-        if (a.phone) document.getElementById("phoneNumber").value = a.phone;
-        if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;
-        if (typeof a.samePhone === 'boolean') {
-          document.getElementById("samePhoneCheck").checked = a.samePhone;
-          toggleSamePhone(document.getElementById("samePhoneCheck"));
-        }
-        if (a.motherName) document.getElementById("motherName").value = a.motherName;
-        if (a.fatherName) document.getElementById("fatherName").value = a.fatherName;
-        if (a.maritalStatus) {
-          document.getElementById("maritalStatus").value = a.maritalStatus;
-          handleMaritalChange(a.maritalStatus);
-        }
-        if (a.spouseName) document.getElementById("spouseName").value = a.spouseName;
-        if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
-        if (a.nraiId) document.getElementById("nraiId").value = a.nraiId;
-        if (a.aadhaarNumber) document.getElementById("aadhaarNumber").value = a.aadhaarNumber;
-        if (a.state) document.getElementById("resState").value = a.state;
-        if (a.district) document.getElementById("resDistrict").value = a.district;
-        if (a.city) document.getElementById("resCity").value = a.city;
-        if (a.address) document.getElementById("resAddress").value = a.address;
-        if (a.pincode) document.getElementById("resPincode").value = a.pincode;
-        if (a.clubName) document.getElementById("clubName").value = a.clubName;
-        if (a.assocName) document.getElementById("assocName").value = a.assocName;
-        if (a.coachName) document.getElementById("coachName").value = a.coachName;
-        if (a.docs) {
-          if (a.docs.photo && a.docs.photo.size) {
-            document.getElementById("docPhotoName").textContent = a.docs.photo.name;
-            document.getElementById("docPhotoSize").textContent = `Uploaded (${a.docs.photo.size})`;
-            document.getElementById("docPhotoBadge").textContent = '✓ Uploaded';
-          }
-          if (a.docs.birthCert && a.docs.birthCert.size) {
-            document.getElementById("docBirthName").textContent = a.docs.birthCert.name;
-            document.getElementById("docBirthSize").textContent = `Uploaded (${a.docs.birthCert.size})`;
-            document.getElementById("docBirthBadge").textContent = '✓ Uploaded';
-          }
-          if (a.docs.aadhar && a.docs.aadhar.size) {
-            document.getElementById("docAadharName").textContent = a.docs.aadhar.name;
-            document.getElementById("docAadharSize").textContent = `Uploaded (${a.docs.aadhar.size})`;
-            document.getElementById("docAadharBadge").textContent = '✓ Uploaded';
-          }
+        if (a.docs.aadhar && a.docs.aadhar.size) {
+          document.getElementById("docAadharName").textContent = a.docs.aadhar.name;
+          document.getElementById("docAadharSize").textContent = `Uploaded (${a.docs.aadhar.size})`;
+          document.getElementById("docAadharBadge").textContent = '✓ Uploaded';
         }
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const grp = params.get('group');
-      if (grp) {
-        MSECPortal.updateState((s) => { s.preferredGroup = grp; });
-        MSECPortal.showToast(`Pre-selected Group ${grp}. Complete your profile to proceed to event selection.`, 'info');
-      }
+      updateLiveDistrictAadhaarUid();
+      renderWizardCart();
     });
   </script>
 </body>
