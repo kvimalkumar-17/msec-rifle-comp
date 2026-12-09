@@ -79,21 +79,21 @@
     }
   };
 
-  // Eligible brackets allowed per age category (Combined User Rules & NRAI Match Book):
-  // - Sub Youth: Sub Youth, Youth, Junior
-  // - Youth: Youth, Junior
-  // - Junior: Junior, Senior (NRAI step-up)
-  // - Senior: Senior, Master
+  // Official NRAI Match Book Eligibility Rules (strictly enforced):
+  // - Sub Youth: Sub Youth, Youth, Junior, Senior
+  // - Youth: Youth, Junior, Senior
+  // - Junior: Junior, Senior
+  // - Senior: Senior only
   // - Master: Master, Senior
-  // - Senior Master: Senior Master, Master
-  // - Super Master: Super Master, Senior Master, Master, Senior
+  // - Senior Master: Senior Master, Master, Senior
+  // - Super Master: Super Master, Senior Master, Master, Senior (all except Sub Youth, Youth & Junior)
   const ELIGIBLE_BRACKET_MAP = {
-    'sub-youth': ['sub-youth', 'youth', 'junior'],
-    'youth': ['youth', 'junior'],
+    'sub-youth': ['sub-youth', 'youth', 'junior', 'senior'],
+    'youth': ['youth', 'junior', 'senior'],
     'junior': ['junior', 'senior'],
-    'senior': ['senior', 'master'],
+    'senior': ['senior'],
     'master': ['master', 'senior'],
-    'senior-master': ['senior-master', 'master'],
+    'senior-master': ['senior-master', 'master', 'senior'],
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
