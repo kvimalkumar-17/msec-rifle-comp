@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -487,7 +487,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     let generatedEmailOtp = null;
 
@@ -671,6 +671,15 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       const sess = MSECPortal.getSession();
+      if (MSECPortal.isRegistrationLocked()) {
+        const tabSu = document.getElementById('tabSignUpBtn');
+        if (tabSu) {
+          tabSu.disabled = true;
+          tabSu.className = 'flex-1 py-2 px-4 rounded-md text-outline opacity-60 cursor-not-allowed font-title-md font-semibold';
+          tabSu.title = `Registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}`;
+        }
+        showAuthError(`New registrations locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}. Existing shooters can still sign in below.`);
+      }
       if (sess.user) {
         const completed = MSECPortal.isRegistrationCompleted(sess.user.uid);
         document.getElementById('alreadyLoggedBox').classList.remove('hidden');

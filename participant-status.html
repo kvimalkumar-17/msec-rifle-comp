@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -439,11 +439,11 @@
             <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-1 text-body-sm">
               <div class="flex justify-between">
                 <span class="text-secondary">Receipt Ref:</span>
-                <strong id="statusReceiptRef" class="text-on-surface font-mono">RCPT-MSEC-2026-0482</strong>
+                <strong id="statusReceiptRef" class="text-on-surface font-mono">--</strong>
               </div>
               <div class="flex justify-between">
                 <span class="text-secondary">Last Updated:</span>
-                <strong id="statusLastUpdated" class="text-on-surface">12 Jan 2026, 11:24 AM</strong>
+                <strong id="statusLastUpdated" class="text-on-surface">--</strong>
               </div>
             </div>
 
@@ -472,7 +472,7 @@
               </div>
               <div class="flex justify-between text-body-sm">
                 <span class="text-secondary">Scheduled Relay:</span>
-                <strong id="relayValue" class="text-on-surface">23 Jan 2026 • Tentative</strong>
+                <strong id="relayValue" class="text-on-surface">21 Jan 2027 • Tentative</strong>
               </div>
             </div>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -499,7 +499,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     let currentStatusMode = 'pending';
 
@@ -541,7 +541,7 @@
         statusMessage.textContent = 'All documents and category eligibility verified by the Range Scrutiny Board. Your firing bay and relay slot are confirmed.';
         statusIcon.textContent = 'verified';
         bayValue.textContent = st.allotment.confirmedBay || 'Bay Alpha-3 • Lane 07';
-        relayValue.textContent = st.allotment.confirmedRelay || '23 Jan 2026 • 08:30 AM';
+        relayValue.textContent = st.allotment.confirmedRelay || '21 Jan 2027 • 08:30 AM';
         pipelineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary"></span> Stage 5 of 5 • Cleared for Competition';
         admitCardCta.href = 'official-admit-card.html';
         admitCardCta.className = 'w-full py-2.5 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold text-center shadow-sm transition-all flex items-center justify-center gap-1.5';
@@ -600,7 +600,7 @@
         statusMessage.textContent = `Your fee payment (${MSECPortal.formatINR(totals.grandTotal)}) has been logged. Range Scrutiny Officers are cross-checking your date-of-birth proof against NRAI eligibility criteria.`;
         statusIcon.textContent = 'pending_actions';
         bayValue.textContent = 'Pending Clearance';
-        relayValue.textContent = '23 Jan 2026 • Tentative';
+        relayValue.textContent = '21 Jan 2027 • Tentative';
         pipelineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span> Stage 3 of 5 • Document Scrutiny In Progress';
         admitCardCta.href = 'official-admit-card.html';
         admitCardCta.className = 'w-full py-2.5 px-space-md rounded-lg bg-surface-container text-primary font-label-lg text-label-lg font-bold text-center opacity-70 cursor-not-allowed flex items-center justify-center gap-1.5';

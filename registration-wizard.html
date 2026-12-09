@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -327,10 +327,10 @@
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
                   Date of Birth <span class="text-error font-bold">*</span>
-                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(Jan 2026 Cutoff)</span>
+                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(Up to Dec 31, 2026)</span>
                 </label>
                 <div class="relative">
-                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2026-01-24" onchange="calculateShooterCategory()" required type="date">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2026-12-31" onchange="calculateShooterCategory()" required type="date">
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">calendar_month</span>
                 </div>
               </div>
@@ -359,7 +359,7 @@
                   </div>
                 </div>
                 <div class="md:col-span-5 text-body-sm text-on-surface-variant bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-2">
-                  <strong class="text-primary">7 Categories per Gender:</strong> Backend computes exact age as of Jan 2026 and lists eligible Male/Female brackets.
+                  <strong class="text-primary">7 Categories per Gender:</strong> Backend computes age up to Dec 31, 2026 and lists eligible Men/Women brackets.
                 </div>
               </div>
             </div>
@@ -735,7 +735,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     function calculateShooterCategory() {
       const dobString = document.getElementById("dobInput").value;
@@ -767,7 +767,7 @@
         return res;
       }
 
-      titleEl.innerHTML = `Calculated Age (Jan 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Auto-Selected: <strong>${res.matchedName}</strong>`;
+      titleEl.innerHTML = `Calculated Age (up to 31 Dec 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Auto-Selected: <strong>${res.matchedName}</strong>`;
       badgeEl.innerText = `NR / ${res.matchedName}`;
 
       if (res.under12) {
@@ -971,6 +971,11 @@
       if (!activeUser) return;
       if (MSECPortal.isRegistrationCompleted(activeUser.uid)) {
         window.location.replace('user-dashboard.html');
+        return;
+      }
+      if (MSECPortal.isRegistrationLocked()) {
+        MSECPortal.showToast(`Online registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        setTimeout(() => window.location.replace('user-dashboard.html'), 700);
         return;
       }
       document.getElementById("wizardMain").classList.remove("hidden");

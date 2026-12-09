@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -351,7 +351,7 @@
                   </div>
                 </div>
                 <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
-                  Match Dates: 23 &amp; 24 Jan 2026
+                  Match Dates: 21 &amp; 22 Jan 2027
                 </span>
               </div>
 
@@ -369,7 +369,7 @@
                   </div>
                 </div>
                 <span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase font-semibold">
-                  Match Dates: 23 &amp; 24 Jan 2026
+                  Match Dates: 21 &amp; 22 Jan 2027
                 </span>
               </div>
 
@@ -387,7 +387,7 @@
                   </div>
                 </div>
                 <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
-                  Match Dates: 23 &amp; 24 Jan 2026
+                  Match Dates: 21 &amp; 22 Jan 2027
                 </span>
               </div>
 
@@ -528,7 +528,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     let activeCat = 'all';
     let activeGroup = 'all';
@@ -561,7 +561,7 @@
                 <div class="flex items-start gap-space-sm">
                   <div class="pt-0.5">
                     <input class="event-checkbox w-5 h-5 rounded text-primary focus:ring-primary-container cursor-pointer accent-primary" type="checkbox"
-                      data-code="${eventCode}" data-title="${title}" data-short="${shortTitle}" data-subtitle="${subtitle}" data-catlabel="${cat.name}" data-dates="23–24 Jan 2026" data-fee="1" data-spot="1" data-group="${g.group}">
+                      data-code="${eventCode}" data-title="${title}" data-short="${shortTitle}" data-subtitle="${subtitle}" data-catlabel="${cat.name}" data-dates="21–22 Jan 2027" data-fee="1" data-spot="1" data-group="${g.group}">
                   </div>
                   <div>
                     <span class="font-label-sm text-label-sm font-bold uppercase tracking-wider ${isMatched ? 'text-primary' : 'text-secondary'}">Event Code: ${eventCode} • ${cat.gender}</span>
@@ -717,6 +717,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       const activeUser = MSECPortal.requireParticipantAuth();
       if (!activeUser) return;
+      if (MSECPortal.isRegistrationLocked() && !MSECPortal.isRegistrationCompleted(activeUser.uid)) {
+        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        setTimeout(() => window.location.replace('user-dashboard.html'), 700);
+        return;
+      }
       document.getElementById('eventsMain').classList.remove('hidden');
       const st = MSECPortal.getState();
       renderEventMatrix(st.athlete);

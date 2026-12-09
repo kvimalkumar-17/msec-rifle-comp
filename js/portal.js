@@ -4,7 +4,33 @@
 (function () {
   const STORAGE_KEY = 'msec_rifle_portal_v5';
   const SESSION_KEY = 'msec_rifle_session_v5';
-  const MEET_CUTOFF_DATE = '2026-01-24';
+  const MEET_CUTOFF_DATE = '2026-12-31';
+
+  const COMPETITION_CONFIG = {
+    matchDatesLabel: '21 & 22 Jan 2027',
+    matchDatesShort: '21-22 Jan 2027',
+    matchStartIso: '2027-01-21T08:00:00+05:30',
+    regDeadlineIso: '2027-01-18T12:00:00+05:30',
+    regDeadlineLabel: 'Mon, 18 Jan 2027 • 12:00 PM IST',
+    venueName: 'MSEC 10M Air Rifle Range',
+    venueAddress: 'Mepco Schlenk Engineering College Campus, Sivakasi – 626005',
+    lat: 9.52467,
+    lng: 77.85539,
+    getGoogleMapsUrl() {
+      return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
+    },
+    getStreetViewUrl() {
+      return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${this.lat},${this.lng}`;
+    },
+    getEmbedMapUrl() {
+      return `https://maps.google.com/maps?q=${this.lat},${this.lng}&t=k&z=17&output=embed`;
+    }
+  };
+
+  function isRegistrationLocked(nowMs) {
+    const deadlineMs = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
+    return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
+  }
 
   // Configure your Official Rifle Club Bank Account & IFSC here before launch
   const BANK_CONFIG = {
@@ -36,7 +62,7 @@
     }
   };
 
-  // 7 Statutory NRAI Age Brackets (Competition: Jan 2026) x 2 Genders = 14 Categories
+  // 7 Statutory NRAI Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '12 to 16 Years', bornLabel: 'Born 2010–2014', minAge: 12, maxAge: 15 },
     { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 17 },
@@ -197,9 +223,9 @@
     },
     allotment: {
       bay: 'Pending Clearance',
-      relayWindow: '23 Jan 2026 • Tentative',
+      relayWindow: '21 Jan 2027 • Tentative',
       confirmedBay: 'Bay Alpha-3 • Lane 07',
-      confirmedRelay: '23 Jan 2026 • 08:30 AM'
+      confirmedRelay: '21 Jan 2027 • 08:30 AM'
     },
     notifications: [],
     applications: []
@@ -351,6 +377,9 @@
   }
 
   function registerParticipant({ name, email, password }) {
+    if (isRegistrationLocked()) {
+      return { ok: false, error: `Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}. New entries are closed.` };
+    }
     const st = getState();
     const emailNorm = (email || '').trim().toLowerCase();
     const exists = (st.users || []).some((u) => u.email && u.email.toLowerCase() === emailNorm);
@@ -396,6 +425,9 @@
     }
     let user = (st.users || []).find((u) => u.email && u.email.toLowerCase() === emailNorm);
     if (!user) {
+      if (isRegistrationLocked()) {
+        return { ok: false, error: `Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}. Existing shooters may sign in via email/Google.` };
+      }
       const newUid = generateNextUid(st.users);
       user = {
         id: 'usr-' + Date.now(),
@@ -724,12 +756,19 @@
       if (sess.user) {
         if (completed) {
           link.setAttribute('href', 'user-dashboard.html');
+        } else if (isRegistrationLocked()) {
+          link.setAttribute('href', 'user-dashboard.html');
         } else if (href.startsWith('login.html')) {
           const url = new URL(href, window.location.origin);
           const grp = url.searchParams.get('group');
           const redir = url.searchParams.get('redirect') || (grp ? `registration-wizard.html?group=${encodeURIComponent(grp)}` : 'registration-wizard.html');
           link.setAttribute('href', redir);
         }
+      } else if (isRegistrationLocked() && (href.includes('group=') || link.textContent.toLowerCase().includes('register') || link.textContent.toLowerCase().includes('enrol'))) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast(`Registration locked after ${COMPETITION_CONFIG.regDeadlineLabel}. Sign in only if you already registered.`, 'warning');
+        });
       } else if (href.startsWith('registration-wizard.html')) {
         link.setAttribute('href', `login.html?redirect=${encodeURIComponent(href)}`);
       }
@@ -796,12 +835,98 @@
     });
   }
 
+  function openRangeModal() {
+    let modal = document.getElementById('msecRangeMapModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'msecRangeMapModal';
+      modal.className = 'fixed inset-0 z-[115] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4';
+      modal.innerHTML = `
+        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden max-h-[92vh] flex flex-col">
+          <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-headline-sm">pin_drop</span>
+              <div>
+                <h3 class="font-headline-sm font-bold text-on-primary">${COMPETITION_CONFIG.venueName}</h3>
+                <p class="font-body-sm text-on-primary-container">${COMPETITION_CONFIG.venueAddress} (${COMPETITION_CONFIG.lat}° N, ${COMPETITION_CONFIG.lng}° E)</p>
+              </div>
+            </div>
+            <button type="button" id="msecRangeModalClose" class="w-9 h-9 rounded-lg bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-title-md">close</span>
+            </button>
+          </div>
+
+          <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface">
+            <!-- Virtual Range View Panel -->
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
+              <div class="relative h-64 bg-surface-container">
+                <img src="assets/indoor-range.png" alt="MSEC 10M Air Rifle Range Virtual View" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center gap-1 shadow">
+                  <span class="material-symbols-outlined text-body-sm">360</span>
+                  Virtual Range View
+                </span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div>
+                  <h4 class="font-title-md font-bold text-on-surface">${COMPETITION_CONFIG.venueName} — Indoor 10M Arena</h4>
+                  <p class="font-body-sm text-on-surface-variant mt-0.5">10-Metre Electronic Target &amp; Manual Lanes inside Mepco Schlenk Engineering College Sports Complex, Sivakasi.</p>
+                </div>
+                <a href="${COMPETITION_CONFIG.getStreetViewUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-secondary hover:bg-primary text-on-secondary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors">
+                  <span class="material-symbols-outlined text-body-md">streetview</span>
+                  <span>Launch 360° Google Street View</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Live Google Maps Panel -->
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
+              <div class="h-64 bg-surface-container relative">
+                <iframe
+                  title="MSEC 10M Air Rifle Range Google Map"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="${COMPETITION_CONFIG.getEmbedMapUrl()}">
+                </iframe>
+              </div>
+              <div class="p-4 space-y-3">
+                <div>
+                  <h4 class="font-title-md font-bold text-on-surface">Google Maps Pin • Exact Campus Coordinates</h4>
+                  <p class="font-body-sm text-on-surface-variant mt-0.5">Lat: <strong>${COMPETITION_CONFIG.lat}° N</strong> • Lng: <strong>${COMPETITION_CONFIG.lng}° E</strong> (Mepco Nagar, Virudhunagar Dt.)</p>
+                </div>
+                <a href="${COMPETITION_CONFIG.getGoogleMapsUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+                  <span class="material-symbols-outlined text-body-md">directions</span>
+                  <span>Open in Google Maps App</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      modal.querySelector('#msecRangeModalClose').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
   window.MSECPortal = {
     ROUTES,
     BANK_CONFIG,
+    COMPETITION_CONFIG,
+    MEET_CUTOFF_DATE,
     AGE_BRACKETS,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
+    isRegistrationLocked,
+    openRangeModal,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,

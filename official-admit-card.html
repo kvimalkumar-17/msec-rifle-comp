@@ -137,7 +137,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -359,7 +359,7 @@
         <div class="p-space-xl space-y-space-md border-b border-outline-variant/40">
           <div class="flex items-center justify-between">
             <h3 class="font-title-md text-title-md font-bold text-primary">Assigned Firing Relays &amp; Target Lanes</h3>
-            <span class="font-label-sm text-label-sm uppercase text-secondary font-bold">MSEC 10M Electronic Target Range</span>
+            <span class="font-label-sm text-label-sm uppercase text-secondary font-bold">MSEC 10M Air Rifle Range</span>
           </div>
           <div class="overflow-x-auto rounded-xl border border-outline-variant/50">
             <table class="w-full text-left border-collapse font-body-md text-body-md">
@@ -417,7 +417,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const sess = MSECPortal.getSession();
@@ -467,9 +467,9 @@
 
       if (appEvents.length > 0) {
         const slots = [
-          { date: '23 Jan 2026', relay: 'Relay 02 • 08:30 – 09:45 AM', bay: (displayApp && displayApp.bay) || 'Bay Alpha-3 • Lane 07' },
-          { date: '24 Jan 2026', relay: 'Relay 04 • 10:15 – 11:30 AM', bay: 'Bay Bravo-1 • Lane 12' },
-          { date: '24 Jan 2026', relay: 'Relay 06 • 01:30 – 02:45 PM', bay: 'Bay Charlie-2 • Lane 05' }
+          { date: '21 Jan 2027', relay: 'Relay 02 • 08:30 – 09:45 AM', bay: (displayApp && displayApp.bay) || 'Bay Alpha-3 • Lane 07' },
+          { date: '22 Jan 2027', relay: 'Relay 04 • 10:15 – 11:30 AM', bay: 'Bay Bravo-1 • Lane 12' },
+          { date: '22 Jan 2027', relay: 'Relay 06 • 01:30 – 02:45 PM', bay: 'Bay Charlie-2 • Lane 05' }
         ];
         tbody.innerHTML = appEvents.map((ev, idx) => {
           const slot = slots[idx % slots.length];
@@ -490,7 +490,7 @@
           <tr>
             <td class="py-space-sm px-space-md font-mono font-bold text-primary">${displayApp.disciplines || '--'}</td>
             <td class="py-space-sm px-space-md font-semibold text-on-surface">${displayApp.disciplineDesc || '10M Air Rifle'} (${displayApp.category || '--'})</td>
-            <td class="py-space-sm px-space-md text-secondary font-medium">23 Jan 2026</td>
+            <td class="py-space-sm px-space-md text-secondary font-medium">21 Jan 2027</td>
             <td class="py-space-sm px-space-md text-on-surface font-medium">${displayApp.relayWindow || 'Relay 02 • 08:30 – 09:45 AM'}</td>
             <td class="py-space-sm px-space-md">
               <span class="px-2.5 py-1 rounded bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-bold">${displayApp.bay || 'Bay A-07'}</span>

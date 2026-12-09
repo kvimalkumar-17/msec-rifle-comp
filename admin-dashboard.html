@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • 10M Indoor Shooting Range</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -465,7 +465,7 @@
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editRelay">Relay Window</label>
-            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2026 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editRelay" type="text" placeholder="e.g. 21 Jan 2027 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
         </div>
         <div>
@@ -555,7 +555,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261210"></script>
+  <script src="js/portal.js?v=20261211"></script>
   <script>
     let pendingDeleteUid = null;
 
@@ -754,7 +754,7 @@
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
         bay: document.getElementById('editBay').value.trim() || 'Pending',
-        relayWindow: document.getElementById('editRelay').value.trim() || '23 Jan 2026 • Tentative',
+        relayWindow: document.getElementById('editRelay').value.trim() || '21 Jan 2027 • Tentative',
         address: document.getElementById('editAddress').value.trim()
       };
 
@@ -792,7 +792,7 @@
       MSECPortal.updateApplication(uid, {
         status: 'approved',
         bay: 'Bay A-07',
-        relayWindow: '23 Jan 2026 • 08:30 AM'
+        relayWindow: '21 Jan 2027 • 08:30 AM'
       });
       renderQueue();
       const notif = MSECPortal.dispatchStatusNotification(uid, 'approved');
