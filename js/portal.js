@@ -4,33 +4,7 @@
 (function () {
   const STORAGE_KEY = 'msec_rifle_portal_v5';
   const SESSION_KEY = 'msec_rifle_session_v5';
-  const MEET_CUTOFF_DATE = '2026-12-31';
-
-  const COMPETITION_CONFIG = {
-    matchDatesLabel: '21 & 22 Jan 2027',
-    matchDatesShort: '21-22 Jan 2027',
-    matchStartIso: '2027-01-21T08:00:00+05:30',
-    regDeadlineIso: '2027-01-18T12:00:00+05:30',
-    regDeadlineLabel: 'Mon, 18 Jan 2027 • 12:00 PM IST',
-    venueName: 'MSEC 10M Air Rifle Range',
-    venueAddress: 'Mepco Schlenk Engineering College Campus, Sivakasi – 626005',
-    lat: 9.52467,
-    lng: 77.85539,
-    getGoogleMapsUrl() {
-      return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
-    },
-    getStreetViewUrl() {
-      return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${this.lat},${this.lng}`;
-    },
-    getEmbedMapUrl() {
-      return `https://maps.google.com/maps?q=${this.lat},${this.lng}&t=k&z=17&output=embed`;
-    }
-  };
-
-  function isRegistrationLocked(nowMs) {
-    const deadlineMs = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
-    return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
-  }
+  const MEET_CUTOFF_DATE = '2026-01-24';
 
   // Configure your Official Rifle Club Bank Account & IFSC here before launch
   const BANK_CONFIG = {
@@ -62,42 +36,7 @@
     }
   };
 
-  // Configure Razorpay Key ID & Optional Apps Script Receipt Email Webhook
-  const RAZORPAY_CONFIG = {
-    keyId: 'SET_RAZORPAY_KEY_ID', // Replace with rzp_test_... or rzp_live_...
-    companyName: 'MSEC 10M Air Rifle Club',
-    description: '2nd Virudhunagar District Air Rifle Competition Entry Fee',
-    isConfigured() {
-      return Boolean(this.keyId && !this.keyId.startsWith('SET_'));
-    }
-  };
-
-  const EMAIL_CONFIG = {
-    appsScriptWebhookUrl: 'SET_APPS_SCRIPT_URL', // Optional Google Apps Script Web App URL for email receipts
-    isConfigured() {
-      return Boolean(this.appsScriptWebhookUrl && this.appsScriptWebhookUrl.startsWith('https://'));
-    }
-  };
-
-  // Eligible brackets allowed per age category (Combined User Rules & NRAI Match Book):
-  // - Sub Youth: Sub Youth, Youth, Junior
-  // - Youth: Youth, Junior
-  // - Junior: Junior, Senior (NRAI step-up)
-  // - Senior: Senior, Master
-  // - Master: Master, Senior
-  // - Senior Master: Senior Master, Master
-  // - Super Master: Super Master, Senior Master, Master, Senior
-  const ELIGIBLE_BRACKET_MAP = {
-    'sub-youth': ['sub-youth', 'youth', 'junior'],
-    'youth': ['youth', 'junior'],
-    'junior': ['junior', 'senior'],
-    'senior': ['senior', 'master'],
-    'master': ['master', 'senior'],
-    'senior-master': ['senior-master', 'master'],
-    'super-master': ['super-master', 'senior-master', 'master', 'senior']
-  };
-
-  // 7 Statutory NRAI Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
+  // 7 Statutory NRAI Age Brackets (Competition: Jan 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '12 to 16 Years', bornLabel: 'Born 2010–2014', minAge: 12, maxAge: 15 },
     { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 17 },
@@ -160,11 +99,11 @@
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
     const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-12 (Scrutiny Required)`;
-    const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
       const isMatched = cat.slug === matchedSlug;
-      const isEligible = eligibleSlugs.includes(cat.slug);
+      const isSeniorOpenEligible = cat.slug === 'senior' && years >= 12 && years < 23;
+      const isEligible = isMatched || isSeniorOpenEligible;
       return Object.assign({}, cat, { isMatched, isEligible });
     });
 
@@ -175,8 +114,6 @@
       matchedSlug,
       matchedBracket,
       matchedName,
-      eligibleSlugs,
-      eligibleCategories: availableCategories.filter((c) => c.isEligible),
       fullDescription: matchedBracket
         ? `${matchedBracket.label} ${suffix} (${matchedBracket.ageLabel}) [${matchedBracket.bornLabel}]`
         : 'Under-12 (Special Scrutiny Approval Required)',
@@ -200,7 +137,6 @@
 
   const EMPTY_ATHLETE = {
     name: '',
-    email: '',
     gender: '',
     dob: '',
     ageYears: '',
@@ -263,9 +199,9 @@
     },
     allotment: {
       bay: 'Pending Clearance',
-      relayWindow: '21 Jan 2027 • Tentative',
+      relayWindow: '23 Jan 2026 • Tentative',
       confirmedBay: 'Bay Alpha-3 • Lane 07',
-      confirmedRelay: '21 Jan 2027 • 08:30 AM'
+      confirmedRelay: '23 Jan 2026 • 08:30 AM'
     },
     notifications: [],
     applications: []
@@ -392,115 +328,6 @@
     });
   }
 
-  function generateRandomUid(existingApps) {
-    const used = new Set((existingApps || []).map((a) => String(a.uid || '').toUpperCase()));
-    let uid = '';
-    do {
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      uid = `MSEC-2027-${rand}`;
-    } while (used.has(uid));
-    return uid;
-  }
-
-  function ensureRegistrationDraft() {
-    let st = getState();
-    if (!st.uid) {
-      st = updateState((s) => {
-        s.uid = generateRandomUid(s.applications);
-        s.payment.receiptNo = `RCPT-MSEC-2027-${s.uid.slice(-4)}`;
-        s.payment.orderRef = `#MSEC-2027-REG-${s.uid.slice(-4)}`;
-      });
-    }
-    return st;
-  }
-
-  function startFreshRegistrationDraft() {
-    return updateState((s) => {
-      const newUid = generateRandomUid(s.applications);
-      s.uid = newUid;
-      s.preferredGroup = '';
-      s.athlete = deepClone(EMPTY_ATHLETE);
-      s.selectedEvents = [];
-      s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
-        receiptNo: `RCPT-MSEC-2027-${newUid.slice(-4)}`,
-        orderRef: `#MSEC-2027-REG-${newUid.slice(-4)}`
-      });
-      s.allotment = deepClone(DEFAULT_STATE.allotment);
-    });
-  }
-
-  function normalizeAadhaar(val) {
-    return String(val || '').replace(/\D/g, '').slice(0, 12);
-  }
-
-  function findByAadhaar(aadhaar) {
-    const clean = normalizeAadhaar(aadhaar);
-    if (clean.length !== 12) return null;
-    return getApplications().find((a) => normalizeAadhaar(a.aadhaarNumber) === clean) || null;
-  }
-
-  function getAadhaarClassificationSummary() {
-    const apps = getApplications();
-    const map = {};
-    apps.forEach((app) => {
-      const aKey = normalizeAadhaar(app.aadhaarNumber) || app.uid;
-      if (!map[aKey]) {
-        map[aKey] = {
-          aadhaar: app.aadhaarNumber || 'Not Provided',
-          uid: app.uid,
-          name: app.name,
-          email: app.email || '',
-          phone: app.phone || '',
-          totalCategories: 0,
-          events: [],
-          totalAmount: 0
-        };
-      }
-      const evs = Array.isArray(app.selectedEvents) ? app.selectedEvents : [];
-      map[aKey].totalCategories += evs.length;
-      map[aKey].events.push(...evs);
-      map[aKey].totalAmount += Number(app.amount || 0);
-    });
-    return Object.values(map);
-  }
-
-  function sendPaymentReceiptEmail(appRecord) {
-    if (!appRecord) return { ok: false, dispatchedLive: false };
-    const evList = (appRecord.selectedEvents || []).map((e) => `${e.code}: ${e.title}`).join(', ') || appRecord.disciplines || 'N/A';
-    const receiptEntry = {
-      id: 'rcpt-' + Date.now(),
-      uid: appRecord.uid,
-      status: 'receipt',
-      email: appRecord.email || '',
-      phone: appRecord.phone || '',
-      subject: `MSEC 10M Air Rifle Club Payment Receipt • ${appRecord.receiptNo || appRecord.uid}`,
-      message: `Thank you ${appRecord.name}! Payment of ${formatINR(appRecord.amount)} received (Ref: ${appRecord.utr || appRecord.razorpayPaymentId || 'Recorded'}). UID: ${appRecord.uid} | Aadhaar: ${appRecord.aadhaarNumber || 'N/A'} | Categories (${(appRecord.selectedEvents || []).length}): ${evList}.`,
-      link: `participant-status.html?uid=${encodeURIComponent(appRecord.uid)}`,
-      timestamp: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    };
-    updateState((s) => {
-      s.notifications = s.notifications || [];
-      s.notifications.unshift(receiptEntry);
-    });
-    let dispatchedLive = false;
-    if (EMAIL_CONFIG.isConfigured() && appRecord.email && typeof fetch === 'function') {
-      try {
-        fetch(EMAIL_CONFIG.appsScriptWebhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ type: 'payment_receipt' }, receiptEntry, {
-            amount: appRecord.amount,
-            aadhaarNumber: appRecord.aadhaarNumber,
-            events: appRecord.selectedEvents || []
-          }))
-        }).catch(() => {});
-        dispatchedLive = true;
-      } catch (e) {}
-    }
-    return { ok: true, dispatchedLive, receiptEntry };
-  }
-
   function generateNextUid(users) {
     let seq = 1001 + (users ? users.length : 0);
     const list = users || [];
@@ -532,9 +359,6 @@
   }
 
   function registerParticipant({ name, email, password }) {
-    if (isRegistrationLocked()) {
-      return { ok: false, error: `Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}. New entries are closed.` };
-    }
     const st = getState();
     const emailNorm = (email || '').trim().toLowerCase();
     const exists = (st.users || []).some((u) => u.email && u.email.toLowerCase() === emailNorm);
@@ -580,9 +404,6 @@
     }
     let user = (st.users || []).find((u) => u.email && u.email.toLowerCase() === emailNorm);
     if (!user) {
-      if (isRegistrationLocked()) {
-        return { ok: false, error: `Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}. Existing shooters may sign in via email/Google.` };
-      }
       const newUid = generateNextUid(st.users);
       user = {
         id: 'usr-' + Date.now(),
@@ -850,6 +671,12 @@
       aadhar.reviewStatus === 'approved' &&
       (!optionalCert.isUploaded || optionalCert.reviewStatus === 'approved');
 
+    const uploadedDocs = [photo, aadhar, optionalCert].filter((d) => d.isUploaded);
+    const uploadedCount = uploadedDocs.length;
+    const approvedCount = uploadedDocs.filter((d) => d.reviewStatus === 'approved').length;
+    const pendingCount = uploadedDocs.filter((d) => d.reviewStatus === 'pending').length;
+    const rejectedCount = uploadedDocs.filter((d) => d.reviewStatus === 'rejected').length;
+
     const canGenerateCards = Boolean(app && app.status === 'approved' && allSubmittedDocsApproved);
 
     return {
@@ -860,8 +687,36 @@
       hasRejected,
       hasPending,
       allSubmittedDocsApproved,
-      canGenerateCards
+      canGenerateCards,
+      uploadedCount,
+      approvedCount,
+      pendingCount,
+      rejectedCount
     };
+  }
+
+  function toIsoDateString(dobStr) {
+    const raw = String(dobStr || '').trim();
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return '';
+  }
+
+  function getParticipantAge(app) {
+    if (!app) return 'N/A';
+    const iso = toIsoDateString(app.dobIso || app.dob);
+    if (iso) {
+      const calc = computeAgeAndCategories(iso, app.gender || '');
+      if (calc && !calc.error && typeof calc.years === 'number') {
+        return `${calc.years} Years`;
+      }
+    }
+    if (app.ageYears !== undefined && app.ageYears !== null && app.ageYears !== '') {
+      return `${app.ageYears} Years`;
+    }
+    return 'N/A';
   }
 
   function getParticipantCategories(app) {
@@ -902,7 +757,7 @@
       return Boolean(
         window.location &&
         window.location.protocol === 'http:' &&
-        window.location.hostname === 'localhost' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
         window.location.port === '5500'
       );
     } catch (e) {
@@ -910,45 +765,23 @@
     }
   }
 
-  function ensureLocalhostDemoParticipant() {
-    if (!isLocalhost5500Origin()) return null;
-
-    const st = getState();
-    const existingDemoApp = (st.applications || []).find(
-      (a) => a && (a.isDemoLocalhost === true || a.email === 'demo.localhost@msec.edu.in')
-    );
-    const existingDemoUser = (st.users || []).find(
-      (u) => u && (u.isDemoLocalhost === true || u.email === 'demo.localhost@msec.edu.in')
-    );
-
-    if (existingDemoApp && existingDemoUser) {
-      return existingDemoApp;
-    }
-
-    const demoUid = (existingDemoApp && existingDemoApp.uid) ||
-      (existingDemoUser && existingDemoUser.uid) ||
-      generateNextUid(st.users || []);
-    const suffix4 = demoUid.slice(-4);
-
-    let savedApp = existingDemoApp || null;
-    updateState((s) => {
-      if (!s.users.some((u) => u && (u.uid === demoUid || u.email === 'demo.localhost@msec.edu.in'))) {
-        s.users.push({
-          id: 'usr-demo-' + demoUid.toLowerCase(),
-          uid: demoUid,
+  function buildDemoTestCases() {
+    return [
+      {
+        user: {
+          id: 'usr-demo-msec-rfc-2026-1001',
+          uid: 'MSEC-RFC-2026-1001',
           email: 'demo.localhost@msec.edu.in',
           phone: '9876543210',
           password: 'DemoUser@123',
-          name: 'DEMO PARTICIPANT',
+          name: 'ARJUN KARTHICK R',
           authProvider: 'email',
           role: 'participant',
           isDemoLocalhost: true
-        });
-      }
-      if (!s.applications.some((a) => a && (a.uid === demoUid || a.email === 'demo.localhost@msec.edu.in'))) {
-        savedApp = {
-          uid: demoUid,
-          name: 'DEMO PARTICIPANT',
+        },
+        application: {
+          uid: 'MSEC-RFC-2026-1001',
+          name: 'ARJUN KARTHICK R',
           gender: 'Male',
           email: 'demo.localhost@msec.edu.in',
           club: 'MSEC Rifle & Pistol Shooting Academy',
@@ -961,33 +794,34 @@
           dobIso: '2009-05-15',
           phone: '9876543210',
           whatsapp: '9876543210',
-          motherName: 'DEMO MOTHER',
-          fatherName: 'DEMO FATHER',
+          motherName: 'KAVITHA R',
+          fatherName: 'RAMESH K',
           maritalStatus: 'Unmarried',
           spouseName: '',
           placeOfBirth: 'SIVAKASI',
-          nraiId: 'NRAI-DEMO-0001',
+          nraiId: 'NRAI-DEMO-1001',
           aadhaarNumber: '123456789012',
-          address: 'MSEC 10M Air Rifle Range, Sivakasi',
+          address: 'MSEC Indoor Range Campus, Sivakasi',
           state: 'Tamil Nadu',
           district: 'Virudhunagar',
           city: 'Sivakasi',
           pincode: '626005',
           docs: {
             photo: {
-              name: 'demo-passport-photo.jpg',
-              size: '120 KB (Demo Placeholder)',
+              name: 'arjun-passport-photo.jpg',
+              size: '120 KB',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            },
+            aadhar: {
+              name: 'arjun-aadhaar-card.pdf',
+              size: '240 KB',
               status: 'Approved',
               reviewStatus: 'approved'
             },
             birthCert: {
-              name: 'Not uploaded yet',
-              size: '',
-              status: 'Pending Upload'
-            },
-            aadhar: {
-              name: 'demo-aadhaar-placeholder.pdf',
-              size: '240 KB (Demo Placeholder)',
+              name: 'arjun-school-id-certificate.pdf',
+              size: '185 KB',
               status: 'Approved',
               reviewStatus: 'approved'
             }
@@ -999,33 +833,185 @@
               shortTitle: '10M Open Sight Youth Men',
               subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-2',
               categoryLabel: 'Youth Men',
-              dates: '21–22 Jan 2027',
+              dates: '23–24 Jan 2026',
+              fee: 1,
+              spotFee: 1,
+              group: 'A'
+            },
+            {
+              code: 'NR 2',
+              title: '10M Peep Sight Air Rifle Youth Men | NR',
+              shortTitle: '10M Peep Sight Youth Men',
+              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-3',
+              categoryLabel: 'Youth Men',
+              dates: '23–24 Jan 2026',
               fee: 1,
               spotFee: 1,
               group: 'A'
             }
           ],
-          disciplines: 'NOR 2',
-          disciplineDesc: '10M Open Sight Youth Men',
-          amount: 1,
-          utr: 'DEMOUTR20260001',
-          paymentProofName: 'demo-payment-placeholder.png',
-          paymentProofSize: '85 KB (Demo Placeholder)',
-          receiptNo: `RCPT-MSEC-2026-${suffix4}`,
-          orderRef: `#MSEC-2026-REG-${suffix4}`,
+          disciplines: 'NOR 2 • NR 2',
+          disciplineDesc: '10M Open Sight Youth Men, 10M Peep Sight Youth Men',
+          amount: 2,
+          utr: 'DEMOUTR20261001',
+          paymentProofName: 'demo-payment-1001.png',
+          paymentProofSize: '85 KB',
+          receiptNo: 'RCPT-MSEC-2026-1001',
+          orderRef: '#MSEC-2026-REG-1001',
           paymentMode: 'UPI QR Transfer',
           paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
           registrationCompleted: true,
           status: 'approved',
           bay: 'Bay Alpha-3 • Lane 07',
           relayWindow: '23 Jan 2026 • 08:30 AM',
+          isDemoLocalhost: true,
+          demoSeedVersion: 2
+        }
+      },
+      {
+        user: {
+          id: 'usr-demo-msec-rfc-2026-1002',
+          uid: 'MSEC-RFC-2026-1002',
+          email: 'demo2.localhost@msec.edu.in',
+          phone: '9876543211',
+          password: 'DemoUser@123',
+          name: 'PRIYA DHARSHINI S',
+          authProvider: 'email',
+          role: 'participant',
           isDemoLocalhost: true
-        };
-        s.applications.push(savedApp);
+        },
+        application: {
+          uid: 'MSEC-RFC-2026-1002',
+          name: 'PRIYA DHARSHINI S',
+          gender: 'Female',
+          email: 'demo2.localhost@msec.edu.in',
+          club: 'MSEC Rifle & Pistol Shooting Academy',
+          assocName: 'Virudhunagar District Rifle Association',
+          coachName: 'Range Scrutiny Demo Coach',
+          category: 'Junior Women',
+          categorySlug: 'junior',
+          categoryFull: 'Junior Women (18 to 22 Years) [Born 2004–2008]',
+          dob: '20/08/2006',
+          dobIso: '2006-08-20',
+          phone: '9876543211',
+          whatsapp: '9876543211',
+          motherName: 'MEENA S',
+          fatherName: 'SURESH BABU',
+          maritalStatus: 'Unmarried',
+          spouseName: '',
+          placeOfBirth: 'MADURAI',
+          nraiId: 'NRAI-DEMO-1002',
+          aadhaarNumber: '987654321098',
+          address: 'MSEC Ladies Hostel Block, Sivakasi',
+          state: 'Tamil Nadu',
+          district: 'Virudhunagar',
+          city: 'Sivakasi',
+          pincode: '626005',
+          docs: {
+            photo: {
+              name: 'priya-passport-photo.jpg',
+              size: '115 KB',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            },
+            aadhar: {
+              name: 'priya-aadhaar-card.pdf',
+              size: '260 KB',
+              status: 'Pending Review',
+              reviewStatus: 'pending'
+            },
+            birthCert: {
+              name: 'priya-college-id-certificate.pdf',
+              size: '195 KB',
+              status: 'Pending Review',
+              reviewStatus: 'pending'
+            }
+          },
+          selectedEvents: [
+            {
+              code: 'NR 5',
+              title: '10M Peep Sight Air Rifle Junior Women | NR',
+              shortTitle: '10M Peep Sight Junior Women',
+              subtitle: '18 to 22 Years (Born 2004–2008) • Bay Bravo-1',
+              categoryLabel: 'Junior Women',
+              dates: '23–24 Jan 2026',
+              fee: 1,
+              spotFee: 1,
+              group: 'B'
+            },
+            {
+              code: 'NR 6',
+              title: '10M Peep Sight Air Rifle Senior Women | NR',
+              shortTitle: '10M Peep Sight Senior Women',
+              subtitle: '23 to 45 Years Open Eligibility • Bay Bravo-2',
+              categoryLabel: 'Senior Women',
+              dates: '23–24 Jan 2026',
+              fee: 1,
+              spotFee: 1,
+              group: 'B'
+            }
+          ],
+          disciplines: 'NR 5 • NR 6',
+          disciplineDesc: '10M Peep Sight Junior Women, 10M Peep Sight Senior Women',
+          amount: 2,
+          utr: 'DEMOUTR20261002',
+          paymentProofName: 'demo-payment-1002.png',
+          paymentProofSize: '92 KB',
+          receiptNo: 'RCPT-MSEC-2026-1002',
+          orderRef: '#MSEC-2026-REG-1002',
+          paymentMode: 'UPI QR Transfer',
+          paymentTimestamp: '09 Dec 2026, 09:15 AM IST',
+          registrationCompleted: true,
+          status: 'pending',
+          bay: 'Pending',
+          relayWindow: '23 Jan 2026 • Tentative',
+          isDemoLocalhost: true,
+          demoSeedVersion: 2
+        }
       }
+    ];
+  }
+
+  function ensureLocalhostDemoTestCases(forceReset = false) {
+    if (!isLocalhost5500Origin()) return [];
+
+    const demos = buildDemoTestCases();
+    const st = getState();
+    const needsSync = forceReset || demos.some((d) => {
+      const app = (st.applications || []).find((a) => a && a.uid === d.application.uid);
+      const usr = (st.users || []).find((u) => u && u.uid === d.user.uid);
+      return !app || !usr || app.demoSeedVersion !== 2;
     });
 
-    return savedApp || (getState().applications || []).find((a) => a.uid === demoUid) || null;
+    if (needsSync) {
+      updateState((s) => {
+        demos.forEach((d) => {
+          const uIdx = s.users.findIndex((u) => u && u.uid === d.user.uid);
+          if (uIdx < 0) {
+            s.users.push(deepClone(d.user));
+          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 2)) {
+            s.users[uIdx] = deepClone(d.user);
+          }
+
+          const aIdx = s.applications.findIndex((a) => a && a.uid === d.application.uid);
+          if (aIdx < 0) {
+            s.applications.push(deepClone(d.application));
+          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 2) {
+            s.applications[aIdx] = deepClone(d.application);
+          }
+        });
+      });
+    }
+
+    const latest = getState();
+    return demos
+      .map((d) => (latest.applications || []).find((a) => a && a.uid === d.application.uid))
+      .filter(Boolean);
+  }
+
+  function ensureLocalhostDemoParticipant() {
+    const list = ensureLocalhostDemoTestCases(false);
+    return list[0] || null;
   }
 
   function deleteApplication(uid) {
@@ -1149,32 +1135,31 @@
     const sess = getSession();
     const completed = sess.user ? isRegistrationCompleted(sess.user.uid) : false;
 
-    // Direct Registration Flow (no separate User Dashboard or forced User Login):
-    // Hide My Dashboard everywhere; keep Register/Registration Wizard directly accessible
-    document.querySelectorAll('nav a[data-path="user-dashboard"], nav a[data-path="login"]').forEach((link) => {
-      link.classList.add('hidden');
+    // Show "My Dashboard" when logged in; show "Registration Wizard" ONLY when logged in AND registration not completed
+    document.querySelectorAll('nav a[data-path="user-dashboard"]').forEach((link) => {
+      if (sess.user) link.classList.remove('hidden');
+      else link.classList.add('hidden');
     });
     document.querySelectorAll('nav a[data-path="registration-wizard"]').forEach((link) => {
-      link.classList.remove('hidden');
-      if (!link.textContent.trim()) link.textContent = 'Register';
+      if (sess.user && !completed) link.classList.remove('hidden');
+      else link.classList.add('hidden');
     });
 
-    // All "Register" / "Register Now" / "login.html" public CTAs go straight to registration-wizard.html
-    document.querySelectorAll('a[data-path="registration-wizard"], a[href^="registration-wizard.html"], a[href^="login.html"]').forEach((link) => {
+    // "Register Now" buttons: if not signed in -> login.html; if signed in & incomplete -> wizard; if signed in & complete -> user-dashboard.html
+    document.querySelectorAll('a[data-path="registration-wizard"]:not(nav a), a[href^="registration-wizard.html"]:not(nav a), a[href^="login.html"]').forEach((link) => {
       const href = link.getAttribute('href') || '';
       if (href.includes('admin-login.html')) return;
-      let target = 'registration-wizard.html';
-      if (href.includes('?')) {
-        target = 'registration-wizard.html?' + href.split('?')[1].replace(/&?redirect=[^&]*/g, '');
-      }
-      if (!link.closest('nav')) {
-        link.setAttribute('href', target);
-      }
-      if (isRegistrationLocked()) {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          showToast(`Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}.`, 'warning');
-        });
+      if (sess.user) {
+        if (completed) {
+          link.setAttribute('href', 'user-dashboard.html');
+        } else if (href.startsWith('login.html')) {
+          const url = new URL(href, window.location.origin);
+          const grp = url.searchParams.get('group');
+          const redir = url.searchParams.get('redirect') || (grp ? `registration-wizard.html?group=${encodeURIComponent(grp)}` : 'registration-wizard.html');
+          link.setAttribute('href', redir);
+        }
+      } else if (href.startsWith('registration-wizard.html')) {
+        link.setAttribute('href', `login.html?redirect=${encodeURIComponent(href)}`);
       }
     });
 
@@ -1239,107 +1224,12 @@
     });
   }
 
-  function openRangeModal() {
-    let modal = document.getElementById('msecRangeMapModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'msecRangeMapModal';
-      modal.className = 'fixed inset-0 z-[115] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4';
-      modal.innerHTML = `
-        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden max-h-[92vh] flex flex-col">
-          <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2.5">
-              <span class="material-symbols-outlined text-headline-sm">pin_drop</span>
-              <div>
-                <h3 class="font-headline-sm font-bold text-on-primary">${COMPETITION_CONFIG.venueName}</h3>
-                <p class="font-body-sm text-on-primary-container">${COMPETITION_CONFIG.venueAddress} (${COMPETITION_CONFIG.lat}° N, ${COMPETITION_CONFIG.lng}° E)</p>
-              </div>
-            </div>
-            <button type="button" id="msecRangeModalClose" class="w-9 h-9 rounded-lg bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center text-on-primary">
-              <span class="material-symbols-outlined text-title-md">close</span>
-            </button>
-          </div>
-
-          <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface">
-            <!-- Virtual Range View Panel -->
-            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
-              <div class="relative h-64 bg-surface-container">
-                <img src="assets/indoor-range.png" alt="MSEC 10M Air Rifle Range Virtual View" class="w-full h-full object-cover">
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center gap-1 shadow">
-                  <span class="material-symbols-outlined text-body-sm">360</span>
-                  Virtual Range View
-                </span>
-              </div>
-              <div class="p-4 space-y-3">
-                <div>
-                  <h4 class="font-title-md font-bold text-on-surface">${COMPETITION_CONFIG.venueName} — Indoor 10M Arena</h4>
-                  <p class="font-body-sm text-on-surface-variant mt-0.5">10-Metre Electronic Target &amp; Manual Lanes inside Mepco Schlenk Engineering College Sports Complex, Sivakasi.</p>
-                </div>
-                <a href="${COMPETITION_CONFIG.getStreetViewUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-secondary hover:bg-primary text-on-secondary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors">
-                  <span class="material-symbols-outlined text-body-md">streetview</span>
-                  <span>Launch 360° Google Street View</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Live Google Maps Panel -->
-            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
-              <div class="h-64 bg-surface-container relative">
-                <iframe
-                  title="MSEC 10M Air Rifle Range Google Map"
-                  class="w-full h-full border-0"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  src="${COMPETITION_CONFIG.getEmbedMapUrl()}">
-                </iframe>
-              </div>
-              <div class="p-4 space-y-3">
-                <div>
-                  <h4 class="font-title-md font-bold text-on-surface">Google Maps Pin • Exact Campus Coordinates</h4>
-                  <p class="font-body-sm text-on-surface-variant mt-0.5">Lat: <strong>${COMPETITION_CONFIG.lat}° N</strong> • Lng: <strong>${COMPETITION_CONFIG.lng}° E</strong> (Mepco Nagar, Virudhunagar Dt.)</p>
-                </div>
-                <a href="${COMPETITION_CONFIG.getGoogleMapsUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
-                  <span class="material-symbols-outlined text-body-md">directions</span>
-                  <span>Open in Google Maps App</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      const closeModal = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-      modal.querySelector('#msecRangeModalClose').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-    }
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-
   window.MSECPortal = {
     ROUTES,
     BANK_CONFIG,
-    RAZORPAY_CONFIG,
-    EMAIL_CONFIG,
-    COMPETITION_CONFIG,
-    ELIGIBLE_BRACKET_MAP,
-    MEET_CUTOFF_DATE,
     AGE_BRACKETS,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
-    isRegistrationLocked,
-    openRangeModal,
-    generateRandomUid,
-    ensureRegistrationDraft,
-    startFreshRegistrationDraft,
-    findByAadhaar,
-    getAadhaarClassificationSummary,
-    sendPaymentReceiptEmail,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,
@@ -1363,8 +1253,10 @@
     lookupVerifiedApplication,
     evaluateDocumentVerification,
     getParticipantCategories,
+    getParticipantAge,
     isLocalhost5500Origin,
     ensureLocalhostDemoParticipant,
+    ensureLocalhostDemoTestCases,
     dispatchStatusNotification,
     getUserNotifications,
     formatINR,

@@ -132,11 +132,11 @@
   <!-- Top Institutional Crest Header & Accreditation Banner -->
   <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter no-print">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
-      <a href="index.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+      <a href="index.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Club</span>
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club 10M Indoor Shooting Range</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -148,7 +148,7 @@
           </span>
         </div>
       </div>
-      <a href="about-club.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+      <a href="about-club.html" class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
         <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
@@ -174,7 +174,7 @@
 
       <div class="flex items-center gap-space-md shrink-0">
         <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="login.html">Register Now</a>
           <div class="relative group admin-portal-wrapper">
             <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
               <span>Admin Portal</span>
@@ -220,7 +220,7 @@
           </a>
         </div>
         <div class="mt-3">
-          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="login.html">Register Now</a>
         </div>
       </div>
     </div>
@@ -356,48 +356,22 @@
 
               <!-- Payment Tabs Nav -->
               <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnRzp" onclick="switchTab('rzp')" type="button">
-                  <span class="material-symbols-outlined text-body-md">bolt</span>
-                  <span>Razorpay (UPI / Card)</span>
-                </button>
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
                   <span class="material-symbols-outlined text-body-md">qr_code_2</span>
-                  <span>Bank / IFSC QR</span>
+                  <span>UPI &amp; QR Code</span>
                 </button>
                 <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnNet" onclick="switchTab('net')" type="button">
                   <span class="material-symbols-outlined text-body-md">account_balance</span>
-                  <span>NEFT / IMPS</span>
+                  <span>Net Banking</span>
+                </button>
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnCard" onclick="switchTab('card')" type="button">
+                  <span class="material-symbols-outlined text-body-md">credit_card</span>
+                  <span>Debit / Card</span>
                 </button>
               </div>
 
-              <!-- TAB 0 CONTENT: Razorpay Instant Gateway -->
-              <div class="flex flex-col gap-space-md" id="tabContentRzp">
-                <div id="rzpConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
-                  <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">info</span>
-                  <span><strong>Razorpay Key Setup:</strong> Add your <code>rzp_test_...</code> or <code>rzp_live_...</code> Key ID in <code>js/portal.js</code> (<code>RAZORPAY_CONFIG.keyId</code>) to open the live Razorpay payment popup. You can also pay via the <strong>Bank / IFSC QR</strong> tab right now.</span>
-                </div>
-                <div class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/40 space-y-space-md">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span class="font-label-sm uppercase tracking-wider text-secondary font-bold">Total Entry Fee Payable</span>
-                      <div id="rzpAmountHeading" class="font-headline-md font-extrabold text-primary tabular-nums">₹0.00</div>
-                    </div>
-                    <span id="rzpCatCountBadge" class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md font-bold">0 Categories</span>
-                  </div>
-                  <div class="text-body-sm text-on-surface-variant grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
-                    <div><strong>Primary UID:</strong> <span id="rzpUidLabel" class="font-mono text-primary">--</span></div>
-                    <div><strong>Aadhaar:</strong> <span id="rzpAadhaarLabel" class="font-mono">--</span></div>
-                    <div class="sm:col-span-2"><strong>Receipt Email:</strong> <span id="rzpEmailLabel" class="font-semibold text-on-surface">--</span></div>
-                  </div>
-                  <button type="button" onclick="openRazorpayCheckout()" class="w-full py-3.5 px-space-lg rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-title-md">payments</span>
-                    <span id="rzpPayBtnText">Pay ₹0.00 Now via Razorpay</span>
-                  </button>
-                </div>
-              </div>
-
               <!-- TAB 1 CONTENT: Direct Bank IFSC-UPI & QR Code -->
-              <div class="hidden flex flex-col gap-space-md" id="tabContentUpi">
+              <div class="flex flex-col gap-space-md" id="tabContentUpi">
                 <div id="bankConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
                   <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">warning</span>
                   <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so the live IFSC-UPI QR routes directly to your Rifle Club bank account.</span>
@@ -481,6 +455,28 @@
                   </label>
                 </div>
                 <p id="netBankingHint" class="font-body-sm text-body-sm text-secondary">Authorize the fee via NEFT / IMPS to the official Rifle Club bank account and record the UTR reference below.</p>
+              </div>
+
+              <!-- TAB 3: Debit / Credit Card -->
+              <div class="hidden flex flex-col gap-space-sm" id="tabContentCard">
+                <div class="space-y-space-xs">
+                  <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">Cardholder Name</label>
+                  <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="Full Name on Card" type="text">
+                </div>
+                <div class="space-y-space-xs">
+                  <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">16-Digit Card Number</label>
+                  <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="4129 •••• •••• 8920" type="text">
+                </div>
+                <div class="grid grid-cols-2 gap-space-sm">
+                  <div>
+                    <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">Expiry MM/YY</label>
+                    <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" placeholder="09/28" type="text">
+                  </div>
+                  <div>
+                    <label class="font-label-sm text-label-sm uppercase font-bold text-secondary">CVV</label>
+                    <input class="w-full bg-surface-bright border border-outline-variant/50 px-3 py-2 rounded text-body-md text-on-surface focus:outline-none" maxlength="3" placeholder="•••" type="password">
+                  </div>
+                </div>
               </div>
 
               <!-- Transaction Reference UTR & Screenshot Proof Box -->
@@ -669,10 +665,9 @@
     </div>
   </footer>
 
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/portal.js?v=20261213"></script>
+  <script src="js/portal.js?v=20261210"></script>
   <script>
-    let currentPaymentMode = 'Razorpay Checkout';
+    let currentPaymentMode = 'UPI QR Transfer';
     let paymentProofMeta = { name: '', size: '' };
 
     function handlePaymentProofSelect(input) {
@@ -698,114 +693,35 @@
     }
 
     function switchTab(tab) {
-      const tabRzp = document.getElementById('tabContentRzp');
       const tabUpi = document.getElementById('tabContentUpi');
       const tabNet = document.getElementById('tabContentNet');
-      const btnRzp = document.getElementById('tabBtnRzp');
+      const tabCard = document.getElementById('tabContentCard');
       const btnUpi = document.getElementById('tabBtnUpi');
       const btnNet = document.getElementById('tabBtnNet');
+      const btnCard = document.getElementById('tabBtnCard');
 
-      [btnRzp, btnUpi, btnNet].forEach((b) => {
-        if (b) b.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5";
+      [btnUpi, btnNet, btnCard].forEach((b) => {
+        b.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5";
       });
 
-      [tabRzp, tabUpi, tabNet].forEach((el) => { if (el) el.classList.add('hidden'); });
+      tabUpi.classList.add('hidden');
+      tabNet.classList.add('hidden');
+      tabCard.classList.add('hidden');
 
-      if (tab === 'rzp') {
-        tabRzp.classList.remove('hidden');
-        btnRzp.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'Razorpay Checkout';
-      } else if (tab === 'upi') {
+      if (tab === 'upi') {
         tabUpi.classList.remove('hidden');
         btnUpi.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'Bank / IFSC UPI QR';
+        currentPaymentMode = 'UPI QR Transfer';
       } else if (tab === 'net') {
         tabNet.classList.remove('hidden');
         btnNet.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'NEFT / IMPS Transfer';
+        currentPaymentMode = 'Net Banking Transfer';
+      } else if (tab === 'card') {
+        tabCard.classList.remove('hidden');
+        btnCard.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
+        currentPaymentMode = 'Debit / Credit Card';
       }
       document.getElementById('receiptPaymentMode').textContent = currentPaymentMode;
-    }
-
-    function openRazorpayCheckout() {
-      if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
-        return;
-      }
-      const st = MSECPortal.getState();
-      const totals = MSECPortal.calculateTotals(st);
-      if (!st.selectedEvents || st.selectedEvents.length === 0 || totals.grandTotal <= 0) {
-        MSECPortal.showToast('Please select at least one eligible category in Events first.', 'warning');
-        return;
-      }
-      if (!MSECPortal.RAZORPAY_CONFIG.isConfigured() || typeof window.Razorpay !== 'function') {
-        MSECPortal.showToast('Razorpay Key ID not configured yet (js/portal.js -> RAZORPAY_CONFIG.keyId). Using Bank / IFSC QR tab or configure Key ID.', 'warning');
-        switchTab('upi');
-        return;
-      }
-
-      const options = {
-        key: MSECPortal.RAZORPAY_CONFIG.keyId,
-        amount: Math.round(totals.grandTotal * 100),
-        currency: 'INR',
-        name: MSECPortal.RAZORPAY_CONFIG.companyName,
-        description: `${st.selectedEvents.length} Category Entry (${st.selectedEvents.map((e) => e.code).join(', ')})`,
-        prefill: {
-          name: st.athlete.name || '',
-          email: st.athlete.email || '',
-          contact: st.athlete.phone ? `+91${st.athlete.phone}` : ''
-        },
-        notes: {
-          uid: st.uid,
-          aadhaarNumber: st.athlete.aadhaarNumber || '',
-          categories: st.selectedEvents.map((e) => e.code).join(', ')
-        },
-        theme: { color: '#2457a7' },
-        handler: function (response) {
-          finalizeCheckoutPayment(response.razorpay_payment_id, 'Razorpay Gateway');
-        }
-      };
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    }
-
-    function finalizeCheckoutPayment(refId, modeName) {
-      const now = new Date();
-      const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
-      let savedRecord = null;
-      const st = MSECPortal.updateState((s) => {
-        const totals = MSECPortal.calculateTotals(s);
-        s.payment.utr = refId;
-        s.payment.razorpayPaymentId = refId;
-        s.payment.proofName = paymentProofMeta.name || (modeName === 'Razorpay Gateway' ? 'Razorpay Verified Ref' : '');
-        s.payment.proofSize = paymentProofMeta.size || '';
-        s.payment.mode = modeName || currentPaymentMode;
-        s.payment.timestamp = ts;
-        s.payment.submitted = true;
-        s.payment.status = 'pending';
-        s.allotment.bay = 'Pending Clearance';
-        s.allotment.relayWindow = '21 Jan 2027 • Tentative';
-        syncApplicationRecord(s, totals, 'pending');
-        savedRecord = s.applications.find((a) => a.uid === s.uid);
-      });
-
-      const emailRes = MSECPortal.sendPaymentReceiptEmail(savedRecord);
-      document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
-      document.getElementById('receiptUtrDisplay').textContent = refId;
-      document.getElementById('statusRibbon').className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
-      document.getElementById('statusIcon').className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
-      document.getElementById('statusIcon').textContent = 'hourglass_top';
-      document.getElementById('statusTitle').textContent = 'Payment Logged & Receipt Generated';
-      document.getElementById('statusDesc').textContent = `Ref ${refId} saved under UID ${st.uid}. Receipt ${emailRes.dispatchedLive ? 'emailed to' : 'ready for'} ${st.athlete.email || 'your email'}.`;
-
-      const btn = document.getElementById('submitPaymentBtn');
-      btn.innerHTML = `<span class="material-symbols-outlined text-title-md text-tertiary-fixed">done_all</span><span>Completed • View Status (${st.uid})</span>`;
-      btn.classList.remove('bg-primary-container');
-      btn.classList.add('bg-primary');
-      btn.disabled = false;
-      btn.onclick = () => { window.location.href = `participant-status.html?uid=${encodeURIComponent(st.uid)}`; };
-
-      MSECPortal.showToast(`Payment saved under UID ${st.uid}! Receipt generated for ${st.athlete.email || 'participant'}.`, 'success');
     }
 
     const utrInput = document.getElementById('utrInputField');
@@ -835,9 +751,9 @@
       const idx = st.applications.findIndex((app) => app.uid === st.uid);
       const record = {
         uid: st.uid,
-        name: st.athlete.name || 'Shooter',
+        name: st.athlete.name || (sess.user && sess.user.name) || 'Shooter',
         gender: st.athlete.gender || '',
-        email: st.athlete.email || '',
+        email: (sess.user && sess.user.email) || '',
         club: st.athlete.clubName || 'Mepco Schlenk Engineering College',
         assocName: st.athlete.assocName || '',
         coachName: st.athlete.coachName || '',
@@ -862,12 +778,10 @@
         pincode: st.athlete.pincode || '',
         docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
         selectedEvents: JSON.parse(JSON.stringify(st.selectedEvents || [])),
-        optedCategoryCount: (st.selectedEvents || []).length,
         disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • ') || 'Pending',
         disciplineDesc: (st.selectedEvents || []).map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
         amount: totals.grandTotal,
         utr: st.payment.utr || 'Pending',
-        razorpayPaymentId: st.payment.razorpayPaymentId || '',
         paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
         paymentProofSize: paymentProofMeta.size || st.payment.proofSize || '',
         receiptNo: st.payment.receiptNo,
@@ -877,17 +791,13 @@
         registrationCompleted: true,
         status: targetStatus,
         bay: targetStatus === 'approved' ? 'Bay Alpha-3 • Lane 07' : 'Pending',
-        relayWindow: targetStatus === 'approved' ? '21 Jan 2027 • 08:30 AM' : '21 Jan 2027 • Tentative'
+        relayWindow: targetStatus === 'approved' ? '23 Jan 2026 • 08:30 AM' : '23 Jan 2026 • Tentative'
       };
       if (idx >= 0) st.applications[idx] = record;
       else st.applications.unshift(record);
     }
 
     function triggerPaymentSubmission() {
-      if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Online registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
-        return;
-      }
       const agree = document.getElementById('scrutinyAgreeCheck').checked;
       const utrVal = utrInput.value.trim();
       if (!agree) {
@@ -910,8 +820,37 @@
       btn.disabled = true;
 
       setTimeout(() => {
-        finalizeCheckoutPayment(utrVal, currentPaymentMode);
-      }, 500);
+        const now = new Date();
+        const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+        const st = MSECPortal.updateState((s) => {
+          const totals = MSECPortal.calculateTotals(s);
+          s.payment.utr = utrVal;
+          s.payment.proofName = paymentProofMeta.name;
+          s.payment.proofSize = paymentProofMeta.size;
+          s.payment.mode = currentPaymentMode;
+          s.payment.timestamp = ts;
+          s.payment.submitted = true;
+          s.payment.status = 'pending';
+          s.allotment.bay = 'Pending Clearance';
+          s.allotment.relayWindow = '23 Jan 2026 • Tentative';
+          syncApplicationRecord(s, totals, 'pending');
+        });
+
+        document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
+        document.getElementById('statusRibbon').className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
+        document.getElementById('statusIcon').className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
+        document.getElementById('statusIcon').textContent = 'hourglass_top';
+        document.getElementById('statusTitle').textContent = 'Payment Proof Recorded • In Scrutiny Queue';
+        document.getElementById('statusDesc').textContent = `UTR ${utrVal} logged for ${st.uid}. Track live approval status or wait for Range Marshal verification.`;
+
+        btn.innerHTML = `<span class="material-symbols-outlined text-title-md text-tertiary-fixed">done_all</span><span>Payment Proof Recorded • Track Status</span>`;
+        btn.classList.remove('bg-primary-container');
+        btn.classList.add('bg-primary');
+        btn.disabled = false;
+        btn.onclick = () => { window.location.href = 'user-dashboard.html'; };
+
+        MSECPortal.showToast(`Registration completed! Payment Reference ${utrVal} submitted for Admin verification.`, 'success');
+      }, 700);
     }
 
     function simulateVerificationSuccess() {
@@ -956,31 +895,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
-        setTimeout(() => window.location.replace('index.html'), 900);
-        return;
-      }
-      const st = MSECPortal.ensureRegistrationDraft();
+      const activeUser = MSECPortal.requireParticipantAuth();
+      if (!activeUser) return;
       document.getElementById('checkoutMain').classList.remove('hidden');
+      const st = MSECPortal.getState();
       const totals = MSECPortal.calculateTotals(st);
       const events = st.selectedEvents || [];
 
-      document.getElementById('checkoutAthleteName').textContent = st.athlete.name || 'Shooter';
+      document.getElementById('checkoutAthleteName').textContent = st.athlete.name || activeUser.name || 'Shooter';
       document.getElementById('checkoutDobBadge').textContent = `DOB: ${MSECPortal.formatDisplayDob(st.athlete.dob)}`;
       document.getElementById('checkoutCatBadge').textContent = st.athlete.categoryBadge || 'Category Pending';
-      document.getElementById('checkoutOrderRef').textContent = st.payment.orderRef || `#MSEC-2027-REG-${st.uid.slice(-4)}`;
-
-      // Populate Razorpay tab summary
-      document.getElementById('rzpAmountHeading').textContent = MSECPortal.formatINR(totals.grandTotal);
-      document.getElementById('rzpPayBtnText').textContent = `Pay ${MSECPortal.formatINR(totals.grandTotal)} Now via Razorpay`;
-      document.getElementById('rzpCatCountBadge').textContent = `${events.length} Categor${events.length === 1 ? 'y' : 'ies'} Opted`;
-      document.getElementById('rzpUidLabel').textContent = st.uid;
-      document.getElementById('rzpAadhaarLabel').textContent = st.athlete.aadhaarNumber || 'Not set';
-      document.getElementById('rzpEmailLabel').textContent = st.athlete.email || 'Not set';
-      if (!MSECPortal.RAZORPAY_CONFIG.isConfigured()) {
-        document.getElementById('rzpConfigAlert').classList.remove('hidden');
-      }
+      document.getElementById('checkoutOrderRef').textContent = st.payment.orderRef || `#MSEC-2026-REG-${st.uid.slice(-4)}`;
 
       document.getElementById('checkoutEventCountLabel').textContent = `Chosen Championship Entries (${events.length})`;
       document.getElementById('checkoutEventList').innerHTML = events.map((ev) => `
@@ -1013,7 +938,7 @@
       if (!bank.isConfigured()) {
         document.getElementById('bankConfigAlert').classList.remove('hidden');
       } else {
-        const upiUri = bank.buildUpiUri(totals.grandTotal, st.uid);
+        const upiUri = bank.buildUpiUri(totals.grandTotal, st.uid || activeUser.uid);
         const qrImg = document.getElementById('dynamicQrImg');
         qrImg.onload = () => {
           qrImg.classList.remove('hidden');
@@ -1025,7 +950,7 @@
       // Populate Receipt Card
       document.getElementById('receiptNumberDisplay').textContent = st.payment.receiptNo;
       document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Submission';
-      document.getElementById('receiptAthleteName').textContent = st.athlete.name || 'Shooter';
+      document.getElementById('receiptAthleteName').textContent = st.athlete.name || activeUser.name || 'Shooter';
       document.getElementById('receiptCategoryDob').textContent = `${st.athlete.categoryBadge || 'Pending'} (${MSECPortal.formatDisplayDob(st.athlete.dob)})`;
       document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending';
       document.getElementById('utrInputField').value = st.payment.utr || '';
