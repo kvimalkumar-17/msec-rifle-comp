@@ -257,7 +257,7 @@
     'registration-wizard': 'registration-wizard.html',
     'payment-checkout': 'payment-checkout.html',
     'participant-status': 'participant-status.html',
-    'official-admit-card': 'official-admit-card.html',
+    'official-admit-card': 'participant-status.html',
     'admin-dashboard': 'admin-dashboard.html'
   };
 
@@ -304,8 +304,9 @@
     users: [],
     admins: [
       {
-        username: 'admin@msec.edu.in',
-        password: 'MSEC@2026Admin',
+        adminId: 'admin001',
+        username: 'admin001',
+        password: 'admin@123',
         name: 'Dr. S. Rajkumaran (Match Secretary)'
       }
     ],
@@ -462,11 +463,6 @@
     const baseUid = `MSEC-${distCode}-${last3}`;
 
     const apps = existingApps || getApplications();
-    if (cleanAadhaar.length === 12) {
-      const samePerson = apps.find((a) => normalizeAadhaar(a.aadhaarNumber) === cleanAadhaar);
-      if (samePerson && samePerson.uid) return samePerson.uid;
-    }
-
     const usedUids = new Set(apps.map((a) => String(a.uid || '').toUpperCase()));
     if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
 
@@ -727,14 +723,16 @@
   function loginAdmin(username, password) {
     const st = getState();
     const uNorm = (username || '').trim().toLowerCase();
-    const admin = (st.admins || []).find((a) =>
-      a.username.toLowerCase() === uNorm && a.password === password
-    );
+    const admin = (st.admins || []).find((a) => {
+      const idMatch = a.adminId && a.adminId.toLowerCase() === uNorm;
+      const userMatch = a.username && a.username.toLowerCase() === uNorm;
+      return (idMatch || userMatch) && a.password === password;
+    });
     if (!admin) {
       return { ok: false, error: 'Invalid Admin ID or Password. Access Denied.' };
     }
     const sess = getSession();
-    sess.admin = { username: admin.username, name: admin.name };
+    sess.admin = { adminId: admin.adminId || admin.username, username: admin.username, name: admin.name };
     saveSession(sess);
     return { ok: true, admin: sess.admin };
   }
@@ -762,7 +760,13 @@
 
   // ---- DB CRUD Operations & Notifications ----
   function getApplications() {
-    return getState().applications || [];
+    const apps = getState().applications || [];
+    return apps.slice().sort((a, b) => {
+      const oa = typeof a.registrationOrder === 'number' ? a.registrationOrder : Number.MAX_SAFE_INTEGER;
+      const ob = typeof b.registrationOrder === 'number' ? b.registrationOrder : Number.MAX_SAFE_INTEGER;
+      if (oa !== ob) return oa - ob;
+      return 0;
+    });
   }
 
   function buildCompetitorCardLoginLink() {
@@ -824,7 +828,8 @@
       if (idx >= 0) {
         s.applications[idx] = Object.assign({}, s.applications[idx], patch);
       } else {
-        s.applications.unshift(Object.assign({ uid }, patch));
+        const nextOrder = s.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
+        s.applications.push(Object.assign({ uid, registrationOrder: nextOrder }, patch));
       }
       if (s.uid === uid) {
         if (patch.name) s.athlete.name = patch.name;
@@ -860,6 +865,196 @@
 
   function normalizeMobile(phone) {
     return String(phone || '').replace(/\D/g, '').slice(-10);
+  }
+
+  function lookupApplicationsByAadhaar(aadhaar) {
+    const aadhaarNorm = normalizeAadhaar(aadhaar);
+    if (aadhaarNorm.length !== 12) {
+      return { ok: false, error: 'Please enter a valid 12-digit Aadhaar number.' };
+    }
+    const apps = getApplications().filter((app) => normalizeAadhaar(app.aadhaarNumber) === aadhaarNorm);
+    if (apps.length === 0) {
+      return { ok: false, error: 'No participant registration found for this Aadhaar number.' };
+    }
+    return { ok: true, aadhaar: aadhaarNorm, applications: apps };
+  }
+
+  function classifyEventWeaponType(ev) {
+    if (!ev) return null;
+    const code = String(ev.code || '').trim().toUpperCase();
+    const text = `${ev.weaponLabel || ''} ${ev.title || ''} ${ev.shortTitle || ''}`.toLowerCase();
+    const grp = String(ev.group || '').trim().toUpperCase();
+    if (grp === 'A' || text.includes('open sight') || /^NOR\b/.test(code)) return 'open';
+    if (grp === 'B' || text.includes('peep sight') || /^NPR\b/.test(code) || /^NR\b/.test(code)) return 'peep';
+    if (grp === 'C' || text.includes('pistol') || /^NP\b/.test(code)) return 'pistol';
+    return null;
+  }
+
+  function getAdminDashboardStats(applications) {
+    const apps = Array.isArray(applications) ? applications : getApplications();
+    const uniqueUids = new Set();
+    const distinctParticipants = new Set();
+    const openParticipants = new Set();
+    const peepParticipants = new Set();
+    const pistolParticipants = new Set();
+    const distinctClubs = new Set();
+
+    let pendingCount = 0;
+    let approvedCount = 0;
+    let flaggedCount = 0;
+    let totalFee = 0;
+
+    apps.forEach((app) => {
+      if (!app) return;
+      if (app.uid) uniqueUids.add(String(app.uid).trim().toUpperCase());
+      const aadhaarKey = normalizeAadhaar(app.aadhaarNumber) || String(app.uid || '').trim().toUpperCase();
+      if (aadhaarKey) distinctParticipants.add(aadhaarKey);
+
+      const clubNorm = String(app.club || '').trim().toLowerCase();
+      if (clubNorm && clubNorm !== 'pending' && clubNorm !== 'n/a') {
+        distinctClubs.add(clubNorm);
+      }
+
+      const evs = Array.isArray(app.selectedEvents) && app.selectedEvents.length
+        ? app.selectedEvents
+        : String(app.disciplines || '').split(/[•,]/).map((c) => ({ code: c.trim() })).filter((x) => x.code);
+
+      evs.forEach((ev) => {
+        const wType = classifyEventWeaponType(ev);
+        if (wType === 'open' && aadhaarKey) openParticipants.add(aadhaarKey);
+        else if (wType === 'peep' && aadhaarKey) peepParticipants.add(aadhaarKey);
+        else if (wType === 'pistol' && aadhaarKey) pistolParticipants.add(aadhaarKey);
+      });
+
+      const docEval = evaluateDocumentVerification(app);
+      if (app.status === 'approved' && docEval.canGenerateCards) approvedCount++;
+      else if (app.status === 'flagged' || docEval.hasRejected) flaggedCount++;
+      else pendingCount++;
+
+      totalFee += Number(app.amount || 0);
+    });
+
+    return {
+      totalRegistrations: uniqueUids.size || apps.length,
+      totalParticipants: distinctParticipants.size,
+      openSightParticipants: openParticipants.size,
+      peepSightParticipants: peepParticipants.size,
+      pistolParticipants: pistolParticipants.size,
+      totalClubs: distinctClubs.size,
+      pendingCount,
+      approvedCount,
+      flaggedCount,
+      totalFee
+    };
+  }
+
+  function classifyEventGender(ev, app) {
+    const text = `${(ev && ev.title) || ''} ${(ev && ev.shortTitle) || ''} ${(ev && ev.categoryLabel) || ''} ${(ev && ev.categoryName) || ''}`;
+    if (/\bwomen\b/i.test(text) || /\bfemale\b/i.test(text)) return 'women';
+    if (/\bmen\b/i.test(text) || /\bmale\b/i.test(text)) return 'men';
+    const g = String((app && app.gender) || '').trim().toLowerCase();
+    if (g === 'female') return 'women';
+    if (g === 'male') return 'men';
+    return null;
+  }
+
+  function getAppEventsList(app) {
+    if (!app) return [];
+    if (Array.isArray(app.selectedEvents) && app.selectedEvents.length) {
+      return app.selectedEvents;
+    }
+    return String(app.disciplines || '')
+      .split(/[•,]/)
+      .map((c) => c.trim())
+      .filter((c) => c && c !== 'Pending')
+      .map((code) => ({ code, title: app.disciplineDesc || '' }));
+  }
+
+  function appMatchesReportFilter(app, filterKey, clubFilter) {
+    if (!app) return false;
+    if (!filterKey || filterKey === 'overall') return true;
+    if (filterKey === 'club_wise') {
+      if (!clubFilter || clubFilter === '__ALL__') return true;
+      return String(app.club || '').trim().toLowerCase() === String(clubFilter).trim().toLowerCase();
+    }
+
+    const evs = getAppEventsList(app);
+    return evs.some((ev) => {
+      const wType = classifyEventWeaponType(ev);
+      const gType = classifyEventGender(ev, app);
+      if (filterKey === 'open_men') return wType === 'open' && gType === 'men';
+      if (filterKey === 'open_women') return wType === 'open' && gType === 'women';
+      if (filterKey === 'peep_men') return wType === 'peep' && gType === 'men';
+      if (filterKey === 'peep_women') return wType === 'peep' && gType === 'women';
+      if (filterKey === 'pistol_men') return wType === 'pistol' && gType === 'men';
+      if (filterKey === 'pistol_women') return wType === 'pistol' && gType === 'women';
+      return false;
+    });
+  }
+
+  function deduplicateParticipantsFromApps(apps) {
+    const seen = new Set();
+    const list = [];
+    (apps || []).forEach((app) => {
+      const aadhaarClean = normalizeAadhaar(app.aadhaarNumber);
+      const key = aadhaarClean || String(app.uid || '').trim().toUpperCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      list.push({
+        name: String(app.name || 'Participant').trim().toUpperCase(),
+        aadhaar: aadhaarClean || String(app.aadhaarNumber || 'Not Provided'),
+        uid: app.uid || '',
+        club: app.club || 'Not Provided'
+      });
+    });
+    return list;
+  }
+
+  function getFilteredParticipantsForReport(filterKey, clubFilter) {
+    const apps = getApplications();
+    const matchedApps = apps.filter((app) => appMatchesReportFilter(app, filterKey, clubFilter));
+    const participants = deduplicateParticipantsFromApps(matchedApps);
+
+    const titles = {
+      overall: 'Overall Participants List',
+      open_men: 'Open Sight Rifle — Men Participants',
+      open_women: 'Open Sight Rifle — Women Participants',
+      peep_men: 'Peep Sight Rifle — Men Participants',
+      peep_women: 'Peep Sight Rifle — Women Participants',
+      pistol_men: '10M Air Pistol — Men Participants',
+      pistol_women: '10M Air Pistol — Women Participants',
+      club_wise: clubFilter && clubFilter !== '__ALL__'
+        ? `Club Wise Participants — ${clubFilter}`
+        : 'Club Wise Participants (All Clubs)'
+    };
+
+    return {
+      filterKey: filterKey || 'overall',
+      title: titles[filterKey] || 'Participants List',
+      applications: matchedApps,
+      participants
+    };
+  }
+
+  function getClubWiseParticipantsBreakdown() {
+    const apps = getApplications();
+    const clubMap = new Map();
+    apps.forEach((app) => {
+      const rawClub = String(app.club || '').trim();
+      const clubLabel = rawClub && rawClub !== 'Pending' ? rawClub : 'Unspecified Club';
+      const key = clubLabel.toLowerCase();
+      if (!clubMap.has(key)) {
+        clubMap.set(key, { club: clubLabel, applications: [] });
+      }
+      clubMap.get(key).applications.push(app);
+    });
+    return Array.from(clubMap.values())
+      .map((entry) => ({
+        club: entry.club,
+        applications: entry.applications,
+        participants: deduplicateParticipantsFromApps(entry.applications)
+      }))
+      .sort((a, b) => a.club.localeCompare(b.club));
   }
 
   function lookupVerifiedApplication(uid, mobile) {
@@ -1015,11 +1210,12 @@
 
   function isLocalhost5500Origin() {
     try {
-      return Boolean(
-        window.location &&
-        window.location.protocol === 'http:' &&
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-        window.location.port === '5500'
+      if (!window.location) return false;
+      if (window.location.protocol === 'file:') return true;
+      const host = window.location.hostname;
+      return (
+        (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+        (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]')
       );
     } catch (e) {
       return false;
@@ -1108,7 +1304,7 @@
               dates: '21–22 Jan 2027',
               fee: 1,
               spotFee: 1,
-              group: 'A'
+              group: 'B'
             }
           ],
           disciplines: 'NOR 2 • NR 2',
@@ -1122,11 +1318,12 @@
           paymentMode: 'UPI QR Transfer',
           paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
           registrationCompleted: true,
+          registrationOrder: 1,
           status: 'approved',
           bay: 'Bay Alpha-3 • Lane 07',
           relayWindow: '23 Jan 2026 • 08:30 AM',
           isDemoLocalhost: true,
-          demoSeedVersion: 2
+          demoSeedVersion: 3
         }
       },
       {
@@ -1223,11 +1420,12 @@
           paymentMode: 'UPI QR Transfer',
           paymentTimestamp: '09 Dec 2026, 09:15 AM IST',
           registrationCompleted: true,
+          registrationOrder: 2,
           status: 'pending',
           bay: 'Pending',
           relayWindow: '23 Jan 2026 • Tentative',
           isDemoLocalhost: true,
-          demoSeedVersion: 2
+          demoSeedVersion: 3
         }
       }
     ];
@@ -1241,7 +1439,7 @@
     const needsSync = forceReset || demos.some((d) => {
       const app = (st.applications || []).find((a) => a && a.uid === d.application.uid);
       const usr = (st.users || []).find((u) => u && u.uid === d.user.uid);
-      return !app || !usr || app.demoSeedVersion !== 2;
+      return !app || !usr || app.demoSeedVersion !== 3;
     });
 
     if (needsSync) {
@@ -1250,14 +1448,14 @@
           const uIdx = s.users.findIndex((u) => u && u.uid === d.user.uid);
           if (uIdx < 0) {
             s.users.push(deepClone(d.user));
-          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 2)) {
+          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 3)) {
             s.users[uIdx] = deepClone(d.user);
           }
 
           const aIdx = s.applications.findIndex((a) => a && a.uid === d.application.uid);
           if (aIdx < 0) {
             s.applications.push(deepClone(d.application));
-          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 2) {
+          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 3) {
             s.applications[aIdx] = deepClone(d.application);
           }
         });
@@ -1614,6 +1812,12 @@
     deleteApplication,
     normalizeMobile,
     lookupVerifiedApplication,
+    lookupApplicationsByAadhaar,
+    getAdminDashboardStats,
+    appMatchesReportFilter,
+    getFilteredParticipantsForReport,
+    getClubWiseParticipantsBreakdown,
+    normalizeAadhaar,
     evaluateDocumentVerification,
     getParticipantCategories,
     getParticipantAge,

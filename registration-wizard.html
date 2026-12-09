@@ -182,10 +182,6 @@
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
           <button type="button" onclick="resetForNewShooter()" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:text-primary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
@@ -213,10 +209,6 @@
           <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
             <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
             <span>Admin Dashboard</span>
-          </a>
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-            <span>Official Admit Card</span>
           </a>
         </div>
         <div class="mt-3">
@@ -980,7 +972,26 @@
       MSECPortal.updateState((st) => {
         st.athlete.docs[docKey].name = file.name;
         st.athlete.docs[docKey].size = sizeLabel;
+        st.athlete.docs[docKey].mimeType = file.type || '';
+        st.athlete.docs[docKey].status = 'Pending Review';
+        st.athlete.docs[docKey].reviewStatus = 'pending';
       });
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const resultUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (!resultUrl) return;
+        try {
+          MSECPortal.updateState((st) => {
+            if (st.athlete && st.athlete.docs && st.athlete.docs[docKey]) {
+              st.athlete.docs[docKey].dataUrl = resultUrl;
+              st.athlete.docs[docKey].mimeType = file.type || st.athlete.docs[docKey].mimeType || '';
+            }
+          });
+        } catch (err) {}
+      };
+      reader.readAsDataURL(file);
+
       MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
     }
 
@@ -1008,21 +1019,7 @@
 
     function handleAadhaarCheck(aadhaar) {
       syncPersonalExtraField('aadhaarNumber', aadhaar);
-      const uid = updateLiveDistrictAadhaarUid();
-      if (aadhaar.length === 12) {
-        const existing = MSECPortal.findByAadhaar(aadhaar);
-        if (existing) {
-          MSECPortal.updateState((s) => {
-            if (Array.isArray(existing.selectedEvents)) {
-              existing.selectedEvents.forEach((ev) => {
-                if (!s.selectedEvents.some((x) => x.code === ev.code)) s.selectedEvents.push(ev);
-              });
-            }
-          });
-          renderWizardCart();
-          MSECPortal.showToast(`Aadhaar matched existing UID ${uid}. Events linked under your same UID.`, 'info');
-        }
-      }
+      updateLiveDistrictAadhaarUid();
     }
 
     function populateClubsForDistrict(district, selectedVal) {
@@ -1172,11 +1169,14 @@
         if (idx >= 0) {
           st.applications[idx] = Object.assign({}, st.applications[idx], baseRec);
         } else {
-          st.applications.unshift(Object.assign({
+          const nextOrder = st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
+          st.applications.push(Object.assign({
             utr: 'Pending',
             status: 'pending',
             bay: 'Pending',
-            relayWindow: 'Tentative'
+            relayWindow: 'Tentative',
+            registrationOrder: nextOrder,
+            createdAt: new Date().toISOString()
           }, baseRec));
         }
       });
@@ -1232,7 +1232,10 @@
         setTimeout(() => window.location.replace('index.html'), 900);
         return;
       }
-      const st = MSECPortal.ensureRegistrationDraft();
+      let st = MSECPortal.ensureRegistrationDraft();
+      if (st.uid && MSECPortal.isRegistrationCompleted(st.uid)) {
+        st = MSECPortal.startFreshRegistrationDraft();
+      }
       document.getElementById("wizardMain").classList.remove("hidden");
       const a = st.athlete || {};
       const activeDist = (a.district && MSECPortal.ELIGIBLE_DISTRICTS.includes(a.district)) ? a.district : 'Virudhunagar';

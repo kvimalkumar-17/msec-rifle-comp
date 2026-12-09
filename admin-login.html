@@ -182,10 +182,6 @@
                 <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -254,18 +250,21 @@
 
           <form class="space-y-space-md" onsubmit="submitAdminLogin(event)">
             <div class="space-y-space-xs">
-              <label class="font-label-lg font-semibold text-on-surface block" for="adminUser">Admin ID / Email <span class="text-error">*</span></label>
+              <label class="font-label-lg font-semibold text-on-surface block" for="adminUser">Admin ID <span class="text-error">*</span></label>
               <div class="relative">
-                <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">shield_person</span>
-                <input id="adminUser" type="text" required placeholder="Enter authorized Admin ID" class="w-full h-11 pl-10 pr-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-title-md pointer-events-none">shield_person</span>
+                <input id="adminUser" type="text" autocomplete="username" required placeholder="Enter Admin ID" class="w-full h-11 pl-10 pr-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md font-semibold focus:outline-none focus:ring-2 focus:ring-primary-container">
               </div>
             </div>
 
             <div class="space-y-space-xs">
-              <label class="font-label-lg font-semibold text-on-surface block" for="adminPass">Password <span class="text-error">*</span></label>
+              <label class="font-label-lg font-semibold text-on-surface block" for="adminPass">Admin Password <span class="text-error">*</span></label>
               <div class="relative">
-                <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">key</span>
-                <input id="adminPass" type="password" required placeholder="Enter admin password" class="w-full h-11 pl-10 pr-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-title-md pointer-events-none">key</span>
+                <input id="adminPass" type="password" autocomplete="current-password" required placeholder="Enter Admin Password" class="w-full h-11 pl-10 pr-11 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <button type="button" onclick="toggleAdminPasswordVisibility()" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-1 rounded">
+                  <span id="adminPassEyeIcon" class="material-symbols-outlined text-title-md">visibility</span>
+                </button>
               </div>
             </div>
 
@@ -301,6 +300,18 @@
 
   <script src="js/portal.js?v=20261215"></script>
   <script>
+    function toggleAdminPasswordVisibility() {
+      const inp = document.getElementById('adminPass');
+      const icon = document.getElementById('adminPassEyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        inp.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
     function submitAdminLogin(e) {
       e.preventDefault();
       document.getElementById('adminErrorBox').classList.add('hidden');

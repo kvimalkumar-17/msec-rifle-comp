@@ -183,10 +183,6 @@
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -240,7 +236,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-space-sm">
-          <a id="dashAdmitBtn" href="official-admit-card.html" class="hidden inline-flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-bold shadow-sm transition-colors">
+          <a id="dashAdmitBtn" href="participant-status.html" class="hidden inline-flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-bold shadow-sm transition-colors">
             <span class="material-symbols-outlined text-body-md">badge</span>
             <span>Download Competitor Card</span>
           </a>
@@ -476,7 +472,7 @@
         headline.textContent = 'Approved • Competitor Card Ready';
         subtext.textContent = 'Admin has verified your profile, documents, and payment. Download your Official Competitor Card below.';
         admitBtn.classList.remove('hidden');
-        admitBtn.href = `official-admit-card.html?uid=${encodeURIComponent(targetUid)}`;
+        admitBtn.href = `participant-status.html`;
         approvedMeta.classList.remove('hidden');
         document.getElementById('dashBayText').textContent = `Bay: ${bay || 'Bay Alpha-3 • Lane 07'}`;
       } else if (status === 'flagged' || status === 'action') {
@@ -555,7 +551,7 @@
             </div>
             <div class="font-semibold text-on-surface">${n.subject}</div>
             <p class="text-on-surface-variant text-body-sm leading-snug">${n.message}</p>
-            ${n.status === 'approved' ? `<a href="official-admit-card.html?uid=${encodeURIComponent(targetUid)}" class="inline-flex items-center gap-1 text-primary font-bold hover:underline pt-1">Download Competitor Card →</a>` : ''}
+            ${n.status === 'approved' ? `<a href="participant-status.html" class="inline-flex items-center gap-1 text-primary font-bold hover:underline pt-1">Download Competitor Card →</a>` : ''}
           </div>
         `).join('');
       }

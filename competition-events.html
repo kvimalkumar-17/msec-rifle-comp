@@ -182,10 +182,6 @@
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -210,10 +206,6 @@
             <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
             <span>Admin Dashboard</span>
           </a>
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-            <span>Official Admit Card</span>
-          </a>
         </div>
         <div class="mt-3">
           <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
@@ -222,261 +214,288 @@
     </div>
   </header>
 
-  <main id="eventsMain" class="w-full bg-surface flex-1">
-    <!-- Hero / Header Band -->
-    <section class="w-full bg-gradient-to-br from-[#001a41] via-[#003170] to-[#003f8a] text-white border-b border-white/15 px-gutter py-space-xl relative overflow-hidden">
-      <div class="pointer-events-none absolute -right-12 -top-12 w-64 h-64 opacity-10">
-        <svg viewBox="0 0 100 100" class="w-full h-full stroke-white fill-none" stroke-width="1.5">
-          <circle cx="50" cy="50" r="45"></circle>
-          <circle cx="50" cy="50" r="32"></circle>
-          <circle cx="50" cy="50" r="19"></circle>
-          <circle cx="50" cy="50" r="7" fill="#f8ca6f"></circle>
-        </svg>
-      </div>
-      <div class="max-w-7xl mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
-        <div class="space-y-space-sm max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-[0.15em] text-[#f8ca6f]">
-            <span class="material-symbols-outlined text-sm">visibility</span>
-            View-Only Official Syllabus • 42 Championship Categories
-          </div>
-          <h1 class="font-display-lg-mobile md:font-headline-lg text-headline-lg md:text-[36px] md:leading-[44px] font-extrabold tracking-tight text-white">
-            Competition Disciplines &amp; Event Categories
-          </h1>
-          <p class="font-body-md text-body-md text-[#bcd0ff] max-w-2xl">
-            Complete NRAI directory across <strong class="text-white">Open Sight Air Rifle (NOR)</strong>, <strong class="text-white">Peep Sight Air Rifle (NPR)</strong>, and <strong class="text-white">10M Air Pistol (NP)</strong> for all 7 Men &amp; 7 Women age brackets (age calculated until Dec 31, 2026).
-          </p>
-        </div>
-
-        <!-- Quick KPI Summary -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-[#001029]/75 border border-white/15 rounded-xl px-3.5 py-3 text-center">
-            <div class="font-mono text-2xl font-extrabold text-[#f8ca6f] leading-none">42</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#bcd0ff] mt-1.5">Total Boxes</div>
-          </div>
-          <div class="bg-[#001029]/75 border border-white/15 rounded-xl px-3.5 py-3 text-center">
-            <div class="font-mono text-2xl font-extrabold text-white leading-none">3 × 14</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#bcd0ff] mt-1.5">Weapons × Cats</div>
-          </div>
-          <div class="bg-[#001029]/75 border border-white/15 rounded-xl px-3.5 py-3 text-center">
-            <div class="font-mono text-2xl font-extrabold text-white leading-none">₹1</div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#bcd0ff] mt-1.5">Per Category</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="w-full px-gutter py-space-xl max-w-7xl mx-auto flex flex-col gap-space-lg">
-      <!-- Read-Only Catalogue Notice Banner -->
-      <div class="w-full bg-surface-container-low border border-primary/25 rounded-xl p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-        <div class="flex items-start sm:items-center gap-space-sm">
-          <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-title-md">info</span>
-          </div>
+  <main id="eventsMain" class="w-full bg-surface flex-1 hidden">
+    <div class="flex flex-col w-full">
+      <!-- Wizard Breadcrumbs & Progress Indicator -->
+      <div class="w-full bg-surface-container-low border-b border-outline-variant/40 px-gutter py-space-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
           <div>
-            <div class="font-title-md text-title-md font-bold text-primary">Read-Only Event &amp; Category Directory</div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">
-              This page is strictly for viewing eligible codes, age cutoffs (until Dec 31, 2026), and entry fees. Category selection is not available from these cards.
-            </p>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Phase 2 of 3 • Event Selection Matrix</span>
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">Competition Disciplines &amp; Entry Summary</h1>
           </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/60 font-label-md text-label-md font-bold text-secondary">
-            <span class="material-symbols-outlined text-body-sm text-primary">lock_open_right</span>
-            Showing <span id="visibleCountNum" class="text-primary font-extrabold">42</span> / 42
-          </span>
-        </div>
-      </div>
-
-      <!-- Browse & Filter Controls (View-Only) -->
-      <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
-        <div class="flex flex-col sm:flex-row gap-space-sm items-stretch sm:items-center">
-          <div class="relative flex-1">
-            <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline">search</span>
-            <input id="eventSearchInput" oninput="applyFilters()" class="w-full pl-12 pr-space-md py-2.5 bg-surface-container-low border border-outline-variant/40 rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Search by code (e.g., NOR 4, NPR 10, NP 1), age bracket, or gender..." type="text">
-          </div>
-          <button onclick="resetAllFilters()" type="button" class="inline-flex items-center justify-center gap-1.5 px-space-md py-2.5 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md text-label-md font-bold transition-colors shrink-0">
-            <span class="material-symbols-outlined text-body-md">restart_alt</span>
-            <span>Reset Filters</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md pt-1">
-          <!-- Weapon Filter -->
-          <div class="lg:col-span-5 flex flex-col gap-space-xs">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Weapon Discipline</span>
-            <div class="flex flex-wrap items-center gap-space-xs" id="groupFilterBar">
-              <button data-group="all" onclick="setGroupFilter('all', this)" class="grp-pill px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm" type="button">All (42)</button>
-              <button data-group="A" onclick="setGroupFilter('A', this)" class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" type="button">Open Sight (14)</button>
-              <button data-group="B" onclick="setGroupFilter('B', this)" class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" type="button">Peep Sight (14)</button>
-              <button data-group="C" onclick="setGroupFilter('C', this)" class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" type="button">Air Pistol (14)</button>
-            </div>
-          </div>
-
-          <!-- Gender Filter -->
-          <div class="lg:col-span-3 flex flex-col gap-space-xs">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Division</span>
-            <div class="flex items-center gap-space-xs" id="divisionFilterBar">
-              <button data-div="all" onclick="setDivisionFilter('all', this)" class="div-pill flex-1 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold text-center shadow-sm" type="button">All</button>
-              <button data-div="men" onclick="setDivisionFilter('men', this)" class="div-pill flex-1 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Men (21)</button>
-              <button data-div="women" onclick="setDivisionFilter('women', this)" class="div-pill flex-1 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Women (21)</button>
-            </div>
-          </div>
-
-          <!-- Age Bracket Filter -->
-          <div class="lg:col-span-4 flex flex-col gap-space-xs">
-            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Age Category (until Dec 31, 2026)</span>
-            <select id="catSelectFilter" onchange="setCategoryFilter(this.value)" class="w-full h-9 px-3 rounded-lg bg-surface-container-low border border-outline-variant/60 font-label-md text-label-md font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
-              <option value="all">All 7 Age Brackets (Sub Youth → Super Master)</option>
-              <option value="sub-youth">Sub Youth (12 to 16 Years)</option>
-              <option value="youth">Youth (16 to 18 Years)</option>
-              <option value="junior">Junior (18 to 22 Years)</option>
-              <option value="senior">Senior (23 to 45 Years)</option>
-              <option value="master">Master (46 to 60 Years)</option>
-              <option value="senior-master">Senior Master (61 to 69 Years)</option>
-              <option value="super-master">Super Master (70+ Years)</option>
-            </select>
+          <div class="flex items-center gap-space-xs text-label-md font-semibold">
+            <a href="registration-wizard.html" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/50 text-primary hover:bg-surface-container">1–4. Profile &amp; Docs ✓</a>
+            <span class="text-outline">→</span>
+            <span class="px-2.5 py-1 rounded bg-primary text-on-primary font-bold">5. Event Matrix</span>
+            <span class="text-outline">→</span>
+            <a href="payment-checkout.html" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/50 text-secondary hover:text-primary">6. Review &amp; Pay</a>
           </div>
         </div>
       </div>
 
-      <!-- Empty Filter State -->
-      <div id="emptyFilterState" class="hidden w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-xl text-center">
-        <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
-        <div class="font-title-md font-bold text-on-surface mt-2">No categories match your current filter</div>
-        <p class="font-body-sm text-secondary mt-1">Clear the search text or click Reset Filters to view all 42 championship categories.</p>
-      </div>
-
-      <!-- 3 DISCIPLINE SECTIONS (14 BOXES EACH = 42 CATEGORY BOXES) -->
-      <div id="disciplineSections" class="flex flex-col gap-space-xl">
-        <!-- GROUP A: OPEN SIGHT -->
-        <section class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden" data-group="A">
-          <div class="bg-gradient-to-r from-[#00295c] to-[#003f8a] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">NOR</div>
-              <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">1. Open Sight Air Rifle (10M NR)</h2>
-                <p class="font-body-sm text-body-sm text-[#bcd0ff]">Standard open mechanical sights • NOR 1 – NOR 14 • 14 Categories (7 Men + 7 Women)</p>
-              </div>
+      <!-- Main Viewport Container -->
+      <div class="w-full px-gutter py-space-lg max-w-7xl mx-auto flex flex-col gap-space-lg">
+        <!-- Top Athlete Profile & Eligibility Strip -->
+        <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+          <div class="flex items-start sm:items-center gap-space-md">
+            <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0 shadow-inner">
+              <span class="material-symbols-outlined text-headline-md">person_pin</span>
             </div>
-            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
-              Match Dates: 21 &amp; 22 Jan 2027
-            </span>
-          </div>
-          <div class="p-space-lg flex flex-col gap-space-lg">
-            <div class="div-subblock" data-div="men">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men / Boys — Open Sight Air Rifle (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NOR 1 – NOR 7</span>
+            <div class="flex flex-col">
+              <div class="flex flex-wrap items-center gap-space-xs">
+                <span id="stripAthleteName" class="font-headline-sm text-headline-sm text-on-surface font-bold">Shooter Profile</span>
+                <span id="stripUidBadge" class="px-space-sm py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-semibold tracking-wide uppercase">UID: --</span>
               </div>
-              <div id="groupAGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
-            </div>
-            <div class="div-subblock" data-div="women">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women / Girls — Open Sight Air Rifle (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NOR 8 – NOR 14</span>
+              <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant mt-1">
+                <span><strong>Date of Birth:</strong> <span id="stripDob">--</span></span>
+                <span>•</span>
+                <span class="text-primary font-semibold">Calculated Category: <span id="stripCategory">Pending</span></span>
+                <span>•</span>
+                <span><strong>Club Affiliation:</strong> <span id="stripClub">MSEC Rifle &amp; Pistol Shooting Academy</span></span>
               </div>
-              <div id="groupAGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
           </div>
-        </section>
-
-        <!-- GROUP B: PEEP SIGHT -->
-        <section class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden" data-group="B">
-          <div class="bg-gradient-to-r from-[#0f346b] to-[#2457a7] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">NPR</div>
-              <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">2. Peep Sight Air Rifle (10M NR)</h2>
-                <p class="font-body-sm text-body-sm text-[#bcd0ff]">Precision diopter &amp; aperture sights • NPR 1 – NPR 14 • 14 Categories (7 Men + 7 Women)</p>
-              </div>
-            </div>
-            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
-              Match Dates: 21 &amp; 22 Jan 2027
-            </span>
-          </div>
-          <div class="p-space-lg flex flex-col gap-space-lg">
-            <div class="div-subblock" data-div="men">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men / Boys — Peep Sight Air Rifle (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NPR 1 – NPR 7</span>
-              </div>
-              <div id="groupBGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
-            </div>
-            <div class="div-subblock" data-div="women">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women / Girls — Peep Sight Air Rifle (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NPR 8 – NPR 14</span>
-              </div>
-              <div id="groupBGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- GROUP C: AIR PISTOL -->
-        <section class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden" data-group="C">
-          <div class="bg-gradient-to-r from-[#1a3357] to-[#435f89] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">NP</div>
-              <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">3. 10M Air Pistol (10M NR)</h2>
-                <p class="font-body-sm text-body-sm text-[#d5e3ff]">Single-shot .177 match-grade air pistol • NP 1 – NP 14 • 14 Categories (7 Men + 7 Women)</p>
-              </div>
-            </div>
-            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
-              Match Dates: 21 &amp; 22 Jan 2027
-            </span>
-          </div>
-          <div class="p-space-lg flex flex-col gap-space-lg">
-            <div class="div-subblock" data-div="men">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men / Boys — 10M Air Pistol (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NP 1 – NP 7</span>
-              </div>
-              <div id="groupCGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
-            </div>
-            <div class="div-subblock" data-div="women">
-              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
-                <span class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women / Girls — 10M Air Pistol (7 Categories)
-                </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">NP 8 – NP 14</span>
-              </div>
-              <div id="groupCGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- Official College & Club Heritage Footer Banner -->
-      <div class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
-        <div class="flex items-center gap-space-md">
-          <div class="w-12 h-12 rounded-full bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm shrink-0">
-            <span class="material-symbols-outlined text-headline-md text-primary">shield</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Mepco Schlenk Engineering College (Autonomous)</span>
-            <span class="font-title-md text-title-md font-bold text-on-surface">MSEC 10M Air Rifle Club • MSEC 10M Air Rifle Range</span>
-            <span class="font-body-sm text-body-sm text-secondary italic">"Work is Worship" • NRAI Match Code Eligibility Rules</span>
+          <div class="flex flex-wrap items-center gap-space-xs shrink-0 self-start lg:self-center">
+            <a href="registration-wizard.html" class="inline-flex items-center gap-1.5 px-space-md py-space-xs rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
+              <span class="material-symbols-outlined text-body-md">arrow_back</span>
+              <span>Edit Athlete Details</span>
+            </a>
           </div>
         </div>
-        <div class="px-space-md py-space-sm bg-surface-container-lowest rounded-lg shadow-sm font-label-md text-label-md font-bold text-secondary">
-          Certified Host Institution • View-Only Schedule
+
+        <!-- Asymmetric 2-Column Responsive Layout -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          <!-- LEFT COLUMN: EVENT CATALOGUE & FILTERING (8 COLS) -->
+          <div class="w-full lg:col-span-8 flex flex-col gap-space-lg">
+            <!-- Search & Dynamic Filter Controls -->
+            <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+              <div class="relative w-full">
+                <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline">search</span>
+                <input id="eventSearchInput" oninput="applyFilters()" class="w-full pl-12 pr-space-md py-2.5 bg-surface-container-low border border-outline-variant/40 rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Search by event code (e.g., NOR 2, NPR 2, NP 2), weapon or match division..." type="text">
+              </div>
+
+              <!-- Filter Segment 1: Category Brackets -->
+              <div class="flex flex-col gap-space-xs">
+                <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Category Qualification</span>
+                <div class="flex flex-wrap items-center gap-space-xs" id="categoryFilterBar">
+                  <button data-cat="all" onclick="setCategoryFilter('all', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1" type="button">
+                    <span class="w-2 h-2 rounded-full bg-tertiary-fixed"></span> All Brackets
+                  </button>
+                  <button data-cat="sub-youth" onclick="setCategoryFilter('sub-youth', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Sub Youth (12–16)
+                  </button>
+                  <button data-cat="youth" onclick="setCategoryFilter('youth', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Youth (16–18)
+                  </button>
+                  <button data-cat="junior" onclick="setCategoryFilter('junior', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Junior (18–22)
+                  </button>
+                  <button data-cat="senior" onclick="setCategoryFilter('senior', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Senior (23–45)
+                  </button>
+                  <button data-cat="master" onclick="setCategoryFilter('master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Master (46–60)
+                  </button>
+                  <button data-cat="senior-master" onclick="setCategoryFilter('senior-master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Senior Master (61–69)
+                  </button>
+                  <button data-cat="super-master" onclick="setCategoryFilter('super-master', this)" class="cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors" type="button">
+                    Super Master (70+)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filter Segment 2: Discipline & Division -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
+                <div class="flex flex-col gap-space-xs">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Discipline &amp; Target Spec</span>
+                  <div class="flex flex-wrap items-center gap-space-xs" id="groupFilterBar">
+                    <button data-group="all" onclick="setGroupFilter('all', this)" class="grp-pill px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-md text-label-md font-medium" type="button">All Types</button>
+                    <button data-group="A" onclick="setGroupFilter('A', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Open Sight</button>
+                    <button data-group="B" onclick="setGroupFilter('B', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Peep Sight</button>
+                    <button data-group="C" onclick="setGroupFilter('C', this)" class="grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors" type="button">Air Pistol</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-space-xs">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Athlete Division</span>
+                  <div class="flex items-center gap-space-xs" id="divisionFilterBar">
+                    <button data-div="all" onclick="setDivisionFilter('all', this)" class="div-pill flex-1 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold text-center" type="button">All</button>
+                    <button data-div="men" onclick="setDivisionFilter('men', this)" class="div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Men / Boys</button>
+                    <button data-div="women" onclick="setDivisionFilter('women', this)" class="div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors" type="button">Women / Girls</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EVENT GROUP A -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="A">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-primary rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group A: NR – Open Sight Air Rifle</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Traditional standard mechanical sights. 10 Metre Distance.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 21 &amp; 22 Jan 2027
+                </span>
+              </div>
+
+              <div id="groupAGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+
+            <!-- EVENT GROUP B -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="B">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-primary-container rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group B: NR – Peep Sight Air Rifle</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Diopter match sight with calibrated front aperture rings. 10 Metre Distance.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 21 &amp; 22 Jan 2027
+                </span>
+              </div>
+
+              <div id="groupBGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+
+            <!-- EVENT GROUP C -->
+            <div class="event-group w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" data-group="C">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-3 h-8 bg-secondary rounded-full"></div>
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Group C: NR – Air Pistol Events</h3>
+                    <p class="font-body-sm text-body-sm text-secondary">Single-shot .177 Match Grade Air Pistol. 60-shot qualification series.</p>
+                  </div>
+                </div>
+                <span class="px-space-sm py-1 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm uppercase font-semibold">
+                  Match Dates: 21 &amp; 22 Jan 2027
+                </span>
+              </div>
+
+              <div id="groupCGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-md"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: STICKY REGISTRATION CART & SUMMARY (4 COLS) -->
+          <div class="w-full lg:col-span-4 sticky top-24 flex flex-col gap-space-md">
+            <div class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-lg shadow-md flex flex-col gap-space-md">
+              <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/30">
+                <div class="flex items-center gap-space-xs">
+                  <span class="material-symbols-outlined text-primary text-headline-sm">shopping_cart_checkout</span>
+                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Registration Cart</h3>
+                </div>
+                <span id="cartCountBadge" class="px-space-sm py-0.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold">
+                  0 Events Selected
+                </span>
+              </div>
+
+              <!-- Selected Event Items List -->
+              <div class="flex flex-col gap-space-sm">
+                <div class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Selected Event Entries</div>
+                <div id="cartItemsContainer" class="flex flex-col gap-space-sm"></div>
+              </div>
+
+              <!-- Real-Time Target Cluster Data Visualization Widget -->
+              <div class="p-space-md rounded-xl bg-surface-container flex items-center justify-between gap-space-md">
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Target Simulation</span>
+                  <span class="font-title-md text-title-md font-bold text-primary">Sius 10M Decima</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Calibrated for .177 R10 Match Pellets</span>
+                </div>
+                <svg class="w-16 h-16 shrink-0 text-primary-container" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" fill="#ffffff" opacity="0.3" r="46" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" opacity="0.4" r="36" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" opacity="0.6" r="26" stroke="currentColor" stroke-width="2"></circle>
+                  <circle cx="50" cy="50" fill="currentColor" opacity="0.85" r="16"></circle>
+                  <circle cx="50" cy="50" fill="#f8ca6f" r="6"></circle>
+                  <line opacity="0.3" stroke="currentColor" stroke-width="1" x1="50" x2="50" y1="2" y2="98"></line>
+                  <line opacity="0.3" stroke="currentColor" stroke-width="1" x1="2" x2="98" y1="50" y2="50"></line>
+                  <circle cx="52" cy="49" fill="#ba1a1a" r="2.5"></circle>
+                  <circle cx="49" cy="51" fill="#ba1a1a" r="2.5"></circle>
+                  <circle cx="51" cy="52" fill="#ba1a1a" r="2.5"></circle>
+                </svg>
+              </div>
+
+              <!-- Fee Breakdown Table -->
+              <div class="flex flex-col gap-space-xs pt-space-xs">
+                <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Fee Breakdown Structure</span>
+                <div class="space-y-space-xs text-body-sm font-body-sm pt-space-xs">
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>Category Entry Fee (Temp Rate: ₹1)</span>
+                    <span id="cartBaseFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>Range Ammunition &amp; Target Scrutiny</span>
+                    <span id="cartAmmoFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center text-on-surface-variant">
+                    <span>NRAI Athlete Affiliation Fee</span>
+                    <span id="cartAffilFee" class="font-medium text-on-surface tabular-nums">₹0.00</span>
+                  </div>
+                  <div class="pt-space-sm border-t border-outline-variant/40 flex justify-between items-baseline">
+                    <div>
+                      <span class="font-title-md text-title-md font-bold text-on-surface">Total Payable Amount</span>
+                      <div class="font-label-sm text-label-sm text-secondary">Temporary ₹1 Test Fee per Category</div>
+                    </div>
+                    <div id="cartGrandTotal" class="font-headline-md text-headline-md font-bold text-primary tabular-nums">
+                      ₹0.00
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Organizer Fee Rule Notification -->
+              <div class="p-space-sm rounded-lg bg-surface-container-low text-body-sm font-body-sm text-secondary flex items-start gap-space-xs">
+                <span class="material-symbols-outlined text-primary text-body-sm mt-0.5 shrink-0">verified_user</span>
+                <span>Total fee calculated using configured <strong>Column 1</strong> values. Column 2 denotes on-spot/late rate pending organizer confirmation.</span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col gap-space-sm pt-space-xs">
+                <button onclick="proceedToCheckout()" class="w-full py-3 px-space-md bg-primary text-on-primary font-label-lg text-label-lg font-bold rounded-lg shadow-sm hover:bg-primary-container transition-all flex items-center justify-center gap-space-xs" type="button">
+                  <span>Proceed to Review &amp; Confirm</span>
+                  <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+                </button>
+                <a href="registration-wizard.html#sec-documents" class="w-full py-2.5 px-space-md bg-surface-container-low text-secondary hover:text-primary hover:bg-surface-container font-label-lg text-label-lg font-semibold rounded-lg transition-all flex items-center justify-center gap-space-xs">
+                  <span class="material-symbols-outlined text-title-md">arrow_back</span>
+                  <span>Back to Documents</span>
+                </a>
+              </div>
+
+              <div class="p-space-sm rounded bg-surface-container text-secondary flex items-center justify-between text-label-sm font-label-sm">
+                <span class="flex items-center gap-1 font-semibold text-primary">
+                  <span class="material-symbols-outlined text-body-sm">gavel</span> NRAI Match Code 2026
+                </span>
+                <span class="font-medium text-on-surface-variant">Clearance: #MSEC-2026-9921</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Official College & Club Heritage Footer Banner -->
+        <div class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+          <div class="flex items-center gap-space-md">
+            <div class="w-14 h-14 rounded-full bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-headline-lg text-primary">shield</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Mepco Schlenk Engineering College (Autonomous)</span>
+              <span class="font-title-md text-title-md font-bold text-on-surface">MSEC 10M Air Rifle Club • Mepco Schlenk Engineering College</span>
+              <span class="font-body-sm text-body-sm text-secondary italic">"Work is Worship" • Fostering Olympic Ballistic Excellence Since 1984</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-space-md">
+            <div class="px-space-md py-space-sm bg-surface-container-lowest rounded-lg shadow-sm font-label-md text-label-md font-bold text-secondary">
+              Certified Host Institution • TNSSA Affiliate
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -503,153 +522,255 @@
     let activeGroup = 'all';
     let activeDiv = 'all';
 
-    function renderReadOnlyCategoryCard(wg, cat, num) {
-      const code = `${wg.codePrefix} ${num}`;
-      const isMen = cat.divCode === 'men';
-      const divBadgeClass = isMen
-        ? 'bg-primary/10 text-primary border-primary/20'
-        : 'bg-secondary-container/60 text-on-secondary-fixed border-secondary/20';
+    function renderEventMatrix(athlete) {
+      const calc = (athlete && athlete.dob && athlete.gender)
+        ? MSECPortal.computeAgeAndCategories(athlete.dob, athlete.gender)
+        : null;
 
-      return `
-        <article class="event-card select-none cursor-default rounded-xl bg-surface-container-low/55 border border-outline-variant/50 p-4 flex flex-col justify-between gap-3"
-          data-cat="${cat.slug}" data-div="${cat.divCode}" data-group="${wg.group}">
-          <div class="flex items-start justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md bg-[#001a41] text-white font-mono text-xs font-extrabold tracking-wide">${code}</span>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wider ${divBadgeClass}">
-              ${isMen ? 'Men / Boys' : 'Women / Girls'}
-            </span>
-          </div>
+      let cats = MSECPortal.getCategoriesByGender(athlete && athlete.gender);
+      const userSlug = (calc && calc.matchedSlug) || (athlete && athlete.categorySlug) || '';
+      const eligibleSlugs = (calc && Array.isArray(calc.eligibleSlugs) && calc.eligibleSlugs.length)
+        ? calc.eligibleSlugs
+        : ((athlete && Array.isArray(athlete.eligibleSlugs) && athlete.eligibleSlugs.length) ? athlete.eligibleSlugs : null);
 
-          <div>
-            <h3 class="font-title-md text-[15px] font-bold text-on-surface leading-snug">${cat.name}</h3>
-            <div class="font-body-sm text-xs font-semibold text-primary mt-0.5">${wg.label}</div>
-            <div class="font-body-sm text-[11px] text-on-surface-variant mt-1.5 flex flex-col gap-0.5">
-              <span><strong>Age:</strong> ${cat.ageLabel} (until Dec 31, 2026)</span>
-              <span class="text-secondary">${cat.bornLabel}</span>
-            </div>
-          </div>
+      if (eligibleSlugs) {
+        cats = cats.filter((c) => eligibleSlugs.includes(c.slug));
+        // Hide ineligible bracket pills in filter bar
+        document.querySelectorAll('.cat-pill[data-cat]').forEach((btn) => {
+          const slug = btn.getAttribute('data-cat');
+          if (slug !== 'all' && !eligibleSlugs.includes(slug)) {
+            btn.classList.add('hidden');
+          } else {
+            btn.classList.remove('hidden');
+          }
+        });
+      }
 
-          <div class="pt-2.5 border-t border-outline-variant/40 flex items-center justify-between text-xs">
-            <span class="font-bold text-on-surface">Fee: <strong class="text-primary">₹1</strong></span>
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-secondary bg-surface-container-lowest px-2 py-0.5 rounded border border-outline-variant/50">
-              <span class="material-symbols-outlined text-[12px]">visibility</span>
-              View Only
-            </span>
-          </div>
-        </article>
-      `;
+      const groups = [
+        { codePrefix: 'NOR', group: 'A', gridId: 'groupAGrid', desc: '10M Open Sight Air Rifle', shortPrefix: '10M Open Sight', bayPrefix: 'Bay Alpha' },
+        { codePrefix: 'NPR', group: 'B', gridId: 'groupBGrid', desc: '10M Peep Sight Air Rifle', shortPrefix: '10M Peep Sight', bayPrefix: 'Bay Bravo' },
+        { codePrefix: 'NP', group: 'C', gridId: 'groupCGrid', desc: '10M Air Pistol', shortPrefix: '10M Air Pistol', bayPrefix: 'Bay Charlie' }
+      ];
+
+      groups.forEach((g) => {
+        const grid = document.getElementById(g.gridId);
+        if (!grid) return;
+        if (cats.length === 0) {
+          grid.innerHTML = `<div class="col-span-full p-4 rounded-lg bg-surface-container-low text-secondary text-body-sm">No eligible categories available for this age (&lt;12 yrs). Contact MSEC Match Secretary.</div>`;
+          return;
+        }
+        grid.innerHTML = cats.map((cat, idx) => {
+          const eventCode = `${g.codePrefix} ${idx + 1}`;
+          const isMatched = Boolean(userSlug && cat.slug === userSlug);
+          const title = `${g.desc} ${cat.name} | NR`;
+          const shortTitle = `${g.shortPrefix} ${cat.name}`;
+          const subtitle = `${cat.ageLabel} (${cat.bornLabel}) • ${g.bayPrefix}-${(idx % 6) + 1}`;
+          return `
+            <label class="event-card group relative rounded-xl p-space-md ${isMatched ? 'bg-surface-container-low border-2 border-primary-container shadow-sm' : 'bg-surface-container-low/60 border border-outline-variant/30'} hover:bg-surface-container-low transition-all duration-200 cursor-pointer flex flex-col justify-between gap-space-sm" data-cat="${cat.slug}" data-div="${cat.divCode}" data-group="${g.group}">
+              <div class="flex items-start justify-between gap-space-sm">
+                <div class="flex items-start gap-space-sm">
+                  <div class="pt-0.5">
+                    <input class="event-checkbox w-5 h-5 rounded text-primary focus:ring-primary-container cursor-pointer accent-primary" type="checkbox"
+                      data-code="${eventCode}" data-title="${title}" data-short="${shortTitle}" data-subtitle="${subtitle}" data-catlabel="${cat.name}" data-dates="21–22 Jan 2027" data-fee="1" data-spot="1" data-group="${g.group}">
+                  </div>
+                  <div>
+                    <span class="font-label-sm text-label-sm font-bold uppercase tracking-wider ${isMatched ? 'text-primary' : 'text-secondary'}">Event Code: ${eventCode} • ${cat.gender}</span>
+                    <h4 class="font-title-md text-title-md font-bold text-on-surface mt-0.5">${title}</h4>
+                    <span class="font-body-sm text-body-sm text-secondary">${cat.ageLabel} • ${cat.bornLabel}</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined ${isMatched ? 'text-primary' : 'text-outline-variant'} text-headline-sm shrink-0">${isMatched ? 'verified' : 'target'}</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full ${isMatched ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-primary'} font-label-sm text-label-sm font-bold self-start">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                ${isMatched ? 'Primary Age &amp; Gender Category' : 'Eligible Permitted Step-Up Category'}
+              </div>
+              <div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm text-secondary">
+                <div>Entry Fee: <strong class="text-primary font-bold">₹1</strong></div>
+                <div class="font-label-sm text-secondary uppercase">${cat.gender} Division</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      });
     }
 
-    function renderAll42Categories() {
-      const menCats = MSECPortal.getCategoriesByGender('Male');
-      const womenCats = MSECPortal.getCategoriesByGender('Female');
-      const groupTargets = {
-        A: { men: 'groupAGridMen', women: 'groupAGridWomen' },
-        B: { men: 'groupBGridMen', women: 'groupBGridWomen' },
-        C: { men: 'groupCGridMen', women: 'groupCGridWomen' }
-      };
-
-      (MSECPortal.WEAPON_GROUPS || []).forEach((wg) => {
-        const targets = groupTargets[wg.group];
-        if (!targets) return;
-        const menEl = document.getElementById(targets.men);
-        const womenEl = document.getElementById(targets.women);
-        if (menEl) {
-          menEl.innerHTML = menCats.map((cat, idx) => renderReadOnlyCategoryCard(wg, cat, idx + 1)).join('');
-        }
-        if (womenEl) {
-          womenEl.innerHTML = womenCats.map((cat, idx) => renderReadOnlyCategoryCard(wg, cat, idx + 8)).join('');
-        }
+    function setCategoryFilter(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-pill').forEach((p) => {
+        p.className = 'cat-pill px-space-md py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md font-semibold transition-colors';
       });
+      btn.className = 'cat-pill px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1';
+      applyFilters();
     }
 
     function setGroupFilter(grp, btn) {
       activeGroup = grp;
       document.querySelectorAll('.grp-pill').forEach((p) => {
-        p.className = 'grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors';
+        p.className = 'grp-pill px-space-sm py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-medium hover:bg-surface-container-high transition-colors';
       });
-      if (btn) {
-        btn.className = 'grp-pill px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm';
-      }
+      btn.className = 'grp-pill px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-md text-label-md font-medium';
       applyFilters();
     }
 
     function setDivisionFilter(div, btn) {
       activeDiv = div;
       document.querySelectorAll('.div-pill').forEach((p) => {
-        p.className = 'div-pill flex-1 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors';
+        p.className = 'div-pill flex-1 py-1 rounded bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors';
       });
-      if (btn) {
-        btn.className = 'div-pill flex-1 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold text-center shadow-sm';
-      }
-      applyFilters();
-    }
-
-    function setCategoryFilter(cat) {
-      activeCat = cat || 'all';
-      applyFilters();
-    }
-
-    function resetAllFilters() {
-      activeCat = 'all';
-      activeGroup = 'all';
-      activeDiv = 'all';
-      document.getElementById('eventSearchInput').value = '';
-      document.getElementById('catSelectFilter').value = 'all';
-      setGroupFilter('all', document.querySelector('.grp-pill[data-group="all"]'));
-      setDivisionFilter('all', document.querySelector('.div-pill[data-div="all"]'));
+      btn.className = 'div-pill flex-1 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold text-center';
       applyFilters();
     }
 
     function applyFilters() {
       const q = (document.getElementById('eventSearchInput').value || '').toLowerCase().trim();
-      let totalVisible = 0;
-
       document.querySelectorAll('.event-group').forEach((groupEl) => {
         const grp = groupEl.getAttribute('data-group');
         const groupVisibleByFilter = activeGroup === 'all' || activeGroup === grp;
-        let visibleInGroup = 0;
+        let visibleCards = 0;
 
-        groupEl.querySelectorAll('.div-subblock').forEach((subBlock) => {
-          let visibleInSub = 0;
-          subBlock.querySelectorAll('.event-card').forEach((card) => {
-            const cCat = card.getAttribute('data-cat');
-            const cDiv = card.getAttribute('data-div');
-            const text = card.textContent.toLowerCase();
+        groupEl.querySelectorAll('.event-card').forEach((card) => {
+          const cCat = card.getAttribute('data-cat');
+          const cDiv = card.getAttribute('data-div');
+          const text = card.textContent.toLowerCase();
 
-            const matchCat = activeCat === 'all' || cCat === activeCat;
-            const matchDiv = activeDiv === 'all' || activeDiv === cDiv;
-            const matchText = !q || text.includes(q);
-            const show = groupVisibleByFilter && matchCat && matchDiv && matchText;
+          const matchCat = activeCat === 'all' || (cCat || '').split(',').includes(activeCat);
+          const matchDiv = activeDiv === 'all' || activeDiv === cDiv;
+          const matchText = !q || text.includes(q);
 
-            card.style.display = show ? '' : 'none';
-            if (show) {
-              visibleInSub++;
-              visibleInGroup++;
-              totalVisible++;
-            }
-          });
-          subBlock.style.display = visibleInSub > 0 ? '' : 'none';
+          const show = groupVisibleByFilter && matchCat && matchDiv && matchText;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleCards++;
         });
 
-        groupEl.style.display = visibleInGroup > 0 ? '' : 'none';
+        groupEl.style.display = visibleCards > 0 ? '' : 'none';
       });
+    }
 
-      document.getElementById('visibleCountNum').textContent = String(totalVisible);
-      document.getElementById('emptyFilterState').classList.toggle('hidden', totalVisible > 0);
+    function getCheckedEvents() {
+      const events = [];
+      document.querySelectorAll('.event-checkbox:checked').forEach((cb) => {
+        events.push({
+          code: cb.dataset.code,
+          title: cb.dataset.title,
+          shortTitle: cb.dataset.short,
+          subtitle: cb.dataset.subtitle,
+          categoryLabel: cb.dataset.catlabel,
+          dates: cb.dataset.dates,
+          fee: Number(cb.dataset.fee),
+          spotFee: Number(cb.dataset.spot),
+          group: cb.dataset.group
+        });
+      });
+      return events;
+    }
+
+    function removeEventByCode(code) {
+      const cb = Array.from(document.querySelectorAll('.event-checkbox')).find((el) => el.dataset.code === code);
+      if (cb) {
+        cb.checked = false;
+        syncCartAndSave();
+      }
+    }
+
+    function syncCartAndSave() {
+      const selectedEvents = getCheckedEvents();
+      const state = MSECPortal.updateState((st) => {
+        st.selectedEvents = selectedEvents;
+      });
+      const totals = MSECPortal.calculateTotals(state);
+
+      document.getElementById('cartCountBadge').textContent = `${selectedEvents.length} Event${selectedEvents.length === 1 ? '' : 's'} Selected`;
+      const listEl = document.getElementById('cartItemsContainer');
+      if (selectedEvents.length === 0) {
+        listEl.innerHTML = `<div class="p-space-md rounded-lg bg-surface-container-low text-center text-body-sm text-secondary">No events selected yet. Choose one or more disciplines on the left.</div>`;
+      } else {
+        listEl.innerHTML = selectedEvents.map((ev) => `
+          <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30 flex flex-col gap-space-xs">
+            <div class="flex items-start justify-between gap-space-xs">
+              <div>
+                <div class="flex items-center gap-space-xs">
+                  <span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">${ev.code}</span>
+                  <span class="font-label-lg text-label-lg font-semibold text-on-surface">${ev.shortTitle}</span>
+                </div>
+                <div class="font-body-sm text-body-sm text-secondary mt-0.5">${ev.categoryLabel} • ${ev.dates}</div>
+              </div>
+              <button onclick="removeEventByCode('${ev.code}')" class="text-outline hover:text-error transition-colors p-1" title="Remove Entry" type="button">
+                <span class="material-symbols-outlined text-title-md">cancel</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-body-sm font-body-sm pt-1">
+              <span class="text-on-surface-variant">Base Match Fee (Col 1)</span>
+              <span class="font-semibold text-on-surface tabular-nums">${MSECPortal.formatINR(ev.fee)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('cartBaseFee').textContent = MSECPortal.formatINR(totals.baseTotal);
+      document.getElementById('cartAmmoFee').textContent = MSECPortal.formatINR(totals.ammo);
+      document.getElementById('cartAffilFee').textContent = MSECPortal.formatINR(totals.affiliation);
+      document.getElementById('cartGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+    }
+
+    function proceedToCheckout() {
+      const selected = getCheckedEvents();
+      if (selected.length === 0) {
+        MSECPortal.showToast('Please select at least one championship event before proceeding to checkout.', 'warning');
+        return;
+      }
+      syncCartAndSave();
+      window.location.href = 'payment-checkout.html';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderAll42Categories();
+      if (MSECPortal.isRegistrationLocked()) {
+        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        setTimeout(() => window.location.replace('index.html'), 900);
+        return;
+      }
+      const st = MSECPortal.ensureRegistrationDraft();
+      if (!st.athlete || !st.athlete.dob || !st.athlete.gender) {
+        MSECPortal.showToast('Please complete Step 1 (Gender, DOB & Aadhaar) in the Registration Form first.', 'warning');
+        setTimeout(() => window.location.replace('registration-wizard.html'), 700);
+        return;
+      }
+      document.getElementById('eventsMain').classList.remove('hidden');
+      renderEventMatrix(st.athlete);
 
+      if (st.athlete) {
+        document.getElementById('stripAthleteName').textContent = st.athlete.name || 'Shooter';
+        document.getElementById('stripUidBadge').textContent = `UID: ${st.uid}`;
+        document.getElementById('stripDob').textContent = st.athlete.dob
+          ? `${MSECPortal.formatDisplayDob(st.athlete.dob)}${st.athlete.ageYears ? ` (Age ${st.athlete.ageYears})` : ''}${st.athlete.gender ? ` • ${st.athlete.gender}` : ''}`
+          : '--';
+        document.getElementById('stripCategory').textContent = st.athlete.categoryBadge || st.athlete.category || 'Category Pending';
+        document.getElementById('stripClub').textContent = st.athlete.clubName || 'MSEC Rifle & Pistol Shooting Academy';
+      }
+
+      // Show ALL eligible brackets for this shooter's gender (default: All Eligible Brackets)
+      if (st.athlete && st.athlete.gender) {
+        const div = st.athlete.gender.toLowerCase() === 'male' ? 'men' : 'women';
+        const divBtn = document.querySelector(`.div-pill[data-div="${div}"]`);
+        if (divBtn) setDivisionFilter(div, divBtn);
+      }
+
+      // Restore checked events from state
+      const savedCodes = new Set((st.selectedEvents || []).map((e) => e.code));
+      document.querySelectorAll('.event-checkbox').forEach((cb) => {
+        cb.checked = savedCodes.has(cb.dataset.code);
+        cb.addEventListener('change', syncCartAndSave);
+      });
+
+      // Apply group filter if passed via query param
       const params = new URLSearchParams(window.location.search);
       const grp = params.get('group');
       if (grp && ['A', 'B', 'C'].includes(grp)) {
         const btn = document.querySelector(`.grp-pill[data-group="${grp}"]`);
         if (btn) setGroupFilter(grp, btn);
-      } else {
-        applyFilters();
       }
+
+      syncCartAndSave();
     });
   </script>
 </body>

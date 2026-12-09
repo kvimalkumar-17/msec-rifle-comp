@@ -186,10 +186,6 @@
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -213,10 +209,6 @@
           <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
             <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
             <span>Admin Dashboard</span>
-          </a>
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-            <span>Official Admit Card</span>
           </a>
         </div>
         <div class="mt-3">
@@ -856,8 +848,14 @@
         st.users[uIdx].phone = st.athlete.phone;
       }
       const idx = st.applications.findIndex((app) => app.uid === st.uid);
+      const existingApp = idx >= 0 ? st.applications[idx] : null;
+      const nextOrder = existingApp && typeof existingApp.registrationOrder === 'number'
+        ? existingApp.registrationOrder
+        : st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
       const record = {
         uid: st.uid,
+        registrationOrder: nextOrder,
+        createdAt: (existingApp && existingApp.createdAt) || new Date().toISOString(),
         name: st.athlete.name || 'Shooter',
         gender: st.athlete.gender || '',
         email: st.athlete.email || '',
@@ -903,7 +901,7 @@
         relayWindow: targetStatus === 'approved' ? '21 Jan 2027 • 08:30 AM' : '21 Jan 2027 • Tentative'
       };
       if (idx >= 0) st.applications[idx] = record;
-      else st.applications.unshift(record);
+      else st.applications.push(record);
     }
 
     function triggerPaymentSubmission() {
@@ -960,7 +958,7 @@
       icon.className = "material-symbols-outlined text-headline-md text-emerald-700 shrink-0";
       icon.innerText = "verified";
       title.innerText = "Payment Verified & Scrutiny Cleared";
-      desc.innerHTML = `Scrutiny Officer verified all credentials. <a href="official-admit-card.html" class="underline font-bold">Open Official Admit Card →</a>`;
+      desc.innerHTML = `Scrutiny Officer verified all credentials. <a href="participant-status.html" class="underline font-bold">Open Competitor Card →</a>`;
 
       stamp.className = "p-space-sm rounded-lg bg-emerald-50 text-emerald-900 text-center flex flex-col items-center justify-center gap-1";
       stamp.innerHTML = `

@@ -182,10 +182,6 @@
                 <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -209,10 +205,6 @@
           <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center gap-2 shadow-sm" data-path="admin-dashboard" href="admin-login.html">
             <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
             <span>Admin Dashboard</span>
-          </a>
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-            <span>Official Admit Card</span>
           </a>
         </div>
       </div>
@@ -260,13 +252,49 @@
             </h1>
           </div>
           <div class="flex flex-wrap items-center gap-space-sm shrink-0">
+            <!-- 3-Dash Statistics Selector Menu -->
+            <div id="statsMenuWrapper" class="relative">
+              <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-title-md">menu</span>
+                <span id="statsMenuActiveLabel">Statistics</span>
+              </button>
+              <div id="statsDropdownMenu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-xl p-1.5 z-40">
+                <div class="px-3 py-1.5 text-label-sm uppercase tracking-wider text-outline font-bold">Select Statistics View</div>
+                <button type="button" data-stat-opt="registrations" onclick="selectStatisticView('registrations')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">assignment</span>
+                  <span>Total Registrations (UIDs)</span>
+                </button>
+                <button type="button" data-stat-opt="participants" onclick="selectStatisticView('participants')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">groups</span>
+                  <span>Total Participants (Aadhaar)</span>
+                </button>
+                <button type="button" data-stat-opt="categories" onclick="selectStatisticView('categories')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">target</span>
+                  <span>Open / Peep / Pistol Categories</span>
+                </button>
+                <button type="button" data-stat-opt="clubs" onclick="selectStatisticView('clubs')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">apartment</span>
+                  <span>No. of Clubs</span>
+                </button>
+                <button type="button" data-stat-opt="fees" onclick="selectStatisticView('fees')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">account_balance_wallet</span>
+                  <span>Fee &amp; Approval Summary</span>
+                </button>
+                <div class="my-1 border-t border-outline-variant/40"></div>
+                <button type="button" data-stat-opt="all" onclick="selectStatisticView('all')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-primary hover:bg-surface-container font-body-sm font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">analytics</span>
+                  <span>Show All Statistics</span>
+                </button>
+                <button type="button" data-stat-opt="none" onclick="selectStatisticView('none')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-secondary hover:bg-surface-container font-body-sm font-medium transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-secondary">visibility_off</span>
+                  <span>Hide Statistics Panel</span>
+                </button>
+              </div>
+            </div>
+
             <a href="participant-status.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
               <span class="material-symbols-outlined text-body-md">query_stats</span>
               <span>Participant Tracker</span>
-            </a>
-            <a href="official-admit-card.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors">
-              <span class="material-symbols-outlined text-body-md">badge</span>
-              <span>Admit Card Console</span>
             </a>
             <button type="button" onclick="handleAdminSignOut()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
               <span class="material-symbols-outlined text-body-md">logout</span>
@@ -275,72 +303,70 @@
           </div>
         </div>
 
-        <!-- 4 KPI Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mt-space-lg">
-          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
-            <div>
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Total DB Records</span>
-              <div id="kpiTotalCount" class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-0.5 tabular-nums">4</div>
-              <span class="font-body-sm text-body-sm text-primary font-semibold">Active participant entries</span>
-            </div>
-            <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center">
-              <span class="material-symbols-outlined text-headline-sm">groups</span>
-            </div>
-          </div>
-          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
-            <div>
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Pending Scrutiny</span>
-              <div class="font-headline-lg text-headline-lg font-extrabold text-tertiary mt-0.5 tabular-nums" id="kpiPendingCount">2</div>
-              <span class="font-body-sm text-body-sm text-secondary font-medium">Awaiting marshal review</span>
-            </div>
-            <div class="w-11 h-11 rounded-lg bg-tertiary-fixed/50 text-tertiary flex items-center justify-center">
-              <span class="material-symbols-outlined text-headline-sm">policy</span>
-            </div>
-          </div>
-          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
-            <div>
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Approved &amp; Allotted</span>
-              <div class="font-headline-lg text-headline-lg font-extrabold text-primary mt-0.5 tabular-nums" id="kpiApprovedCount">1</div>
-              <span class="font-body-sm text-body-sm text-secondary font-medium">Admit passes issued</span>
-            </div>
-            <div class="w-11 h-11 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
-              <span class="material-symbols-outlined text-headline-sm">verified</span>
-            </div>
-          </div>
-          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between">
-            <div>
-              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Fee Reconciled</span>
-              <div id="kpiFeeTotal" class="font-headline-lg text-headline-lg font-extrabold text-on-surface mt-0.5 tabular-nums">₹0</div>
-              <span class="font-body-sm text-body-sm text-primary font-semibold">Live DB total</span>
-            </div>
-            <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center">
-              <span class="material-symbols-outlined text-headline-sm">account_balance_wallet</span>
-            </div>
-          </div>
-        </div>
+        <!-- Dynamic Selected Statistics Display Panel (Opened from 3-Dash Menu) -->
+        <div id="statsSelectedPanel" class="hidden mt-space-lg"></div>
       </div>
     </section>
 
     <!-- Main Dashboard Workspace -->
-    <div class="max-w-7xl mx-auto px-gutter py-space-xl space-y-space-xl">
+    <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
       <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
-        <!-- Toolbar -->
-        <div class="p-space-lg border-b border-outline-variant/40 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-          <div>
-            <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Participant Records &amp; Document Scrutiny Queue</h2>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">View full athlete records, edit/update details, approve bays, or delete unwanted entries from DB.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-space-sm">
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-body-md">search</span>
-              <input class="h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, athlete, Ref..." type="text">
+        <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
+        <div class="px-space-lg py-space-md border-b border-outline-variant/40 bg-surface-container-low/40 space-y-space-sm">
+          <div class="flex flex-wrap items-center justify-between gap-space-sm">
+            <div class="flex flex-wrap items-center gap-space-sm">
+              <select id="reportFilter" onchange="handleReportFilterChange()" class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-primary-container/40 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <option value="overall">1. Overall Participants</option>
+                <option value="open_men">2. Open Sight Men</option>
+                <option value="open_women">3. Open Sight Women</option>
+                <option value="peep_men">4. Peep Sight Men</option>
+                <option value="peep_women">5. Peep Sight Women</option>
+                <option value="pistol_men">6. Pistol Men</option>
+                <option value="pistol_women">7. Pistol Women</option>
+                <option value="club_wise">8. Club Wise</option>
+              </select>
+              <select id="clubFilterSelect" onchange="handleClubFilterChange()" class="hidden h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-on-surface max-w-[260px] focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
+              <span id="reportMatchCount" class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold whitespace-nowrap">0 Participants</span>
             </div>
-            <select class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container" id="statusFilter" onchange="filterQueue()">
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending Review</option>
-              <option value="approved">Approved</option>
-              <option value="flagged">Action Required</option>
-            </select>
+
+            <div class="flex flex-wrap items-center gap-space-sm">
+              <button type="button" onclick="exportFilteredParticipantsPdf('print')" class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">print</span>
+                <span>Print PDF</span>
+              </button>
+              <button type="button" onclick="exportFilteredParticipantsPdf('download')" class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md font-bold transition-colors">
+                <span class="material-symbols-outlined text-body-md">download</span>
+                <span>Download PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Club-Wise Separate PDF Export Bar (Visible when 8. Club Wise is active) -->
+          <div id="clubWiseExportBar" class="hidden p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/50 space-y-space-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate PDFs (Name &amp; Aadhaar Only)</span>
+              <button type="button" onclick="downloadAllClubsSeparately()" class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-[15px]">folder_zip</span>
+                <span>Download All Clubs Separately</span>
+              </button>
+            </div>
+            <div id="clubWiseButtonsList" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <!-- Search & Scrutiny Status Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant/30">
+            <div class="relative flex-1 min-w-[220px] max-w-md">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
+              <input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, name, club..." type="text">
+            </div>
+            <div class="flex items-center gap-space-sm">
+              <select class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container" id="statusFilter" onchange="filterQueue()">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="flagged">Rejected / Action Required</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -349,12 +375,12 @@
           <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
             <thead>
               <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-                <th class="py-space-sm px-space-md font-semibold">Primary UID, Athlete &amp; Aadhaar</th>
-                <th class="py-space-sm px-space-md font-semibold">Category &amp; DOB</th>
-                <th class="py-space-sm px-space-md font-semibold">Categories Opted</th>
-                <th class="py-space-sm px-space-md font-semibold">Fee &amp; Payment Ref</th>
-                <th class="py-space-sm px-space-md font-semibold">Scrutiny Status</th>
-                <th class="py-space-sm px-space-md font-semibold text-right">Admin Actions (CRUD)</th>
+                <th class="py-space-sm px-space-md font-semibold min-w-[200px]"># &amp; Registration UID</th>
+                <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
+                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Passport Photo</th>
+                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Aadhaar Card (PDF)</th>
+                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Optional Certificate</th>
+                <th class="py-space-sm px-space-md font-semibold text-right min-w-[130px]">Update &amp; Actions</th>
               </tr>
             </thead>
             <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
@@ -540,6 +566,32 @@
     </div>
   </div>
 
+  <!-- DOCUMENT & REGISTRATION PDF PREVIEW MODAL -->
+  <div id="docPreviewModal" class="fixed inset-0 z-[109] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <span id="docPreviewSub" class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Document Preview</span>
+          <h3 id="docPreviewTitle" class="font-headline-sm font-bold text-on-primary truncate">Preview</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="printPreviewContent()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary/15 text-on-primary border border-on-primary/30 font-label-md font-bold hover:bg-on-primary/25 transition-colors">
+            <span class="material-symbols-outlined text-body-md">print</span>
+            <span>Print</span>
+          </button>
+          <a id="docPreviewDownloadBtn" href="#" download class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary text-primary font-label-md font-bold hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-body-md">download</span>
+            <span>Download</span>
+          </a>
+          <button type="button" onclick="closePreviewModal()" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">close</span>
+          </button>
+        </div>
+      </div>
+      <div id="docPreviewStage" class="flex-1 bg-surface-container-low p-4 overflow-auto flex items-center justify-center"></div>
+    </div>
+  </div>
+
   <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
     <div class="w-full px-gutter max-w-7xl mx-auto">
       <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
@@ -555,9 +607,20 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="js/portal.js?v=20261215"></script>
   <script>
     let pendingDeleteUid = null;
+    let activePreviewBlobUrl = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function openModal(id) {
       const m = document.getElementById(id);
@@ -571,6 +634,443 @@
       m.classList.remove('flex');
     }
 
+    function closePreviewModal() {
+      closeModal('docPreviewModal');
+      document.getElementById('docPreviewStage').innerHTML = '';
+      if (activePreviewBlobUrl) {
+        URL.revokeObjectURL(activePreviewBlobUrl);
+        activePreviewBlobUrl = null;
+      }
+    }
+
+    function printPreviewContent() {
+      const stage = document.getElementById('docPreviewStage');
+      const iframe = stage.querySelector('iframe');
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+          return;
+        } catch (err) {}
+      }
+      if (activePreviewBlobUrl) {
+        const win = window.open(activePreviewBlobUrl, '_blank');
+        if (win) {
+          win.onload = () => { try { win.print(); } catch (e) {} };
+          return;
+        }
+      }
+      window.print();
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl || '').split(',');
+      const meta = parts[0] || '';
+      const b64 = parts[1] || '';
+      const mimeMatch = meta.match(/data:([^;]+);base64/i);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function pdfEscape(text) {
+      return String(text || '')
+        .replace(/[^\x20-\x7E]/g, '-')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function buildRegistrationDetailsPdfBlob(app) {
+      const events = MSECPortal.getParticipantCategories(app);
+      const docEval = MSECPortal.evaluateDocumentVerification(app);
+      const ageLabel = MSECPortal.getParticipantAge(app);
+      const fullAddr = [app.address, app.city, app.district, app.state, app.pincode].filter(Boolean).join(', ') || 'Not Provided';
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        let y = 16;
+        const ensureSpace = (needed) => {
+          if (y + needed > 280) {
+            doc.addPage();
+            y = 16;
+          }
+        };
+
+        // Header
+        doc.setFillColor(0, 63, 138);
+        doc.rect(14, y, 182, 24, 'F');
+        doc.setTextColor(188, 208, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE', 20, y + 8);
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(14);
+        doc.text(`REGISTRATION DETAILS DOSSIER  —  ${app.uid || ''}`, 20, y + 17);
+        y += 30;
+
+        const addSectionTitle = (title) => {
+          ensureSpace(14);
+          doc.setFillColor(229, 238, 255);
+          doc.rect(14, y, 182, 7.5, 'F');
+          doc.setTextColor(0, 63, 138);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text(title.toUpperCase(), 18, y + 5.2);
+          y += 11;
+        };
+
+        const addRowPair = (l1, v1, l2, v2) => {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          const lines1 = doc.splitTextToSize(String(v1 || 'N/A'), 84);
+          const lines2 = l2 ? doc.splitTextToSize(String(v2 || 'N/A'), 84) : [''];
+          const rowH = Math.max(lines1.length, lines2.length) * 4.5 + 7;
+          ensureSpace(rowH);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(115, 119, 131);
+          doc.text(String(l1).toUpperCase(), 18, y);
+          if (l2) doc.text(String(l2).toUpperCase(), 108, y);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(11, 28, 48);
+          doc.text(lines1, 18, y + 4.5);
+          if (l2) doc.text(lines2, 108, y + 4.5);
+          y += rowH;
+        };
+
+        addSectionTitle('1. Registration & Payment Summary');
+        addRowPair('Registration UID', app.uid, 'Overall Status', String(app.status || 'pending').toUpperCase());
+        addRowPair('Receipt No / Order Ref', `${app.receiptNo || 'N/A'} / ${app.orderRef || 'N/A'}`, 'Payment Amount & Mode', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'UPI'})`);
+        addRowPair('UTR / Payment Ref', app.utr || app.razorpayPaymentId || 'Pending', 'Payment Timestamp', app.paymentTimestamp || app.createdAt || 'Recorded');
+        addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
+
+        addSectionTitle('2. Participant Personal & Identity Details');
+        addRowPair('Full Name', String(app.name || 'N/A').toUpperCase(), 'Gender', app.gender || 'N/A');
+        addRowPair('Date of Birth (DOB)', app.dob || 'N/A', 'Age (as on Cutoff)', ageLabel);
+        addRowPair('Age Category Bracket', app.categoryFull || app.category || 'N/A', 'Aadhaar Number', app.aadhaarNumber || 'N/A');
+        addRowPair('NRAI Shooter ID', app.nraiId || 'N/A', 'Place of Birth & Nationality', `${app.placeOfBirth || 'N/A'} • Indian`);
+        addRowPair('Email Address', app.email || 'N/A', 'Mobile / WhatsApp', `${app.phone || 'N/A'} / ${app.whatsapp || app.phone || 'N/A'}`);
+        addRowPair("Father's Name", app.fatherName || 'N/A', "Mother's Name", app.motherName || 'N/A');
+        addRowPair('Marital Status', app.maritalStatus || 'Unmarried', 'Spouse Name', app.spouseName || 'N/A');
+
+        addSectionTitle('3. Club, Association & Residential Address');
+        addRowPair('Club / Institution', app.club || 'N/A', 'District Rifle Association', app.assocName || 'N/A');
+        addRowPair('Coach / Mentor Name', app.coachName || 'N/A', 'District & State', `${app.district || 'N/A'}, ${app.state || 'Tamil Nadu'}`);
+        addRowPair('Full Postal Address', fullAddr, 'Pincode & City', `${app.pincode || 'N/A'} • ${app.city || 'N/A'}`);
+
+        addSectionTitle(`4. Opted Competition Categories (${events.length})`);
+        if (events.length === 0) {
+          addRowPair('Categories', app.disciplines || 'None recorded', '', '');
+        } else {
+          events.forEach((ev, idx) => {
+            addRowPair(`Category ${idx + 1}`, `${ev.code ? ev.code + ' — ' : ''}${ev.category}`, '', '');
+          });
+        }
+
+        addSectionTitle('5. Uploaded Documents & Scrutiny Status');
+        const docs = app.docs || {};
+        addRowPair('Passport Size Photo', `${(docs.photo && docs.photo.name) || 'Not uploaded'} (${(docs.photo && docs.photo.size) || '-'})`, 'Photo Status', docEval.photo.label);
+        addRowPair('Aadhaar Card', `${(docs.aadhar && docs.aadhar.name) || 'Not uploaded'} (${(docs.aadhar && docs.aadhar.size) || '-'})`, 'Aadhaar Status', docEval.aadhar.label);
+        addRowPair('Optional Certificate', `${(docs.birthCert && docs.birthCert.name) || 'Not uploaded'} (${(docs.birthCert && docs.birthCert.size) || '-'})`, 'Optional Status', docEval.optionalCert.label);
+
+        return doc.output('blob');
+      }
+
+      // Fallback minimal PDF if jsPDF offline
+      const lines = [
+        `MSEC 10M AIR RIFLE CLUB - REGISTRATION DETAILS (${app.uid})`,
+        `Name: ${app.name || 'N/A'} | Gender: ${app.gender || 'N/A'} | DOB: ${app.dob || 'N/A'} | Age: ${ageLabel}`,
+        `Aadhaar: ${app.aadhaarNumber || 'N/A'} | NRAI ID: ${app.nraiId || 'N/A'}`,
+        `Mobile: ${app.phone || 'N/A'} | Email: ${app.email || 'N/A'}`,
+        `Father: ${app.fatherName || 'N/A'} | Mother: ${app.motherName || 'N/A'}`,
+        `Club: ${app.club || 'N/A'} | Association: ${app.assocName || 'N/A'}`,
+        `Address: ${fullAddr}`,
+        `Categories: ${app.disciplines || 'N/A'} (${app.disciplineDesc || ''})`,
+        `Amount: ${MSECPortal.formatINR(app.amount)} | UTR: ${app.utr || 'Pending'} | Status: ${app.status}`
+      ];
+      let stream = '';
+      lines.forEach((ln, i) => {
+        stream += `BT /F1 10 Tf 40 ${780 - i * 18} Td (${pdfEscape(ln)}) Tj ET\n`;
+      });
+      const objs = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objs.forEach((o) => { offsets.push(pdf.length); pdf += o; });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function openRegistrationPdf(uid, downloadOnly) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const blob = buildRegistrationDetailsPdfBlob(app);
+      const filename = `Registration-Details-${app.uid}.pdf`;
+      const url = URL.createObjectURL(blob);
+
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        return;
+      }
+
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = url;
+      document.getElementById('docPreviewSub').textContent = `Registration Dossier PDF • ${app.uid}`;
+      document.getElementById('docPreviewTitle').textContent = `${app.name} (${app.uid})`;
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      dlBtn.href = url;
+      dlBtn.download = filename;
+      document.getElementById('docPreviewStage').innerHTML = `<iframe src="${url}" title="Registration Details PDF" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+      openModal('docPreviewModal');
+    }
+
+    function buildDemoPhotoBlob(app) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#eff4ff';
+      ctx.fillRect(0, 0, 400, 480);
+      ctx.fillStyle = '#003f8a';
+      ctx.fillRect(0, 0, 400, 76);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MSEC SHOOTER PHOTO', 200, 46);
+      ctx.fillStyle = '#b4d0ff';
+      ctx.beginPath();
+      ctx.arc(200, 190, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(200, 345, 95, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#0b1c30';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(String(app.name || 'PARTICIPANT').toUpperCase(), 200, 405);
+      ctx.fillStyle = '#2457a7';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(String(app.uid || ''), 200, 435);
+      const dataUrl = canvas.toDataURL('image/png');
+      return dataUrlToBlob(dataUrl);
+    }
+
+    function buildDemoDocPdfBlob(app, docKey) {
+      const title = docKey === 'aadhar' ? 'AADHAAR CARD (SAMPLE VERIFICATION COPY)' : 'OPTIONAL CERTIFICATE (SAMPLE COPY)';
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        doc.setDrawColor(0, 63, 138);
+        doc.setLineWidth(0.6);
+        doc.roundedRect(18, 24, 174, 92, 3, 3, 'S');
+        doc.setFillColor(0, 63, 138);
+        doc.rect(18, 24, 174, 18, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text(title, 25, 35);
+        doc.setTextColor(11, 28, 48);
+        doc.setFontSize(11);
+        doc.text(`Participant Name: ${String(app.name || '').toUpperCase()}`, 25, 56);
+        doc.text(`Registration UID: ${app.uid || ''}`, 25, 66);
+        doc.text(`Aadhaar Number: ${app.aadhaarNumber || 'N/A'}`, 25, 76);
+        doc.text(`Date of Birth: ${app.dob || 'N/A'}`, 25, 86);
+        doc.text(`File Name: ${(app.docs && app.docs[docKey] && app.docs[docKey].name) || 'Document.pdf'}`, 25, 96);
+        return doc.output('blob');
+      }
+      return buildRegistrationDetailsPdfBlob(app);
+    }
+
+    function handleUploadedDocAction(uid, docKey, downloadOnly) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const docObj = (app.docs && app.docs[docKey]) || {};
+      if (!docObj.size) {
+        MSECPortal.showToast('Document has not been uploaded.', 'warning');
+        return;
+      }
+
+      const labelMap = {
+        photo: 'Passport Size Photo',
+        aadhar: 'Aadhaar Card',
+        birthCert: 'Optional Certificate'
+      };
+      let blob;
+      let filename = docObj.name || `${uid}-${docKey}`;
+      let isImage = false;
+
+      if (docObj.dataUrl) {
+        blob = dataUrlToBlob(docObj.dataUrl);
+        isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
+      } else if (docKey === 'photo') {
+        blob = buildDemoPhotoBlob(app);
+        isImage = true;
+        if (!/\.(png|jpe?g)$/i.test(filename)) filename += '.png';
+      } else {
+        blob = buildDemoDocPdfBlob(app, docKey);
+        isImage = false;
+        if (!/\.pdf$/i.test(filename)) filename += '.pdf';
+      }
+
+      const url = URL.createObjectURL(blob);
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        return;
+      }
+
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = url;
+      document.getElementById('docPreviewSub').textContent = `${labelMap[docKey] || 'Document'} • ${app.uid}`;
+      document.getElementById('docPreviewTitle').textContent = `${filename} (${docObj.size})`;
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      dlBtn.href = url;
+      dlBtn.download = filename;
+
+      const stage = document.getElementById('docPreviewStage');
+      if (isImage) {
+        stage.innerHTML = `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
+      } else {
+        stage.innerHTML = `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+      }
+      openModal('docPreviewModal');
+    }
+
+    function renderDocCellHtml(uid, docKey, docObj, docState, isOptional) {
+      if (!docState.isUploaded) {
+        return `
+          <div class="text-xs text-secondary italic">${isOptional ? 'Not Uploaded (Optional)' : 'Not Uploaded (Missing)'}</div>
+        `;
+      }
+      const radioName = `doc_${docKey}_${uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      const isApp = docState.reviewStatus === 'approved';
+      const isRej = docState.reviewStatus === 'rejected';
+      const statusBadge = isApp
+        ? `<span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-bold text-[10px]">Approved</span>`
+        : isRej
+        ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">Pending</span>`;
+
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold text-on-surface truncate max-w-[125px]" title="${escapeHtml(docObj.name)}">${escapeHtml(docObj.name)}</span>
+            ${statusBadge}
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="handleUploadedDocAction('${uid}', '${docKey}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[14px]">visibility</span>View
+            </button>
+            <button type="button" onclick="handleUploadedDocAction('${uid}', '${docKey}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[14px]">download</span>Save
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5 pt-0.5 text-xs">
+            <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-primary">
+              <input type="radio" name="${radioName}" value="approved" ${isApp ? 'checked' : ''} class="accent-primary">
+              <span>Approved</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-error">
+              <input type="radio" name="${radioName}" value="rejected" ${isRej ? 'checked' : ''} class="accent-error">
+              <span>Rejected</span>
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateRowDecisions(uid) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+
+      const safeUid = uid.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
+      const docEvalBefore = MSECPortal.evaluateDocumentVerification(app);
+
+      const readDecision = (docKey, isUploaded) => {
+        if (!isUploaded) return null;
+        const checked = document.querySelector(`input[name="doc_${docKey}_${safeUid}"]:checked`);
+        return checked ? checked.value : null;
+      };
+
+      const photoDec = readDecision('photo', docEvalBefore.photo.isUploaded);
+      const aadharDec = readDecision('aadhar', docEvalBefore.aadhar.isUploaded);
+      const optDec = readDecision('birthCert', docEvalBefore.optionalCert.isUploaded);
+
+      if (photoDec && nextDocs.photo) {
+        nextDocs.photo.reviewStatus = photoDec;
+        nextDocs.photo.status = photoDec === 'approved' ? 'Approved' : 'Rejected';
+      }
+      if (aadharDec && nextDocs.aadhar) {
+        nextDocs.aadhar.reviewStatus = aadharDec;
+        nextDocs.aadhar.status = aadharDec === 'approved' ? 'Approved' : 'Rejected';
+      }
+      if (optDec && nextDocs.birthCert) {
+        nextDocs.birthCert.reviewStatus = optDec;
+        nextDocs.birthCert.status = optDec === 'approved' ? 'Approved' : 'Rejected';
+      }
+
+      const evalAfter = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
+        docs: nextDocs,
+        status: 'approved'
+      }));
+
+      let nextStatus = 'pending';
+      if (evalAfter.hasRejected) {
+        nextStatus = 'flagged';
+      } else if (evalAfter.allSubmittedDocsApproved) {
+        nextStatus = 'approved';
+      }
+
+      const patch = { docs: nextDocs, status: nextStatus };
+      if (nextStatus === 'approved') {
+        if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
+        if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
+          patch.relayWindow = '21 Jan 2027 • 08:30 AM';
+        }
+      }
+
+      MSECPortal.updateApplication(uid, patch);
+      renderQueue();
+
+      if (nextStatus === 'flagged') {
+        MSECPortal.dispatchStatusNotification(uid, 'flagged');
+        MSECPortal.showToast(`${uid} updated: Rejected document marked. Competitor card remains locked.`, 'warning');
+      } else if (nextStatus === 'approved') {
+        MSECPortal.dispatchStatusNotification(uid, 'approved');
+        MSECPortal.showToast(`${uid} updated & Approved! Competitor card unlocked on Participant Status.`, 'success');
+      } else {
+        MSECPortal.showToast(`${uid} document status updated (Pending remaining approvals).`, 'info');
+      }
+    }
+
     function renderQueue() {
       const apps = MSECPortal.getApplications();
       const tbody = document.getElementById('scrutinyTableBody');
@@ -578,55 +1078,61 @@
       if (apps.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
       } else {
-        tbody.innerHTML = apps.map((app) => {
+        tbody.innerHTML = apps.map((app, index) => {
           const docEval = MSECPortal.evaluateDocumentVerification(app);
+          const docs = app.docs || {};
           const isApproved = app.status === 'approved' && docEval.canGenerateCards;
           const isFlagged = app.status === 'flagged' || docEval.hasRejected;
+          const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
 
           const pillHtml = isApproved
-            ? `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">verified</span> Approved • ${app.bay || 'Bay A-07'}</span>`
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">verified</span> Approved</span>`
             : isFlagged
-            ? `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">warning</span> Action Required</span>`
-            : `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">hourglass_top</span> Pending Review</span>`;
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
 
-          const quickDecisionHtml = isApproved
-            ? `<a class="inline-flex items-center gap-1 px-2 py-1 rounded border border-outline-variant text-primary hover:bg-surface-container font-label-sm font-bold transition-all" href="official-admit-card.html?uid=${encodeURIComponent(app.uid)}">Pass</a>`
-            : `<button class="px-2 py-1 rounded bg-primary-container hover:bg-primary text-on-primary font-label-sm font-bold transition-all" onclick="approveRow('${app.uid}')" type="button">Approve</button>`;
-
-          const evCount = Array.isArray(app.selectedEvents) && app.selectedEvents.length ? app.selectedEvents.length : Number(app.optedCategoryCount || 0);
           return `
-            <tr class="hover:bg-surface-container-low/50 transition-colors" data-status="${app.status}" data-uid="${app.uid}">
-              <td class="py-space-md px-space-md">
-                <div class="font-mono font-bold text-primary">${app.uid}</div>
-                <div class="font-title-md text-title-md font-bold text-on-surface">${app.name}</div>
-                <div class="font-mono text-xs text-secondary mt-0.5">Aadhaar: <strong>${app.aadhaarNumber || 'Not set'}</strong></div>
+            <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}">
+              <td class="py-space-md px-space-md space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold">#${index + 1}</span>
+                  <span class="font-mono font-extrabold text-primary text-[14px]">${escapeHtml(app.uid)}</span>
+                </div>
+                <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
+                <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
+                <div class="pt-0.5">${pillHtml}</div>
               </td>
               <td class="py-space-md px-space-md">
-                <span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold">${app.category}</span>
-                <div class="text-on-surface-variant mt-1">${app.dob}</div>
+                <div class="space-y-1.5">
+                  <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+                    <span>Registration Details</span>
+                  </button>
+                  <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2.5 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">download</span>
+                    <span>Download PDF</span>
+                  </button>
+                  <div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>
+                </div>
               </td>
-              <td class="py-space-md px-space-md">
-                <span class="inline-block px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm font-bold mb-1">${evCount} Categor${evCount === 1 ? 'y' : 'ies'} Opted</span>
-                <div class="font-semibold text-on-surface">${app.disciplines}</div>
-                <div class="text-secondary text-xs">${app.disciplineDesc || ''}</div>
-              </td>
-              <td class="py-space-md px-space-md">
-                <div class="font-bold text-on-surface tabular-nums">${MSECPortal.formatINR(app.amount)}</div>
-                <div class="font-mono text-secondary text-xs">Ref: ${app.utr || app.razorpayPaymentId || 'Pending'}</div>
-              </td>
-              <td class="py-space-md px-space-md">${pillHtml}</td>
+              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
+              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
+              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
               <td class="py-space-md px-space-md text-right whitespace-nowrap">
-                <div class="inline-flex items-center gap-1">
-                  <button onclick="openViewUser('${app.uid}')" type="button" title="View All Details" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
-                    <span class="material-symbols-outlined text-[15px]">visibility</span>View
+                <div class="flex flex-col items-end gap-1.5">
+                  <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
+                    <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                    <span>Update</span>
                   </button>
-                  <button onclick="openEditUser('${app.uid}')" type="button" title="Edit / Update Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>Edit
-                  </button>
-                  ${quickDecisionHtml}
-                  <button onclick="openDeleteUser('${app.uid}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
-                    <span class="material-symbols-outlined text-[15px]">delete</span>Del
-                  </button>
+                  <div class="inline-flex items-center gap-1">
+                    <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+                      <span class="material-symbols-outlined text-[14px]">edit</span>Edit
+                    </button>
+                    <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
+                      <span class="material-symbols-outlined text-[14px]">delete</span>Del
+                    </button>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -638,28 +1144,421 @@
       filterQueue();
     }
 
-    function updateKpis(apps) {
-      const pending = apps.filter((a) => a.status === 'pending').length;
-      const approved = apps.filter((a) => a.status === 'approved').length;
-      const totalFee = apps.reduce((sum, a) => sum + Number(a.amount || 0), 0);
+    let activeStatView = 'none';
 
-      document.getElementById('kpiTotalCount').textContent = apps.length;
-      document.getElementById('kpiPendingCount').textContent = pending;
-      document.getElementById('kpiApprovedCount').textContent = approved;
-      document.getElementById('kpiFeeTotal').textContent = '₹' + totalFee.toLocaleString('en-IN');
+    function toggleStatsMenu() {
+      document.getElementById('statsDropdownMenu').classList.toggle('hidden');
+    }
+
+    function selectStatisticView(viewKey) {
+      activeStatView = viewKey || 'none';
+      document.getElementById('statsDropdownMenu').classList.add('hidden');
+
+      const labelMap = {
+        none: 'Statistics',
+        registrations: 'Statistics: Registrations',
+        participants: 'Statistics: Participants',
+        categories: 'Statistics: Categories',
+        clubs: 'Statistics: Clubs',
+        fees: 'Statistics: Fees',
+        all: 'Statistics: All'
+      };
+      document.getElementById('statsMenuActiveLabel').textContent = labelMap[activeStatView] || 'Statistics';
+
+      document.querySelectorAll('.stat-menu-item').forEach((btn) => {
+        const isActive = btn.getAttribute('data-stat-opt') === activeStatView && activeStatView !== 'none';
+        btn.classList.toggle('bg-surface-container', isActive);
+      });
+
+      updateKpis(MSECPortal.getApplications());
+    }
+
+    function statCardHtml(title, value, subtitle, icon, badgeText) {
+      return `
+        <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm flex items-center justify-between gap-space-sm">
+          <div>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">${escapeHtml(title)}</span>
+            <div class="font-headline-lg text-headline-lg font-extrabold text-primary mt-0.5 tabular-nums">${escapeHtml(value)}</div>
+            <span class="font-body-sm text-body-sm text-secondary font-medium">${escapeHtml(subtitle)}</span>
+          </div>
+          ${badgeText
+            ? `<span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold shrink-0">${escapeHtml(badgeText)}</span>`
+            : `<div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-sm">${escapeHtml(icon || 'analytics')}</span></div>`}
+        </div>
+      `;
+    }
+
+    function updateKpis(apps) {
+      const panel = document.getElementById('statsSelectedPanel');
+      if (!panel) return;
+      if (activeStatView === 'none') {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const stats = MSECPortal.getAdminDashboardStats(apps);
+      let cardsHtml = '';
+
+      if (activeStatView === 'registrations') {
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          ${statCardHtml('Total Registrations', stats.totalRegistrations, 'Unique Registration UIDs across all submissions', 'assignment')}
+          ${statCardHtml('Status Breakdown', `${stats.approvedCount} / ${stats.pendingCount} / ${stats.flaggedCount}`, 'Approved • Pending • Rejected registrations', 'fact_check')}
+        </div>`;
+      } else if (activeStatView === 'participants') {
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          ${statCardHtml('Total Participants', stats.totalParticipants, 'Based on distinct Aadhaar IDs', 'groups')}
+          ${statCardHtml('Total Registrations', stats.totalRegistrations, 'Total unique UID entries across those participants', 'assignment')}
+        </div>`;
+      } else if (activeStatView === 'categories') {
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          ${statCardHtml('Open Sight Rifle (NOR)', stats.openSightParticipants, 'Distinct Aadhaar participants', null, 'OPEN')}
+          ${statCardHtml('Peep Sight Rifle (NPR / NR)', stats.peepSightParticipants, 'Distinct Aadhaar participants', null, 'PEEP')}
+          ${statCardHtml('10M Air Pistol (NP)', stats.pistolParticipants, 'Distinct Aadhaar participants', null, 'PISTOL')}
+        </div>`;
+      } else if (activeStatView === 'clubs') {
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          ${statCardHtml('No. of Clubs', stats.totalClubs, 'Distinct participating rifle clubs & institutions', 'apartment')}
+          ${statCardHtml('Total Participants', stats.totalParticipants, 'Distinct Aadhaar IDs across clubs', 'groups')}
+        </div>`;
+      } else if (activeStatView === 'fees') {
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          ${statCardHtml('Fee Reconciled', '₹' + stats.totalFee.toLocaleString('en-IN'), 'Live total collected across all registrations', 'account_balance_wallet')}
+          ${statCardHtml('Scrutiny Summary', `${stats.approvedCount} Approved`, `${stats.pendingCount} Pending • ${stats.flaggedCount} Rejected`, 'verified')}
+        </div>`;
+      } else if (activeStatView === 'all') {
+        cardsHtml = `
+          <div class="space-y-space-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+              ${statCardHtml('Total Registrations', stats.totalRegistrations, 'Unique Registration UIDs', 'assignment')}
+              ${statCardHtml('Total Participants', stats.totalParticipants, 'Distinct Aadhaar IDs', 'groups')}
+              ${statCardHtml('No. of Clubs', stats.totalClubs, 'Distinct participating clubs', 'apartment')}
+              ${statCardHtml('Fee Reconciled', '₹' + stats.totalFee.toLocaleString('en-IN'), `${stats.approvedCount} Approved • ${stats.pendingCount} Pending • ${stats.flaggedCount} Rejected`, 'account_balance_wallet')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+              ${statCardHtml('Open Sight Rifle (NOR)', stats.openSightParticipants, 'Distinct Aadhaar participants', null, 'OPEN')}
+              ${statCardHtml('Peep Sight Rifle (NPR / NR)', stats.peepSightParticipants, 'Distinct Aadhaar participants', null, 'PEEP')}
+              ${statCardHtml('10M Air Pistol (NP)', stats.pistolParticipants, 'Distinct Aadhaar participants', null, 'PISTOL')}
+            </div>
+          </div>
+        `;
+      }
+
+      panel.innerHTML = `
+        <div class="bg-surface-container-lowest/70 border border-outline-variant/50 rounded-xl p-space-md space-y-space-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Selected Statistics View</span>
+            <button type="button" onclick="selectStatisticView('none')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-label-sm font-bold text-secondary hover:bg-surface-container transition-colors">
+              <span class="material-symbols-outlined text-[15px]">close</span>
+              <span>Hide</span>
+            </button>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+      panel.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('statsMenuWrapper');
+      const menu = document.getElementById('statsDropdownMenu');
+      if (wrap && menu && !wrap.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function buildParticipantsNameAadhaarPdfBlob(reportTitle, participants) {
+      const list = Array.isArray(participants) ? participants : [];
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        let y = 16;
+
+        const drawHeader = (isContinuation) => {
+          doc.setFillColor(0, 63, 138);
+          doc.rect(14, y, 182, 22, 'F');
+          doc.setTextColor(188, 208, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8.5);
+          doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE', 19, y + 7.5);
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(12.5);
+          const headTitle = `${String(reportTitle || 'PARTICIPANTS LIST').toUpperCase()}${isContinuation ? ' (CONT.)' : ''}`;
+          doc.text(doc.splitTextToSize(headTitle, 172)[0], 19, y + 15.5);
+          y += 26;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(67, 95, 137);
+          doc.text(`Total Participants: ${list.length}`, 14, y);
+          y += 5;
+
+          // Table Header (Name & Aadhaar Number only)
+          doc.setFillColor(229, 238, 255);
+          doc.rect(14, y, 182, 9, 'F');
+          doc.setDrawColor(195, 198, 211);
+          doc.rect(14, y, 182, 9, 'S');
+          doc.setTextColor(0, 63, 138);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text('S.NO', 18, y + 6);
+          doc.text('PARTICIPANT NAME', 36, y + 6);
+          doc.text('AADHAAR NUMBER', 138, y + 6);
+          y += 9;
+        };
+
+        drawHeader(false);
+
+        if (list.length === 0) {
+          doc.setDrawColor(215, 220, 230);
+          doc.rect(14, y, 182, 12, 'S');
+          doc.setTextColor(115, 119, 131);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.text('No participants found for the selected filter.', 19, y + 7.5);
+        } else {
+          list.forEach((p, idx) => {
+            if (y + 10 > 280) {
+              doc.addPage();
+              y = 16;
+              drawHeader(true);
+            }
+            if (idx % 2 === 1) {
+              doc.setFillColor(246, 249, 255);
+              doc.rect(14, y, 182, 9, 'F');
+            }
+            doc.setDrawColor(215, 220, 230);
+            doc.rect(14, y, 182, 9, 'S');
+            doc.setTextColor(11, 28, 48);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text(String(idx + 1), 18, y + 6);
+            doc.text(doc.splitTextToSize(String(p.name || '-').toUpperCase(), 96)[0], 36, y + 6);
+            doc.setFont('courier', 'bold');
+            doc.text(String(p.aadhaar || 'Not Provided'), 138, y + 6);
+            y += 9;
+          });
+        }
+
+        return doc.output('blob');
+      }
+
+      // Offline PDF fallback (Name & Aadhaar Number only)
+      const lines = [
+        `MSEC 10M AIR RIFLE CLUB - ${String(reportTitle || 'PARTICIPANTS').toUpperCase()}`,
+        `Total Participants: ${list.length}`,
+        'S.No  |  Name  |  Aadhaar Number',
+        ...list.slice(0, 35).map((p, i) => `${i + 1}. ${String(p.name || '-').toUpperCase()}  |  ${p.aadhaar || 'N/A'}`)
+      ];
+      let stream = '';
+      lines.forEach((ln, i) => {
+        stream += `BT /F1 10 Tf 40 ${780 - i * 18} Td (${pdfEscape(ln)}) Tj ET\n`;
+      });
+      const objs = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objs.forEach((o) => { offsets.push(pdf.length); pdf += o; });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function openOrDownloadParticipantsPdf(reportTitle, participants, mode, customFilename) {
+      const blob = buildParticipantsNameAadhaarPdfBlob(reportTitle, participants);
+      const safeName = (customFilename || reportTitle || 'Participants-List')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 72);
+      const filename = `${safeName}.pdf`;
+      const url = URL.createObjectURL(blob);
+
+      if (mode === 'download') {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        return;
+      }
+
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = url;
+      document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name & Aadhaar Only`;
+      document.getElementById('docPreviewTitle').textContent = reportTitle;
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      dlBtn.href = url;
+      dlBtn.download = filename;
+
+      const stage = document.getElementById('docPreviewStage');
+      stage.innerHTML = `<iframe src="${url}" title="${escapeHtml(reportTitle)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+      openModal('docPreviewModal');
+
+      if (mode === 'print') {
+        const iframe = stage.querySelector('iframe');
+        if (iframe) {
+          iframe.onload = () => {
+            try {
+              iframe.contentWindow.focus();
+              iframe.contentWindow.print();
+            } catch (err) {}
+          };
+        }
+      }
+    }
+
+    function populateClubFilterOptions() {
+      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const sel = document.getElementById('clubFilterSelect');
+      const prev = sel.value || '__ALL__';
+      let opts = `<option value="__ALL__">All Clubs (Separate PDFs)</option>`;
+      clubs.forEach((c) => {
+        opts += `<option value="${escapeHtml(c.club)}">${escapeHtml(c.club)} (${c.participants.length})</option>`;
+      });
+      sel.innerHTML = opts;
+      if (Array.from(sel.options).some((o) => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = '__ALL__';
+      }
+
+      const btnList = document.getElementById('clubWiseButtonsList');
+      if (clubs.length === 0) {
+        btnList.innerHTML = `<span class="text-xs text-secondary">No clubs found.</span>`;
+      } else {
+        btnList.innerHTML = clubs.map((c, idx) => `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/50 text-xs">
+            <span class="font-semibold text-on-surface max-w-[200px] truncate" title="${escapeHtml(c.club)}">${escapeHtml(c.club)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold">${c.participants.length}</span>
+            <button type="button" onclick="exportSingleClubPdf(${idx}, 'print')" title="Print Club PDF" class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary font-bold hover:bg-primary">Print</button>
+            <button type="button" onclick="exportSingleClubPdf(${idx}, 'download')" title="Download Club PDF" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">PDF</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function exportSingleClubPdf(clubIndex, mode) {
+      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const target = clubs[clubIndex];
+      if (!target) return;
+      openOrDownloadParticipantsPdf(
+        `Club Wise Participants — ${target.club}`,
+        target.participants,
+        mode,
+        `Club-${target.club}-Participants`
+      );
+    }
+
+    function downloadAllClubsSeparately() {
+      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      if (clubs.length === 0) {
+        MSECPortal.showToast('No clubs available to export.', 'warning');
+        return;
+      }
+      clubs.forEach((c, idx) => {
+        setTimeout(() => {
+          openOrDownloadParticipantsPdf(
+            `Club Wise Participants — ${c.club}`,
+            c.participants,
+            'download',
+            `Club-${c.club}-Participants`
+          );
+        }, idx * 250);
+      });
+      MSECPortal.showToast(`Generating ${clubs.length} separate club PDF file${clubs.length === 1 ? '' : 's'}...`, 'success');
+    }
+
+    function exportFilteredParticipantsPdf(mode) {
+      const filterKey = document.getElementById('reportFilter').value;
+      const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
+
+      if (filterKey === 'club_wise' && clubVal === '__ALL__') {
+        const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+        if (clubs.length === 0) {
+          MSECPortal.showToast('No club records found to export.', 'warning');
+          return;
+        }
+        if (mode === 'download') {
+          downloadAllClubsSeparately();
+          return;
+        }
+        // For Print when All Clubs selected, print first or ask user via club buttons if multiple
+        if (clubs.length === 1) {
+          exportSingleClubPdf(0, 'print');
+        } else {
+          MSECPortal.showToast('Select a specific club from the dropdown or click Print next to any club below to print separately.', 'info');
+          document.getElementById('clubWiseExportBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+
+      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal);
+      if (report.participants.length === 0) {
+        MSECPortal.showToast('No participants matched this filter.', 'warning');
+        return;
+      }
+      openOrDownloadParticipantsPdf(report.title, report.participants, mode, report.title);
+    }
+
+    function handleReportFilterChange() {
+      const filterKey = document.getElementById('reportFilter').value;
+      const clubSel = document.getElementById('clubFilterSelect');
+      const clubBar = document.getElementById('clubWiseExportBar');
+      if (filterKey === 'club_wise') {
+        populateClubFilterOptions();
+        clubSel.classList.remove('hidden');
+        clubBar.classList.remove('hidden');
+      } else {
+        clubSel.classList.add('hidden');
+        clubBar.classList.add('hidden');
+      }
+      filterQueue();
+    }
+
+    function handleClubFilterChange() {
+      filterQueue();
     }
 
     function filterQueue() {
       const q = document.getElementById('adminSearch').value.toLowerCase();
       const status = document.getElementById('statusFilter').value;
+      const reportKey = document.getElementById('reportFilter').value;
+      const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
+
+      const apps = MSECPortal.getApplications();
+      const matchedMap = new Set(
+        apps.filter((a) => MSECPortal.appMatchesReportFilter(a, reportKey, clubVal)).map((a) => a.uid)
+      );
+
       const rows = document.querySelectorAll('#scrutinyTable tbody tr[data-uid]');
       rows.forEach((row) => {
+        const uid = row.getAttribute('data-uid');
         const text = row.textContent.toLowerCase();
         const rowStatus = row.getAttribute('data-status');
         const matchesQuery = text.includes(q);
         const matchesStatus = status === 'all' || rowStatus === status;
-        row.style.display = matchesQuery && matchesStatus ? '' : 'none';
+        const matchesReport = matchedMap.has(uid);
+        row.style.display = matchesQuery && matchesStatus && matchesReport ? '' : 'none';
       });
+
+      const report = MSECPortal.getFilteredParticipantsForReport(reportKey, clubVal);
+      const countEl = document.getElementById('reportMatchCount');
+      if (countEl) {
+        countEl.textContent = `${report.participants.length} Participant${report.participants.length === 1 ? '' : 's'}`;
+      }
+      if (reportKey === 'club_wise') {
+        populateClubFilterOptions();
+      }
     }
 
     function renderDocVerifyRow(uid, docKey, title, ruleLabel, docObj, docState) {

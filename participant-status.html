@@ -182,10 +182,6 @@
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-                <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-                <span>Official Admit Card</span>
-              </a>
             </div>
           </div>
         </div>
@@ -210,10 +206,6 @@
             <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
             <span>Admin Dashboard</span>
           </a>
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="official-admit-card" href="official-admit-card.html">
-            <span class="material-symbols-outlined text-body-md text-primary">badge</span>
-            <span>Official Admit Card</span>
-          </a>
         </div>
         <div class="mt-3">
           <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
@@ -223,7 +215,7 @@
   </header>
 
   <main class="w-full bg-surface flex-1">
-    <!-- 1. UID & Registered Mobile Number Lookup -->
+    <!-- 1. Aadhaar Number Lookup -->
     <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
       <div class="max-w-7xl mx-auto">
         <div>
@@ -236,93 +228,41 @@
           </h1>
         </div>
 
-        <form class="mt-space-lg bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md shadow-sm grid grid-cols-1 md:grid-cols-12 gap-space-md items-end" onsubmit="lookupApplication(event)">
-          <div class="md:col-span-5 flex flex-col gap-space-xs">
-            <label class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider" for="lookupUid">UID</label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">badge</span>
-              <input autocomplete="off" class="w-full h-10 pl-10 pr-3 rounded-lg bg-surface border border-outline-variant/60 font-body-md text-body-md font-semibold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container" id="lookupUid" placeholder="e.g. MSEC-VNR-719 (MSEC-&lt;District&gt;-&lt;Last 3 Aadhaar&gt;)" required type="text">
+        <form class="mt-space-lg bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-space-md md:p-space-lg shadow-sm space-y-space-sm" onsubmit="lookupApplication(event)">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md items-end">
+            <div class="md:col-span-9 flex flex-col gap-space-xs">
+              <label class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider leading-none" for="lookupAadhaar">Aadhaar Number</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-title-md pointer-events-none">fingerprint</span>
+                <input autocomplete="off" class="w-full h-11 pl-10 pr-3 rounded-lg bg-surface border border-outline-variant/60 font-body-md text-body-md font-mono font-semibold text-primary tracking-wider focus:outline-none focus:ring-2 focus:ring-primary-container" id="lookupAadhaar" inputmode="numeric" maxlength="12" minlength="12" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)" placeholder="Enter 12-digit Aadhaar Number (e.g. 123456789012)" required type="text">
+              </div>
             </div>
-            <span class="font-label-sm text-label-sm text-secondary">UID format: <span class="font-mono font-semibold text-primary">MSEC-&lt;District Code&gt;-&lt;Last 3 digits of Aadhaar&gt;</span> • Codes: MDU, VNR, TVL, KKI, TKS, TTK</span>
-          </div>
-          <div class="md:col-span-4 flex flex-col gap-space-xs">
-            <label class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider" for="lookupMobile">Registered Mobile Number</label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary text-title-md">call</span>
-              <input autocomplete="off" class="w-full h-10 pl-10 pr-3 rounded-lg bg-surface border border-outline-variant/60 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="lookupMobile" inputmode="numeric" maxlength="10" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" placeholder="10-digit registered mobile" required type="tel">
+            <div class="md:col-span-3">
+              <button class="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-sm transition-all" type="submit">
+                <span class="material-symbols-outlined text-title-md">search_check</span>
+                Check Status
+              </button>
             </div>
           </div>
-          <div class="md:col-span-3">
-            <button class="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-sm transition-all" type="submit">
-              <span class="material-symbols-outlined text-title-md">search_check</span>
-              Check Status
-            </button>
+          <div class="pt-space-sm border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-x-space-md gap-y-1">
+            <span class="font-label-sm text-label-sm text-secondary">Enter only your <strong class="text-primary">12-digit Aadhaar Number</strong> used during registration — no UID or mobile number needed.</span>
+            <span class="font-label-sm text-label-sm text-secondary">All registrations linked to your Aadhaar will appear below.</span>
           </div>
         </form>
 
-        <div id="lookupErrorBox" class="hidden mt-space-md p-space-md rounded-xl bg-error-container text-on-error-container border border-error/30 flex items-center gap-space-sm font-body-md text-body-md font-semibold">
-          <span class="material-symbols-outlined text-title-md shrink-0">error</span>
-          <span id="lookupErrorMsg"></span>
+        <div id="lookupErrorBox" class="hidden mt-space-md p-space-md rounded-xl bg-error-container text-on-error-container border border-error/30 font-body-md text-body-md font-semibold">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0">error</span>
+            <span id="lookupErrorMsg"></span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Verified Participant Results (Hidden until UID + Registered Mobile verified) -->
+    <!-- Verified Participant Results (Hidden until Aadhaar verified) -->
     <div id="statusResultSection" class="hidden max-w-7xl mx-auto px-gutter py-space-xl space-y-space-xl">
-      <!-- 2. Registration & Verification Status -->
-      <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-lg shadow-sm space-y-space-lg">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
-          <div class="flex items-center gap-space-sm">
-            <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-headline-sm">person_pin</span>
-            </div>
-            <div>
-              <h2 id="statusAthleteName" class="font-title-md text-title-md font-bold text-on-surface"></h2>
-              <p id="statusUidMeta" class="font-body-sm text-body-sm text-secondary"></p>
-            </div>
-          </div>
-          <span id="statusDecisionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-md text-label-md font-bold self-start md:self-auto"></span>
-        </div>
-
-        <p id="statusDecisionMessage" class="font-body-md text-body-md text-on-surface-variant"></p>
-
-        <!-- Registered Categories -->
-        <div>
-          <h3 id="statusCategoriesHeading" class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold mb-space-sm">Registered Competition Categories</h3>
-          <div id="statusCategoriesList" class="space-y-space-xs"></div>
-        </div>
-
-        <!-- Document Verification Status -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-space-xs mb-space-sm">
-            <h3 class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Document Verification Status</h3>
-            <span id="statusDocsSummaryBadge" class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-bold bg-surface-container text-primary"></span>
-          </div>
-          <div class="divide-y divide-outline-variant/30 border border-outline-variant/40 rounded-xl px-space-md bg-surface-container-low/40">
-            <div class="py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
-              <div>
-                <div class="font-body-md text-body-md font-semibold text-on-surface">Passport Size Photo <span class="text-label-sm text-primary font-bold">(Compulsory)</span></div>
-                <div id="statusDocPhotoMeta" class="font-body-sm text-body-sm text-on-surface-variant"></div>
-              </div>
-              <span id="statusDocPhotoBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold"></span>
-            </div>
-            <div class="py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
-              <div>
-                <div class="font-body-md text-body-md font-semibold text-on-surface">Aadhaar Card <span class="text-label-sm text-primary font-bold">(Compulsory)</span></div>
-                <div id="statusDocAadharMeta" class="font-body-sm text-body-sm text-on-surface-variant"></div>
-              </div>
-              <span id="statusDocAadharBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold"></span>
-            </div>
-            <div class="py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
-              <div>
-                <div class="font-body-md text-body-md font-semibold text-on-surface">Optional Certificate <span class="text-label-sm text-secondary font-normal">(School/College ID, PAN Card, Driving License)</span></div>
-                <div id="statusDocOptionalMeta" class="font-body-sm text-body-sm text-on-surface-variant"></div>
-              </div>
-              <span id="statusDocOptionalBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold"></span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <!-- 2. Registration & Verification Status (Supports 1 or multiple UIDs under same Aadhaar) -->
+      <div id="statusRegistrationsList" class="space-y-space-lg"></div>
 
       <!-- 3. Approved Competitor Cards & Individual PDF Downloads -->
       <section id="competitorCardsSection" class="space-y-space-md">
@@ -334,15 +274,17 @@
           <span id="competitorCardsCountBadge" class="px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md font-bold"></span>
         </div>
 
-        <div id="competitorCardsLockedBox" class="hidden bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-lg flex items-start gap-space-sm shadow-sm">
-          <span class="material-symbols-outlined text-headline-sm text-tertiary shrink-0">lock</span>
-          <div>
-            <h3 id="competitorCardsLockedTitle" class="font-title-md text-title-md font-bold text-on-surface">Competitor Cards Locked</h3>
-            <p id="competitorCardsLockedDesc" class="font-body-sm text-body-sm text-on-surface-variant mt-1"></p>
+        <div id="competitorCardsLockedBox" class="hidden bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-lg shadow-sm">
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-headline-sm text-tertiary shrink-0">lock</span>
+            <div>
+              <h3 id="competitorCardsLockedTitle" class="font-title-md text-title-md font-bold text-on-surface">Competitor Cards Locked</h3>
+              <p id="competitorCardsLockedDesc" class="font-body-sm text-body-sm text-on-surface-variant mt-1"></p>
+            </div>
           </div>
         </div>
 
-        <div id="competitorCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-space-lg"></div>
+        <div id="competitorCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg items-stretch"></div>
       </section>
     </div>
   </main>
@@ -376,7 +318,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    function applyDocBadge(badgeEl, metaEl, docObj, docState, isOptional) {
+    function buildDocBadgeHtml(docObj, docState, isOptional) {
       let cls = 'bg-tertiary-fixed text-on-tertiary-fixed';
       let icon = 'hourglass_top';
       if (docState.reviewStatus === 'approved') {
@@ -389,12 +331,13 @@
         cls = 'bg-surface-container text-secondary';
         icon = 'remove_circle_outline';
       }
-
-      badgeEl.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold ${cls}`;
-      badgeEl.innerHTML = `<span class="material-symbols-outlined text-body-sm">${icon}</span> ${escapeHtml(docState.label)}`;
-      metaEl.textContent = docState.isUploaded
+      const metaText = docState.isUploaded
         ? `${docObj.name || 'Uploaded'} (${docObj.size})`
         : (isOptional ? 'Not uploaded (Optional)' : 'Not uploaded yet');
+      return {
+        metaText,
+        badgeHtml: `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold self-start sm:self-auto shrink-0 ${cls}"><span class="material-symbols-outlined text-body-sm">${icon}</span> ${escapeHtml(docState.label)}</span>`
+      };
     }
 
     function showLookupError(msg) {
@@ -409,153 +352,237 @@
       document.getElementById('lookupErrorMsg').textContent = '';
     }
 
-    function renderVerifiedParticipant(app) {
-      const docEval = MSECPortal.evaluateDocumentVerification(app);
-      const categories = MSECPortal.getParticipantCategories(app);
-      const docs = app.docs || {};
-
-      document.getElementById('statusAthleteName').textContent = app.name || 'Participant';
-      document.getElementById('statusUidMeta').textContent = `UID: ${app.uid} • ${app.club || 'MSEC Air Rifle Club'}`;
-
-      const badgeEl = document.getElementById('statusDecisionBadge');
-      const msgEl = document.getElementById('statusDecisionMessage');
-      if (docEval.canGenerateCards) {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-bold self-start md:self-auto';
-        badgeEl.innerHTML = '<span class="material-symbols-outlined text-body-md">verified</span> Approved';
-        msgEl.textContent = 'All required and submitted documents have been approved by the Admin. Your individual competitor cards are ready for download below.';
-      } else if (docEval.hasRejected) {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md font-bold self-start md:self-auto';
-        badgeEl.innerHTML = '<span class="material-symbols-outlined text-body-md">warning</span> Document Rejected / Action Required';
-        msgEl.textContent = 'One or more submitted documents were rejected during Admin verification. Competitor cards cannot be generated until all submitted documents are approved.';
-      } else {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md font-bold self-start md:self-auto';
-        badgeEl.innerHTML = '<span class="material-symbols-outlined text-body-md">hourglass_top</span> Pending Admin Verification';
-        msgEl.textContent = 'Your registration is awaiting Admin document approval. Competitor cards will be generated automatically once all submitted documents are approved.';
-      }
-
-      // Registered categories with per-category verification status
-      let catStatusCls = 'bg-tertiary-fixed text-on-tertiary-fixed';
-      let catStatusIcon = 'hourglass_top';
-      let catStatusText = `Pending Verification (${docEval.approvedCount}/${docEval.uploadedCount} Certs Approved)`;
-      if (docEval.canGenerateCards) {
-        catStatusCls = 'bg-surface-container text-primary';
-        catStatusIcon = 'verified';
-        catStatusText = 'Approved • Competitor Card Ready';
-      } else if (docEval.hasRejected) {
-        catStatusCls = 'bg-error-container text-on-error-container';
-        catStatusIcon = 'cancel';
-        catStatusText = 'Action Required • Certificate Rejected';
-      }
-
-      document.getElementById('statusCategoriesHeading').textContent = `Registered Competition Categories (${categories.length})`;
-      document.getElementById('statusCategoriesList').innerHTML = categories.length > 0
-        ? categories.map((cat) => `
-          <div class="flex flex-wrap items-center justify-between gap-space-sm p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/40">
-            <div class="flex items-center gap-2 min-w-0">
-              ${cat.code ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(cat.code)}</span>` : ''}
-              <div class="font-title-md text-title-md font-semibold text-on-surface">${escapeHtml(cat.category)}</div>
-            </div>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold shrink-0 ${catStatusCls}">
-              <span class="material-symbols-outlined text-body-sm">${catStatusIcon}</span>
-              ${escapeHtml(catStatusText)}
-            </span>
-          </div>
-        `).join('')
-        : '<div class="p-space-sm rounded-lg bg-surface-container-low text-body-sm text-secondary">No competition categories recorded for this registration.</div>';
-
-      // Document checklist statuses
-      const summaryBadge = document.getElementById('statusDocsSummaryBadge');
-      if (docEval.canGenerateCards) {
-        summaryBadge.className = 'px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-bold bg-surface-container text-primary';
-        summaryBadge.textContent = `${docEval.approvedCount} / ${docEval.uploadedCount} Uploaded Certificates Approved`;
-      } else if (docEval.hasRejected) {
-        summaryBadge.className = 'px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-bold bg-error-container text-on-error-container';
-        summaryBadge.textContent = `${docEval.approvedCount} / ${docEval.uploadedCount} Approved • ${docEval.rejectedCount} Rejected`;
-      } else {
-        summaryBadge.className = 'px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-bold bg-tertiary-fixed text-on-tertiary-fixed';
-        summaryBadge.textContent = `${docEval.approvedCount} / ${docEval.uploadedCount} Uploaded Certificates Approved`;
-      }
-      applyDocBadge(document.getElementById('statusDocPhotoBadge'), document.getElementById('statusDocPhotoMeta'), docs.photo, docEval.photo, false);
-      applyDocBadge(document.getElementById('statusDocAadharBadge'), document.getElementById('statusDocAadharMeta'), docs.aadhar, docEval.aadhar, false);
-      applyDocBadge(document.getElementById('statusDocOptionalBadge'), document.getElementById('statusDocOptionalMeta'), docs.birthCert, docEval.optionalCert, true);
-
-      // Competitor cards
+    function renderVerifiedRegistrations(applications) {
+      const regListEl = document.getElementById('statusRegistrationsList');
       const cardsGrid = document.getElementById('competitorCardsGrid');
       const lockedBox = document.getElementById('competitorCardsLockedBox');
       const lockedTitle = document.getElementById('competitorCardsLockedTitle');
       const lockedDesc = document.getElementById('competitorCardsLockedDesc');
       const countBadge = document.getElementById('competitorCardsCountBadge');
 
-      if (!docEval.canGenerateCards) {
-        verifiedCardsData = [];
-        cardsGrid.innerHTML = '';
-        lockedBox.classList.remove('hidden');
-        countBadge.textContent = '0 Cards Available';
-        if (docEval.hasRejected) {
-          lockedTitle.textContent = 'Competitor Cards Unavailable — Document Rejected';
-          lockedDesc.textContent = 'A submitted document was rejected by the Admin. Competitor cards cannot be generated or downloaded until all submitted documents are approved.';
-        } else if (docEval.missingCompulsory) {
-          lockedTitle.textContent = 'Competitor Cards Locked — Compulsory Documents Missing';
-          lockedDesc.textContent = 'Passport Size Photo and Aadhaar Card must be uploaded and approved by the Admin before competitor cards can be generated.';
-        } else {
-          lockedTitle.textContent = 'Competitor Cards Locked — Pending Document Verification';
-          lockedDesc.textContent = `Currently ${docEval.approvedCount} of ${docEval.uploadedCount} uploaded certificates are approved. Competitor cards will be generated automatically once Admin approves all uploaded certificates.`;
-        }
-      } else if (categories.length === 0) {
-        verifiedCardsData = [];
-        cardsGrid.innerHTML = '';
-        lockedBox.classList.remove('hidden');
-        countBadge.textContent = '0 Cards Available';
-        lockedTitle.textContent = 'No Competition Categories Found';
-        lockedDesc.textContent = 'Documents are approved, but no competition categories were recorded on this registration.';
-      } else {
-        lockedBox.classList.add('hidden');
-        const participantAge = MSECPortal.getParticipantAge(app);
-        const participantDob = app.dob || MSECPortal.formatDisplayDob(app.dobIso) || 'Not Provided';
-        verifiedCardsData = categories.map((cat) => ({
-          uid: app.uid,
-          name: app.name || '',
-          age: participantAge,
-          dob: participantDob,
-          category: cat.category,
-          code: cat.code || ''
-        }));
+      verifiedCardsData = [];
+      let anyRejected = false;
+      let anyMissing = false;
+      let pendingSampleEval = null;
 
-        countBadge.textContent = `${verifiedCardsData.length} Card${verifiedCardsData.length === 1 ? '' : 's'} Ready`;
-        cardsGrid.innerHTML = verifiedCardsData.map((card, idx) => `
-          <article class="bg-surface-container-lowest border-2 border-primary-container rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="bg-primary text-on-primary px-space-md py-space-md">
-                <div class="flex items-center justify-between gap-space-sm mb-1.5">
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold">MSEC AIR RIFLE CLUB • COMPETITOR CARD</span>
-                  <span class="px-2 py-0.5 rounded bg-on-primary/15 text-on-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(card.code || `CARD ${idx + 1}`)}</span>
-                </div>
-                <div class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-primary leading-snug">${escapeHtml(card.category)}</div>
+      regListEl.innerHTML = applications.map((app, regIdx) => {
+        const docEval = MSECPortal.evaluateDocumentVerification(app);
+        const categories = MSECPortal.getParticipantCategories(app);
+        const docs = app.docs || {};
+
+        let badgeCls = 'bg-tertiary-fixed text-on-tertiary-fixed';
+        let badgeHtml = '<span class="material-symbols-outlined text-body-md">hourglass_top</span> Pending Admin Verification';
+        let decisionMsg = 'Your registration is awaiting Admin document approval. Competitor cards will be generated automatically once all submitted documents are approved.';
+
+        if (docEval.canGenerateCards) {
+          badgeCls = 'bg-surface-container text-primary';
+          badgeHtml = '<span class="material-symbols-outlined text-body-md">verified</span> Approved';
+          decisionMsg = 'All required and submitted documents have been approved by the Admin. Your individual competitor cards are ready for download below.';
+        } else if (docEval.hasRejected) {
+          anyRejected = true;
+          badgeCls = 'bg-error-container text-on-error-container';
+          badgeHtml = '<span class="material-symbols-outlined text-body-md">warning</span> Document Rejected / Action Required';
+          decisionMsg = 'One or more submitted documents were rejected during Admin verification. Competitor cards cannot be generated until all submitted documents are approved.';
+        } else {
+          if (docEval.missingCompulsory) anyMissing = true;
+          if (!pendingSampleEval) pendingSampleEval = docEval;
+        }
+
+        let catStatusCls = 'bg-tertiary-fixed text-on-tertiary-fixed';
+        let catStatusIcon = 'hourglass_top';
+        let catStatusText = `Pending Verification (${docEval.approvedCount}/${docEval.uploadedCount} Certs Approved)`;
+        if (docEval.canGenerateCards) {
+          catStatusCls = 'bg-surface-container text-primary';
+          catStatusIcon = 'verified';
+          catStatusText = 'Approved • Competitor Card Ready';
+        } else if (docEval.hasRejected) {
+          catStatusCls = 'bg-error-container text-on-error-container';
+          catStatusIcon = 'cancel';
+          catStatusText = 'Action Required • Certificate Rejected';
+        }
+
+        let summaryCls = 'bg-tertiary-fixed text-on-tertiary-fixed';
+        let summaryText = `${docEval.approvedCount} / ${docEval.uploadedCount} Uploaded Certificates Approved`;
+        if (docEval.canGenerateCards) {
+          summaryCls = 'bg-surface-container text-primary';
+        } else if (docEval.hasRejected) {
+          summaryCls = 'bg-error-container text-on-error-container';
+          summaryText = `${docEval.approvedCount} / ${docEval.uploadedCount} Approved • ${docEval.rejectedCount} Rejected`;
+        }
+
+        const photoInfo = buildDocBadgeHtml(docs.photo, docEval.photo, false);
+        const aadharInfo = buildDocBadgeHtml(docs.aadhar, docEval.aadhar, false);
+        const optInfo = buildDocBadgeHtml(docs.birthCert, docEval.optionalCert, true);
+
+        const catsHtml = categories.length > 0
+          ? categories.map((cat) => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm p-space-sm px-space-md bg-surface-container-low rounded-lg border border-outline-variant/40">
+              <div class="flex items-center gap-2 min-w-0">
+                ${cat.code ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(cat.code)}</span>` : ''}
+                <div class="font-title-md text-title-md font-semibold text-on-surface">${escapeHtml(cat.category)}</div>
               </div>
-              <div class="p-space-md grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-                <div class="sm:col-span-2 p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <div class="font-label-sm text-label-sm uppercase text-outline font-bold">UID</div>
-                  <div class="font-title-md text-title-md font-mono font-bold text-primary mt-0.5">${escapeHtml(card.uid)}</div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold self-start sm:self-auto shrink-0 ${catStatusCls}">
+                <span class="material-symbols-outlined text-body-sm">${catStatusIcon}</span>
+                ${escapeHtml(catStatusText)}
+              </span>
+            </div>
+          `).join('')
+          : '<div class="p-space-sm rounded-lg bg-surface-container-low text-body-sm text-secondary">No competition categories recorded for this registration.</div>';
+
+        if (docEval.canGenerateCards && categories.length > 0) {
+          const participantAge = MSECPortal.getParticipantAge(app);
+          const participantDob = app.dob || MSECPortal.formatDisplayDob(app.dobIso) || 'Not Provided';
+          const photoDataUrl = (docs.photo && docs.photo.dataUrl) || '';
+          categories.forEach((cat) => {
+            verifiedCardsData.push({
+              uid: app.uid,
+              name: app.name || '',
+              age: participantAge,
+              dob: participantDob,
+              category: cat.category,
+              code: cat.code || '',
+              photoDataUrl
+            });
+          });
+        }
+
+        return `
+          <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-lg shadow-sm space-y-space-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
+              <div class="flex items-center gap-space-sm">
+                <div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-sm">person_pin</span>
                 </div>
-                <div class="sm:col-span-2 p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <div class="font-label-sm text-label-sm uppercase text-outline font-bold">Participant Name</div>
-                  <div class="font-title-md text-title-md font-bold text-on-surface uppercase mt-0.5">${escapeHtml(card.name)}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase">${escapeHtml(app.name || 'Participant')}</h2>
+                    ${applications.length > 1 ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm font-bold">Registration #${regIdx + 1}</span>` : ''}
+                  </div>
+                  <p class="font-body-sm text-body-sm text-secondary">UID: <strong class="font-mono text-primary">${escapeHtml(app.uid)}</strong> • Aadhaar: <strong class="font-mono">${escapeHtml(app.aadhaarNumber || 'N/A')}</strong> • ${escapeHtml(app.club || 'MSEC Air Rifle Club')}</p>
                 </div>
-                <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <div class="font-label-sm text-label-sm uppercase text-outline font-bold">Age</div>
-                  <div class="font-title-md text-title-md font-bold text-on-surface mt-0.5">${escapeHtml(card.age)}</div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-md text-label-md font-bold self-start md:self-auto ${badgeCls}">${badgeHtml}</span>
+            </div>
+
+            <p class="p-space-sm px-space-md rounded-lg bg-surface-container-low/70 border border-outline-variant/30 font-body-md text-body-md text-on-surface-variant">${escapeHtml(decisionMsg)}</p>
+
+            <div>
+              <h3 class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold mb-space-sm">Registered Competition Categories (${categories.length})</h3>
+              <div class="space-y-space-sm">${catsHtml}</div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-space-xs mb-space-sm">
+                <h3 class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Document Verification Status</h3>
+                <span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-bold ${summaryCls}">${escapeHtml(summaryText)}</span>
+              </div>
+              <div class="divide-y divide-outline-variant/30 border border-outline-variant/40 rounded-xl px-space-md bg-surface-container-low/40">
+                <div class="py-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                  <div class="min-w-0">
+                    <div class="font-body-md text-body-md font-semibold text-on-surface">Passport Size Photo <span class="text-label-sm text-primary font-bold">(Compulsory)</span></div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">${escapeHtml(photoInfo.metaText)}</div>
+                  </div>
+                  ${photoInfo.badgeHtml}
                 </div>
-                <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <div class="font-label-sm text-label-sm uppercase text-outline font-bold">Date of Birth (DOB)</div>
-                  <div class="font-title-md text-title-md font-mono font-bold text-on-surface mt-0.5">${escapeHtml(card.dob)}</div>
+                <div class="py-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                  <div class="min-w-0">
+                    <div class="font-body-md text-body-md font-semibold text-on-surface">Aadhaar Card <span class="text-label-sm text-primary font-bold">(Compulsory)</span></div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">${escapeHtml(aadharInfo.metaText)}</div>
+                  </div>
+                  ${aadharInfo.badgeHtml}
+                </div>
+                <div class="py-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                  <div class="min-w-0">
+                    <div class="font-body-md text-body-md font-semibold text-on-surface">Optional Certificate <span class="text-label-sm text-secondary font-normal">(School/College ID, PAN Card, Driving License)</span></div>
+                    <div class="font-body-sm text-body-sm text-on-surface-variant">${escapeHtml(optInfo.metaText)}</div>
+                  </div>
+                  ${optInfo.badgeHtml}
                 </div>
               </div>
             </div>
-            <div class="px-space-md pb-space-md space-y-space-sm">
-              <div class="text-body-sm text-secondary flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-body-md text-primary">verified</span>
-                <span>All uploaded certificates verified &amp; approved by MSEC Admin</span>
+          </section>
+        `;
+      }).join('');
+
+      if (verifiedCardsData.length === 0) {
+        cardsGrid.innerHTML = '';
+        lockedBox.classList.remove('hidden');
+        countBadge.textContent = '0 Cards Available';
+        if (anyRejected) {
+          lockedTitle.textContent = 'Competitor Cards Unavailable — Document Rejected';
+          lockedDesc.textContent = 'A submitted document was rejected by the Admin. Competitor cards cannot be generated or downloaded until all submitted documents are approved.';
+        } else if (anyMissing) {
+          lockedTitle.textContent = 'Competitor Cards Locked — Compulsory Documents Missing';
+          lockedDesc.textContent = 'Passport Size Photo and Aadhaar Card must be uploaded and approved by the Admin before competitor cards can be generated.';
+        } else if (pendingSampleEval) {
+          lockedTitle.textContent = 'Competitor Cards Locked — Pending Document Verification';
+          lockedDesc.textContent = `Currently ${pendingSampleEval.approvedCount} of ${pendingSampleEval.uploadedCount} uploaded certificates are approved. Competitor cards will be generated automatically once Admin approves all uploaded certificates.`;
+        } else {
+          lockedTitle.textContent = 'No Competition Categories Found';
+          lockedDesc.textContent = 'Documents are approved, but no competition categories were recorded on this registration.';
+        }
+      } else {
+        lockedBox.classList.add('hidden');
+        countBadge.textContent = `${verifiedCardsData.length} Card${verifiedCardsData.length === 1 ? '' : 's'} Ready`;
+        cardsGrid.innerHTML = verifiedCardsData.map((card, idx) => `
+          <article class="bg-surface-container-lowest border-2 border-primary-container rounded-2xl shadow-md overflow-hidden flex flex-col justify-between h-full">
+            <div class="flex-1 flex flex-col">
+              <!-- Top Section: Left College Logo, Center Club Name, Right Rifle Club Logo -->
+              <div class="bg-primary text-on-primary px-space-md py-space-md flex items-center justify-between gap-space-sm">
+                <div class="w-14 h-14 rounded-full bg-surface-container-lowest p-1 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  <img alt="Mepco Schlenk Engineering College Logo" class="w-full h-full object-contain" src="assets/msec-crest.png">
+                </div>
+                <div class="flex-1 min-w-0 text-center px-1">
+                  <div class="font-label-sm text-label-sm uppercase tracking-widest text-on-primary-container font-bold">Mepco Schlenk Engineering College</div>
+                  <div class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-primary uppercase leading-snug">MSEC 10M Air Rifle Club</div>
+                </div>
+                <div class="w-14 h-14 rounded-full bg-surface-container-lowest p-1 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  <img alt="MSEC Air Rifle Club Logo" class="w-full h-full object-contain" src="assets/club-shield.png">
+                </div>
               </div>
+
+              <!-- Sub-Header: Competitor Card + Category -->
+              <div class="bg-surface-container px-space-md py-space-sm border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-title-md text-title-md font-extrabold uppercase tracking-wider text-primary">Competitor Card</span>
+                  ${card.code ? `<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(card.code)}</span>` : ''}
+                </div>
+                <span class="font-body-sm text-body-sm font-semibold text-secondary">${escapeHtml(card.category)}</span>
+              </div>
+
+              <!-- Body Structure (Matching Reference Card): Left Participant Photo, Right Name / UID / Age / DOB -->
+              <div class="p-space-lg grid grid-cols-1 sm:grid-cols-12 gap-space-lg items-center flex-1">
+                <div class="sm:col-span-4 flex flex-col items-center">
+                  <div class="w-28 h-36 rounded-xl bg-surface-container-low border-2 border-outline-variant/60 flex flex-col items-center justify-center text-secondary overflow-hidden shadow-inner">
+                    ${card.photoDataUrl
+                      ? `<img src="${card.photoDataUrl}" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover">`
+                      : `<span class="material-symbols-outlined text-[48px] text-primary/70">person</span><span class="font-label-sm text-label-sm uppercase font-bold text-outline mt-1">Photo</span>`
+                    }
+                  </div>
+                </div>
+
+                <div class="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                  <div class="sm:col-span-2">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Name</span>
+                    <div class="font-title-md text-title-md font-extrabold text-on-surface uppercase mt-0.5">${escapeHtml(card.name)}</div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">UID</span>
+                    <div class="font-title-md text-title-md font-mono font-extrabold text-primary mt-0.5">${escapeHtml(card.uid)}</div>
+                  </div>
+                  <div>
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Age</span>
+                    <div class="font-body-md text-body-md font-bold text-on-surface mt-0.5">${escapeHtml(card.age)}</div>
+                  </div>
+                  <div>
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Date of Birth</span>
+                    <div class="font-body-md text-body-md font-mono font-bold text-on-surface mt-0.5">${escapeHtml(card.dob)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-space-lg pb-space-md pt-space-sm border-t border-outline-variant/30 bg-surface-container-low/40">
               <button type="button" onclick="downloadCompetitorCardPdf(${idx})" class="w-full py-2.5 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-sm transition-all flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-body-md">download</span>
                 <span>DOWNLOAD COMPETITOR CARD</span>
@@ -593,29 +620,56 @@
       return lines.length ? lines : ['-'];
     }
 
+    const pdfLogoCache = {};
+
+    function loadImageDataUrl(src) {
+      if (pdfLogoCache[src]) return Promise.resolve(pdfLogoCache[src]);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 200;
+            canvas.height = img.naturalHeight || 200;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const dataUrl = canvas.toDataURL('image/png');
+            pdfLogoCache[src] = dataUrl;
+            resolve(dataUrl);
+          } catch (err) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
     function buildFallbackPdfBlob(card) {
-      const catLines = wrapPdfText(card.category, 52).slice(0, 2);
+      const catLines = wrapPdfText(card.category, 56).slice(0, 2);
       const ops = [
-        '0 0.247 0.541 rg',
-        '40 676 515 78 re f',
         '0.75 0.78 0.85 RG 1.2 w',
-        '40 430 515 324 re S',
-        'BT /F1 9 Tf 0.82 0.88 1 rg 58 736 Td (MSEC AIR RIFLE CLUB - OFFICIAL COMPETITOR CARD) Tj ET'
+        '40 400 515 380 re S',
+        'BT /F2 13 Tf 0 0.247 0.541 rg 195 752 Td (MSEC 10M AIR RIFLE CLUB) Tj ET',
+        'BT /F1 10 Tf 0.26 0.37 0.54 rg 182 736 Td (Mepco Schlenk Engineering College) Tj ET',
+        '0 0.247 0.541 rg',
+        '40 666 515 54 re f',
+        'BT /F2 14 Tf 1 1 1 rg 224 698 Td (COMPETITOR CARD) Tj ET'
       ];
       catLines.forEach((ln, i) => {
-        const y = 714 - (i * 18);
-        ops.push(`BT /F2 14 Tf 1 1 1 rg 58 ${y} Td (${pdfEscape(ln)}) Tj ET`);
+        const y = 679 - (i * 13);
+        ops.push(`BT /F1 9.5 Tf 0.82 0.88 1 rg 58 ${y} Td (${pdfEscape(ln)}) Tj ET`);
       });
       ops.push(
-        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 648 Td (UID) Tj ET',
-        `BT /F2 13 Tf 0 0.247 0.541 rg 58 630 Td (${pdfEscape(card.uid)}) Tj ET`,
-        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 596 Td (PARTICIPANT NAME) Tj ET',
-        `BT /F2 13 Tf 0.04 0.11 0.19 rg 58 578 Td (${pdfEscape(String(card.name).toUpperCase())}) Tj ET`,
-        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 544 Td (AGE) Tj ET',
-        `BT /F2 13 Tf 0.04 0.11 0.19 rg 58 526 Td (${pdfEscape(card.age)}) Tj ET`,
-        'BT /F2 10 Tf 0.45 0.47 0.52 rg 280 544 Td (DATE OF BIRTH) Tj ET',
-        `BT /F2 13 Tf 0.04 0.11 0.19 rg 280 526 Td (${pdfEscape(card.dob)}) Tj ET`,
-        'BT /F1 9 Tf 0.35 0.40 0.48 rg 58 448 Td (Verified & Approved by MSEC Scrutiny Board - All Certificates Verified) Tj ET'
+        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 634 Td (NAME) Tj ET',
+        `BT /F2 13 Tf 0.04 0.11 0.19 rg 58 616 Td (${pdfEscape(String(card.name).toUpperCase())}) Tj ET`,
+        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 582 Td (UID) Tj ET',
+        `BT /F2 13 Tf 0 0.247 0.541 rg 58 564 Td (${pdfEscape(card.uid)}) Tj ET`,
+        'BT /F2 10 Tf 0.45 0.47 0.52 rg 58 530 Td (AGE) Tj ET',
+        `BT /F2 13 Tf 0.04 0.11 0.19 rg 58 512 Td (${pdfEscape(card.age)}) Tj ET`,
+        'BT /F2 10 Tf 0.45 0.47 0.52 rg 280 530 Td (DATE OF BIRTH) Tj ET',
+        `BT /F2 13 Tf 0.04 0.11 0.19 rg 280 512 Td (${pdfEscape(card.dob)}) Tj ET`,
+        'BT /F1 9 Tf 0.35 0.40 0.48 rg 58 422 Td (Verified & Approved by MSEC Scrutiny Board - All Certificates Verified) Tj ET'
       );
 
       const stream = ops.join('\n');
@@ -643,7 +697,30 @@
       return new Blob([pdf], { type: 'application/pdf' });
     }
 
-    function downloadCompetitorCardPdf(index) {
+    function loadPhotoForPdf(dataUrl) {
+      if (!dataUrl) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 300;
+            canvas.height = img.naturalHeight || 360;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.92));
+          } catch (err) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function downloadCompetitorCardPdf(index) {
       const card = verifiedCardsData[index];
       if (!card) {
         MSECPortal.showToast('Competitor card is not available for download.', 'error');
@@ -655,57 +732,102 @@
 
       if (window.jspdf && window.jspdf.jsPDF) {
         const { jsPDF } = window.jspdf;
+        const [crestLogo, clubLogo, participantPhoto] = await Promise.all([
+          loadImageDataUrl('assets/msec-crest.png'),
+          loadImageDataUrl('assets/club-shield.png'),
+          loadPhotoForPdf(card.photoDataUrl)
+        ]);
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-        // Top Header Strip with Registered Category Name at the very top
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(13.5);
-        const catLines = doc.splitTextToSize(String(card.category || '-'), 166).slice(0, 2);
-        const headerHeight = catLines.length > 1 ? 30 : 25;
+        const cardX = 15;
+        const cardY = 20;
+        const cardW = 180;
+        const topHeaderH = 28;
+        const subHeaderH = 15;
+        const bodyH = 56;
+        const totalCardH = topHeaderH + subHeaderH + bodyH;
 
+        // Outer Card Border
         doc.setDrawColor(0, 63, 138);
         doc.setLineWidth(0.7);
-        doc.roundedRect(15, 20, 180, 102 + headerHeight, 3, 3, 'S');
+        doc.roundedRect(cardX, cardY, cardW, totalCardH, 3, 3, 'S');
 
+        // 1. Top Navy Banner: Left College Logo, Center Club & College Name, Right Rifle Club Logo
         doc.setFillColor(0, 63, 138);
-        doc.rect(15, 20, 180, headerHeight, 'F');
+        doc.rect(cardX, cardY, cardW, topHeaderH, 'F');
+
+        doc.setFillColor(255, 255, 255);
+        doc.circle(cardX + 16, cardY + 14, 10, 'F');
+        doc.circle(cardX + cardW - 16, cardY + 14, 10, 'F');
+        if (crestLogo) doc.addImage(crestLogo, 'PNG', cardX + 7.5, cardY + 5.5, 17, 17);
+        if (clubLogo) doc.addImage(clubLogo, 'PNG', cardX + cardW - 24.5, cardY + 5.5, 17, 17);
+
         doc.setTextColor(188, 208, 255);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8.5);
-        doc.text(`MSEC AIR RIFLE CLUB  •  OFFICIAL COMPETITOR CARD${card.code ? '  (' + card.code + ')' : ''}`, 22, 27);
+        doc.text('MEPCO SCHLENK ENGINEERING COLLEGE', cardX + cardW / 2, cardY + 10.5, { align: 'center' });
 
         doc.setTextColor(255, 255, 255);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(13.5);
-        doc.text(catLines, 22, 35);
+        doc.text('MSEC 10M AIR RIFLE CLUB', cardX + cardW / 2, cardY + 18.5, { align: 'center' });
 
-        const bodyStart = 20 + headerHeight + 11;
+        // 2. Sub-Header Strip: COMPETITOR CARD + Category
+        const subY = cardY + topHeaderH;
+        doc.setFillColor(229, 238, 255);
+        doc.rect(cardX + 0.4, subY, cardW - 0.8, subHeaderH, 'F');
+        doc.setDrawColor(195, 198, 211);
+        doc.setLineWidth(0.3);
+        doc.line(cardX, subY + subHeaderH, cardX + cardW, subY + subHeaderH);
+
+        doc.setTextColor(0, 63, 138);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11.5);
+        doc.text(`COMPETITOR CARD${card.code ? '  •  ' + card.code : ''}`, cardX + 7, subY + 9.5);
+
+        doc.setTextColor(67, 95, 137);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        const catLine = doc.splitTextToSize(String(card.category || '-'), 96)[0];
+        doc.text(catLine, cardX + cardW - 7, subY + 9.5, { align: 'right' });
+
+        // 3. Body: Left Portrait Photo, Right 2-column Name / UID / Age / Date of Birth
+        const bodyY = subY + subHeaderH + 7;
+        const photoX = cardX + 8;
+        const photoW = 32;
+        const photoH = 40;
+        doc.setFillColor(239, 244, 255);
+        doc.setDrawColor(195, 198, 211);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(photoX, bodyY, photoW, photoH, 2, 2, 'FD');
+
+        if (participantPhoto) {
+          doc.addImage(participantPhoto, 'JPEG', photoX + 0.6, bodyY + 0.6, photoW - 1.2, photoH - 1.2);
+        } else {
+          doc.setTextColor(115, 119, 131);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          doc.text('PHOTO', photoX + photoW / 2, bodyY + photoH / 2 + 1, { align: 'center' });
+        }
+
         const drawField = (label, value, x, y, width, isAccent) => {
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(8.5);
+          doc.setFontSize(8);
           doc.setTextColor(115, 119, 131);
           doc.text(label.toUpperCase(), x, y);
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(12);
+          doc.setFontSize(11.5);
           if (isAccent) doc.setTextColor(0, 63, 138);
           else doc.setTextColor(11, 28, 48);
           const lines = doc.splitTextToSize(String(value || '-'), width);
-          doc.text(lines, x, y + 6);
+          doc.text(lines, x, y + 5.5);
         };
 
-        drawField('UID', card.uid, 22, bodyStart, 166, true);
-        drawField('Participant Name', String(card.name).toUpperCase(), 22, bodyStart + 18, 166, false);
-        drawField('Age', card.age, 22, bodyStart + 36, 75, false);
-        drawField('Date of Birth (DOB)', card.dob, 108, bodyStart + 36, 80, false);
-
-        const footerY = 20 + headerHeight + 82;
-        doc.setDrawColor(195, 198, 211);
-        doc.setLineWidth(0.3);
-        doc.line(22, footerY, 188, footerY);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(67, 95, 137);
-        doc.text('Verified & Approved by MSEC Scrutiny Board  •  All Certificates Verified', 22, footerY + 7);
+        const infoX = photoX + photoW + 10;
+        drawField('Name', String(card.name).toUpperCase(), infoX, bodyY + 4, 116, false);
+        drawField('UID', card.uid, infoX, bodyY + 18, 116, true);
+        drawField('Age', card.age, infoX, bodyY + 32, 52, false);
+        drawField('Date of Birth', card.dob, infoX + 60, bodyY + 32, 56, false);
 
         doc.save(filename);
       } else {
@@ -724,28 +846,29 @@
     }
 
     function lookupApplication(e) {
-      e.preventDefault();
-      const uidQuery = document.getElementById('lookupUid').value;
-      const mobQuery = document.getElementById('lookupMobile').value;
-      const res = MSECPortal.lookupVerifiedApplication(uidQuery, mobQuery);
+      if (e) e.preventDefault();
+      const aadhaarQuery = document.getElementById('lookupAadhaar').value;
+      const res = MSECPortal.lookupApplicationsByAadhaar(aadhaarQuery);
       if (!res.ok) {
         showLookupError(res.error);
         MSECPortal.showToast(res.error, 'error');
         return;
       }
       hideLookupError();
-      renderVerifiedParticipant(res.application);
-      MSECPortal.showToast(`Verified record for ${res.application.name} (${res.application.uid}).`, 'success');
+      renderVerifiedRegistrations(res.applications);
+      const first = res.applications[0];
+      MSECPortal.showToast(`Found ${res.applications.length} registration${res.applications.length === 1 ? '' : 's'} for ${first.name}.`, 'success');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       verifiedCardsData = [];
-      const params = new URLSearchParams(window.location.search);
-      const queryUid = (params.get('uid') || '').trim().toUpperCase();
-      if (queryUid) {
-        document.getElementById('lookupUid').value = queryUid;
-      }
       MSECPortal.ensureLocalhostDemoTestCases(false);
+      const params = new URLSearchParams(window.location.search);
+      const queryAadhaar = MSECPortal.normalizeAadhaar(params.get('aadhaar') || '');
+      if (queryAadhaar.length === 12) {
+        document.getElementById('lookupAadhaar').value = queryAadhaar;
+        lookupApplication();
+      }
     });
   </script>
 </body>
