@@ -850,6 +850,12 @@
       aadhar.reviewStatus === 'approved' &&
       (!optionalCert.isUploaded || optionalCert.reviewStatus === 'approved');
 
+    const uploadedDocs = [photo, aadhar, optionalCert].filter((d) => d.isUploaded);
+    const uploadedCount = uploadedDocs.length;
+    const approvedCount = uploadedDocs.filter((d) => d.reviewStatus === 'approved').length;
+    const pendingCount = uploadedDocs.filter((d) => d.reviewStatus === 'pending').length;
+    const rejectedCount = uploadedDocs.filter((d) => d.reviewStatus === 'rejected').length;
+
     const canGenerateCards = Boolean(app && app.status === 'approved' && allSubmittedDocsApproved);
 
     return {
@@ -860,8 +866,36 @@
       hasRejected,
       hasPending,
       allSubmittedDocsApproved,
-      canGenerateCards
+      canGenerateCards,
+      uploadedCount,
+      approvedCount,
+      pendingCount,
+      rejectedCount
     };
+  }
+
+  function toIsoDateString(dobStr) {
+    const raw = String(dobStr || '').trim();
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return '';
+  }
+
+  function getParticipantAge(app) {
+    if (!app) return 'N/A';
+    const iso = toIsoDateString(app.dobIso || app.dob);
+    if (iso) {
+      const calc = computeAgeAndCategories(iso, app.gender || '');
+      if (calc && !calc.error && typeof calc.years === 'number') {
+        return `${calc.years} Years`;
+      }
+    }
+    if (app.ageYears !== undefined && app.ageYears !== null && app.ageYears !== '') {
+      return `${app.ageYears} Years`;
+    }
+    return 'N/A';
   }
 
   function getParticipantCategories(app) {
@@ -902,7 +936,7 @@
       return Boolean(
         window.location &&
         window.location.protocol === 'http:' &&
-        window.location.hostname === 'localhost' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
         window.location.port === '5500'
       );
     } catch (e) {
@@ -910,45 +944,23 @@
     }
   }
 
-  function ensureLocalhostDemoParticipant() {
-    if (!isLocalhost5500Origin()) return null;
-
-    const st = getState();
-    const existingDemoApp = (st.applications || []).find(
-      (a) => a && (a.isDemoLocalhost === true || a.email === 'demo.localhost@msec.edu.in')
-    );
-    const existingDemoUser = (st.users || []).find(
-      (u) => u && (u.isDemoLocalhost === true || u.email === 'demo.localhost@msec.edu.in')
-    );
-
-    if (existingDemoApp && existingDemoUser) {
-      return existingDemoApp;
-    }
-
-    const demoUid = (existingDemoApp && existingDemoApp.uid) ||
-      (existingDemoUser && existingDemoUser.uid) ||
-      generateNextUid(st.users || []);
-    const suffix4 = demoUid.slice(-4);
-
-    let savedApp = existingDemoApp || null;
-    updateState((s) => {
-      if (!s.users.some((u) => u && (u.uid === demoUid || u.email === 'demo.localhost@msec.edu.in'))) {
-        s.users.push({
-          id: 'usr-demo-' + demoUid.toLowerCase(),
-          uid: demoUid,
+  function buildDemoTestCases() {
+    return [
+      {
+        user: {
+          id: 'usr-demo-msec-rfc-2026-1001',
+          uid: 'MSEC-RFC-2026-1001',
           email: 'demo.localhost@msec.edu.in',
           phone: '9876543210',
           password: 'DemoUser@123',
-          name: 'DEMO PARTICIPANT',
+          name: 'ARJUN KARTHICK R',
           authProvider: 'email',
           role: 'participant',
           isDemoLocalhost: true
-        });
-      }
-      if (!s.applications.some((a) => a && (a.uid === demoUid || a.email === 'demo.localhost@msec.edu.in'))) {
-        savedApp = {
-          uid: demoUid,
-          name: 'DEMO PARTICIPANT',
+        },
+        application: {
+          uid: 'MSEC-RFC-2026-1001',
+          name: 'ARJUN KARTHICK R',
           gender: 'Male',
           email: 'demo.localhost@msec.edu.in',
           club: 'MSEC Rifle & Pistol Shooting Academy',
@@ -961,12 +973,12 @@
           dobIso: '2009-05-15',
           phone: '9876543210',
           whatsapp: '9876543210',
-          motherName: 'DEMO MOTHER',
-          fatherName: 'DEMO FATHER',
+          motherName: 'KAVITHA R',
+          fatherName: 'RAMESH K',
           maritalStatus: 'Unmarried',
           spouseName: '',
           placeOfBirth: 'SIVAKASI',
-          nraiId: 'NRAI-DEMO-0001',
+          nraiId: 'NRAI-DEMO-1001',
           aadhaarNumber: '123456789012',
           address: 'MSEC 10M Air Rifle Range, Sivakasi',
           state: 'Tamil Nadu',
@@ -975,19 +987,20 @@
           pincode: '626005',
           docs: {
             photo: {
-              name: 'demo-passport-photo.jpg',
-              size: '120 KB (Demo Placeholder)',
+              name: 'arjun-passport-photo.jpg',
+              size: '120 KB',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            },
+            aadhar: {
+              name: 'arjun-aadhaar-card.pdf',
+              size: '240 KB',
               status: 'Approved',
               reviewStatus: 'approved'
             },
             birthCert: {
-              name: 'Not uploaded yet',
-              size: '',
-              status: 'Pending Upload'
-            },
-            aadhar: {
-              name: 'demo-aadhaar-placeholder.pdf',
-              size: '240 KB (Demo Placeholder)',
+              name: 'arjun-school-id-certificate.pdf',
+              size: '185 KB',
               status: 'Approved',
               reviewStatus: 'approved'
             }
@@ -1003,29 +1016,181 @@
               fee: 1,
               spotFee: 1,
               group: 'A'
+            },
+            {
+              code: 'NR 2',
+              title: '10M Peep Sight Air Rifle Youth Men | NR',
+              shortTitle: '10M Peep Sight Youth Men',
+              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-3',
+              categoryLabel: 'Youth Men',
+              dates: '21–22 Jan 2027',
+              fee: 1,
+              spotFee: 1,
+              group: 'A'
             }
           ],
-          disciplines: 'NOR 2',
-          disciplineDesc: '10M Open Sight Youth Men',
-          amount: 1,
-          utr: 'DEMOUTR20260001',
-          paymentProofName: 'demo-payment-placeholder.png',
-          paymentProofSize: '85 KB (Demo Placeholder)',
-          receiptNo: `RCPT-MSEC-2026-${suffix4}`,
-          orderRef: `#MSEC-2026-REG-${suffix4}`,
+          disciplines: 'NOR 2 • NR 2',
+          disciplineDesc: '10M Open Sight Youth Men, 10M Peep Sight Youth Men',
+          amount: 2,
+          utr: 'DEMOUTR20261001',
+          paymentProofName: 'demo-payment-1001.png',
+          paymentProofSize: '85 KB',
+          receiptNo: 'RCPT-MSEC-2026-1001',
+          orderRef: '#MSEC-2026-REG-1001',
           paymentMode: 'UPI QR Transfer',
           paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
           registrationCompleted: true,
           status: 'approved',
           bay: 'Bay Alpha-3 • Lane 07',
           relayWindow: '23 Jan 2026 • 08:30 AM',
+          isDemoLocalhost: true,
+          demoSeedVersion: 2
+        }
+      },
+      {
+        user: {
+          id: 'usr-demo-msec-rfc-2026-1002',
+          uid: 'MSEC-RFC-2026-1002',
+          email: 'demo2.localhost@msec.edu.in',
+          phone: '9876543211',
+          password: 'DemoUser@123',
+          name: 'PRIYA DHARSHINI S',
+          authProvider: 'email',
+          role: 'participant',
           isDemoLocalhost: true
-        };
-        s.applications.push(savedApp);
+        },
+        application: {
+          uid: 'MSEC-RFC-2026-1002',
+          name: 'PRIYA DHARSHINI S',
+          gender: 'Female',
+          email: 'demo2.localhost@msec.edu.in',
+          club: 'MSEC Rifle & Pistol Shooting Academy',
+          assocName: 'Virudhunagar District Rifle Association',
+          coachName: 'Range Scrutiny Demo Coach',
+          category: 'Junior Women',
+          categorySlug: 'junior',
+          categoryFull: 'Junior Women (18 to 22 Years) [Born 2004–2008]',
+          dob: '20/08/2006',
+          dobIso: '2006-08-20',
+          phone: '9876543211',
+          whatsapp: '9876543211',
+          motherName: 'MEENA S',
+          fatherName: 'SURESH BABU',
+          maritalStatus: 'Unmarried',
+          spouseName: '',
+          placeOfBirth: 'MADURAI',
+          nraiId: 'NRAI-DEMO-1002',
+          aadhaarNumber: '987654321098',
+          address: 'MSEC Ladies Hostel Block, Sivakasi',
+          state: 'Tamil Nadu',
+          district: 'Virudhunagar',
+          city: 'Sivakasi',
+          pincode: '626005',
+          docs: {
+            photo: {
+              name: 'priya-passport-photo.jpg',
+              size: '115 KB',
+              status: 'Approved',
+              reviewStatus: 'approved'
+            },
+            aadhar: {
+              name: 'priya-aadhaar-card.pdf',
+              size: '260 KB',
+              status: 'Pending Review',
+              reviewStatus: 'pending'
+            },
+            birthCert: {
+              name: 'priya-college-id-certificate.pdf',
+              size: '195 KB',
+              status: 'Pending Review',
+              reviewStatus: 'pending'
+            }
+          },
+          selectedEvents: [
+            {
+              code: 'NR 5',
+              title: '10M Peep Sight Air Rifle Junior Women | NR',
+              shortTitle: '10M Peep Sight Junior Women',
+              subtitle: '18 to 22 Years (Born 2004–2008) • Bay Bravo-1',
+              categoryLabel: 'Junior Women',
+              dates: '21–22 Jan 2027',
+              fee: 1,
+              spotFee: 1,
+              group: 'B'
+            },
+            {
+              code: 'NR 6',
+              title: '10M Peep Sight Air Rifle Senior Women | NR',
+              shortTitle: '10M Peep Sight Senior Women',
+              subtitle: '23 to 45 Years Open Eligibility • Bay Bravo-2',
+              categoryLabel: 'Senior Women',
+              dates: '21–22 Jan 2027',
+              fee: 1,
+              spotFee: 1,
+              group: 'B'
+            }
+          ],
+          disciplines: 'NR 5 • NR 6',
+          disciplineDesc: '10M Peep Sight Junior Women, 10M Peep Sight Senior Women',
+          amount: 2,
+          utr: 'DEMOUTR20261002',
+          paymentProofName: 'demo-payment-1002.png',
+          paymentProofSize: '92 KB',
+          receiptNo: 'RCPT-MSEC-2026-1002',
+          orderRef: '#MSEC-2026-REG-1002',
+          paymentMode: 'UPI QR Transfer',
+          paymentTimestamp: '09 Dec 2026, 09:15 AM IST',
+          registrationCompleted: true,
+          status: 'pending',
+          bay: 'Pending',
+          relayWindow: '23 Jan 2026 • Tentative',
+          isDemoLocalhost: true,
+          demoSeedVersion: 2
+        }
       }
+    ];
+  }
+
+  function ensureLocalhostDemoTestCases(forceReset = false) {
+    if (!isLocalhost5500Origin()) return [];
+
+    const demos = buildDemoTestCases();
+    const st = getState();
+    const needsSync = forceReset || demos.some((d) => {
+      const app = (st.applications || []).find((a) => a && a.uid === d.application.uid);
+      const usr = (st.users || []).find((u) => u && u.uid === d.user.uid);
+      return !app || !usr || app.demoSeedVersion !== 2;
     });
 
-    return savedApp || (getState().applications || []).find((a) => a.uid === demoUid) || null;
+    if (needsSync) {
+      updateState((s) => {
+        demos.forEach((d) => {
+          const uIdx = s.users.findIndex((u) => u && u.uid === d.user.uid);
+          if (uIdx < 0) {
+            s.users.push(deepClone(d.user));
+          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 2)) {
+            s.users[uIdx] = deepClone(d.user);
+          }
+
+          const aIdx = s.applications.findIndex((a) => a && a.uid === d.application.uid);
+          if (aIdx < 0) {
+            s.applications.push(deepClone(d.application));
+          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 2) {
+            s.applications[aIdx] = deepClone(d.application);
+          }
+        });
+      });
+    }
+
+    const latest = getState();
+    return demos
+      .map((d) => (latest.applications || []).find((a) => a && a.uid === d.application.uid))
+      .filter(Boolean);
+  }
+
+  function ensureLocalhostDemoParticipant() {
+    const list = ensureLocalhostDemoTestCases(false);
+    return list[0] || null;
   }
 
   function deleteApplication(uid) {
@@ -1363,8 +1528,10 @@
     lookupVerifiedApplication,
     evaluateDocumentVerification,
     getParticipantCategories,
+    getParticipantAge,
     isLocalhost5500Origin,
     ensureLocalhostDemoParticipant,
+    ensureLocalhostDemoTestCases,
     dispatchStatusNotification,
     getUserNotifications,
     formatINR,
