@@ -62,6 +62,41 @@
     }
   };
 
+  // Configure Razorpay Key ID & Optional Apps Script Receipt Email Webhook
+  const RAZORPAY_CONFIG = {
+    keyId: 'SET_RAZORPAY_KEY_ID', // Replace with rzp_test_... or rzp_live_...
+    companyName: 'MSEC 10M Air Rifle Club',
+    description: '2nd Virudhunagar District Air Rifle Competition Entry Fee',
+    isConfigured() {
+      return Boolean(this.keyId && !this.keyId.startsWith('SET_'));
+    }
+  };
+
+  const EMAIL_CONFIG = {
+    appsScriptWebhookUrl: 'SET_APPS_SCRIPT_URL', // Optional Google Apps Script Web App URL for email receipts
+    isConfigured() {
+      return Boolean(this.appsScriptWebhookUrl && this.appsScriptWebhookUrl.startsWith('https://'));
+    }
+  };
+
+  // Eligible brackets allowed per age category (Combined User Rules & NRAI Match Book):
+  // - Sub Youth: Sub Youth, Youth, Junior
+  // - Youth: Youth, Junior
+  // - Junior: Junior, Senior (NRAI step-up)
+  // - Senior: Senior, Master
+  // - Master: Master, Senior
+  // - Senior Master: Senior Master, Master
+  // - Super Master: Super Master, Senior Master, Master, Senior
+  const ELIGIBLE_BRACKET_MAP = {
+    'sub-youth': ['sub-youth', 'youth', 'junior'],
+    'youth': ['youth', 'junior'],
+    'junior': ['junior', 'senior'],
+    'senior': ['senior', 'master'],
+    'master': ['master', 'senior'],
+    'senior-master': ['senior-master', 'master'],
+    'super-master': ['super-master', 'senior-master', 'master', 'senior']
+  };
+
   // 7 Statutory NRAI Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '12 to 16 Years', bornLabel: 'Born 2010–2014', minAge: 12, maxAge: 15 },
@@ -125,11 +160,11 @@
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
     const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-12 (Scrutiny Required)`;
+    const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
       const isMatched = cat.slug === matchedSlug;
-      const isSeniorOpenEligible = cat.slug === 'senior' && years >= 12 && years < 23;
-      const isEligible = isMatched || isSeniorOpenEligible;
+      const isEligible = eligibleSlugs.includes(cat.slug);
       return Object.assign({}, cat, { isMatched, isEligible });
     });
 
@@ -140,6 +175,8 @@
       matchedSlug,
       matchedBracket,
       matchedName,
+      eligibleSlugs,
+      eligibleCategories: availableCategories.filter((c) => c.isEligible),
       fullDescription: matchedBracket
         ? `${matchedBracket.label} ${suffix} (${matchedBracket.ageLabel}) [${matchedBracket.bornLabel}]`
         : 'Under-12 (Special Scrutiny Approval Required)',
@@ -163,6 +200,7 @@
 
   const EMPTY_ATHLETE = {
     name: '',
+    email: '',
     gender: '',
     dob: '',
     ageYears: '',
@@ -352,6 +390,115 @@
         s.allotment = deepClone(DEFAULT_STATE.allotment);
       }
     });
+  }
+
+  function generateRandomUid(existingApps) {
+    const used = new Set((existingApps || []).map((a) => String(a.uid || '').toUpperCase()));
+    let uid = '';
+    do {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      uid = `MSEC-2027-${rand}`;
+    } while (used.has(uid));
+    return uid;
+  }
+
+  function ensureRegistrationDraft() {
+    let st = getState();
+    if (!st.uid) {
+      st = updateState((s) => {
+        s.uid = generateRandomUid(s.applications);
+        s.payment.receiptNo = `RCPT-MSEC-2027-${s.uid.slice(-4)}`;
+        s.payment.orderRef = `#MSEC-2027-REG-${s.uid.slice(-4)}`;
+      });
+    }
+    return st;
+  }
+
+  function startFreshRegistrationDraft() {
+    return updateState((s) => {
+      const newUid = generateRandomUid(s.applications);
+      s.uid = newUid;
+      s.preferredGroup = '';
+      s.athlete = deepClone(EMPTY_ATHLETE);
+      s.selectedEvents = [];
+      s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
+        receiptNo: `RCPT-MSEC-2027-${newUid.slice(-4)}`,
+        orderRef: `#MSEC-2027-REG-${newUid.slice(-4)}`
+      });
+      s.allotment = deepClone(DEFAULT_STATE.allotment);
+    });
+  }
+
+  function normalizeAadhaar(val) {
+    return String(val || '').replace(/\D/g, '').slice(0, 12);
+  }
+
+  function findByAadhaar(aadhaar) {
+    const clean = normalizeAadhaar(aadhaar);
+    if (clean.length !== 12) return null;
+    return getApplications().find((a) => normalizeAadhaar(a.aadhaarNumber) === clean) || null;
+  }
+
+  function getAadhaarClassificationSummary() {
+    const apps = getApplications();
+    const map = {};
+    apps.forEach((app) => {
+      const aKey = normalizeAadhaar(app.aadhaarNumber) || app.uid;
+      if (!map[aKey]) {
+        map[aKey] = {
+          aadhaar: app.aadhaarNumber || 'Not Provided',
+          uid: app.uid,
+          name: app.name,
+          email: app.email || '',
+          phone: app.phone || '',
+          totalCategories: 0,
+          events: [],
+          totalAmount: 0
+        };
+      }
+      const evs = Array.isArray(app.selectedEvents) ? app.selectedEvents : [];
+      map[aKey].totalCategories += evs.length;
+      map[aKey].events.push(...evs);
+      map[aKey].totalAmount += Number(app.amount || 0);
+    });
+    return Object.values(map);
+  }
+
+  function sendPaymentReceiptEmail(appRecord) {
+    if (!appRecord) return { ok: false, dispatchedLive: false };
+    const evList = (appRecord.selectedEvents || []).map((e) => `${e.code}: ${e.title}`).join(', ') || appRecord.disciplines || 'N/A';
+    const receiptEntry = {
+      id: 'rcpt-' + Date.now(),
+      uid: appRecord.uid,
+      status: 'receipt',
+      email: appRecord.email || '',
+      phone: appRecord.phone || '',
+      subject: `MSEC 10M Air Rifle Club Payment Receipt • ${appRecord.receiptNo || appRecord.uid}`,
+      message: `Thank you ${appRecord.name}! Payment of ${formatINR(appRecord.amount)} received (Ref: ${appRecord.utr || appRecord.razorpayPaymentId || 'Recorded'}). UID: ${appRecord.uid} | Aadhaar: ${appRecord.aadhaarNumber || 'N/A'} | Categories (${(appRecord.selectedEvents || []).length}): ${evList}.`,
+      link: `participant-status.html?uid=${encodeURIComponent(appRecord.uid)}`,
+      timestamp: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    };
+    updateState((s) => {
+      s.notifications = s.notifications || [];
+      s.notifications.unshift(receiptEntry);
+    });
+    let dispatchedLive = false;
+    if (EMAIL_CONFIG.isConfigured() && appRecord.email && typeof fetch === 'function') {
+      try {
+        fetch(EMAIL_CONFIG.appsScriptWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ type: 'payment_receipt' }, receiptEntry, {
+            amount: appRecord.amount,
+            aadhaarNumber: appRecord.aadhaarNumber,
+            events: appRecord.selectedEvents || []
+          }))
+        }).catch(() => {});
+        dispatchedLive = true;
+      } catch (e) {}
+    }
+    return { ok: true, dispatchedLive, receiptEntry };
   }
 
   function generateNextUid(users) {
@@ -1002,38 +1149,32 @@
     const sess = getSession();
     const completed = sess.user ? isRegistrationCompleted(sess.user.uid) : false;
 
-    // Show "My Dashboard" when logged in; show "Registration Wizard" ONLY when logged in AND registration not completed
-    document.querySelectorAll('nav a[data-path="user-dashboard"]').forEach((link) => {
-      if (sess.user) link.classList.remove('hidden');
-      else link.classList.add('hidden');
+    // Direct Registration Flow (no separate User Dashboard or forced User Login):
+    // Hide My Dashboard everywhere; keep Register/Registration Wizard directly accessible
+    document.querySelectorAll('nav a[data-path="user-dashboard"], nav a[data-path="login"]').forEach((link) => {
+      link.classList.add('hidden');
     });
     document.querySelectorAll('nav a[data-path="registration-wizard"]').forEach((link) => {
-      if (sess.user && !completed) link.classList.remove('hidden');
-      else link.classList.add('hidden');
+      link.classList.remove('hidden');
+      if (!link.textContent.trim()) link.textContent = 'Register';
     });
 
-    // "Register Now" buttons: if not signed in -> login.html; if signed in & incomplete -> wizard; if signed in & complete -> user-dashboard.html
-    document.querySelectorAll('a[data-path="registration-wizard"]:not(nav a), a[href^="registration-wizard.html"]:not(nav a), a[href^="login.html"]').forEach((link) => {
+    // All "Register" / "Register Now" / "login.html" public CTAs go straight to registration-wizard.html
+    document.querySelectorAll('a[data-path="registration-wizard"], a[href^="registration-wizard.html"], a[href^="login.html"]').forEach((link) => {
       const href = link.getAttribute('href') || '';
       if (href.includes('admin-login.html')) return;
-      if (sess.user) {
-        if (completed) {
-          link.setAttribute('href', 'user-dashboard.html');
-        } else if (isRegistrationLocked()) {
-          link.setAttribute('href', 'user-dashboard.html');
-        } else if (href.startsWith('login.html')) {
-          const url = new URL(href, window.location.origin);
-          const grp = url.searchParams.get('group');
-          const redir = url.searchParams.get('redirect') || (grp ? `registration-wizard.html?group=${encodeURIComponent(grp)}` : 'registration-wizard.html');
-          link.setAttribute('href', redir);
-        }
-      } else if (isRegistrationLocked() && (href.includes('group=') || link.textContent.toLowerCase().includes('register') || link.textContent.toLowerCase().includes('enrol'))) {
+      let target = 'registration-wizard.html';
+      if (href.includes('?')) {
+        target = 'registration-wizard.html?' + href.split('?')[1].replace(/&?redirect=[^&]*/g, '');
+      }
+      if (!link.closest('nav')) {
+        link.setAttribute('href', target);
+      }
+      if (isRegistrationLocked()) {
         link.addEventListener('click', (e) => {
           e.preventDefault();
-          showToast(`Registration locked after ${COMPETITION_CONFIG.regDeadlineLabel}. Sign in only if you already registered.`, 'warning');
+          showToast(`Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}.`, 'warning');
         });
-      } else if (href.startsWith('registration-wizard.html')) {
-        link.setAttribute('href', `login.html?redirect=${encodeURIComponent(href)}`);
       }
     });
 
@@ -1183,13 +1324,22 @@
   window.MSECPortal = {
     ROUTES,
     BANK_CONFIG,
+    RAZORPAY_CONFIG,
+    EMAIL_CONFIG,
     COMPETITION_CONFIG,
+    ELIGIBLE_BRACKET_MAP,
     MEET_CUTOFF_DATE,
     AGE_BRACKETS,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
     isRegistrationLocked,
     openRangeModal,
+    generateRandomUid,
+    ensureRegistrationDraft,
+    startFreshRegistrationDraft,
+    findByAadhaar,
+    getAadhaarClassificationSummary,
+    sendPaymentReceiptEmail,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,
