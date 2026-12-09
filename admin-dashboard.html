@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>Admin Dashboard | MSEC Air Rifle Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <style>
     @layer base {
@@ -132,7 +132,7 @@
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Range • Mepco Schlenk</span>
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC Air Rifle Club • MSEC 10M Air Rifle Range</span>
         <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
           <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
@@ -579,8 +579,9 @@
         tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
       } else {
         tbody.innerHTML = apps.map((app) => {
-          const isApproved = app.status === 'approved';
-          const isFlagged = app.status === 'flagged';
+          const docEval = MSECPortal.evaluateDocumentVerification(app);
+          const isApproved = app.status === 'approved' && docEval.canGenerateCards;
+          const isFlagged = app.status === 'flagged' || docEval.hasRejected;
 
           const pillHtml = isApproved
             ? `<span class="status-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-body-sm">verified</span> Approved • ${app.bay || 'Bay A-07'}</span>`
@@ -662,9 +663,88 @@
       });
     }
 
+    function renderDocVerifyRow(uid, docKey, title, ruleLabel, docObj, docState) {
+      let badgeCls = 'bg-tertiary-fixed text-on-tertiary-fixed';
+      if (docState.reviewStatus === 'approved') badgeCls = 'bg-surface-container text-primary';
+      else if (docState.reviewStatus === 'rejected' || docState.reviewStatus === 'missing') badgeCls = 'bg-error-container text-on-error-container';
+      else if (docState.reviewStatus === 'not_uploaded_optional') badgeCls = 'bg-surface-container text-secondary';
+
+      const fileInfo = docState.isUploaded
+        ? `${docObj.name || 'Uploaded file'} (${docObj.size})`
+        : (docKey === 'birthCert' ? 'Not uploaded (Optional — does not block approval)' : 'Not uploaded yet (Compulsory)');
+
+      const actionsHtml = docState.isUploaded
+        ? `
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="reviewDocument('${uid}', '${docKey}', 'approved')" class="px-2.5 py-1 rounded bg-primary-container hover:bg-primary text-on-primary font-label-sm font-bold transition-colors">Approve</button>
+            <button type="button" onclick="reviewDocument('${uid}', '${docKey}', 'rejected')" class="px-2.5 py-1 rounded border border-error/50 text-error hover:bg-error-container font-label-sm font-bold transition-colors">Reject</button>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-on-surface">${title} <span class="text-label-sm text-secondary font-normal">(${ruleLabel})</span></div>
+            <div class="text-body-sm text-on-surface-variant truncate">${fileInfo}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-full font-label-sm font-bold ${badgeCls}">${docState.label}</span>
+            ${actionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function reviewDocument(uid, docKey, decision) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+
+      const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
+      if (!nextDocs[docKey]) nextDocs[docKey] = { name: 'Uploaded', size: 'Verified', status: 'Pending Upload' };
+      nextDocs[docKey].reviewStatus = decision;
+      nextDocs[docKey].status = decision === 'approved' ? 'Approved' : 'Rejected';
+
+      const evalAfter = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
+        docs: nextDocs,
+        status: decision === 'rejected' ? 'flagged' : 'approved'
+      }));
+
+      let nextStatus = 'pending';
+      if (decision === 'rejected' || evalAfter.hasRejected) {
+        nextStatus = 'flagged';
+      } else if (evalAfter.allSubmittedDocsApproved) {
+        nextStatus = 'approved';
+      }
+
+      const patch = { docs: nextDocs, status: nextStatus };
+      if (nextStatus === 'approved') {
+        if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
+        if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
+          patch.relayWindow = '23 Jan 2026 • 08:30 AM';
+        }
+      }
+
+      MSECPortal.updateApplication(uid, patch);
+      renderQueue();
+      openViewUser(uid);
+
+      if (decision === 'rejected') {
+        MSECPortal.dispatchStatusNotification(uid, 'flagged');
+        MSECPortal.showToast(`Document rejected for ${uid}. Competitor cards remain locked.`, 'warning');
+      } else if (nextStatus === 'approved') {
+        MSECPortal.dispatchStatusNotification(uid, 'approved');
+        MSECPortal.showToast(`All submitted documents approved for ${uid}. Competitor cards unlocked!`, 'success');
+      } else {
+        MSECPortal.showToast(`Document approved. Remaining submitted documents still require approval.`, 'info');
+      }
+    }
+
     function openViewUser(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
+      const docs = app.docs || {};
+      const docEval = MSECPortal.evaluateDocumentVerification(app);
 
       document.getElementById('viewModalTitle').textContent = `${app.name} (${app.uid})`;
       document.getElementById('viewModalBody').innerHTML = `
@@ -673,6 +753,8 @@
           <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${app.email || 'N/A'}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${app.dob} • ${app.category}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Place of Birth</span><strong>${app.placeOfBirth || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">NRAI ID</span><strong>${app.nraiId || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Aadhaar Number</span><strong class="font-mono">${app.aadhaarNumber || 'N/A'}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Father's Name</span><strong>${app.fatherName || 'N/A'}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Mother's Name</span><strong>${app.motherName || 'N/A'}</strong></div>
         </div>
@@ -684,6 +766,15 @@
           <div><span class="text-outline text-label-sm uppercase font-bold block">Disciplines</span><strong class="text-primary">${app.disciplines}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Fee &amp; UTR</span><strong>${MSECPortal.formatINR(app.amount)} • ${app.utr}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Bay &amp; Status</span><strong class="uppercase">${app.status} (${app.bay || 'Pending'})</strong></div>
+        </div>
+        <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-primary text-label-sm uppercase font-bold">Document Verification (Approve / Reject)</span>
+            <span class="font-label-sm font-bold ${docEval.canGenerateCards ? 'text-primary' : 'text-secondary'}">${docEval.canGenerateCards ? 'All Submitted Docs Approved — Cards Unlocked' : 'Competitor Cards Locked Until All Submitted Docs Approved'}</span>
+          </div>
+          ${renderDocVerifyRow(app.uid, 'photo', '1. Passport Size Photo', 'Compulsory', docs.photo, docEval.photo)}
+          ${renderDocVerifyRow(app.uid, 'aadhar', '2. Aadhaar Card', 'Compulsory', docs.aadhar, docEval.aadhar)}
+          ${renderDocVerifyRow(app.uid, 'birthCert', '3. Optional Certificate (School/College ID, PAN Card, Driving License)', 'Optional', docs.birthCert, docEval.optionalCert)}
         </div>
       `;
       document.getElementById('viewToEditBtn').onclick = () => {
@@ -742,6 +833,13 @@
       const uid = document.getElementById('editUid').value;
       const prevApp = MSECPortal.getApplications().find((a) => a.uid === uid);
       const nextStatus = document.getElementById('editStatus').value;
+      if (nextStatus === 'approved') {
+        const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, prevApp || {}, { status: 'approved' }));
+        if (!docEval.allSubmittedDocsApproved) {
+          MSECPortal.showToast('Cannot approve application until all submitted documents are verified and approved in View.', 'error');
+          return;
+        }
+      }
       const patch = {
         name: document.getElementById('editName').value.trim().toUpperCase(),
         phone: document.getElementById('editPhone').value.trim(),
@@ -789,10 +887,28 @@
     }
 
     function approveRow(uid) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, { status: 'approved' }));
+      if (docEval.missingCompulsory) {
+        MSECPortal.showToast('Cannot approve: compulsory Passport Size Photo and Aadhaar Card must be uploaded.', 'error');
+        openViewUser(uid);
+        return;
+      }
+      if (docEval.hasRejected) {
+        MSECPortal.showToast('Cannot approve: one or more submitted documents were rejected. Review documents first.', 'error');
+        openViewUser(uid);
+        return;
+      }
+      if (!docEval.allSubmittedDocsApproved) {
+        MSECPortal.showToast('Review and approve all submitted documents before approving this participant.', 'warning');
+        openViewUser(uid);
+        return;
+      }
       MSECPortal.updateApplication(uid, {
         status: 'approved',
-        bay: 'Bay A-07',
-        relayWindow: '21 Jan 2027 • 08:30 AM'
+        bay: app.bay && app.bay !== 'Pending' ? app.bay : 'Bay A-07',
+        relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '21 Jan 2027 • 08:30 AM'
       });
       renderQueue();
       const notif = MSECPortal.dispatchStatusNotification(uid, 'approved');
