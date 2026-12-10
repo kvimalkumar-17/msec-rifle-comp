@@ -227,10 +227,6 @@
       </div>
       <div class="max-w-7xl mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
         <div class="space-y-space-sm max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-[0.15em] text-[#f8ca6f]">
-            <span class="material-symbols-outlined text-sm">visibility</span>
-            View-Only Official Syllabus • 42 Championship Categories
-          </div>
           <h1 class="font-display-lg-mobile md:font-headline-lg text-headline-lg md:text-[36px] md:leading-[44px] font-extrabold tracking-tight text-white">
             Competition Disciplines &amp; Event Categories
           </h1>
@@ -258,28 +254,7 @@
     </section>
 
     <div class="w-full px-gutter py-space-xl max-w-7xl mx-auto flex flex-col gap-space-lg">
-      <!-- Read-Only Catalogue Notice Banner -->
-      <div class="w-full bg-surface-container-low border border-primary/25 rounded-xl p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-        <div class="flex items-start sm:items-center gap-space-sm">
-          <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-title-md">info</span>
-          </div>
-          <div>
-            <div class="font-title-md text-title-md font-bold text-primary">Read-Only Event &amp; Category Directory</div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">
-              This page is strictly for viewing eligible codes, age cutoffs (until Dec 31, 2026), and entry fees. Category selection is not available from these cards.
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/60 font-label-md text-label-md font-bold text-secondary">
-            <span class="material-symbols-outlined text-body-sm text-primary">lock_open_right</span>
-            Showing <span id="visibleCountNum" class="text-primary font-extrabold">42</span> / 42
-          </span>
-        </div>
-      </div>
-
-      <!-- Browse & Filter Controls (View-Only) -->
+      <!-- Browse & Filter Controls -->
       <div class="w-full bg-surface-container-lowest border border-outline-variant/40 p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
         <div class="flex flex-col sm:flex-row gap-space-sm items-stretch sm:items-center">
           <div class="relative flex-1">
@@ -454,23 +429,6 @@
           </div>
         </section>
       </div>
-
-      <!-- Official College & Club Heritage Footer Banner -->
-      <div class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl p-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
-        <div class="flex items-center gap-space-md">
-          <div class="w-12 h-12 rounded-full bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm shrink-0">
-            <span class="material-symbols-outlined text-headline-md text-primary">shield</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">Mepco Schlenk Engineering College (Autonomous)</span>
-            <span class="font-title-md text-title-md font-bold text-on-surface">MSEC 10M Air Rifle Club • MSEC 10M Air Rifle Range</span>
-            <span class="font-body-sm text-body-sm text-secondary italic">"Work is Worship" • NRAI Match Code Eligibility Rules</span>
-          </div>
-        </div>
-        <div class="px-space-md py-space-sm bg-surface-container-lowest rounded-lg shadow-sm font-label-md text-label-md font-bold text-secondary">
-          Certified Host Institution • View-Only Schedule
-        </div>
-      </div>
     </div>
   </main>
 
@@ -627,7 +585,6 @@
         groupEl.style.display = visibleInGroup > 0 ? '' : 'none';
       });
 
-      document.getElementById('visibleCountNum').textContent = String(totalVisible);
       document.getElementById('emptyFilterState').classList.toggle('hidden', totalVisible > 0);
     }
 
