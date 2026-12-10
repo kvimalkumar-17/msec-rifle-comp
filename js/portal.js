@@ -7,11 +7,11 @@
   const MEET_CUTOFF_DATE = '2026-12-31';
 
   const COMPETITION_CONFIG = {
-    matchDatesLabel: '21 & 22 Jan 2027',
-    matchDatesShort: '21-22 Jan 2027',
-    matchStartIso: '2027-01-21T08:00:00+05:30',
-    regDeadlineIso: '2027-01-18T12:00:00+05:30',
-    regDeadlineLabel: 'Mon, 18 Jan 2027 • 12:00 PM IST',
+    matchDatesLabel: '23 & 24 Jan 2027',
+    matchDatesShort: '23-24 Jan 2027',
+    matchStartIso: '2027-01-23T08:00:00+05:30',
+    regDeadlineIso: '2027-01-20T12:00:00+05:30',
+    regDeadlineLabel: 'Wed, 20 Jan 2027 • 12:00 PM IST',
     venueName: 'MSEC 10M Air Rifle Range',
     venueAddress: 'Mepco Schlenk Engineering College Campus, Sivakasi – 626005',
     lat: 9.52467,
@@ -27,7 +27,25 @@
     }
   };
 
+  function getRegistrationMode() {
+    const mode = String((getState() && getState().registrationOverride) || 'auto').toLowerCase();
+    return ['auto', 'open', 'locked'].includes(mode) ? mode : 'auto';
+  }
+
+  function setRegistrationMode(mode) {
+    const clean = ['auto', 'open', 'locked'].includes(String(mode || '').toLowerCase())
+      ? String(mode).toLowerCase()
+      : 'auto';
+    updateState((s) => {
+      s.registrationOverride = clean;
+    });
+    return { mode: clean, locked: isRegistrationLocked() };
+  }
+
   function isRegistrationLocked(nowMs) {
+    const mode = getRegistrationMode();
+    if (mode === 'locked') return true;
+    if (mode === 'open') return false;
     const deadlineMs = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
     return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
   }
@@ -66,7 +84,7 @@
   const RAZORPAY_CONFIG = {
     keyId: 'SET_RAZORPAY_KEY_ID', // Replace with rzp_test_... or rzp_live_...
     companyName: 'MSEC 10M Air Rifle Club',
-    description: '2nd Virudhunagar District Air Rifle Competition Entry Fee',
+    description: 'Southern Region Inter-District Air Rifle Shooting Competition 2027 - District Level Entry Fee',
     isConfigured() {
       return Boolean(this.keyId && !this.keyId.startsWith('SET_'));
     }
@@ -133,7 +151,7 @@
           title: `${wg.fullPrefix} ${cat.name} | NR`,
           shortTitle: `${wg.shortPrefix} ${cat.name}`,
           subtitle: `${cat.ageLabel} (${cat.bornLabel}) • ${wg.bayPrefix}-${(codeNum % 6) + 1}`,
-          dates: '21–22 Jan 2027',
+          dates: '23–24 Jan 2027',
           fee: 1,
           spotFee: 1
         });
@@ -301,6 +319,7 @@
   const DEFAULT_STATE = {
     uid: '',
     preferredGroup: '',
+    registrationOverride: 'auto',
     users: [],
     admins: [
       {
@@ -327,9 +346,9 @@
     },
     allotment: {
       bay: 'Pending Clearance',
-      relayWindow: '21 Jan 2027 • Tentative',
+      relayWindow: '23 Jan 2027 • Tentative',
       confirmedBay: 'Bay Alpha-3 • Lane 07',
-      confirmedRelay: '21 Jan 2027 • 08:30 AM'
+      confirmedRelay: '23 Jan 2027 • 08:30 AM'
     },
     notifications: [],
     applications: [],
@@ -1519,7 +1538,7 @@
               shortTitle: '10M Open Sight Youth Men',
               subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-2',
               categoryLabel: 'Youth Men',
-              dates: '21–22 Jan 2027',
+              dates: '23–24 Jan 2027',
               fee: 1,
               spotFee: 1,
               group: 'A'
@@ -1530,7 +1549,7 @@
               shortTitle: '10M Peep Sight Youth Men',
               subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-3',
               categoryLabel: 'Youth Men',
-              dates: '21–22 Jan 2027',
+              dates: '23–24 Jan 2027',
               fee: 1,
               spotFee: 1,
               group: 'B'
@@ -1621,7 +1640,7 @@
               shortTitle: '10M Peep Sight Junior Women',
               subtitle: '18 to 22 Years (Born 2004–2008) • Bay Bravo-1',
               categoryLabel: 'Junior Women',
-              dates: '21–22 Jan 2027',
+              dates: '23–24 Jan 2027',
               fee: 1,
               spotFee: 1,
               group: 'B'
@@ -1632,7 +1651,7 @@
               shortTitle: '10M Peep Sight Senior Women',
               subtitle: '23 to 45 Years Open Eligibility • Bay Bravo-2',
               categoryLabel: 'Senior Women',
-              dates: '21–22 Jan 2027',
+              dates: '23–24 Jan 2027',
               fee: 1,
               spotFee: 1,
               group: 'B'
@@ -2010,6 +2029,8 @@
     AGE_BRACKETS,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
+    getRegistrationMode,
+    setRegistrationMode,
     isRegistrationLocked,
     openRangeModal,
     getEligibleWeaponEvents,

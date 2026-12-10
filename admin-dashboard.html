@@ -315,6 +315,35 @@
 
     <!-- Main Dashboard Workspace -->
     <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+      <!-- Admin Registration Portal Gate Control (Open / Lock / Auto Cutoff) -->
+      <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md">vpn_key</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-title-md font-bold text-on-surface">Registration Portal Gate Control</span>
+              <span id="adminRegGateBadge" class="px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900">OPEN</span>
+            </div>
+            <p id="adminRegGateDesc" class="font-body-sm text-secondary mt-0.5">
+              Auto-locks on Wed, 20 Jan 2027 • 12:00 PM IST (or override Open / Lock anytime).
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="regGateBtnOpen" onclick="handleAdminRegModeChange('open')" class="px-3.5 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
+            Force Open
+          </button>
+          <button type="button" id="regGateBtnLock" onclick="handleAdminRegModeChange('locked')" class="px-3.5 py-2 rounded-lg border border-error/40 text-error hover:bg-error-container font-label-md font-bold transition-colors">
+            Lock Registration
+          </button>
+          <button type="button" id="regGateBtnAuto" onclick="handleAdminRegModeChange('auto')" class="px-3.5 py-2 rounded-lg border border-primary/40 text-primary hover:bg-surface-container font-label-md font-bold transition-colors">
+            Auto (20 Jan)
+          </button>
+        </div>
+      </section>
+
       <!-- RESULT PUBLICATION & OVERALL CLUB LEADERBOARD SECTION (Admin Only) -->
       <section id="resultPublicationSection" class="hidden bg-surface-container-lowest border-2 border-primary-container/40 rounded-xl shadow-sm overflow-hidden">
         <div class="px-space-lg py-space-md bg-primary text-on-primary flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
@@ -606,7 +635,7 @@
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editRelay">Relay Window</label>
-            <input id="editRelay" type="text" placeholder="e.g. 21 Jan 2027 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2027 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
         </div>
         <div>
@@ -723,7 +752,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261215"></script>
+  <script src="js/portal.js?v=20261216"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1168,7 +1197,7 @@
       if (nextStatus === 'approved') {
         if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
         if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
-          patch.relayWindow = '21 Jan 2027 • 08:30 AM';
+          patch.relayWindow = '23 Jan 2027 • 08:30 AM';
         }
       }
 
@@ -1734,7 +1763,7 @@
       if (nextStatus === 'approved') {
         if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
         if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
-          patch.relayWindow = '21 Jan 2027 • 08:30 AM';
+          patch.relayWindow = '23 Jan 2027 • 08:30 AM';
         }
       }
 
@@ -1865,7 +1894,7 @@
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
         bay: document.getElementById('editBay').value.trim() || 'Pending',
-        relayWindow: document.getElementById('editRelay').value.trim() || '21 Jan 2027 • Tentative',
+        relayWindow: document.getElementById('editRelay').value.trim() || '23 Jan 2027 • Tentative',
         address: document.getElementById('editAddress').value.trim()
       };
 
@@ -1921,7 +1950,7 @@
       MSECPortal.updateApplication(uid, {
         status: 'approved',
         bay: app.bay && app.bay !== 'Pending' ? app.bay : 'Bay A-07',
-        relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '21 Jan 2027 • 08:30 AM'
+        relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '23 Jan 2027 • 08:30 AM'
       });
       renderQueue();
       const notif = MSECPortal.dispatchStatusNotification(uid, 'approved');
@@ -2166,6 +2195,46 @@
       }
     }
 
+    function renderAdminRegGateControl() {
+      const mode = MSECPortal.getRegistrationMode();
+      const locked = MSECPortal.isRegistrationLocked();
+      const badge = document.getElementById('adminRegGateBadge');
+      const desc = document.getElementById('adminRegGateDesc');
+      if (badge) {
+        badge.className = locked
+          ? 'px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-error-container text-on-error-container'
+          : 'px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900';
+        badge.textContent = mode === 'locked'
+          ? 'LOCKED BY ADMIN'
+          : (mode === 'open' ? 'OPEN BY ADMIN' : (locked ? 'LOCKED (CUTOFF)' : 'OPEN (AUTO)'));
+      }
+      if (desc) {
+        desc.textContent = mode === 'open'
+          ? 'Admin override active: Registration stays OPEN for all shooters.'
+          : (mode === 'locked'
+            ? 'Admin override active: New registrations are currently LOCKED portal-wide.'
+            : `Auto schedule: Closes on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`);
+      }
+
+      const btnOpen = document.getElementById('regGateBtnOpen');
+      const btnLock = document.getElementById('regGateBtnLock');
+      const btnAuto = document.getElementById('regGateBtnAuto');
+      if (btnOpen) btnOpen.className = `px-3.5 py-2 rounded-lg font-label-md font-bold transition-colors ${mode === 'open' ? 'bg-emerald-700 text-white shadow-sm' : 'border border-outline-variant text-secondary hover:bg-surface-container'}`;
+      if (btnLock) btnLock.className = `px-3.5 py-2 rounded-lg font-label-md font-bold transition-colors ${mode === 'locked' ? 'bg-error text-white shadow-sm' : 'border border-error/40 text-error hover:bg-error-container'}`;
+      if (btnAuto) btnAuto.className = `px-3.5 py-2 rounded-lg font-label-md font-bold transition-colors ${mode === 'auto' ? 'bg-primary text-white shadow-sm' : 'border border-primary/40 text-primary hover:bg-surface-container'}`;
+    }
+
+    function handleAdminRegModeChange(mode) {
+      const res = MSECPortal.setRegistrationMode(mode);
+      renderAdminRegGateControl();
+      MSECPortal.showToast(
+        res.mode === 'locked'
+          ? 'Registration locked portal-wide by Admin.'
+          : (res.mode === 'open' ? 'Registration opened portal-wide by Admin.' : `Registration set to Auto Cutoff (${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}).`),
+        res.locked ? 'warning' : 'success'
+      );
+    }
+
     function handleAdminSignOut() {
       MSECPortal.logoutAdmin();
       window.location.href = 'admin-login.html';
@@ -2181,6 +2250,7 @@
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
       populateResultCategoryOptions();
       renderAdminResultsSection();
+      renderAdminRegGateControl();
       renderQueue();
     });
   </script>
