@@ -332,7 +332,12 @@
       confirmedRelay: '21 Jan 2027 • 08:30 AM'
     },
     notifications: [],
-    applications: []
+    applications: [],
+    resultsPublication: {
+      released: false,
+      releasedAt: '',
+      entries: []
+    }
   };
 
   function deepClone(obj) {
@@ -352,7 +357,14 @@
         athlete: Object.assign(deepClone(EMPTY_ATHLETE), parsed.athlete || {}),
         fees: Object.assign(deepClone(DEFAULT_STATE.fees), parsed.fees || {}),
         payment: Object.assign(deepClone(DEFAULT_STATE.payment), parsed.payment || {}),
-        allotment: Object.assign(deepClone(DEFAULT_STATE.allotment), parsed.allotment || {})
+        allotment: Object.assign(deepClone(DEFAULT_STATE.allotment), parsed.allotment || {}),
+        resultsPublication: {
+          released: Boolean(parsed.resultsPublication && parsed.resultsPublication.released),
+          releasedAt: (parsed.resultsPublication && parsed.resultsPublication.releasedAt) || '',
+          entries: Array.isArray(parsed.resultsPublication && parsed.resultsPublication.entries)
+            ? parsed.resultsPublication.entries
+            : []
+        }
       });
     } catch (e) {
       return deepClone(DEFAULT_STATE);
@@ -1055,6 +1067,223 @@
         participants: deduplicateParticipantsFromApps(entry.applications)
       }))
       .sort((a, b) => a.club.localeCompare(b.club));
+  }
+
+  // ---- Result Publication & Overall Club Leaderboard (Admin Controlled) ----
+  function getAllCompetitionCategories() {
+    const list = [];
+    ['Male', 'Female'].forEach((gender) => {
+      const suffix = gender === 'Female' ? 'Women' : 'Men';
+      const genderOffset = gender === 'Female' ? 7 : 0;
+      WEAPON_GROUPS.forEach((wg) => {
+        AGE_BRACKETS.forEach((b, bIdx) => {
+          const codeNum = bIdx + 1 + genderOffset;
+          const code = `${wg.codePrefix} ${codeNum}`;
+          list.push({
+            code,
+            group: wg.group,
+            weaponLabel: wg.label,
+            gender,
+            bracketLabel: `${b.label} ${suffix}`,
+            label: `${wg.label} — ${b.label} ${suffix} (${code})`,
+            shortLabel: `${wg.shortPrefix} ${b.label} ${suffix}`
+          });
+        });
+      });
+    });
+    return list;
+  }
+
+  function lookupParticipantByUid(uid) {
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    if (!uidNorm) return null;
+    const app = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
+    if (!app) return null;
+    const docs = app.docs || {};
+    return {
+      uid: app.uid,
+      name: String(app.name || 'Participant').trim().toUpperCase(),
+      club: String(app.club || 'Unspecified Club').trim(),
+      gender: app.gender || '',
+      category: app.category || '',
+      aadhaarNumber: app.aadhaarNumber || '',
+      photoDataUrl: (docs.photo && docs.photo.dataUrl) || ''
+    };
+  }
+
+  function getResultsState(onlyIfReleased) {
+    const st = getState();
+    const pub = st.resultsPublication || { released: false, releasedAt: '', entries: [] };
+    const entries = Array.isArray(pub.entries) ? pub.entries : [];
+    if (onlyIfReleased && !pub.released) {
+      return { released: false, releasedAt: '', entries: [] };
+    }
+    return {
+      released: Boolean(pub.released),
+      releasedAt: pub.releasedAt || '',
+      entries: deepClone(entries)
+    };
+  }
+
+  function saveResultEntry(payload) {
+    if (!requireAdminAuth()) {
+      return { ok: false, error: 'Unauthorized: Only Admin can publish or update results.' };
+    }
+    const p = payload || {};
+    const catCode = String(p.categoryCode || '').trim();
+    const catLabel = String(p.categoryLabel || '').trim();
+    const weaponLabel = String(p.weaponLabel || '').trim();
+    const uidNorm = String(p.uid || '').trim().toUpperCase();
+    const position = Math.max(1, parseInt(p.position || '1', 10) || 1);
+    const points = Number(p.points);
+    const score = String(p.score || '').trim();
+
+    if (!catCode || !catLabel) {
+      return { ok: false, error: 'Please select a competition category.' };
+    }
+    if (!uidNorm) {
+      return { ok: false, error: 'Please enter a valid participant UID.' };
+    }
+    if (!Number.isFinite(points) || points < 0) {
+      return { ok: false, error: 'Please enter valid points (0 or higher).' };
+    }
+
+    const participant = lookupParticipantByUid(uidNorm);
+    if (!participant) {
+      return { ok: false, error: `No registered participant found with UID "${uidNorm}".` };
+    }
+
+    const nowLabel = new Date().toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+    });
+
+    let savedEntry = null;
+    updateState((s) => {
+      if (!s.resultsPublication) s.resultsPublication = { released: false, releasedAt: '', entries: [] };
+      const list = Array.isArray(s.resultsPublication.entries) ? s.resultsPublication.entries : [];
+      const existingIdx = p.id
+        ? list.findIndex((e) => e.id === p.id)
+        : list.findIndex((e) => String(e.categoryCode).toUpperCase() === catCode.toUpperCase() && String(e.uid).toUpperCase() === uidNorm);
+
+      savedEntry = {
+        id: existingIdx >= 0 ? list[existingIdx].id : ('res-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+        categoryCode: catCode,
+        categoryLabel: catLabel,
+        weaponLabel: weaponLabel || catLabel.split('—')[0].trim(),
+        uid: participant.uid,
+        name: participant.name,
+        club: participant.club,
+        photoDataUrl: participant.photoDataUrl || '',
+        position,
+        points,
+        score,
+        updatedAt: nowLabel
+      };
+
+      if (existingIdx >= 0) list[existingIdx] = savedEntry;
+      else list.push(savedEntry);
+      s.resultsPublication.entries = list;
+    });
+
+    return { ok: true, entry: savedEntry };
+  }
+
+  function deleteResultEntry(entryId) {
+    if (!requireAdminAuth()) {
+      return { ok: false, error: 'Unauthorized: Only Admin can remove results.' };
+    }
+    updateState((s) => {
+      if (!s.resultsPublication) return;
+      s.resultsPublication.entries = (s.resultsPublication.entries || []).filter((e) => e.id !== entryId);
+    });
+    return { ok: true };
+  }
+
+  function setResultsReleased(isReleased) {
+    if (!requireAdminAuth()) {
+      return { ok: false, error: 'Unauthorized: Only Admin can release or unpublish results.' };
+    }
+    const releasedFlag = Boolean(isReleased);
+    const ts = releasedFlag
+      ? new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST'
+      : '';
+    updateState((s) => {
+      if (!s.resultsPublication) s.resultsPublication = { released: false, releasedAt: '', entries: [] };
+      s.resultsPublication.released = releasedFlag;
+      s.resultsPublication.releasedAt = ts;
+    });
+    return { ok: true, released: releasedFlag, releasedAt: ts };
+  }
+
+  function getClubLeaderboard(entries) {
+    const list = Array.isArray(entries) ? entries : getResultsState(false).entries;
+    const map = new Map();
+
+    list.forEach((e) => {
+      if (!e) return;
+      const clubName = String(e.club || 'Unspecified Club').trim() || 'Unspecified Club';
+      const key = clubName.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          club: clubName,
+          totalPoints: 0,
+          entryCount: 0,
+          firstCount: 0,
+          secondCount: 0,
+          thirdCount: 0,
+          winners: []
+        });
+      }
+      const row = map.get(key);
+      row.totalPoints += Number(e.points || 0);
+      row.entryCount += 1;
+      if (Number(e.position) === 1) row.firstCount += 1;
+      else if (Number(e.position) === 2) row.secondCount += 1;
+      else if (Number(e.position) === 3) row.thirdCount += 1;
+      row.winners.push(e);
+    });
+
+    const sorted = Array.from(map.values()).sort((a, b) => {
+      if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+      if (b.firstCount !== a.firstCount) return b.firstCount - a.firstCount;
+      if (b.secondCount !== a.secondCount) return b.secondCount - a.secondCount;
+      if (b.thirdCount !== a.thirdCount) return b.thirdCount - a.thirdCount;
+      return a.club.localeCompare(b.club);
+    });
+
+    return {
+      allClubs: sorted,
+      topThree: sorted.slice(0, 3)
+    };
+  }
+
+  function getCategoryWinnersGrouped(entries) {
+    const list = Array.isArray(entries) ? entries : getResultsState(false).entries;
+    const catMap = new Map();
+
+    list.forEach((e) => {
+      if (!e) return;
+      const key = String(e.categoryCode || e.categoryLabel || 'CATEGORY').toUpperCase();
+      if (!catMap.has(key)) {
+        catMap.set(key, {
+          categoryCode: e.categoryCode || '',
+          categoryLabel: e.categoryLabel || key,
+          weaponLabel: e.weaponLabel || '',
+          winners: []
+        });
+      }
+      catMap.get(key).winners.push(e);
+    });
+
+    return Array.from(catMap.values()).map((cat) => {
+      cat.winners.sort((a, b) => {
+        const pa = Number(a.position || 99);
+        const pb = Number(b.position || 99);
+        if (pa !== pb) return pa - pb;
+        return Number(b.points || 0) - Number(a.points || 0);
+      });
+      return cat;
+    });
   }
 
   function lookupVerifiedApplication(uid, mobile) {
@@ -1817,6 +2046,14 @@
     appMatchesReportFilter,
     getFilteredParticipantsForReport,
     getClubWiseParticipantsBreakdown,
+    getAllCompetitionCategories,
+    lookupParticipantByUid,
+    getResultsState,
+    saveResultEntry,
+    deleteResultEntry,
+    setResultsReleased,
+    getClubLeaderboard,
+    getCategoryWinnersGrouped,
     normalizeAadhaar,
     evaluateDocumentVerification,
     getParticipantCategories,

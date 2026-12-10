@@ -292,6 +292,11 @@
               </div>
             </div>
 
+            <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-body-md">emoji_events</span>
+              <span>Result Publication</span>
+              <span id="navResultReleasePill" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
+            </button>
             <a href="participant-status.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
               <span class="material-symbols-outlined text-body-md">query_stats</span>
               <span>Participant Tracker</span>
@@ -310,6 +315,116 @@
 
     <!-- Main Dashboard Workspace -->
     <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+      <!-- RESULT PUBLICATION & OVERALL CLUB LEADERBOARD SECTION (Admin Only) -->
+      <section id="resultPublicationSection" class="hidden bg-surface-container-lowest border-2 border-primary-container/40 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-space-lg py-space-md bg-primary text-on-primary flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-headline-md text-tertiary-fixed">emoji_events</span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm font-extrabold text-on-primary">Result Publication &amp; Overall Club Leaderboard</h2>
+              <p id="resReleaseStatusText" class="font-body-sm text-on-primary-container">Currently Draft — Hidden from Participant Home Page until you click Release.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="handleReleaseResults(true)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-body-md">campaign</span>
+              <span>Release Results to Home Page</span>
+            </button>
+            <button type="button" onclick="handleReleaseResults(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-on-primary/15 hover:bg-on-primary/25 text-on-primary border border-on-primary/30 font-label-md font-bold transition-colors">
+              <span class="material-symbols-outlined text-body-md">visibility_off</span>
+              <span>Unpublish</span>
+            </button>
+            <button type="button" onclick="toggleResultPublicationSection(false)" aria-label="Close Result Publication" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-title-md">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+          <!-- Left: Category Result Entry Form -->
+          <form onsubmit="submitResultEntry(event)" class="lg:col-span-5 bg-surface-container-low/60 border border-outline-variant/50 rounded-xl p-space-md space-y-space-md">
+            <input type="hidden" id="resEditEntryId">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2">
+              <h3 class="font-title-md font-bold text-on-surface">Add / Update Category Result</h3>
+              <button type="button" onclick="resetResultForm()" class="text-xs font-bold text-primary hover:underline">Clear Form</button>
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-label-md font-bold text-on-surface block" for="resCategorySelect">Select Category <span class="text-error">*</span></label>
+              <select id="resCategorySelect" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span class="text-error">*</span></label>
+              <input id="resUidInput" type="text" list="resUidSuggestions" required oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-RFC-2026-1001)" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
+              <datalist id="resUidSuggestions"></datalist>
+            </div>
+
+            <!-- Auto-Loaded Participant Photo, Name & Club Preview -->
+            <div id="resAutoLookupBox" class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/50 flex items-center gap-3">
+              <div id="resAutoPhotoWrap" class="w-14 h-16 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
+                <span class="material-symbols-outlined text-title-md text-outline">person</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="resAutoName" class="font-title-md font-bold text-secondary truncate">Type a registered UID above</div>
+                <div id="resAutoClub" class="text-xs text-on-surface-variant truncate">Photo, Name &amp; Club will load automatically</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+              <div class="space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resPositionSelect">Prize / Rank <span class="text-error">*</span></label>
+                <select id="resPositionSelect" required class="w-full h-10 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+                  <option value="1">1st Prize</option>
+                  <option value="2">2nd Prize</option>
+                  <option value="3">3rd Prize</option>
+                  <option value="4">4th / Merit</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resPointsInput">Club Points <span class="text-error">*</span></label>
+                <input id="resPointsInput" type="number" min="0" step="0.5" required placeholder="e.g. 10" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+              <div class="space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resScoreInput">Score (Opt.)</label>
+                <input id="resScoreInput" type="text" placeholder="e.g. 388/400" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-body-md">save</span>
+              <span id="resSubmitBtnLabel">Save Category Result</span>
+            </button>
+          </form>
+
+          <!-- Right: Live Calculated Overall Club Leaderboard + Published Entries -->
+          <div class="lg:col-span-7 space-y-space-md">
+            <!-- Overall Club Standings (Top 3 Highlighted + All) -->
+            <div class="bg-surface-container-low/50 border border-outline-variant/50 rounded-xl p-space-md space-y-space-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-title-md font-bold text-on-surface flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-primary text-title-md">leaderboard</span>
+                  <span>Overall Club Points Leaderboard (Auto-Calculated)</span>
+                </h3>
+                <span id="resClubCountBadge" class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold">0 Clubs</span>
+              </div>
+              <div id="adminClubLeaderboardList" class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm"></div>
+            </div>
+
+            <!-- Saved Category Winners List -->
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden">
+              <div class="px-space-md py-space-sm bg-surface-container-low/60 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label-md font-bold text-on-surface uppercase tracking-wider">Entered Category Winners (<span id="resEntriesCount">0</span>)</span>
+                <select id="resFilterCategory" onchange="renderAdminResultsSection()" class="h-8 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-xs font-semibold text-secondary">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+              <div id="adminResultsTableWrap" class="max-h-[340px] overflow-y-auto divide-y divide-outline-variant/30"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
         <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
         <div class="px-space-lg py-space-md border-b border-outline-variant/40 bg-surface-container-low/40 space-y-space-sm">
@@ -1814,6 +1929,243 @@
       showNotificationModal(notif);
     }
 
+    function populateResultCategoryOptions() {
+      const cats = MSECPortal.getAllCompetitionCategories();
+      const sel = document.getElementById('resCategorySelect');
+      const filterSel = document.getElementById('resFilterCategory');
+      if (!sel) return;
+
+      const groups = {};
+      cats.forEach((c) => {
+        if (!groups[c.weaponLabel]) groups[c.weaponLabel] = [];
+        groups[c.weaponLabel].push(c);
+      });
+
+      sel.innerHTML = `<option value="">Select Category...</option>` + Object.entries(groups).map(([wLabel, items]) => `
+        <optgroup label="${escapeHtml(wLabel)}">
+          ${items.map((c) => `<option value="${escapeHtml(c.code)}" data-label="${escapeHtml(c.label)}" data-weapon="${escapeHtml(c.weaponLabel)}">${escapeHtml(c.label)}</option>`).join('')}
+        </optgroup>
+      `).join('');
+
+      if (filterSel) {
+        const prev = filterSel.value || 'all';
+        filterSel.innerHTML = `<option value="all">All Categories</option>` + cats.map((c) => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.shortLabel)}</option>`).join('');
+        filterSel.value = Array.from(filterSel.options).some((o) => o.value === prev) ? prev : 'all';
+      }
+
+      const dl = document.getElementById('resUidSuggestions');
+      if (dl) {
+        dl.innerHTML = MSECPortal.getApplications().map((a) => `<option value="${escapeHtml(a.uid)}">${escapeHtml(a.name)} (${escapeHtml(a.club || '')})</option>`).join('');
+      }
+    }
+
+    function toggleResultPublicationSection(forceState) {
+      const sec = document.getElementById('resultPublicationSection');
+      const show = typeof forceState === 'boolean' ? forceState : sec.classList.contains('hidden');
+      if (show) {
+        populateResultCategoryOptions();
+        renderAdminResultsSection();
+        sec.classList.remove('hidden');
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        sec.classList.add('hidden');
+      }
+    }
+
+    function handleResultUidInput(uidVal) {
+      const p = MSECPortal.lookupParticipantByUid(uidVal);
+      const photoWrap = document.getElementById('resAutoPhotoWrap');
+      const nameEl = document.getElementById('resAutoName');
+      const clubEl = document.getElementById('resAutoClub');
+
+      if (!p) {
+        photoWrap.innerHTML = `<span class="material-symbols-outlined text-title-md text-outline">person</span>`;
+        nameEl.textContent = uidVal.trim() ? 'UID not found in registrations' : 'Type a registered UID above';
+        nameEl.className = 'font-title-md font-bold text-secondary truncate';
+        clubEl.textContent = 'Photo, Name & Club will load automatically';
+        return;
+      }
+
+      photoWrap.innerHTML = p.photoDataUrl
+        ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover">`
+        : `<span class="material-symbols-outlined text-title-md text-primary">person</span>`;
+      nameEl.textContent = p.name;
+      nameEl.className = 'font-title-md font-extrabold text-on-surface uppercase truncate';
+      clubEl.textContent = `${p.uid} • ${p.club}`;
+    }
+
+    function resetResultForm() {
+      document.getElementById('resEditEntryId').value = '';
+      document.getElementById('resCategorySelect').value = '';
+      document.getElementById('resUidInput').value = '';
+      document.getElementById('resPositionSelect').value = '1';
+      document.getElementById('resPointsInput').value = '';
+      document.getElementById('resScoreInput').value = '';
+      document.getElementById('resSubmitBtnLabel').textContent = 'Save Category Result';
+      handleResultUidInput('');
+    }
+
+    function submitResultEntry(e) {
+      e.preventDefault();
+      const sel = document.getElementById('resCategorySelect');
+      const opt = sel.options[sel.selectedIndex];
+      const payload = {
+        id: document.getElementById('resEditEntryId').value || undefined,
+        categoryCode: sel.value,
+        categoryLabel: (opt && opt.getAttribute('data-label')) || sel.value,
+        weaponLabel: (opt && opt.getAttribute('data-weapon')) || '',
+        uid: document.getElementById('resUidInput').value,
+        position: document.getElementById('resPositionSelect').value,
+        points: document.getElementById('resPointsInput').value,
+        score: document.getElementById('resScoreInput').value
+      };
+
+      const res = MSECPortal.saveResultEntry(payload);
+      if (!res.ok) {
+        MSECPortal.showToast(res.error, 'error');
+        return;
+      }
+      resetResultForm();
+      renderAdminResultsSection();
+      MSECPortal.showToast(`Saved ${res.entry.categoryCode} result for ${res.entry.name} (${res.entry.points} pts).`, 'success');
+    }
+
+    function editResultEntry(entryId) {
+      const state = MSECPortal.getResultsState(false);
+      const entry = state.entries.find((x) => x.id === entryId);
+      if (!entry) return;
+      document.getElementById('resEditEntryId').value = entry.id;
+      document.getElementById('resCategorySelect').value = entry.categoryCode;
+      document.getElementById('resUidInput').value = entry.uid;
+      document.getElementById('resPositionSelect').value = String(entry.position || 1);
+      document.getElementById('resPointsInput').value = String(entry.points ?? '');
+      document.getElementById('resScoreInput').value = entry.score || '';
+      document.getElementById('resSubmitBtnLabel').textContent = 'Update Category Result';
+      handleResultUidInput(entry.uid);
+    }
+
+    function removeResultEntry(entryId) {
+      const res = MSECPortal.deleteResultEntry(entryId);
+      if (!res.ok) {
+        MSECPortal.showToast(res.error, 'error');
+        return;
+      }
+      renderAdminResultsSection();
+      MSECPortal.showToast('Result entry removed.', 'info');
+    }
+
+    function handleReleaseResults(isReleased) {
+      const state = MSECPortal.getResultsState(false);
+      if (isReleased && state.entries.length === 0) {
+        MSECPortal.showToast('Add at least one category result before releasing to the Home Page.', 'warning');
+        return;
+      }
+      const res = MSECPortal.setResultsReleased(isReleased);
+      if (!res.ok) {
+        MSECPortal.showToast(res.error, 'error');
+        return;
+      }
+      renderAdminResultsSection();
+      MSECPortal.showToast(
+        isReleased
+          ? 'Results & Overall Club Leaderboard are now LIVE on the Home Page!'
+          : 'Results unpublished and hidden from the Home Page.',
+        isReleased ? 'success' : 'info'
+      );
+    }
+
+    function renderAdminResultsSection() {
+      const pub = MSECPortal.getResultsState(false);
+      const navPill = document.getElementById('navResultReleasePill');
+      const statusText = document.getElementById('resReleaseStatusText');
+
+      if (pub.released) {
+        if (navPill) {
+          navPill.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900';
+          navPill.textContent = 'Live';
+        }
+        if (statusText) {
+          statusText.textContent = `RELEASED LIVE on Home Page (${pub.releasedAt || 'Active'})`;
+        }
+      } else {
+        if (navPill) {
+          navPill.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary';
+          navPill.textContent = 'Draft';
+        }
+        if (statusText) {
+          statusText.textContent = 'Currently Draft — Hidden from Participant Home Page until you click Release.';
+        }
+      }
+
+      // Club Leaderboard Preview
+      const lb = MSECPortal.getClubLeaderboard(pub.entries);
+      document.getElementById('resClubCountBadge').textContent = `${lb.allClubs.length} Club${lb.allClubs.length === 1 ? '' : 's'}`;
+      const lbEl = document.getElementById('adminClubLeaderboardList');
+      if (lb.topThree.length === 0) {
+        lbEl.innerHTML = `<div class="sm:col-span-3 text-xs text-secondary py-3 text-center">No club points recorded yet. Add category winners on the left to calculate overall club standings.</div>`;
+      } else {
+        const rankStyles = [
+          { badge: '1st Overall', cls: 'border-tertiary-container/50 bg-tertiary-fixed/30' },
+          { badge: '2nd Overall', cls: 'border-primary-container/40 bg-surface-container-lowest' },
+          { badge: '3rd Overall', cls: 'border-outline-variant/60 bg-surface-container-lowest' }
+        ];
+        lbEl.innerHTML = lb.topThree.map((c, idx) => {
+          const st = rankStyles[idx] || rankStyles[2];
+          return `
+            <div class="p-3 rounded-xl border ${st.cls} flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm font-bold">${st.badge}</span>
+                <span class="font-title-md font-extrabold text-primary tabular-nums">${c.totalPoints} pts</span>
+              </div>
+              <div class="font-body-sm font-bold text-on-surface leading-snug pt-1">${escapeHtml(c.club)}</div>
+              <div class="text-[11px] text-secondary">${c.entryCount} Winner${c.entryCount === 1 ? '' : 's'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Category Entries List
+      const filterCode = (document.getElementById('resFilterCategory') && document.getElementById('resFilterCategory').value) || 'all';
+      const filtered = filterCode === 'all'
+        ? pub.entries
+        : pub.entries.filter((e) => e.categoryCode === filterCode);
+      document.getElementById('resEntriesCount').textContent = pub.entries.length;
+
+      const wrap = document.getElementById('adminResultsTableWrap');
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="p-6 text-center text-xs text-secondary">No category results entered${filterCode === 'all' ? ' yet' : ' for this category'}.</div>`;
+      } else {
+        const posLabel = (p) => (p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`);
+        wrap.innerHTML = filtered
+          .slice()
+          .sort((a, b) => (a.categoryCode || '').localeCompare(b.categoryCode || '') || Number(a.position) - Number(b.position))
+          .map((e) => `
+            <div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-surface-container-low/40">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-11 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
+                  ${e.photoDataUrl
+                    ? `<img src="${e.photoDataUrl}" alt="${escapeHtml(e.name)}" class="w-full h-full object-cover">`
+                    : `<span class="material-symbols-outlined text-body-md text-primary">person</span>`}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-label-sm font-bold">${posLabel(Number(e.position))}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-mono text-[11px] font-bold">${escapeHtml(e.categoryCode)}</span>
+                    <strong class="text-body-sm text-on-surface uppercase truncate">${escapeHtml(e.name)}</strong>
+                  </div>
+                  <div class="text-xs text-secondary truncate">${escapeHtml(e.uid)} • ${escapeHtml(e.club)}${e.score ? ' • Score: ' + escapeHtml(e.score) : ''}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-extrabold tabular-nums">${e.points} pts</span>
+                <button type="button" onclick="editResultEntry('${escapeHtml(e.id)}')" class="px-2 py-1 rounded border border-outline-variant text-primary text-xs font-bold hover:bg-surface-container">Edit</button>
+                <button type="button" onclick="removeResultEntry('${escapeHtml(e.id)}')" class="px-2 py-1 rounded border border-error/40 text-error text-xs font-bold hover:bg-error-container">Del</button>
+              </div>
+            </div>
+          `).join('');
+      }
+    }
+
     function handleAdminSignOut() {
       MSECPortal.logoutAdmin();
       window.location.href = 'admin-login.html';
@@ -1827,6 +2179,8 @@
       }
       document.getElementById('adminAuthorizedContent').classList.remove('hidden');
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
+      populateResultCategoryOptions();
+      renderAdminResultsSection();
       renderQueue();
     });
   </script>

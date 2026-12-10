@@ -373,6 +373,45 @@
         </div>
       </section>
 
+      <!-- Official Published Results & Overall Club Leaderboard (Shown ONLY after Admin Release) -->
+      <section id="publishedResultsSection" class="hidden w-full bg-surface-container-low py-space-xl px-gutter border-y border-outline-variant/40">
+        <div class="max-w-7xl mx-auto space-y-space-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-label-sm font-bold uppercase tracking-wider">
+                <span class="material-symbols-outlined text-body-sm">verified</span>
+                Official Championship Results Released
+              </span>
+              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">Results &amp; Overall Club Leaderboard</h2>
+            </div>
+            <span id="homeResultsReleasedAt" class="font-body-sm text-body-sm text-secondary font-semibold"></span>
+          </div>
+
+          <!-- Top 3 Overall Club Champions -->
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-2xl p-space-lg shadow-sm space-y-space-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-space-sm">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-headline-sm text-tertiary-container">emoji_events</span>
+                <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Overall Club Championship Standings (Top 3)</h3>
+              </div>
+              <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Total Points Across All Categories</span>
+            </div>
+            <div id="homeTopClubsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-stretch"></div>
+          </div>
+
+          <!-- Category-Wise Winners -->
+          <div class="space-y-space-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+              <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Category-Wise Winners</h3>
+              <select id="homeResultCategoryFilter" onchange="renderHomePublishedResults()" class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <option value="all">All Published Categories</option>
+              </select>
+            </div>
+            <div id="homeCategoryWinnersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Competition Overview & Disciplines -->
       <section class="w-full bg-surface py-space-xl px-gutter" id="events-catalogue">
         <div class="max-w-7xl mx-auto">
@@ -777,6 +816,115 @@
       tick();
       setInterval(tick, 1000);
     })();
+
+    function escapeHomeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderHomePublishedResults() {
+      const section = document.getElementById('publishedResultsSection');
+      if (!section || !window.MSECPortal) return;
+
+      const pub = MSECPortal.getResultsState(true);
+      if (!pub.released || !pub.entries || pub.entries.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      document.getElementById('homeResultsReleasedAt').textContent = pub.releasedAt ? `Published: ${pub.releasedAt}` : 'Official Release';
+
+      // 1. Top 3 Overall Club Champions
+      const lb = MSECPortal.getClubLeaderboard(pub.entries);
+      const topEl = document.getElementById('homeTopClubsGrid');
+      const rankCards = [
+        { label: '1st Place • Overall Champion', icon: 'trophy', border: 'border-2 border-tertiary-container bg-tertiary-fixed/25', pill: 'bg-tertiary-container text-on-tertiary' },
+        { label: '2nd Place • Runner-Up', icon: 'military_tech', border: 'border-2 border-primary-container/60 bg-surface-container-low/50', pill: 'bg-primary text-on-primary' },
+        { label: '3rd Place • Second Runner-Up', icon: 'workspace_premium', border: 'border border-outline-variant bg-surface-container-lowest', pill: 'bg-secondary text-on-secondary' }
+      ];
+
+      topEl.innerHTML = lb.topThree.map((club, idx) => {
+        const style = rankCards[idx] || rankCards[2];
+        return `
+          <div class="rounded-xl p-space-md ${style.border} flex flex-col justify-between gap-space-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm font-bold ${style.pill}">
+                <span class="material-symbols-outlined text-[14px]">${style.icon}</span>
+                <span>${style.label}</span>
+              </span>
+              <span class="font-headline-md font-extrabold text-primary tabular-nums">${club.totalPoints} pts</span>
+            </div>
+            <div>
+              <div class="font-title-md font-extrabold text-on-surface leading-snug">${escapeHomeHtml(club.club)}</div>
+              <div class="text-body-sm text-secondary mt-1">${club.entryCount} Winner${club.entryCount === 1 ? '' : 's'} • ${club.firstCount} Gold • ${club.secondCount} Silver • ${club.thirdCount} Bronze</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Category-Wise Winners
+      const grouped = MSECPortal.getCategoryWinnersGrouped(pub.entries);
+      const filterEl = document.getElementById('homeResultCategoryFilter');
+      const prevFilter = filterEl.value || 'all';
+      filterEl.innerHTML = `<option value="all">All Published Categories (${grouped.length})</option>` +
+        grouped.map((g) => `<option value="${escapeHomeHtml(g.categoryCode)}">${escapeHomeHtml(g.categoryLabel)}</option>`).join('');
+      filterEl.value = Array.from(filterEl.options).some((o) => o.value === prevFilter) ? prevFilter : 'all';
+
+      const visibleGroups = filterEl.value === 'all'
+        ? grouped
+        : grouped.filter((g) => g.categoryCode === filterEl.value);
+
+      const posMeta = (pos) => {
+        if (pos === 1) return { label: '1st Prize', cls: 'bg-tertiary-fixed text-on-tertiary-fixed' };
+        if (pos === 2) return { label: '2nd Prize', cls: 'bg-surface-container text-primary' };
+        if (pos === 3) return { label: '3rd Prize', cls: 'bg-secondary-container/50 text-on-secondary-fixed' };
+        return { label: `${pos}th Place`, cls: 'bg-surface-container-low text-secondary' };
+      };
+
+      document.getElementById('homeCategoryWinnersGrid').innerHTML = visibleGroups.map((cat) => `
+        <article class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-primary text-on-primary px-space-md py-space-sm flex items-center justify-between gap-2">
+            <div class="font-title-md font-bold text-on-primary leading-snug">${escapeHomeHtml(cat.categoryLabel)}</div>
+            <span class="px-2 py-0.5 rounded bg-on-primary/15 font-mono text-label-sm font-bold shrink-0">${escapeHomeHtml(cat.categoryCode)}</span>
+          </div>
+          <div class="divide-y divide-outline-variant/30 p-space-sm">
+            ${cat.winners.map((w) => {
+              const pm = posMeta(Number(w.position));
+              return `
+                <div class="py-2.5 px-2 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-14 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
+                      ${w.photoDataUrl
+                        ? `<img src="${w.photoDataUrl}" alt="${escapeHomeHtml(w.name)}" class="w-full h-full object-cover">`
+                        : `<span class="material-symbols-outlined text-title-md text-primary">person</span>`}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full font-label-sm font-bold ${pm.cls}">${pm.label}</span>
+                        <strong class="font-title-md text-on-surface uppercase truncate">${escapeHomeHtml(w.name)}</strong>
+                      </div>
+                      <div class="text-xs text-secondary truncate mt-0.5"><span class="font-mono font-semibold text-primary">${escapeHomeHtml(w.uid)}</span> • ${escapeHomeHtml(w.club)}</div>
+                      ${w.score ? `<div class="text-[11px] font-semibold text-on-surface-variant">Score: ${escapeHomeHtml(w.score)}</div>` : ''}
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-md font-extrabold tabular-nums shrink-0">${w.points} pts</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderHomePublishedResults);
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'msec_rifle_portal_v5') renderHomePublishedResults();
+    });
   </script>
 </body>
 </html>
