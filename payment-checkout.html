@@ -782,7 +782,7 @@
       rzp.open();
     }
 
-    function finalizeCheckoutPayment(refId, modeName) {
+    async function finalizeCheckoutPayment(refId, modeName) {
       const now = new Date();
       const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
       let savedRecord = null;
@@ -801,6 +801,10 @@
         syncApplicationRecord(s, totals, 'pending');
         savedRecord = s.applications.find((a) => a.uid === s.uid);
       });
+
+      if (savedRecord) {
+        await MSECPortal.syncRegistrationToSupabase(savedRecord);
+      }
 
       const emailRes = MSECPortal.sendPaymentReceiptEmail(savedRecord);
       document.getElementById('checkoutUidCopyValue').textContent = st.uid;

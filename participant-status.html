@@ -845,10 +845,10 @@
       MSECPortal.showToast(`Downloaded ${filename}`, 'success');
     }
 
-    function lookupApplication(e) {
+    async function lookupApplication(e) {
       if (e) e.preventDefault();
       const aadhaarQuery = document.getElementById('lookupAadhaar').value;
-      const res = MSECPortal.lookupApplicationsByAadhaar(aadhaarQuery);
+      const res = await MSECPortal.lookupApplicationsByAadhaarAsync(aadhaarQuery);
       if (!res.ok) {
         showLookupError(res.error);
         MSECPortal.showToast(res.error, 'error');

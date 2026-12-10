@@ -1187,7 +1187,7 @@
       MSECPortal.showToast(`Draft saved under UID ${st.uid}.`, 'success');
     }
 
-    function validateAndAdvance() {
+    async function validateAndAdvance() {
       const form = document.getElementById("registrationForm");
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -1217,7 +1217,14 @@
         return;
       }
 
-      persistFormToState();
+      const savedSt = persistFormToState();
+      const savedApp = (savedSt.applications || []).find((a) => a.uid === savedSt.uid);
+      if (savedApp) {
+        const syncRes = await MSECPortal.syncRegistrationToSupabase(savedApp);
+        if (!syncRes.ok) {
+          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
+        }
+      }
       window.location.href = 'payment-checkout.html';
     }
 
@@ -1290,6 +1297,9 @@
 
       updateLiveDistrictAadhaarUid();
       renderWizardCart();
+      MSECPortal.fetchTakenUidsFromSupabase().then(() => {
+        updateLiveDistrictAadhaarUid();
+      });
     });
   </script>
 </body>

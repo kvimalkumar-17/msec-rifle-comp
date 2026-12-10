@@ -312,10 +312,10 @@
       }
     }
 
-    function submitAdminLogin(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
       document.getElementById('adminErrorBox').classList.add('hidden');
-      const res = MSECPortal.loginAdmin(
+      const res = await MSECPortal.loginAdmin(
         document.getElementById('adminUser').value,
         document.getElementById('adminPass').value
       );
@@ -324,7 +324,7 @@
         document.getElementById('adminErrorBox').classList.remove('hidden');
         return;
       }
-      MSECPortal.showToast('Admin authenticated. Loading Scrutiny Console...', 'success');
+      MSECPortal.showToast('Admin authenticated via Supabase. Loading Scrutiny Console...', 'success');
       setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 300);
     }
 

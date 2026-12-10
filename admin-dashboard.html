@@ -1067,14 +1067,17 @@
       if (docObj.dataUrl) {
         blob = dataUrlToBlob(docObj.dataUrl);
         isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
-      } else if (docKey === 'photo') {
+      } else if (app.isDemoLocalhost && docKey === 'photo') {
         blob = buildDemoPhotoBlob(app);
         isImage = true;
         if (!/\.(png|jpe?g)$/i.test(filename)) filename += '.png';
-      } else {
+      } else if (app.isDemoLocalhost) {
         blob = buildDemoDocPdfBlob(app, docKey);
         isImage = false;
         if (!/\.pdf$/i.test(filename)) filename += '.pdf';
+      } else {
+        MSECPortal.showToast('File binary is not stored in Supabase (excluded per privacy setup); only verification status is synced.', 'info');
+        return;
       }
 
       const url = URL.createObjectURL(blob);
@@ -1150,7 +1153,7 @@
       `;
     }
 
-    function updateRowDecisions(uid) {
+    async function updateRowDecisions(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
 
@@ -1201,8 +1204,11 @@
         }
       }
 
-      MSECPortal.updateApplication(uid, patch);
+      const updRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
+      if (!updRes.ok) {
+        MSECPortal.showToast(`Updated locally; Supabase sync note: ${updRes.error}`, 'warning');
+      }
 
       if (nextStatus === 'flagged') {
         MSECPortal.dispatchStatusNotification(uid, 'flagged');
@@ -1738,7 +1744,7 @@
       `;
     }
 
-    function reviewDocument(uid, docKey, decision) {
+    async function reviewDocument(uid, docKey, decision) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
 
@@ -1767,7 +1773,7 @@
         }
       }
 
-      MSECPortal.updateApplication(uid, patch);
+      await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
       openViewUser(uid);
 
@@ -1870,7 +1876,7 @@
       openModal('notifDispatchModal');
     }
 
-    function saveEditedUser(e) {
+    async function saveEditedUser(e) {
       e.preventDefault();
       const uid = document.getElementById('editUid').value;
       const prevApp = MSECPortal.getApplications().find((a) => a.uid === uid);
@@ -1898,7 +1904,7 @@
         address: document.getElementById('editAddress').value.trim()
       };
 
-      MSECPortal.updateApplication(uid, patch);
+      await MSECPortal.updateAdminApplicationAsync(uid, patch);
       closeModal('editUserModal');
       renderQueue();
       MSECPortal.showToast(`Database record updated for ${patch.name} (${uid}).`, 'success');
@@ -1918,17 +1924,17 @@
       openModal('deleteUserModal');
     }
 
-    function confirmDeleteUser() {
+    async function confirmDeleteUser() {
       if (!pendingDeleteUid) return;
       const uid = pendingDeleteUid;
       pendingDeleteUid = null;
-      MSECPortal.deleteApplication(uid);
+      await MSECPortal.deleteAdminApplicationAsync(uid);
       closeModal('deleteUserModal');
       renderQueue();
       MSECPortal.showToast(`Record ${uid} deleted from database.`, 'warning');
     }
 
-    function approveRow(uid) {
+    async function approveRow(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
       const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, { status: 'approved' }));
@@ -1947,7 +1953,7 @@
         openViewUser(uid);
         return;
       }
-      MSECPortal.updateApplication(uid, {
+      await MSECPortal.updateAdminApplicationAsync(uid, {
         status: 'approved',
         bay: app.bay && app.bay !== 'Pending' ? app.bay : 'Bay A-07',
         relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '23 Jan 2027 • 08:30 AM'
@@ -2034,7 +2040,7 @@
       handleResultUidInput('');
     }
 
-    function submitResultEntry(e) {
+    async function submitResultEntry(e) {
       e.preventDefault();
       const sel = document.getElementById('resCategorySelect');
       const opt = sel.options[sel.selectedIndex];
@@ -2049,7 +2055,7 @@
         score: document.getElementById('resScoreInput').value
       };
 
-      const res = MSECPortal.saveResultEntry(payload);
+      const res = await MSECPortal.saveAdminResultAsync(payload);
       if (!res.ok) {
         MSECPortal.showToast(res.error, 'error');
         return;
@@ -2073,8 +2079,8 @@
       handleResultUidInput(entry.uid);
     }
 
-    function removeResultEntry(entryId) {
-      const res = MSECPortal.deleteResultEntry(entryId);
+    async function removeResultEntry(entryId) {
+      const res = await MSECPortal.deleteAdminResultAsync(entryId);
       if (!res.ok) {
         MSECPortal.showToast(res.error, 'error');
         return;
@@ -2083,13 +2089,13 @@
       MSECPortal.showToast('Result entry removed.', 'info');
     }
 
-    function handleReleaseResults(isReleased) {
+    async function handleReleaseResults(isReleased) {
       const state = MSECPortal.getResultsState(false);
       if (isReleased && state.entries.length === 0) {
         MSECPortal.showToast('Add at least one category result before releasing to the Home Page.', 'warning');
         return;
       }
-      const res = MSECPortal.setResultsReleased(isReleased);
+      const res = await MSECPortal.setAdminResultsReleasedAsync(isReleased);
       if (!res.ok) {
         MSECPortal.showToast(res.error, 'error');
         return;
@@ -2240,14 +2246,21 @@
       window.location.href = 'admin-login.html';
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const admin = MSECPortal.requireAdminAuth();
-      if (!admin) {
+      if (!admin || !admin._authPass) {
         document.getElementById('adminRestrictedGate').classList.remove('hidden');
         return;
       }
       document.getElementById('adminAuthorizedContent').classList.remove('hidden');
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
+      const [appsRes] = await Promise.all([
+        MSECPortal.fetchAdminApplicationsAsync(),
+        MSECPortal.fetchAdminResultsAsync()
+      ]);
+      if (!appsRes.ok && appsRes.error) {
+        MSECPortal.showToast(`Supabase load note: ${appsRes.error}`, 'warning');
+      }
       populateResultCategoryOptions();
       renderAdminResultsSection();
       renderAdminRegGateControl();

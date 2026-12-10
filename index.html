@@ -927,7 +927,11 @@
       `).join('');
     }
 
-    document.addEventListener('DOMContentLoaded', renderHomePublishedResults);
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderHomePublishedResults();
+      await MSECPortal.fetchPublicResultsAsync();
+      renderHomePublishedResults();
+    });
     window.addEventListener('storage', (e) => {
       if (e.key === 'msec_rifle_portal_v5') renderHomePublishedResults();
     });

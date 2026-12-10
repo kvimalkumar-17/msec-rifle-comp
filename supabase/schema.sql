@@ -1,0 +1,517 @@
+-- MSEC 10M Air Rifle Club — Supabase Schema, RLS & RPCs
+-- Run this once in Supabase SQL Editor:
+-- https://supabase.com/dashboard/project/btcvzvvkrgyyrdsmolst/sql/new
+
+-- 1. Enable pgcrypto for admin password hashing
+create extension if not exists pgcrypto with schema extensions;
+
+-- 2. Registrations table (all registration details EXCEPT photo/aadhar/optional file binaries)
+create table if not exists public.registrations (
+  id bigint generated always as identity primary key,
+  uid text not null unique,
+  registration_order integer not null default 1,
+  name text not null,
+  gender text not null default '',
+  dob text not null default '',
+  dob_iso date,
+  age_years integer,
+  category text not null default 'Pending',
+  category_slug text not null default '',
+  category_full text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  whatsapp text not null default '',
+  same_phone boolean not null default true,
+  father_name text not null default '',
+  mother_name text not null default '',
+  marital_status text not null default 'Unmarried',
+  spouse_name text not null default '',
+  nationality text not null default 'Indian',
+  place_of_birth text not null default '',
+  nrai_id text not null default '',
+  aadhaar_number text not null default '',
+  address text not null default '',
+  city text not null default '',
+  district text not null default '',
+  state text not null default 'Tamil Nadu',
+  pincode text not null default '',
+  club text not null default '',
+  assoc_name text not null default '',
+  coach_name text not null default '',
+  selected_events jsonb not null default '[]'::jsonb,
+  opted_category_count integer not null default 0,
+  disciplines text not null default '',
+  discipline_desc text not null default '',
+  amount numeric(10, 2) not null default 0,
+  utr text not null default '',
+  razorpay_payment_id text not null default '',
+  receipt_no text not null default '',
+  order_ref text not null default '',
+  payment_mode text not null default 'UPI QR Transfer',
+  payment_timestamp text not null default '',
+  registration_completed boolean not null default false,
+  status text not null default 'pending',
+  bay text not null default 'Pending',
+  relay_window text not null default 'Tentative',
+  photo_name text not null default '',
+  photo_size text not null default '',
+  photo_status text not null default 'pending',
+  aadhar_name text not null default '',
+  aadhar_size text not null default '',
+  aadhar_status text not null default 'pending',
+  optional_cert_name text not null default '',
+  optional_cert_size text not null default '',
+  optional_cert_status text not null default 'not_uploaded_optional',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_registrations_aadhaar on public.registrations (aadhaar_number);
+create index if not exists idx_registrations_order on public.registrations (registration_order, id);
+create index if not exists idx_registrations_status on public.registrations (status);
+
+-- 3. Admin Users table (stores bcrypt-hashed admin credentials)
+create table if not exists public.admin_users (
+  id bigint generated always as identity primary key,
+  admin_id text not null unique,
+  password_hash text not null,
+  full_name text not null,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Seed/update Admin account (replace SET_ADMIN_PASSWORD before running in SQL Editor)
+insert into public.admin_users (admin_id, password_hash, full_name, is_active)
+values (
+  'admin001',
+  extensions.crypt('SET_ADMIN_PASSWORD', extensions.gen_salt('bf')),
+  'Dr. S. Rajkumaran (Match Secretary)',
+  true
+)
+on conflict (admin_id) do update
+set password_hash = excluded.password_hash,
+    full_name = excluded.full_name,
+    is_active = true;
+
+-- 4. Results Publication & Leaderboard tables
+create table if not exists public.results_settings (
+  id integer primary key default 1 check (id = 1),
+  released boolean not null default false,
+  released_at text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+insert into public.results_settings (id, released, released_at)
+values (1, false, '')
+on conflict (id) do nothing;
+
+create table if not exists public.result_entries (
+  id text primary key,
+  category_code text not null,
+  category_label text not null,
+  weapon_label text not null default '',
+  uid text not null,
+  name text not null,
+  club text not null default '',
+  position integer not null default 1,
+  points numeric(10, 2) not null default 0,
+  score text not null default '',
+  updated_at text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_result_entries_category on public.result_entries (category_code, position);
+
+-- 5. Enable Row Level Security (RLS) on all tables
+alter table public.registrations enable row level security;
+alter table public.admin_users enable row level security;
+alter table public.results_settings enable row level security;
+alter table public.result_entries enable row level security;
+
+-- Public can only read results_settings and released result_entries
+drop policy if exists "public_read_results_settings" on public.results_settings;
+create policy "public_read_results_settings"
+  on public.results_settings for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "public_read_released_results" on public.result_entries;
+create policy "public_read_released_results"
+  on public.result_entries for select
+  to anon, authenticated
+  using (
+    exists (
+      select 1 from public.results_settings rs
+      where rs.id = 1 and rs.released = true
+    )
+  );
+
+-- 6. RPC Functions (Registration Save, Aadhaar Status Lookup, Admin Auth & CRUD)
+create or replace function public.upsert_registration(p_payload jsonb)
+returns public.registrations
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_uid text := upper(trim(coalesce(p_payload->>'uid', '')));
+  v_next_order integer;
+  v_row public.registrations;
+begin
+  if v_uid = '' then
+    raise exception 'UID is required';
+  end if;
+
+  select coalesce(max(registration_order), 0) + 1 into v_next_order from public.registrations;
+
+  insert into public.registrations (
+    uid, registration_order, name, gender, dob, dob_iso, age_years,
+    category, category_slug, category_full, email, phone, whatsapp, same_phone,
+    father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
+    nrai_id, aadhaar_number, address, city, district, state, pincode,
+    club, assoc_name, coach_name, selected_events, opted_category_count,
+    disciplines, discipline_desc, amount, utr, razorpay_payment_id,
+    receipt_no, order_ref, payment_mode, payment_timestamp,
+    registration_completed, status, bay, relay_window,
+    photo_name, photo_size, photo_status,
+    aadhar_name, aadhar_size, aadhar_status,
+    optional_cert_name, optional_cert_size, optional_cert_status
+  )
+  values (
+    v_uid,
+    coalesce((p_payload->>'registration_order')::integer, v_next_order),
+    upper(trim(coalesce(p_payload->>'name', 'SHOOTER'))),
+    coalesce(p_payload->>'gender', ''),
+    coalesce(p_payload->>'dob', ''),
+    nullif(p_payload->>'dob_iso', '')::date,
+    nullif(p_payload->>'age_years', '')::integer,
+    coalesce(p_payload->>'category', 'Pending'),
+    coalesce(p_payload->>'category_slug', ''),
+    coalesce(p_payload->>'category_full', ''),
+    coalesce(p_payload->>'email', ''),
+    coalesce(p_payload->>'phone', ''),
+    coalesce(p_payload->>'whatsapp', ''),
+    coalesce((p_payload->>'same_phone')::boolean, true),
+    upper(coalesce(p_payload->>'father_name', '')),
+    upper(coalesce(p_payload->>'mother_name', '')),
+    coalesce(p_payload->>'marital_status', 'Unmarried'),
+    upper(coalesce(p_payload->>'spouse_name', '')),
+    coalesce(p_payload->>'nationality', 'Indian'),
+    upper(coalesce(p_payload->>'place_of_birth', '')),
+    coalesce(p_payload->>'nrai_id', ''),
+    regexp_replace(coalesce(p_payload->>'aadhaar_number', ''), '\D', '', 'g'),
+    coalesce(p_payload->>'address', ''),
+    coalesce(p_payload->>'city', ''),
+    coalesce(p_payload->>'district', ''),
+    coalesce(p_payload->>'state', 'Tamil Nadu'),
+    coalesce(p_payload->>'pincode', ''),
+    coalesce(p_payload->>'club', ''),
+    coalesce(p_payload->>'assoc_name', ''),
+    coalesce(p_payload->>'coach_name', ''),
+    coalesce(p_payload->'selected_events', '[]'::jsonb),
+    coalesce((p_payload->>'opted_category_count')::integer, 0),
+    coalesce(p_payload->>'disciplines', ''),
+    coalesce(p_payload->>'discipline_desc', ''),
+    coalesce((p_payload->>'amount')::numeric, 0),
+    coalesce(p_payload->>'utr', ''),
+    coalesce(p_payload->>'razorpay_payment_id', ''),
+    coalesce(p_payload->>'receipt_no', ''),
+    coalesce(p_payload->>'order_ref', ''),
+    coalesce(p_payload->>'payment_mode', 'UPI QR Transfer'),
+    coalesce(p_payload->>'payment_timestamp', ''),
+    coalesce((p_payload->>'registration_completed')::boolean, false),
+    coalesce(p_payload->>'status', 'pending'),
+    coalesce(p_payload->>'bay', 'Pending'),
+    coalesce(p_payload->>'relay_window', 'Tentative'),
+    coalesce(p_payload->>'photo_name', ''),
+    coalesce(p_payload->>'photo_size', ''),
+    coalesce(p_payload->>'photo_status', 'pending'),
+    coalesce(p_payload->>'aadhar_name', ''),
+    coalesce(p_payload->>'aadhar_size', ''),
+    coalesce(p_payload->>'aadhar_status', 'pending'),
+    coalesce(p_payload->>'optional_cert_name', ''),
+    coalesce(p_payload->>'optional_cert_size', ''),
+    coalesce(p_payload->>'optional_cert_status', 'not_uploaded_optional')
+  )
+  on conflict (uid) do update set
+    name = excluded.name,
+    gender = excluded.gender,
+    dob = excluded.dob,
+    dob_iso = excluded.dob_iso,
+    age_years = excluded.age_years,
+    category = excluded.category,
+    category_slug = excluded.category_slug,
+    category_full = excluded.category_full,
+    email = excluded.email,
+    phone = excluded.phone,
+    whatsapp = excluded.whatsapp,
+    same_phone = excluded.same_phone,
+    father_name = excluded.father_name,
+    mother_name = excluded.mother_name,
+    marital_status = excluded.marital_status,
+    spouse_name = excluded.spouse_name,
+    nationality = excluded.nationality,
+    place_of_birth = excluded.place_of_birth,
+    nrai_id = excluded.nrai_id,
+    aadhaar_number = excluded.aadhaar_number,
+    address = excluded.address,
+    city = excluded.city,
+    district = excluded.district,
+    state = excluded.state,
+    pincode = excluded.pincode,
+    club = excluded.club,
+    assoc_name = excluded.assoc_name,
+    coach_name = excluded.coach_name,
+    selected_events = excluded.selected_events,
+    opted_category_count = excluded.opted_category_count,
+    disciplines = excluded.disciplines,
+    discipline_desc = excluded.discipline_desc,
+    amount = excluded.amount,
+    utr = excluded.utr,
+    razorpay_payment_id = excluded.razorpay_payment_id,
+    receipt_no = excluded.receipt_no,
+    order_ref = excluded.order_ref,
+    payment_mode = excluded.payment_mode,
+    payment_timestamp = excluded.payment_timestamp,
+    registration_completed = excluded.registration_completed,
+    photo_name = coalesce(nullif(excluded.photo_name, ''), public.registrations.photo_name),
+    photo_size = coalesce(nullif(excluded.photo_size, ''), public.registrations.photo_size),
+    aadhar_name = coalesce(nullif(excluded.aadhar_name, ''), public.registrations.aadhar_name),
+    aadhar_size = coalesce(nullif(excluded.aadhar_size, ''), public.registrations.aadhar_size),
+    optional_cert_name = coalesce(nullif(excluded.optional_cert_name, ''), public.registrations.optional_cert_name),
+    optional_cert_size = coalesce(nullif(excluded.optional_cert_size, ''), public.registrations.optional_cert_size),
+    updated_at = now()
+  returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.get_participant_status_by_aadhaar(p_aadhaar text)
+returns setof public.registrations
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_clean text := left(regexp_replace(coalesce(p_aadhaar, ''), '\D', '', 'g'), 12);
+begin
+  if length(v_clean) <> 12 then
+    return;
+  end if;
+  return query
+    select * from public.registrations
+    where aadhaar_number = v_clean
+    order by registration_order asc, id asc;
+end;
+$$;
+
+create or replace function public.get_taken_uids()
+returns table(uid text)
+language sql
+security definer
+set search_path = public, extensions
+as $$
+  select uid from public.registrations;
+$$;
+
+create or replace function public.verify_admin_credentials(p_admin_id text, p_password text)
+returns table(admin_id text, full_name text)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  return query
+    select a.admin_id, a.full_name
+    from public.admin_users a
+    where lower(a.admin_id) = lower(trim(coalesce(p_admin_id, '')))
+      and a.is_active = true
+      and a.password_hash = extensions.crypt(coalesce(p_password, ''), a.password_hash)
+    limit 1;
+end;
+$$;
+
+create or replace function public.admin_list_registrations(p_admin_id text, p_password text)
+returns setof public.registrations
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  return query
+    select * from public.registrations
+    order by registration_order asc, id asc;
+end;
+$$;
+
+create or replace function public.admin_update_registration(p_admin_id text, p_password text, p_uid text, p_patch jsonb)
+returns public.registrations
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_row public.registrations;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+
+  update public.registrations set
+    name = coalesce(nullif(upper(trim(p_patch->>'name')), ''), name),
+    phone = coalesce(p_patch->>'phone', phone),
+    email = coalesce(p_patch->>'email', email),
+    dob = coalesce(p_patch->>'dob', dob),
+    category = coalesce(p_patch->>'category', category),
+    club = coalesce(p_patch->>'club', club),
+    disciplines = coalesce(p_patch->>'disciplines', disciplines),
+    amount = coalesce((p_patch->>'amount')::numeric, amount),
+    utr = coalesce(p_patch->>'utr', utr),
+    status = coalesce(p_patch->>'status', status),
+    bay = coalesce(p_patch->>'bay', bay),
+    relay_window = coalesce(p_patch->>'relay_window', relay_window),
+    address = coalesce(p_patch->>'address', address),
+    photo_status = coalesce(p_patch->>'photo_status', photo_status),
+    aadhar_status = coalesce(p_patch->>'aadhar_status', aadhar_status),
+    optional_cert_status = coalesce(p_patch->>'optional_cert_status', optional_cert_status),
+    updated_at = now()
+  where upper(uid) = upper(trim(p_uid))
+  returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.admin_delete_registration(p_admin_id text, p_password text, p_uid text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  delete from public.registrations where upper(uid) = upper(trim(p_uid));
+  return true;
+end;
+$$;
+
+create or replace function public.admin_list_results(p_admin_id text, p_password text)
+returns table(released boolean, released_at text, entries jsonb)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  return query
+    select
+      rs.released,
+      rs.released_at,
+      coalesce((select jsonb_agg(to_jsonb(re) order by re.category_code, re.position) from public.result_entries re), '[]'::jsonb)
+    from public.results_settings rs
+    where rs.id = 1;
+end;
+$$;
+
+create or replace function public.admin_save_result(p_admin_id text, p_password text, p_entry jsonb)
+returns public.result_entries
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_row public.result_entries;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+
+  insert into public.result_entries (
+    id, category_code, category_label, weapon_label, uid, name, club, position, points, score, updated_at
+  )
+  values (
+    coalesce(nullif(p_entry->>'id', ''), 'res-' || extract(epoch from now())::bigint::text),
+    coalesce(p_entry->>'category_code', ''),
+    coalesce(p_entry->>'category_label', ''),
+    coalesce(p_entry->>'weapon_label', ''),
+    upper(trim(coalesce(p_entry->>'uid', ''))),
+    upper(trim(coalesce(p_entry->>'name', ''))),
+    coalesce(p_entry->>'club', ''),
+    coalesce((p_entry->>'position')::integer, 1),
+    coalesce((p_entry->>'points')::numeric, 0),
+    coalesce(p_entry->>'score', ''),
+    coalesce(p_entry->>'updated_at', '')
+  )
+  on conflict (id) do update set
+    category_code = excluded.category_code,
+    category_label = excluded.category_label,
+    weapon_label = excluded.weapon_label,
+    uid = excluded.uid,
+    name = excluded.name,
+    club = excluded.club,
+    position = excluded.position,
+    points = excluded.points,
+    score = excluded.score,
+    updated_at = excluded.updated_at
+  returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+create or replace function public.admin_delete_result(p_admin_id text, p_password text, p_entry_id text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  delete from public.result_entries where id = p_entry_id;
+  return true;
+end;
+$$;
+
+create or replace function public.admin_set_results_released(p_admin_id text, p_password text, p_released boolean, p_released_at text)
+returns public.results_settings
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_row public.results_settings;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  update public.results_settings
+  set released = p_released,
+      released_at = coalesce(p_released_at, ''),
+      updated_at = now()
+  where id = 1
+  returning * into v_row;
+  return v_row;
+end;
+$$;
+
+grant execute on function public.upsert_registration(jsonb) to anon, authenticated;
+grant execute on function public.get_participant_status_by_aadhaar(text) to anon, authenticated;
+grant execute on function public.get_taken_uids() to anon, authenticated;
+grant execute on function public.verify_admin_credentials(text, text) to anon, authenticated;
+grant execute on function public.admin_list_registrations(text, text) to anon, authenticated;
+grant execute on function public.admin_update_registration(text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.admin_delete_registration(text, text, text) to anon, authenticated;
+grant execute on function public.admin_list_results(text, text) to anon, authenticated;
+grant execute on function public.admin_save_result(text, text, jsonb) to anon, authenticated;
+grant execute on function public.admin_delete_result(text, text, text) to anon, authenticated;
+grant execute on function public.admin_set_results_released(text, text, boolean, text) to anon, authenticated;

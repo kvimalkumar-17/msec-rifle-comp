@@ -101,6 +101,16 @@
     }
   };
 
+  const SUPABASE_CONFIG = {
+    url: 'https://btcvzvvkrgyyrdsmolst.supabase.co',
+    publishableKey: 'sb_publishable_66N_BfSHKvCYKdfYsls79A_odfx8p7G',
+    isConfigured() {
+      return Boolean(this.url && this.publishableKey && this.url.startsWith('https://'));
+    }
+  };
+
+  const ADMIN_SESSION_KEY = 'msec_rifle_admin_session_v1';
+
   const DISTRICT_CODES = {
     'Madurai': 'MDU',
     'Virudhunagar': 'VNR',
@@ -326,14 +336,7 @@
     preferredGroup: '',
     registrationOverride: 'auto',
     users: [],
-    admins: [
-      {
-        adminId: 'admin001',
-        username: 'admin001',
-        password: 'admin@123',
-        name: 'Dr. S. Rajkumaran (Match Secretary)'
-      }
-    ],
+    admins: [],
     athlete: Object.assign({}, EMPTY_ATHLETE),
     selectedEvents: [],
     fees: {
@@ -410,19 +413,33 @@
 
   // ---- Auth Session Management ----
   function getSession() {
+    let user = null;
+    let admin = null;
     try {
       const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return { user: null, admin: null };
-      const parsed = JSON.parse(raw);
-      return { user: parsed.user || null, admin: parsed.admin || null };
-    } catch (e) {
-      return { user: null, admin: null };
-    }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        user = parsed.user || null;
+      }
+    } catch (e) {}
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        const rawAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (rawAdmin) admin = JSON.parse(rawAdmin) || null;
+      }
+    } catch (e) {}
+    return { user, admin };
   }
 
   function saveSession(session) {
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: session.user || null }));
+    } catch (e) {}
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        if (session.admin) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session.admin));
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      }
     } catch (e) {}
     return session;
   }
@@ -499,7 +516,11 @@
     const baseUid = `MSEC-${distCode}-${last3}`;
 
     const apps = existingApps || getApplications();
-    const usedUids = new Set(apps.map((a) => String(a.uid || '').toUpperCase()));
+    const remoteUids = Array.isArray(getState()._remoteTakenUids) ? getState()._remoteTakenUids : [];
+    const usedUids = new Set([
+      ...apps.map((a) => String(a.uid || '').toUpperCase()),
+      ...remoteUids.map((u) => String(u || '').toUpperCase())
+    ]);
     if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
 
     let counter = 2;
@@ -756,21 +777,457 @@
     saveSession(sess);
   }
 
-  function loginAdmin(username, password) {
-    const st = getState();
-    const uNorm = (username || '').trim().toLowerCase();
-    const admin = (st.admins || []).find((a) => {
-      const idMatch = a.adminId && a.adminId.toLowerCase() === uNorm;
-      const userMatch = a.username && a.username.toLowerCase() === uNorm;
-      return (idMatch || userMatch) && a.password === password;
+  // ---- Supabase REST & RPC Client ----
+  async function supabaseRpc(fnName, params) {
+    if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
+      return { ok: false, error: 'Supabase not configured', data: null };
+    }
+    try {
+      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_CONFIG.publishableKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
+        },
+        body: JSON.stringify(params || {})
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: (data && data.message) || `Supabase HTTP ${res.status}`, data: null };
+      }
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Network error', data: null };
+    }
+  }
+
+  async function supabaseSelect(tableAndQuery) {
+    if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
+      return { ok: false, error: 'Supabase not configured', data: null };
+    }
+    try {
+      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${tableAndQuery}`, {
+        method: 'GET',
+        headers: {
+          apikey: SUPABASE_CONFIG.publishableKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
+        }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: (data && data.message) || `Supabase HTTP ${res.status}`, data: null };
+      }
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Network error', data: null };
+    }
+  }
+
+  function mapAppToSupabasePayload(app) {
+    const docs = (app && app.docs) || {};
+    const photo = docs.photo || {};
+    const aadhar = docs.aadhar || {};
+    const opt = docs.birthCert || {};
+    const photoState = getDocReviewState(photo, false);
+    const aadharState = getDocReviewState(aadhar, false);
+    const optState = getDocReviewState(opt, true);
+    const calcAge = app.ageYears !== undefined && app.ageYears !== null && app.ageYears !== ''
+      ? Number(app.ageYears)
+      : (toIsoDateString(app.dobIso || app.dob)
+        ? (computeAgeAndCategories(toIsoDateString(app.dobIso || app.dob), app.gender || '') || {}).years
+        : null);
+
+    // Explicitly exclude photo/aadhar/optional file binaries (dataUrl) — only store form details & doc statuses
+    return {
+      uid: String(app.uid || '').trim().toUpperCase(),
+      registration_order: typeof app.registrationOrder === 'number' ? app.registrationOrder : null,
+      name: String(app.name || 'SHOOTER').trim().toUpperCase(),
+      gender: app.gender || '',
+      dob: app.dob || '',
+      dob_iso: toIsoDateString(app.dobIso || app.dob) || '',
+      age_years: typeof calcAge === 'number' && !isNaN(calcAge) ? calcAge : null,
+      category: app.category || 'Pending',
+      category_slug: app.categorySlug || '',
+      category_full: app.categoryFull || app.category || '',
+      email: app.email || '',
+      phone: app.phone || '',
+      whatsapp: app.whatsapp || app.phone || '',
+      same_phone: typeof app.samePhone === 'boolean' ? app.samePhone : true,
+      father_name: app.fatherName || '',
+      mother_name: app.motherName || '',
+      marital_status: app.maritalStatus || 'Unmarried',
+      spouse_name: app.spouseName || '',
+      nationality: app.nationality || 'Indian',
+      place_of_birth: app.placeOfBirth || '',
+      nrai_id: app.nraiId || '',
+      aadhaar_number: normalizeAadhaar(app.aadhaarNumber),
+      address: app.address || '',
+      city: app.city || '',
+      district: app.district || '',
+      state: app.state || 'Tamil Nadu',
+      pincode: app.pincode || '',
+      club: app.club || '',
+      assoc_name: app.assocName || '',
+      coach_name: app.coachName || '',
+      selected_events: Array.isArray(app.selectedEvents) ? app.selectedEvents : [],
+      opted_category_count: Array.isArray(app.selectedEvents) ? app.selectedEvents.length : Number(app.optedCategoryCount || 0),
+      disciplines: app.disciplines || '',
+      discipline_desc: app.disciplineDesc || '',
+      amount: Number(app.amount || 0),
+      utr: app.utr || '',
+      razorpay_payment_id: app.razorpayPaymentId || '',
+      receipt_no: app.receiptNo || '',
+      order_ref: app.orderRef || '',
+      payment_mode: app.paymentMode || 'UPI QR Transfer',
+      payment_timestamp: app.paymentTimestamp || '',
+      registration_completed: Boolean(app.registrationCompleted),
+      status: app.status || 'pending',
+      bay: app.bay || 'Pending',
+      relay_window: app.relayWindow || 'Tentative',
+      photo_name: photoState.isUploaded ? (photo.name || 'Uploaded') : '',
+      photo_size: photoState.isUploaded ? (photo.size || 'Attached') : '',
+      photo_status: photoState.reviewStatus,
+      aadhar_name: aadharState.isUploaded ? (aadhar.name || 'Uploaded') : '',
+      aadhar_size: aadharState.isUploaded ? (aadhar.size || 'Attached') : '',
+      aadhar_status: aadharState.reviewStatus,
+      optional_cert_name: optState.isUploaded ? (opt.name || 'Uploaded') : '',
+      optional_cert_size: optState.isUploaded ? (opt.size || 'Attached') : '',
+      optional_cert_status: optState.reviewStatus
+    };
+  }
+
+  function mapSupabaseRowToApp(row, existingLocalApp) {
+    const localDocs = (existingLocalApp && existingLocalApp.docs) || {};
+    const statusLabel = (rs, isOpt) => {
+      if (rs === 'approved') return 'Approved';
+      if (rs === 'rejected') return 'Rejected';
+      if (rs === 'not_uploaded_optional' || rs === 'missing') return 'Pending Upload';
+      return isOpt && !row.optional_cert_size ? 'Pending Upload' : 'Pending Review';
+    };
+
+    const pStat = row.photo_status || 'pending';
+    const aStat = row.aadhar_status || 'pending';
+    const oStat = row.optional_cert_status || 'not_uploaded_optional';
+
+    return {
+      uid: row.uid,
+      registrationOrder: row.registration_order || row.id || 1,
+      createdAt: row.created_at || '',
+      name: row.name || '',
+      gender: row.gender || '',
+      dob: row.dob || '',
+      dobIso: row.dob_iso || '',
+      ageYears: row.age_years,
+      category: row.category || 'Pending',
+      categorySlug: row.category_slug || '',
+      categoryFull: row.category_full || row.category || '',
+      email: row.email || '',
+      phone: row.phone || '',
+      whatsapp: row.whatsapp || '',
+      samePhone: typeof row.same_phone === 'boolean' ? row.same_phone : true,
+      fatherName: row.father_name || '',
+      motherName: row.mother_name || '',
+      maritalStatus: row.marital_status || 'Unmarried',
+      spouseName: row.spouse_name || '',
+      nationality: row.nationality || 'Indian',
+      placeOfBirth: row.place_of_birth || '',
+      nraiId: row.nrai_id || '',
+      aadhaarNumber: row.aadhaar_number || '',
+      address: row.address || '',
+      city: row.city || '',
+      district: row.district || '',
+      state: row.state || 'Tamil Nadu',
+      pincode: row.pincode || '',
+      club: row.club || '',
+      assocName: row.assoc_name || '',
+      coachName: row.coach_name || '',
+      selectedEvents: Array.isArray(row.selected_events) ? row.selected_events : [],
+      optedCategoryCount: Number(row.opted_category_count || 0),
+      disciplines: row.disciplines || '',
+      disciplineDesc: row.discipline_desc || '',
+      amount: Number(row.amount || 0),
+      utr: row.utr || '',
+      razorpayPaymentId: row.razorpay_payment_id || '',
+      receiptNo: row.receipt_no || '',
+      orderRef: row.order_ref || '',
+      paymentMode: row.payment_mode || 'UPI QR Transfer',
+      paymentTimestamp: row.payment_timestamp || '',
+      registrationCompleted: Boolean(row.registration_completed),
+      status: row.status || 'pending',
+      bay: row.bay || 'Pending',
+      relayWindow: row.relay_window || 'Tentative',
+      docs: {
+        photo: {
+          name: row.photo_name || (localDocs.photo && localDocs.photo.name) || 'Not uploaded yet',
+          size: row.photo_size || (localDocs.photo && localDocs.photo.size) || '',
+          status: statusLabel(pStat, false),
+          reviewStatus: pStat,
+          dataUrl: (localDocs.photo && localDocs.photo.dataUrl) || ''
+        },
+        aadhar: {
+          name: row.aadhar_name || (localDocs.aadhar && localDocs.aadhar.name) || 'Not uploaded yet',
+          size: row.aadhar_size || (localDocs.aadhar && localDocs.aadhar.size) || '',
+          status: statusLabel(aStat, false),
+          reviewStatus: aStat,
+          dataUrl: (localDocs.aadhar && localDocs.aadhar.dataUrl) || ''
+        },
+        birthCert: {
+          name: row.optional_cert_name || (localDocs.birthCert && localDocs.birthCert.name) || 'Not uploaded yet',
+          size: row.optional_cert_size || (localDocs.birthCert && localDocs.birthCert.size) || '',
+          status: statusLabel(oStat, true),
+          reviewStatus: oStat,
+          dataUrl: (localDocs.birthCert && localDocs.birthCert.dataUrl) || ''
+        }
+      }
+    };
+  }
+
+  async function syncRegistrationToSupabase(appRecord) {
+    if (!appRecord || !appRecord.uid) return { ok: false, error: 'Missing UID' };
+    const payload = mapAppToSupabasePayload(appRecord);
+    return supabaseRpc('upsert_registration', { p_payload: payload });
+  }
+
+  async function fetchTakenUidsFromSupabase() {
+    const res = await supabaseRpc('get_taken_uids', {});
+    if (!res.ok || !Array.isArray(res.data)) return [];
+    const uids = res.data.map((r) => String(r.uid || '').trim().toUpperCase()).filter(Boolean);
+    updateState((s) => {
+      s._remoteTakenUids = uids;
     });
-    if (!admin) {
+    return uids;
+  }
+
+  async function lookupApplicationsByAadhaarAsync(aadhaar) {
+    const clean = normalizeAadhaar(aadhaar);
+    if (clean.length !== 12) {
+      return { ok: false, error: 'Please enter a valid 12-digit Aadhaar number.' };
+    }
+    const res = await supabaseRpc('get_participant_status_by_aadhaar', { p_aadhaar: clean });
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      const localApps = getApplications();
+      const mapped = res.data.map((row) => {
+        const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
+        return mapSupabaseRowToApp(row, localMatch);
+      });
+      return { ok: true, aadhaar: clean, applications: mapped };
+    }
+    return lookupApplicationsByAadhaar(clean);
+  }
+
+  async function loginAdmin(username, password) {
+    const idTrim = String(username || '').trim();
+    const passStr = String(password || '');
+    const res = await supabaseRpc('verify_admin_credentials', {
+      p_admin_id: idTrim,
+      p_password: passStr
+    });
+    if (!res.ok) {
+      return { ok: false, error: res.error || 'Could not reach Supabase for admin verification.' };
+    }
+    const rows = Array.isArray(res.data) ? res.data : [];
+    if (rows.length === 0) {
       return { ok: false, error: 'Invalid Admin ID or Password. Access Denied.' };
     }
+    const matched = rows[0];
     const sess = getSession();
-    sess.admin = { adminId: admin.adminId || admin.username, username: admin.username, name: admin.name };
+    sess.admin = {
+      adminId: matched.admin_id,
+      username: matched.admin_id,
+      name: matched.full_name || 'MSEC Admin',
+      _authPass: passStr
+    };
     saveSession(sess);
     return { ok: true, admin: sess.admin };
+  }
+
+  async function fetchAdminApplicationsAsync() {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Admin session expired. Please sign in again.', applications: [] };
+    const res = await supabaseRpc('admin_list_registrations', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass
+    });
+    if (!res.ok) {
+      return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: getApplications() };
+    }
+    const localApps = getApplications();
+    const mapped = (Array.isArray(res.data) ? res.data : []).map((row) => {
+      const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
+      return mapSupabaseRowToApp(row, localMatch);
+    });
+    updateState((s) => {
+      s.applications = mapped;
+    });
+    return { ok: true, applications: mapped };
+  }
+
+  async function updateAdminApplicationAsync(uid, patch) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    updateApplication(uid, patch);
+    const dbPatch = Object.assign({}, patch || {});
+    if (patch && patch.docs) {
+      if (patch.docs.photo) dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
+      if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
+      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'pending'));
+    }
+    if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
+
+    const res = await supabaseRpc('admin_update_registration', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_uid: uid,
+      p_patch: dbPatch
+    });
+    return res;
+  }
+
+  async function deleteAdminApplicationAsync(uid) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    deleteApplication(uid);
+    return supabaseRpc('admin_delete_registration', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_uid: uid
+    });
+  }
+
+  async function fetchPublicResultsAsync() {
+    const settingsRes = await supabaseSelect('results_settings?select=released,released_at&limit=1');
+    if (!settingsRes.ok || !Array.isArray(settingsRes.data) || settingsRes.data.length === 0) {
+      return getResultsState(true);
+    }
+    const cfg = settingsRes.data[0];
+    if (!cfg.released) {
+      updateState((s) => {
+        s.resultsPublication = { released: false, releasedAt: '', entries: (s.resultsPublication && s.resultsPublication.entries) || [] };
+      });
+      return { released: false, releasedAt: '', entries: [] };
+    }
+    const entriesRes = await supabaseSelect('result_entries?select=*&order=category_code.asc,position.asc');
+    const localApps = getApplications();
+    const mappedEntries = (entriesRes.ok && Array.isArray(entriesRes.data) ? entriesRes.data : []).map((r) => {
+      const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
+      return {
+        id: r.id,
+        categoryCode: r.category_code,
+        categoryLabel: r.category_label,
+        weaponLabel: r.weapon_label,
+        uid: r.uid,
+        name: r.name,
+        club: r.club,
+        photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+        position: Number(r.position || 1),
+        points: Number(r.points || 0),
+        score: r.score || '',
+        updatedAt: r.updated_at || ''
+      };
+    });
+    updateState((s) => {
+      s.resultsPublication = {
+        released: true,
+        releasedAt: cfg.released_at || '',
+        entries: mappedEntries
+      };
+    });
+    return { released: true, releasedAt: cfg.released_at || '', entries: mappedEntries };
+  }
+
+  async function fetchAdminResultsAsync() {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return getResultsState(false);
+    const res = await supabaseRpc('admin_list_results', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass
+    });
+    if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) {
+      return getResultsState(false);
+    }
+    const row = res.data[0];
+    const localApps = getApplications();
+    const entries = (Array.isArray(row.entries) ? row.entries : []).map((r) => {
+      const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
+      return {
+        id: r.id,
+        categoryCode: r.category_code,
+        categoryLabel: r.category_label,
+        weaponLabel: r.weapon_label,
+        uid: r.uid,
+        name: r.name,
+        club: r.club,
+        photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+        position: Number(r.position || 1),
+        points: Number(r.points || 0),
+        score: r.score || '',
+        updatedAt: r.updated_at || ''
+      };
+    });
+    updateState((s) => {
+      s.resultsPublication = {
+        released: Boolean(row.released),
+        releasedAt: row.released_at || '',
+        entries
+      };
+    });
+    return { released: Boolean(row.released), releasedAt: row.released_at || '', entries };
+  }
+
+  async function saveAdminResultAsync(payload) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    const localRes = saveResultEntry(payload);
+    if (!localRes.ok) return localRes;
+    const e = localRes.entry;
+    const rpcRes = await supabaseRpc('admin_save_result', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_entry: {
+        id: e.id,
+        category_code: e.categoryCode,
+        category_label: e.categoryLabel,
+        weapon_label: e.weaponLabel,
+        uid: e.uid,
+        name: e.name,
+        club: e.club,
+        position: e.position,
+        points: e.points,
+        score: e.score,
+        updated_at: e.updatedAt
+      }
+    });
+    if (!rpcRes.ok) return { ok: false, error: rpcRes.error || 'Failed to save result to Supabase.' };
+    return localRes;
+  }
+
+  async function deleteAdminResultAsync(entryId) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    deleteResultEntry(entryId);
+    return supabaseRpc('admin_delete_result', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_entry_id: entryId
+    });
+  }
+
+  async function setAdminResultsReleasedAsync(isReleased) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    const localRes = setResultsReleased(isReleased);
+    if (!localRes.ok) return localRes;
+    const rpcRes = await supabaseRpc('admin_set_results_released', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_released: localRes.released,
+      p_released_at: localRes.releasedAt
+    });
+    if (!rpcRes.ok) return { ok: false, error: rpcRes.error || 'Failed to update release status in Supabase.' };
+    return localRes;
   }
 
   function logoutAdmin() {
@@ -2036,6 +2493,7 @@
     BANK_CONFIG,
     RAZORPAY_CONFIG,
     EMAIL_CONFIG,
+    SUPABASE_CONFIG,
     COMPETITION_CONFIG,
     DISTRICT_CODES,
     ELIGIBLE_DISTRICTS,
@@ -2080,6 +2538,17 @@
     normalizeMobile,
     lookupVerifiedApplication,
     lookupApplicationsByAadhaar,
+    lookupApplicationsByAadhaarAsync,
+    syncRegistrationToSupabase,
+    fetchTakenUidsFromSupabase,
+    fetchAdminApplicationsAsync,
+    updateAdminApplicationAsync,
+    deleteAdminApplicationAsync,
+    fetchPublicResultsAsync,
+    fetchAdminResultsAsync,
+    saveAdminResultAsync,
+    deleteAdminResultAsync,
+    setAdminResultsReleasedAsync,
     getAdminDashboardStats,
     appMatchesReportFilter,
     getFilteredParticipantsForReport,
