@@ -10,20 +10,24 @@
     matchDatesLabel: '23 & 24 Jan 2027',
     matchDatesShort: '23-24 Jan 2027',
     matchStartIso: '2027-01-23T08:00:00+05:30',
-    regDeadlineIso: '2027-01-20T12:00:00+05:30',
-    regDeadlineLabel: 'Wed, 20 Jan 2027 • 12:00 PM IST',
+    regDeadlineIso: '2027-01-20T17:00:00+05:30',
+    regDeadlineLabel: 'Wed, 20 Jan 2027 • 05:00 PM IST',
     venueName: 'MSEC 10M Air Rifle Range',
     venueAddress: 'Mepco Schlenk Engineering College Campus, Sivakasi – 626005',
-    lat: 9.52467,
-    lng: 77.85539,
+    lat: 9.524667,
+    lng: 77.855389,
+    dmsLabel: '9°31\'28.8"N 77°51\'19.4"E',
     getGoogleMapsUrl() {
       return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
     },
     getStreetViewUrl() {
       return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${this.lat},${this.lng}`;
     },
+    getStreetViewEmbedUrl() {
+      return `https://maps.google.com/maps?q=&layer=c&cbll=${this.lat},${this.lng}&cbp=11,0,0,0,0&source=embed&output=svembed`;
+    },
     getEmbedMapUrl() {
-      return `https://maps.google.com/maps?q=${this.lat},${this.lng}&t=k&z=17&output=embed`;
+      return `https://maps.google.com/maps?q=${this.lat},${this.lng}&t=k&z=19&output=embed`;
     }
   };
 
@@ -122,9 +126,9 @@
 
   // Weapon Groups for NR Disciplines (₹1 temporary fee)
   const WEAPON_GROUPS = [
-    { codePrefix: 'NOR', group: 'A', label: 'Open Sight Air Rifle', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight Air Rifle', bayPrefix: 'Bay Alpha' },
-    { codePrefix: 'NPR', group: 'B', label: 'Peep Sight Air Rifle', shortPrefix: '10M Peep Sight', fullPrefix: '10M Peep Sight Air Rifle', bayPrefix: 'Bay Bravo' },
-    { codePrefix: 'NP', group: 'C', label: '10M Air Pistol', shortPrefix: '10M Air Pistol', fullPrefix: '10M Air Pistol', bayPrefix: 'Bay Charlie' }
+    { codePrefix: 'NOR', group: 'A', label: '10M Open Sight Air Rifle NR', shortPrefix: '10M Open Sight NR', fullPrefix: '10M Open Sight Air Rifle NR', bayPrefix: 'Bay Alpha' },
+    { codePrefix: 'NPR', group: 'B', label: '10M Peep Sight Air Rifle NR', shortPrefix: '10M Peep Sight NR', fullPrefix: '10M Peep Sight Air Rifle NR', bayPrefix: 'Bay Bravo' },
+    { codePrefix: 'NP', group: 'C', label: '10M Air Pistol NR', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol NR', bayPrefix: 'Bay Charlie' }
   ];
 
   function getEligibleWeaponEvents(dobIso, gender) {
@@ -148,7 +152,7 @@
           categoryName: cat.name,
           categoryLabel: cat.name,
           isMatched: Boolean(cat.isMatched),
-          title: `${wg.fullPrefix} ${cat.name} | NR`,
+          title: `${wg.fullPrefix} - ${cat.name}`,
           shortTitle: `${wg.shortPrefix} ${cat.name}`,
           subtitle: `${cat.ageLabel} (${cat.bornLabel}) • ${wg.bayPrefix}-${(codeNum % 6) + 1}`,
           dates: '23–24 Jan 2027',
@@ -178,14 +182,14 @@
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
-  // 7 Statutory NRAI Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
+  // 7 Statutory NRAI Rule 11 Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
-    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '12 to 16 Years', bornLabel: 'Born 2010–2014', minAge: 12, maxAge: 15 },
-    { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 17 },
-    { slug: 'junior', label: 'Junior', ageLabel: '18 to 22 Years', bornLabel: 'Born 2004–2008', minAge: 18, maxAge: 22 },
-    { slug: 'senior', label: 'Senior', ageLabel: '23 to 45 Years', bornLabel: 'Born 1981–2003', minAge: 23, maxAge: 45 },
-    { slug: 'master', label: 'Master', ageLabel: '46 to 60 Years', bornLabel: 'Born 1966–1980', minAge: 46, maxAge: 60 },
-    { slug: 'senior-master', label: 'Senior Master', ageLabel: '61 to 69 Years', bornLabel: 'Born 1957–1965', minAge: 61, maxAge: 69 },
+    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to Below 16 Years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
+    { slug: 'youth', label: 'Youth', ageLabel: '16 to Below 18 Years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
+    { slug: 'junior', label: 'Junior', ageLabel: '18 to Below 21 Years', bornLabel: 'Born 2006–2008', minAge: 18, maxAge: 20 },
+    { slug: 'senior', label: 'Senior', ageLabel: '21 to 44 Years', bornLabel: 'Born 1982–2005', minAge: 21, maxAge: 44 },
+    { slug: 'master', label: 'Master', ageLabel: '45 to 59 Years', bornLabel: 'Born 1967–1981', minAge: 45, maxAge: 59 },
+    { slug: 'senior-master', label: 'Senior Master', ageLabel: '60 to 69 Years', bornLabel: 'Born 1957–1966', minAge: 60, maxAge: 69 },
     { slug: 'super-master', label: 'Super Master', ageLabel: '70+ Years', bornLabel: 'Born 1956 or before', minAge: 70, maxAge: 120 }
   ];
 
@@ -230,17 +234,17 @@
     }
 
     let matchedSlug = 'super-master';
-    if (years < 12) matchedSlug = 'under-12';
-    else if (years >= 12 && years < 16) matchedSlug = 'sub-youth';
+    if (years < 10) matchedSlug = 'under-10';
+    else if (years >= 10 && years < 16) matchedSlug = 'sub-youth';
     else if (years >= 16 && years < 18) matchedSlug = 'youth';
-    else if (years >= 18 && years <= 22) matchedSlug = 'junior';
-    else if (years >= 23 && years <= 45) matchedSlug = 'senior';
-    else if (years >= 46 && years <= 60) matchedSlug = 'master';
-    else if (years >= 61 && years <= 69) matchedSlug = 'senior-master';
+    else if (years >= 18 && years < 21) matchedSlug = 'junior';
+    else if (years >= 21 && years <= 44) matchedSlug = 'senior';
+    else if (years >= 45 && years <= 59) matchedSlug = 'master';
+    else if (years >= 60 && years <= 69) matchedSlug = 'senior-master';
 
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
-    const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-12 (Scrutiny Required)`;
+    const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-10 (Scrutiny Required)`;
     const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
@@ -252,7 +256,8 @@
     return {
       years,
       months,
-      under12: years < 12,
+      under12: years < 10,
+      under10: years < 10,
       matchedSlug,
       matchedBracket,
       matchedName,
@@ -260,7 +265,7 @@
       eligibleCategories: availableCategories.filter((c) => c.isEligible),
       fullDescription: matchedBracket
         ? `${matchedBracket.label} ${suffix} (${matchedBracket.ageLabel}) [${matchedBracket.bornLabel}]`
-        : 'Under-12 (Special Scrutiny Approval Required)',
+        : 'Under-10 (Special Scrutiny Approval Required)',
       availableCategories
     };
   }
@@ -1945,7 +1950,7 @@
               <span class="material-symbols-outlined text-headline-sm">pin_drop</span>
               <div>
                 <h3 class="font-headline-sm font-bold text-on-primary">${COMPETITION_CONFIG.venueName}</h3>
-                <p class="font-body-sm text-on-primary-container">${COMPETITION_CONFIG.venueAddress} (${COMPETITION_CONFIG.lat}° N, ${COMPETITION_CONFIG.lng}° E)</p>
+                <p class="font-body-sm text-on-primary-container">${COMPETITION_CONFIG.venueAddress} • ${COMPETITION_CONFIG.dmsLabel}</p>
               </div>
             </div>
             <button type="button" id="msecRangeModalClose" class="w-9 h-9 rounded-lg bg-on-primary/10 hover:bg-on-primary/20 flex items-center justify-center text-on-primary">
@@ -1954,23 +1959,35 @@
           </div>
 
           <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface">
-            <!-- Virtual Range View Panel -->
+            <!-- Virtual Range View Panel (Live Street View Embed + Indoor Photo Toggle) -->
             <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
               <div class="relative h-64 bg-surface-container">
-                <img src="assets/indoor-range.png" alt="MSEC 10M Air Rifle Range Virtual View" class="w-full h-full object-cover">
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center gap-1 shadow">
+                <iframe
+                  id="msecStreetViewEmbed"
+                  title="MSEC 10M Air Rifle Range 360 Virtual View"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  allowfullscreen
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="${COMPETITION_CONFIG.getStreetViewEmbedUrl()}">
+                </iframe>
+                <img id="msecIndoorPhoto" src="assets/indoor-range.png" alt="MSEC 10M Air Rifle Range Indoor View" class="hidden w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center gap-1 shadow pointer-events-none">
                   <span class="material-symbols-outlined text-body-sm">360</span>
-                  Virtual Range View
+                  Virtual View (${COMPETITION_CONFIG.dmsLabel})
                 </span>
+                <button type="button" onclick="const sv=document.getElementById('msecStreetViewEmbed'),im=document.getElementById('msecIndoorPhoto');const showImg=im.classList.contains('hidden');im.classList.toggle('hidden',!showImg);sv.classList.toggle('hidden',showImg);this.textContent=showImg?'Show 360° Street View':'Show Indoor Photo';" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 text-primary border border-primary/30 font-label-sm font-bold shadow hover:bg-primary hover:text-white transition-colors">
+                  Show Indoor Photo
+                </button>
               </div>
               <div class="p-4 space-y-3">
                 <div>
-                  <h4 class="font-title-md font-bold text-on-surface">${COMPETITION_CONFIG.venueName} — Indoor 10M Arena</h4>
-                  <p class="font-body-sm text-on-surface-variant mt-0.5">10-Metre Electronic Target &amp; Manual Lanes inside Mepco Schlenk Engineering College Sports Complex, Sivakasi.</p>
+                  <h4 class="font-title-md font-bold text-on-surface">${COMPETITION_CONFIG.venueName} — 360° Virtual Tour</h4>
+                  <p class="font-body-sm text-on-surface-variant mt-0.5">Exact Rifle Club Pin: <strong>${COMPETITION_CONFIG.dmsLabel}</strong> (${COMPETITION_CONFIG.lat}, ${COMPETITION_CONFIG.lng}).</p>
                 </div>
                 <a href="${COMPETITION_CONFIG.getStreetViewUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-secondary hover:bg-primary text-on-secondary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors">
                   <span class="material-symbols-outlined text-body-md">streetview</span>
-                  <span>Launch 360° Google Street View</span>
+                  <span>Open Fullscreen 360° Street View</span>
                 </a>
               </div>
             </div>
@@ -1988,8 +2005,8 @@
               </div>
               <div class="p-4 space-y-3">
                 <div>
-                  <h4 class="font-title-md font-bold text-on-surface">Google Maps Pin • Exact Campus Coordinates</h4>
-                  <p class="font-body-sm text-on-surface-variant mt-0.5">Lat: <strong>${COMPETITION_CONFIG.lat}° N</strong> • Lng: <strong>${COMPETITION_CONFIG.lng}° E</strong> (Mepco Nagar, Virudhunagar Dt.)</p>
+                  <h4 class="font-title-md font-bold text-on-surface">Google Maps Pin • MSEC Rifle Club</h4>
+                  <p class="font-body-sm text-on-surface-variant mt-0.5">Coords: <strong>${COMPETITION_CONFIG.dmsLabel}</strong> (${COMPETITION_CONFIG.lat}° N, ${COMPETITION_CONFIG.lng}° E)</p>
                 </div>
                 <a href="${COMPETITION_CONFIG.getGoogleMapsUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
                   <span class="material-symbols-outlined text-body-md">directions</span>

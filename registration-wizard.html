@@ -836,8 +836,8 @@
 
       if (res.under12) {
         eligibleEventMap = {};
-        catSelect.innerHTML = `<option value="">Age ${res.years} yrs is below 12 yrs — Requires Special Scrutiny</option>`;
-        MSECPortal.showToast("Age below 12 years requires Match Secretary special approval.", "warning");
+        catSelect.innerHTML = `<option value="">Age ${res.years} yrs is below 10 yrs — Requires Special Scrutiny</option>`;
+        MSECPortal.showToast("Age below 10 years requires Match Secretary special approval.", "warning");
         return res;
       }
 
