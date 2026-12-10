@@ -194,7 +194,7 @@
 
   // 7 Statutory NRAI / TNSSA Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
-    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to 15 Years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
+    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to 16 Years', bornLabel: 'Born 2010–2016', minAge: 10, maxAge: 16 },
     { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 18 },
     { slug: 'junior', label: 'Junior', ageLabel: '19 to 21 Years', bornLabel: 'Born 2005–2007', minAge: 19, maxAge: 21 },
     { slug: 'senior', label: 'Senior', ageLabel: '22 to 44 Years', bornLabel: 'Born 1982–2004', minAge: 22, maxAge: 44 },
@@ -255,7 +255,10 @@
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
     const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-10 (Scrutiny Required)`;
-    const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
+    const baseEligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
+    const eligibleSlugs = (years === 16 && !baseEligibleSlugs.includes('sub-youth'))
+      ? ['sub-youth', ...baseEligibleSlugs]
+      : baseEligibleSlugs;
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
       const isMatched = cat.slug === matchedSlug;
