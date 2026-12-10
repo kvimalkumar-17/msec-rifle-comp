@@ -182,12 +182,12 @@
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
-  // 7 Statutory NRAI Rule 11 Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
+  // 7 Statutory NRAI / TNSSA Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
   const AGE_BRACKETS = [
-    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to Below 16 Years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
-    { slug: 'youth', label: 'Youth', ageLabel: '16 to Below 18 Years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
-    { slug: 'junior', label: 'Junior', ageLabel: '18 to Below 21 Years', bornLabel: 'Born 2006–2008', minAge: 18, maxAge: 20 },
-    { slug: 'senior', label: 'Senior', ageLabel: '21 to 44 Years', bornLabel: 'Born 1982–2005', minAge: 21, maxAge: 44 },
+    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to 15 Years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
+    { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 18 },
+    { slug: 'junior', label: 'Junior', ageLabel: '19 to 21 Years', bornLabel: 'Born 2005–2007', minAge: 19, maxAge: 21 },
+    { slug: 'senior', label: 'Senior', ageLabel: '22 to 44 Years', bornLabel: 'Born 1982–2004', minAge: 22, maxAge: 44 },
     { slug: 'master', label: 'Master', ageLabel: '45 to 59 Years', bornLabel: 'Born 1967–1981', minAge: 45, maxAge: 59 },
     { slug: 'senior-master', label: 'Senior Master', ageLabel: '60 to 69 Years', bornLabel: 'Born 1957–1966', minAge: 60, maxAge: 69 },
     { slug: 'super-master', label: 'Super Master', ageLabel: '70+ Years', bornLabel: 'Born 1956 or before', minAge: 70, maxAge: 120 }
@@ -235,10 +235,10 @@
 
     let matchedSlug = 'super-master';
     if (years < 10) matchedSlug = 'under-10';
-    else if (years >= 10 && years < 16) matchedSlug = 'sub-youth';
-    else if (years >= 16 && years < 18) matchedSlug = 'youth';
-    else if (years >= 18 && years < 21) matchedSlug = 'junior';
-    else if (years >= 21 && years <= 44) matchedSlug = 'senior';
+    else if (years >= 10 && years <= 15) matchedSlug = 'sub-youth';
+    else if (years >= 16 && years <= 18) matchedSlug = 'youth';
+    else if (years >= 19 && years <= 21) matchedSlug = 'junior';
+    else if (years >= 22 && years <= 44) matchedSlug = 'senior';
     else if (years >= 45 && years <= 59) matchedSlug = 'master';
     else if (years >= 60 && years <= 69) matchedSlug = 'senior-master';
 
