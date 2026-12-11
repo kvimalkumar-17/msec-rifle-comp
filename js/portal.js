@@ -57,9 +57,9 @@
   // Configure your Official Rifle Club Bank Account & IFSC here before launch
   const BANK_CONFIG = {
     accountName: 'MSEC AIR RIFLE CLUB',
-    bankName: 'Configure Official Bank Desk',
-    accountNumber: 'SET_CLUB_ACCOUNT_NO',
-    ifscCode: 'SET_IFSC_CODE',
+    bankName: 'Tamilnad Mercantile Bank (TMB)',
+    accountNumber: '003100050344424',
+    ifscCode: 'TMBL0000003',
     isConfigured() {
       return (
         this.accountNumber &&

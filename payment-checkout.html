@@ -693,7 +693,7 @@
   </footer>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/portal.js?v=20261216"></script>
+  <script src="js/portal.js?v=20261217"></script>
   <script>
     let currentPaymentMode = 'Bank / IFSC UPI QR';
     let paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
@@ -1101,6 +1101,12 @@
         qrImg.onload = () => {
           qrImg.classList.remove('hidden');
           document.getElementById('qrFallbackSvg').classList.add('hidden');
+        };
+        qrImg.onerror = () => {
+          if (!qrImg.dataset.fallbackTried) {
+            qrImg.dataset.fallbackTried = '1';
+            qrImg.src = `https://quickchart.io/qr?size=220&text=${encodeURIComponent(upiUri)}`;
+          }
         };
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
       }
