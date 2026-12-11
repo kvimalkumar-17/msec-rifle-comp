@@ -346,24 +346,24 @@
                 </div>
               </div>
 
-              <!-- Payment Tabs Nav -->
+              <!-- Payment Tabs Nav (Direct Bank / IFSC QR Primary, 0% Gateway Fee) -->
               <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnRzp" onclick="switchTab('rzp')" type="button">
-                  <span class="material-symbols-outlined text-body-md">bolt</span>
-                  <span>Razorpay (UPI / Card)</span>
-                </button>
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
+                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
                   <span class="material-symbols-outlined text-body-md">qr_code_2</span>
-                  <span>Bank / IFSC QR</span>
+                  <span>Bank / IFSC QR (0% Fee)</span>
                 </button>
                 <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnNet" onclick="switchTab('net')" type="button">
                   <span class="material-symbols-outlined text-body-md">account_balance</span>
                   <span>NEFT / IMPS</span>
                 </button>
+                <button class="hidden flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnRzp" onclick="switchTab('rzp')" type="button">
+                  <span class="material-symbols-outlined text-body-md">bolt</span>
+                  <span>Razorpay (UPI / Card)</span>
+                </button>
               </div>
 
-              <!-- TAB 0 CONTENT: Razorpay Instant Gateway -->
-              <div class="flex flex-col gap-space-md" id="tabContentRzp">
+              <!-- TAB 0 CONTENT: Razorpay Instant Gateway (Only shown when configured) -->
+              <div class="hidden flex flex-col gap-space-md" id="tabContentRzp">
                 <div id="rzpConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
                   <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">info</span>
                   <span><strong>Razorpay Key Setup:</strong> Add your <code>rzp_test_...</code> or <code>rzp_live_...</code> Key ID in <code>js/portal.js</code> (<code>RAZORPAY_CONFIG.keyId</code>) to open the live Razorpay payment popup. You can also pay via the <strong>Bank / IFSC QR</strong> tab right now.</span>
@@ -388,8 +388,8 @@
                 </div>
               </div>
 
-              <!-- TAB 1 CONTENT: Direct Bank IFSC-UPI & QR Code -->
-              <div class="hidden flex flex-col gap-space-md" id="tabContentUpi">
+              <!-- TAB 1 CONTENT: Direct Bank IFSC-UPI & QR Code (Default Primary) -->
+              <div class="flex flex-col gap-space-md" id="tabContentUpi">
                 <div id="bankConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
                   <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">warning</span>
                   <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so the live IFSC-UPI QR routes directly to your Rifle Club bank account.</span>
@@ -473,6 +473,16 @@
                   </label>
                 </div>
                 <p id="netBankingHint" class="font-body-sm text-body-sm text-secondary">Authorize the fee via NEFT / IMPS to the official Rifle Club bank account and record the UTR reference below.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface-container-low p-3 rounded-lg border border-outline-variant/40">
+                  <div>
+                    <span class="font-label-sm uppercase text-secondary font-bold block">Beneficiary Name</span>
+                    <span id="neftAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
+                  </div>
+                  <div>
+                    <span class="font-label-sm uppercase text-secondary font-bold block">Account &amp; IFSC</span>
+                    <span id="neftAcctIfsc" class="font-mono font-bold text-primary">--</span>
+                  </div>
+                </div>
               </div>
 
               <!-- Transaction Reference UTR & Screenshot Proof Box -->
@@ -489,9 +499,9 @@
                 </div>
                 <div>
                   <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
-                    Upload Payment Receipt / UPI Screenshot <span class="text-error">*</span>
+                    Upload Payment Receipt / UPI Screenshot (JPG, PNG, or PDF • Max 1 MB) <span class="text-error">*</span>
                   </label>
-                  <input id="paymentProofInput" type="file" accept="image/*,.pdf" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
+                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
                   <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">No screenshot uploaded yet (required for Admin cross-verification).</div>
                 </div>
                 <p id="utrPayTargetHint" class="font-body-sm text-body-sm text-secondary">Ensure your 12-digit UTR and screenshot match the transfer sent to the Rifle Club Account.</p>
@@ -615,7 +625,7 @@
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Payment Mode:</span>
-                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">UPI QR Transfer</span>
+                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank / IFSC UPI QR</span>
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Bank UTR / Transaction ID:</span>
@@ -685,17 +695,43 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="js/portal.js?v=20261216"></script>
   <script>
-    let currentPaymentMode = 'Razorpay Checkout';
-    let paymentProofMeta = { name: '', size: '' };
+    let currentPaymentMode = 'Bank / IFSC UPI QR';
+    let paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
 
     function handlePaymentProofSelect(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const validType = ['jpg', 'jpeg', 'png', 'pdf'].includes(ext) ||
+        ['image/jpeg', 'image/png', 'application/pdf'].includes((file.type || '').toLowerCase());
+      if (!validType) {
+        input.value = '';
+        paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
+        document.getElementById('paymentProofLabel').textContent = 'Invalid format: Upload JPG, PNG, or PDF only.';
+        document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
+        MSECPortal.showToast('Payment proof must be JPG, PNG, or PDF.', 'error');
+        return;
+      }
+      if (file.size > 1024 * 1024) {
+        input.value = '';
+        paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
+        document.getElementById('paymentProofLabel').textContent = 'File exceeds 1 MB max limit.';
+        document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
+        MSECPortal.showToast('Payment proof size must be 1 MB or less.', 'error');
+        return;
+      }
       const kb = Math.max(1, Math.round(file.size / 1024));
       const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
-      paymentProofMeta = { name: file.name, size: sizeStr };
+      paymentProofMeta = { name: file.name, size: sizeStr, dataUrl: '', mimeType: file.type || '' };
       document.getElementById('paymentProofLabel').textContent = `Attached: ${file.name} (${sizeStr})`;
       document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          paymentProofMeta.dataUrl = reader.result;
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     function copyUpiId() {
@@ -895,6 +931,8 @@
         razorpayPaymentId: st.payment.razorpayPaymentId || '',
         paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
         paymentProofSize: paymentProofMeta.size || st.payment.proofSize || '',
+        paymentProofDataUrl: paymentProofMeta.dataUrl || st.payment.proofDataUrl || '',
+        paymentProofMimeType: paymentProofMeta.mimeType || st.payment.proofMimeType || '',
         receiptNo: st.payment.receiptNo,
         orderRef: st.payment.orderRef,
         paymentMode: st.payment.mode,
@@ -1017,9 +1055,12 @@
       document.getElementById('rzpUidLabel').textContent = st.uid;
       document.getElementById('rzpAadhaarLabel').textContent = st.athlete.aadhaarNumber || 'Not set';
       document.getElementById('rzpEmailLabel').textContent = st.athlete.email || 'Not set';
-      if (!MSECPortal.RAZORPAY_CONFIG.isConfigured()) {
+      if (MSECPortal.RAZORPAY_CONFIG.isConfigured()) {
+        document.getElementById('tabBtnRzp').classList.remove('hidden');
+      } else {
         document.getElementById('rzpConfigAlert').classList.remove('hidden');
       }
+      switchTab('upi');
 
       document.getElementById('checkoutEventCountLabel').textContent = `Chosen Championship Entries (${events.length})`;
       document.getElementById('checkoutEventList').innerHTML = events.map((ev) => `
@@ -1042,12 +1083,15 @@
       document.getElementById('qrAmountLabel').textContent = `Amount: ${MSECPortal.formatINR(totals.grandTotal)} INR`;
       document.getElementById('netBankingHint').textContent = `Authorize ${MSECPortal.formatINR(totals.grandTotal)} via NEFT / IMPS to ${MSECPortal.BANK_CONFIG.accountName} and record the UTR reference below.`;
 
-      // Populate IFSC-Direct Bank UPI QR Config
+      // Populate IFSC-Direct Bank UPI QR & NEFT Config
       const bank = MSECPortal.BANK_CONFIG;
-      document.getElementById('bankAcctName').textContent = bank.accountName;
-      document.getElementById('bankAcctIfsc').textContent = bank.isConfigured()
+      const acctIfscLabel = bank.isConfigured()
         ? `A/C: ${bank.accountNumber} • IFSC: ${bank.ifscCode}`
         : 'Account No & IFSC Pending Setup';
+      document.getElementById('bankAcctName').textContent = bank.accountName;
+      document.getElementById('bankAcctIfsc').textContent = acctIfscLabel;
+      document.getElementById('neftAcctName').textContent = bank.accountName;
+      document.getElementById('neftAcctIfsc').textContent = acctIfscLabel;
       document.getElementById('upiIdInput').value = bank.getIfscUpiVpa();
       if (!bank.isConfigured()) {
         document.getElementById('bankConfigAlert').classList.remove('hidden');
