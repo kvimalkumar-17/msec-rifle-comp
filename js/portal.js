@@ -54,33 +54,46 @@
     return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
   }
 
-  // Configure your Official Rifle Club Bank Account & IFSC here before launch
+  // Configure your Official Rifle Club Bank Account, IFSC & Optional UPI VPA / QR here
   const BANK_CONFIG = {
     accountName: 'MSEC AIR RIFLE CLUB',
     bankName: 'Tamilnad Mercantile Bank (TMB)',
     accountNumber: '003100050344424',
     ifscCode: 'TMBL0000003',
+    // Set your registered UPI ID (e.g. 'msecairrifle@tmb') once created so GPay/PhonePe/Paytm QR scan works.
+    upiVpa: '',
+    // Or set a static Bank / Merchant QR image path (e.g. 'assets/club-upi-qr.png').
+    qrImageSrc: '',
     isConfigured() {
-      return (
+      return Boolean(
         this.accountNumber &&
         this.ifscCode &&
         !this.accountNumber.startsWith('SET_') &&
         !this.ifscCode.startsWith('SET_')
       );
     },
+    hasScannableUpi() {
+      return Boolean((this.upiVpa && this.upiVpa.includes('@')) || this.qrImageSrc);
+    },
     getIfscUpiVpa() {
+      if (this.upiVpa && this.upiVpa.includes('@')) {
+        return this.upiVpa.trim();
+      }
       return `${this.accountNumber}@${this.ifscCode}.ifsc.npci`;
     },
     buildUpiUri(amount, note) {
-      const pa = this.isConfigured() ? this.getIfscUpiVpa() : 'ACCOUNTNO@IFSCCODE.ifsc.npci';
-      const params = new URLSearchParams({
-        pa,
-        pn: this.accountName,
-        am: Number(amount || 1).toFixed(2),
-        cu: 'INR',
-        tn: note || 'MSEC Rifle Entry'
-      });
-      return `upi://pay?${params.toString()}`;
+      const pa = this.hasScannableUpi()
+        ? this.getIfscUpiVpa()
+        : (this.isConfigured() ? `${this.accountNumber}@${this.ifscCode}.ifsc.npci` : 'ACCOUNTNO@IFSCCODE.ifsc.npci');
+      const amt = Number(amount || 0);
+      const parts = [
+        `pa=${encodeURIComponent(pa).replace(/%40/g, '@')}`,
+        `pn=${encodeURIComponent(this.accountName)}`,
+        ...(amt > 0 ? [`am=${amt.toFixed(2)}`] : []),
+        `cu=INR`,
+        `tn=${encodeURIComponent(note || 'MSEC Rifle Entry')}`
+      ];
+      return `upi://pay?${parts.join('&')}`;
     }
   };
 

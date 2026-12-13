@@ -346,14 +346,14 @@
                 </div>
               </div>
 
-              <!-- Payment Tabs Nav (Direct Bank / IFSC QR Primary, 0% Gateway Fee) -->
+              <!-- Payment Tabs Nav (Direct Bank Transfer / UPI Primary, 0% Gateway Fee) -->
               <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
                 <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
-                  <span class="material-symbols-outlined text-body-md">qr_code_2</span>
-                  <span>Bank / IFSC QR (0% Fee)</span>
+                  <span class="material-symbols-outlined text-body-md">account_balance</span>
+                  <span id="tabBtnUpiLabel">Bank Transfer / UPI (0% Fee)</span>
                 </button>
                 <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnNet" onclick="switchTab('net')" type="button">
-                  <span class="material-symbols-outlined text-body-md">account_balance</span>
+                  <span class="material-symbols-outlined text-body-md">swap_horiz</span>
                   <span>NEFT / IMPS</span>
                 </button>
                 <button class="hidden flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnRzp" onclick="switchTab('rzp')" type="button">
@@ -388,16 +388,29 @@
                 </div>
               </div>
 
-              <!-- TAB 1 CONTENT: Direct Bank IFSC-UPI & QR Code (Default Primary) -->
+              <!-- TAB 1 CONTENT: Direct Bank Transfer & UPI QR (Default Primary) -->
               <div class="flex flex-col gap-space-md" id="tabContentUpi">
                 <div id="bankConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
                   <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">warning</span>
-                  <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so the live IFSC-UPI QR routes directly to your Rifle Club bank account.</span>
+                  <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so payments route directly to your Rifle Club bank account.</span>
                 </div>
+
+                <!-- Notice shown when no dedicated UPI VPA / Merchant QR is configured yet -->
+                <div id="noUpiQrBanner" class="hidden p-3 rounded-lg bg-surface-container border border-primary/20 text-on-surface font-body-sm space-y-1.5">
+                  <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-primary text-body-md shrink-0">info</span>
+                    <div>
+                      <strong class="text-primary">Pay via Bank Transfer in GPay / PhonePe / Paytm (0% Fee):</strong>
+                      <span class="text-on-surface-variant">Copy the Account Number &amp; IFSC below and use <strong>"Bank transfer"</strong> (GPay) or <strong>"To Bank Account"</strong> (PhonePe / Paytm). Standard UPI QR scan is not active until a club UPI ID is linked.</span>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="bg-surface-bright rounded-xl p-space-md flex flex-col md:flex-row items-center gap-space-lg border border-outline-variant/30">
-                  <div class="flex flex-col items-center justify-center p-3 bg-surface-container-lowest rounded-xl shadow-sm text-center relative group">
-                    <div class="w-48 h-48 bg-surface-container-low rounded-lg p-2 flex items-center justify-center relative overflow-hidden">
-                      <img id="dynamicQrImg" alt="IFSC UPI Payment QR Code" class="w-full h-full object-contain hidden" src="">
+                  <!-- QR Panel (Shown directly if UPI VPA / QR image is configured; otherwise optional BHIM toggle) -->
+                  <div id="qrBoxPanel" class="flex flex-col items-center justify-center p-3 bg-surface-container-lowest rounded-xl shadow-sm text-center relative group shrink-0">
+                    <div class="w-48 h-48 bg-white rounded-lg p-2 flex items-center justify-center relative overflow-hidden border border-outline-variant/30">
+                      <img id="dynamicQrImg" alt="UPI Payment QR Code" class="w-full h-full object-contain hidden" src="">
                       <svg id="qrFallbackSvg" class="w-full h-full text-primary" fill="none" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
                         <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="12" y="12"></rect>
                         <rect fill="currentColor" height="20" rx="2" width="20" x="22" y="22"></rect>
@@ -408,25 +421,70 @@
                         <circle cx="80" cy="80" fill="#ffffff" r="24" stroke="currentColor" stroke-width="3"></circle>
                         <circle cx="80" cy="80" fill="currentColor" r="8"></circle>
                       </svg>
-                      <div class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-primary text-on-primary font-label-sm text-label-sm rounded uppercase font-bold">IFSC QR</div>
+                      <div id="qrBadgeTag" class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-primary text-on-primary font-label-sm text-label-sm rounded uppercase font-bold">UPI QR</div>
                     </div>
                     <span id="qrAmountLabel" class="font-label-sm text-label-sm text-secondary mt-2 font-semibold">Amount: ₹0.00 INR</span>
+                    <a id="upiDeepLinkBtn" href="#" class="hidden mt-2 w-full py-1.5 px-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold inline-flex items-center justify-center gap-1 shadow-sm transition-colors">
+                      <span class="material-symbols-outlined text-body-sm">open_in_new</span>
+                      <span>Open UPI App</span>
+                    </a>
                   </div>
 
                   <div class="flex-1 space-y-space-sm w-full">
-                    <div class="font-title-md text-title-md font-bold text-on-surface">Pay Directly to Rifle Club Bank Account (IFSC-UPI QR)</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface-container-low p-2.5 rounded-lg border border-outline-variant/40">
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Holder</span>
-                        <span id="bankAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
+                    <div id="bankPanelHeading" class="font-title-md text-title-md font-bold text-on-surface">Pay Directly to Rifle Club Bank Account</div>
+
+                    <!-- Copyable Bank Account & IFSC Grid -->
+                    <div class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-low p-3 rounded-lg border border-outline-variant/40">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <span class="font-label-sm uppercase text-secondary font-bold block">Beneficiary / Account Name</span>
+                          <span id="bankAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
+                        </div>
+                        <button type="button" onclick="copyTextValue(document.getElementById('bankAcctName').textContent, 'Account Name', this)" class="px-2.5 py-1 bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container text-primary rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
+                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                          <span>Copy</span>
+                        </button>
                       </div>
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">Bank Account &amp; IFSC</span>
-                        <span id="bankAcctIfsc" class="font-mono font-bold text-primary">--</span>
+                      <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
+                        <div>
+                          <span class="font-label-sm uppercase text-secondary font-bold block">Bank &amp; Account Number</span>
+                          <span id="bankAcctNoDisplay" class="font-mono font-bold text-primary text-body-md">--</span>
+                          <span id="bankAcctIfsc" class="hidden">--</span>
+                        </div>
+                        <button type="button" id="copyAcctNoBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)" class="px-2.5 py-1 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
+                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                          <span>Copy A/c</span>
+                        </button>
+                      </div>
+                      <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
+                        <div>
+                          <span class="font-label-sm uppercase text-secondary font-bold block">IFSC Code (<span id="bankNameLabel">TMB</span>)</span>
+                          <span id="bankIfscDisplay" class="font-mono font-bold text-primary text-body-md">--</span>
+                        </div>
+                        <button type="button" id="copyIfscBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)" class="px-2.5 py-1 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
+                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                          <span>Copy IFSC</span>
+                        </button>
                       </div>
                     </div>
-                    <div class="space-y-1">
-                      <label class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct IFSC-UPI Address (Works in GPay / PhonePe / BHIM)</label>
+
+                    <!-- App Steps when paying via Bank Transfer -->
+                    <div id="bankTransferStepsBox" class="hidden p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-body-sm text-on-surface-variant space-y-1">
+                      <div class="font-label-sm uppercase font-bold text-primary">How to Pay (0% Fee via Any UPI App):</div>
+                      <ul class="list-disc pl-4 space-y-0.5 text-body-sm">
+                        <li><strong>Google Pay:</strong> Tap <em>Bank transfer</em> → Enter Account No &amp; IFSC → Pay exact fee.</li>
+                        <li><strong>PhonePe / Paytm:</strong> Tap <em>To Bank / Self Account</em> → Add Account No &amp; IFSC → Pay.</li>
+                      </ul>
+                      <div class="pt-1">
+                        <button type="button" id="toggleBhimQrBtn" onclick="toggleBhimQrPanel()" class="text-label-md font-bold text-primary hover:underline inline-flex items-center gap-1">
+                          <span class="material-symbols-outlined text-body-sm">qr_code_2</span>
+                          <span id="toggleBhimQrText">Using BHIM App? Show BHIM IFSC-QR</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="upiIdRow" class="space-y-1">
+                      <label id="upiIdInputLabel" class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct UPI Address</label>
                       <div class="flex items-center gap-space-xs">
                         <input class="w-full bg-surface-container-lowest border border-outline-variant/50 px-3 py-2 rounded text-body-sm font-mono font-semibold text-primary focus:outline-none" id="upiIdInput" readonly type="text" value="ACCOUNT@IFSC.ifsc.npci">
                         <button class="px-space-md py-2 bg-secondary text-on-secondary rounded font-label-sm text-label-sm font-bold hover:bg-secondary/90 transition-all flex items-center gap-1 shrink-0" id="copyBtn" onclick="copyUpiId()" type="button">
@@ -693,7 +751,7 @@
   </footer>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/portal.js?v=20261217"></script>
+  <script src="js/portal.js?v=20261218"></script>
   <script>
     let currentPaymentMode = 'Bank / IFSC UPI QR';
     let paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
@@ -734,15 +792,54 @@
       reader.readAsDataURL(file);
     }
 
+    function copyTextValue(val, label, btnEl) {
+      const text = String(val || '').trim();
+      if (!text || text === '--') return;
+      const onSuccess = () => {
+        if (btnEl) {
+          const span = btnEl.querySelector('span:last-child');
+          const orig = span ? span.textContent : '';
+          if (span) span.textContent = 'Copied!';
+          setTimeout(() => { if (span) span.textContent = orig; }, 1800);
+        }
+        MSECPortal.showToast(`${label || 'Text'} (${text}) copied.`, 'success');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+          MSECPortal.showToast(`${label || 'Value'}: ${text}`, 'info');
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (e) {
+          MSECPortal.showToast(`${label || 'Value'}: ${text}`, 'info');
+        }
+        ta.remove();
+      }
+    }
+
     function copyUpiId() {
       const input = document.getElementById('upiIdInput');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(input.value).then(() => {
-          const copyText = document.getElementById('copyBtnText');
-          copyText.innerText = 'Copied!';
-          MSECPortal.showToast(`Copied ${input.value} to clipboard.`, 'success');
-          setTimeout(() => { copyText.innerText = 'Copy'; }, 2000);
-        });
+      copyTextValue(input.value, 'UPI Address', document.getElementById('copyBtn'));
+    }
+
+    function toggleBhimQrPanel() {
+      const qrBox = document.getElementById('qrBoxPanel');
+      const upiRow = document.getElementById('upiIdRow');
+      const btnText = document.getElementById('toggleBhimQrText');
+      if (!qrBox) return;
+      const isHidden = qrBox.classList.contains('hidden');
+      qrBox.classList.toggle('hidden', !isHidden);
+      if (upiRow) upiRow.classList.toggle('hidden', !isHidden);
+      if (btnText) {
+        btnText.textContent = isHidden ? 'Hide BHIM IFSC-QR' : 'Using BHIM App? Show BHIM IFSC-QR';
       }
     }
 
@@ -1083,17 +1180,31 @@
       document.getElementById('qrAmountLabel').textContent = `Amount: ${MSECPortal.formatINR(totals.grandTotal)} INR`;
       document.getElementById('netBankingHint').textContent = `Authorize ${MSECPortal.formatINR(totals.grandTotal)} via NEFT / IMPS to ${MSECPortal.BANK_CONFIG.accountName} and record the UTR reference below.`;
 
-      // Populate IFSC-Direct Bank UPI QR & NEFT Config
+      // Populate Bank Transfer / UPI QR & NEFT Config
       const bank = MSECPortal.BANK_CONFIG;
       const acctIfscLabel = bank.isConfigured()
         ? `A/C: ${bank.accountNumber} • IFSC: ${bank.ifscCode}`
         : 'Account No & IFSC Pending Setup';
       document.getElementById('bankAcctName').textContent = bank.accountName;
       document.getElementById('bankAcctIfsc').textContent = acctIfscLabel;
+      document.getElementById('bankAcctNoDisplay').textContent = bank.isConfigured() ? bank.accountNumber : 'Pending Setup';
+      document.getElementById('bankIfscDisplay').textContent = bank.isConfigured() ? bank.ifscCode : 'Pending Setup';
+      document.getElementById('bankNameLabel').textContent = bank.bankName || 'Bank';
       document.getElementById('neftAcctName').textContent = bank.accountName;
       document.getElementById('neftAcctIfsc').textContent = acctIfscLabel;
       document.getElementById('upiIdInput').value = bank.getIfscUpiVpa();
-      if (!bank.isConfigured()) {
+
+      const hasScannableUpi = typeof bank.hasScannableUpi === 'function' && bank.hasScannableUpi();
+      const qrBoxPanel = document.getElementById('qrBoxPanel');
+      const noUpiQrBanner = document.getElementById('noUpiQrBanner');
+      const bankTransferStepsBox = document.getElementById('bankTransferStepsBox');
+      const upiIdRow = document.getElementById('upiIdRow');
+      const upiIdInputLabel = document.getElementById('upiIdInputLabel');
+      const qrBadgeTag = document.getElementById('qrBadgeTag');
+      const upiDeepLinkBtn = document.getElementById('upiDeepLinkBtn');
+      const tabBtnUpiLabel = document.getElementById('tabBtnUpiLabel');
+
+      if (!bank.isConfigured() && !hasScannableUpi) {
         document.getElementById('bankConfigAlert').classList.remove('hidden');
       } else {
         const upiUri = bank.buildUpiUri(totals.grandTotal, st.uid);
@@ -1105,10 +1216,38 @@
         qrImg.onerror = () => {
           if (!qrImg.dataset.fallbackTried) {
             qrImg.dataset.fallbackTried = '1';
-            qrImg.src = `https://quickchart.io/qr?size=220&text=${encodeURIComponent(upiUri)}`;
+            qrImg.src = `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(upiUri)}`;
           }
         };
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+
+        if (bank.qrImageSrc) {
+          qrImg.src = bank.qrImageSrc;
+        } else {
+          qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(upiUri)}`;
+        }
+
+        if (hasScannableUpi) {
+          if (tabBtnUpiLabel) tabBtnUpiLabel.textContent = 'UPI QR / Bank (0% Fee)';
+          if (upiIdInputLabel) upiIdInputLabel.textContent = 'Official Club UPI ID (Works in GPay / PhonePe / Paytm / BHIM)';
+          if (qrBadgeTag) qrBadgeTag.textContent = 'UPI QR';
+          if (upiIdRow && (!bank.upiVpa || !bank.upiVpa.includes('@'))) {
+            upiIdRow.classList.add('hidden');
+          }
+          if (upiDeepLinkBtn && bank.upiVpa) {
+            upiDeepLinkBtn.href = upiUri;
+            upiDeepLinkBtn.classList.remove('hidden');
+          }
+        } else {
+          // No VPA/QR configured yet: default to clear Bank Transfer instructions (works in all apps)
+          // and hide the BHIM-only @ifsc.npci QR unless explicitly expanded.
+          if (tabBtnUpiLabel) tabBtnUpiLabel.textContent = 'Bank Transfer (0% Fee)';
+          if (noUpiQrBanner) noUpiQrBanner.classList.remove('hidden');
+          if (bankTransferStepsBox) bankTransferStepsBox.classList.remove('hidden');
+          if (qrBoxPanel) qrBoxPanel.classList.add('hidden');
+          if (upiIdRow) upiIdRow.classList.add('hidden');
+          if (upiIdInputLabel) upiIdInputLabel.textContent = 'BHIM-Only IFSC-UPI Address (Not supported by GPay/PhonePe QR scan)';
+          if (qrBadgeTag) qrBadgeTag.textContent = 'BHIM ONLY';
+        }
       }
 
       // Populate Receipt Card & UID Banner
