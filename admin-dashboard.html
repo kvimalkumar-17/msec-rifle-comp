@@ -610,6 +610,16 @@
             <input id="editClub" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">District</label>
+            <select id="editDistrict" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+              <option value="Tenkasi">Tenkasi</option>
+              <option value="Thoothukudi">Thoothukudi</option>
+              <option value="Tirunelveli">Tirunelveli</option>
+              <option value="Kanyakumari">Kanyakumari</option>
+              <option value="Virudhunagar">Virudhunagar</option>
+            </select>
+          </div>
+          <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g. NOR 2 • NPR 2)</label>
             <input id="editDisciplines" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
@@ -618,8 +628,8 @@
             <input id="editAmount" type="number" min="0" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference</label>
-            <input id="editUtr" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if available)</label>
+            <input id="editUtr" type="text" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editStatus">Scrutiny Status</label>
@@ -752,7 +762,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261216"></script>
+  <script src="js/portal.js?v=20261219"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -891,8 +901,9 @@
 
         addSectionTitle('1. Registration & Payment Summary');
         addRowPair('Registration UID', app.uid, 'Overall Status', String(app.status || 'pending').toUpperCase());
-        addRowPair('Receipt No / Order Ref', `${app.receiptNo || 'N/A'} / ${app.orderRef || 'N/A'}`, 'Payment Amount & Mode', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'UPI'})`);
-        addRowPair('UTR / Payment Ref', app.utr || app.razorpayPaymentId || 'Pending', 'Payment Timestamp', app.paymentTimestamp || app.createdAt || 'Recorded');
+        addRowPair('Receipt / Ack Ref No', `${app.receiptNo || 'N/A'} / ${app.orderRef || 'N/A'}`, 'Payment Amount & Mode', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'Bank Transfer'})`);
+        addRowPair('UTR / Payment Ref', (app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification', 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
+        addRowPair('Payment Timestamp', app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt || 'Recorded', 'Verified By', app.paymentVerifiedBy || 'Pending');
         addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
 
         addSectionTitle('2. Participant Personal & Identity Details');
@@ -988,6 +999,83 @@
       dlBtn.download = filename;
       document.getElementById('docPreviewStage').innerHTML = `<iframe src="${url}" title="Registration Details PDF" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
       openModal('docPreviewModal');
+    }
+
+    async function handlePaymentProofAction(uid, downloadOnly) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const pInfo = MSECPortal.getPaymentStatusInfo(app);
+      if (!pInfo.hasProof && !app.paymentProofPath) {
+        MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
+        return;
+      }
+      const res = await MSECPortal.fetchPaymentProofBlobAsync(app);
+      if (!res.ok || !res.blob) {
+        MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
+        return;
+      }
+      const filename = res.name || app.paymentProofName || `${uid}-payment-proof.png`;
+      const url = URL.createObjectURL(res.blob);
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        return;
+      }
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = url;
+      document.getElementById('docPreviewSub').textContent = `Payment Proof Screenshot • ${app.uid}`;
+      document.getElementById('docPreviewTitle').textContent = `${filename} (${app.paymentProofSize || 'Image'})`;
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      dlBtn.href = url;
+      dlBtn.download = filename;
+      document.getElementById('docPreviewStage').innerHTML = `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
+      openModal('docPreviewModal');
+    }
+
+    async function verifyPaymentDecision(uid, decision) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const admin = MSECPortal.requireAdminAuth();
+      const nowTs = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+      }) + ' IST';
+
+      let rejectionReason = '';
+      if (decision === 'rejected') {
+        rejectionReason = window.prompt('Optional reason for rejecting payment proof (shown to participant):', app.paymentRejectionReason || 'Payment screenshot could not be matched with bank credits.') || 'Payment proof could not be verified.';
+      }
+
+      const patch = decision === 'verified'
+        ? {
+            paymentStatus: 'verified',
+            paymentVerifiedAt: nowTs,
+            paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
+            paymentRejectionReason: ''
+          }
+        : {
+            paymentStatus: 'rejected',
+            paymentVerifiedAt: '',
+            paymentVerifiedBy: '',
+            paymentRejectionReason: rejectionReason
+          };
+
+      const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
+      renderQueue();
+      openViewUser(uid);
+      if (!res.ok) {
+        MSECPortal.showToast(`Updated locally; Supabase sync note: ${res.error}`, 'warning');
+      }
+      if (decision === 'verified') {
+        MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
+      } else {
+        MSECPortal.showToast(`Payment rejected for ${uid}. Official Receipt remains locked.`, 'warning');
+      }
     }
 
     function buildDemoPhotoBlob(app) {
@@ -1108,6 +1196,83 @@
         stage.innerHTML = `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
       }
       openModal('docPreviewModal');
+    }
+
+    async function handlePaymentProofAction(uid, downloadOnly) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const pInfo = MSECPortal.getPaymentStatusInfo(app);
+      if (!pInfo.hasProof && !app.paymentProofPath) {
+        MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
+        return;
+      }
+      const res = await MSECPortal.fetchPaymentProofBlobAsync(app);
+      if (!res.ok || !res.blob) {
+        MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
+        return;
+      }
+      const filename = res.name || app.paymentProofName || `${uid}-payment-proof.png`;
+      const url = URL.createObjectURL(res.blob);
+      if (downloadOnly) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        return;
+      }
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = url;
+      document.getElementById('docPreviewSub').textContent = `Payment Proof Screenshot • ${app.uid}`;
+      document.getElementById('docPreviewTitle').textContent = `${filename} (${app.paymentProofSize || 'Image'})`;
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      dlBtn.href = url;
+      dlBtn.download = filename;
+      document.getElementById('docPreviewStage').innerHTML = `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
+      openModal('docPreviewModal');
+    }
+
+    async function verifyPaymentDecision(uid, decision) {
+      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      if (!app) return;
+      const admin = MSECPortal.requireAdminAuth();
+      const nowTs = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+      }) + ' IST';
+
+      let rejectionReason = '';
+      if (decision === 'rejected') {
+        rejectionReason = window.prompt('Optional reason for rejecting payment proof (shown to participant):', app.paymentRejectionReason || 'Payment screenshot could not be matched with bank credits.') || 'Payment proof could not be verified.';
+      }
+
+      const patch = decision === 'verified'
+        ? {
+            paymentStatus: 'verified',
+            paymentVerifiedAt: nowTs,
+            paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
+            paymentRejectionReason: ''
+          }
+        : {
+            paymentStatus: 'rejected',
+            paymentVerifiedAt: '',
+            paymentVerifiedBy: '',
+            paymentRejectionReason: rejectionReason
+          };
+
+      const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
+      renderQueue();
+      openViewUser(uid);
+      if (!res.ok) {
+        MSECPortal.showToast(`Updated locally; Supabase sync note: ${res.error}`, 'warning');
+      }
+      if (decision === 'verified') {
+        MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
+      } else {
+        MSECPortal.showToast(`Payment rejected for ${uid}. Official Receipt remains locked.`, 'warning');
+      }
     }
 
     function renderDocCellHtml(uid, docKey, docObj, docState, isOptional) {
@@ -1241,6 +1406,13 @@
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
             : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
 
+          const pInfo = MSECPortal.getPaymentStatusInfo(app);
+          const payPillHtml = pInfo.isVerified
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
+            : pInfo.code === 'rejected'
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
+
           return `
             <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}">
               <td class="py-space-md px-space-md space-y-1">
@@ -1250,8 +1422,9 @@
                 </div>
                 <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
                 <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong></div>
                 <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
-                <div class="pt-0.5">${pillHtml}</div>
+                <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
               </td>
               <td class="py-space-md px-space-md">
                 <div class="space-y-1.5">
@@ -1793,27 +1966,61 @@
       if (!app) return;
       const docs = app.docs || {};
       const docEval = MSECPortal.evaluateDocumentVerification(app);
+      const pInfo = MSECPortal.getPaymentStatusInfo(app);
+      const payBadgeCls = pInfo.isVerified
+        ? 'bg-emerald-100 text-emerald-900'
+        : (pInfo.code === 'rejected' ? 'bg-error-container text-on-error-container' : 'bg-amber-100 text-amber-900');
 
       document.getElementById('viewModalTitle').textContent = `${app.name} (${app.uid})`;
       document.getElementById('viewModalBody').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${app.phone || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${app.email || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${app.dob} • ${app.category}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Place of Birth</span><strong>${app.placeOfBirth || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">NRAI ID</span><strong>${app.nraiId || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Aadhaar Number</span><strong class="font-mono">${app.aadhaarNumber || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Father's Name</span><strong>${app.fatherName || 'N/A'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Mother's Name</span><strong>${app.motherName || 'N/A'}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${escapeHtml(app.email || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${escapeHtml(app.dob)} • ${escapeHtml(app.category)}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">District</span><strong>${escapeHtml(app.district || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Place of Birth</span><strong>${escapeHtml(app.placeOfBirth || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">NRAI ID</span><strong>${escapeHtml(app.nraiId || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Aadhaar Number</span><strong class="font-mono">${escapeHtml(app.aadhaarNumber || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Father's / Mother's Name</span><strong>${escapeHtml(app.fatherName || 'N/A')} / ${escapeHtml(app.motherName || 'N/A')}</strong></div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2">
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Club / Association / Coach</span><strong>${app.club}</strong> • ${app.assocName || 'VDRA'} • ${app.coachName || 'N/A'}</div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Postal Address</span>${app.address || 'N/A'} ${app.city ? ', ' + app.city : ''} ${app.district ? ', ' + app.district : ''} ${app.pincode ? ' - ' + app.pincode : ''}</div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Club / Association / Coach</span><strong>${escapeHtml(app.club)}</strong> • ${escapeHtml(app.assocName || 'N/A')} • ${escapeHtml(app.coachName || 'N/A')}</div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Postal Address</span>${escapeHtml(app.address || 'N/A')}${app.city ? ', ' + escapeHtml(app.city) : ''}${app.district ? ', ' + escapeHtml(app.district) : ''}${app.pincode ? ' - ' + escapeHtml(app.pincode) : ''}</div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Categories Opted (${(app.selectedEvents || []).length || app.optedCategoryCount || 0})</span><strong class="text-primary">${app.disciplines}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee &amp; Razorpay / UTR Ref</span><strong>${MSECPortal.formatINR(app.amount)} • ${app.utr || app.razorpayPaymentId || 'Pending'}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Bay &amp; Status</span><strong class="uppercase">${app.status} (${app.bay || 'Pending'})</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Categories Opted (${(app.selectedEvents || []).length || app.optedCategoryCount || 0})</span><strong class="text-primary">${escapeHtml(app.disciplines)}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee &amp; Transaction / UTR Ref</span><strong>${MSECPortal.formatINR(app.amount)} • ${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Bay &amp; Status</span><strong class="uppercase">${escapeHtml(app.status)} (${escapeHtml(app.bay || 'Pending')})</strong></div>
+        </div>
+        <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-primary text-label-sm uppercase font-bold">Payment Proof &amp; Verification</span>
+            <span class="px-2.5 py-0.5 rounded-full font-label-sm font-bold ${payBadgeCls}">${escapeHtml(pInfo.label)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
+            <div><span class="text-secondary text-label-sm uppercase font-bold block">Payment Mode</span><strong>${escapeHtml(app.paymentMode || 'Bank Transfer')}</strong></div>
+            <div><span class="text-secondary text-label-sm uppercase font-bold block">Screenshot File</span><strong>${escapeHtml(app.paymentProofName || 'Not uploaded')}${app.paymentProofSize ? ' (' + escapeHtml(app.paymentProofSize) + ')' : ''}</strong></div>
+            <div><span class="text-secondary text-label-sm uppercase font-bold block">Uploaded Timestamp</span><strong>${escapeHtml(app.paymentProofUploadedAt || app.paymentTimestamp || 'N/A')}</strong></div>
+            <div><span class="text-secondary text-label-sm uppercase font-bold block">Verified By</span><strong>${escapeHtml(app.paymentVerifiedBy || 'Pending Admin Verification')}</strong></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="handlePaymentProofAction('${escapeHtml(app.uid)}', false)" class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">visibility</span>View Proof
+              </button>
+              <button type="button" onclick="handlePaymentProofAction('${escapeHtml(app.uid)}', true)" class="px-3 py-1.5 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">download</span>Save Proof
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="verifyPaymentDecision('${escapeHtml(app.uid)}', 'verified')" class="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-label-sm font-bold inline-flex items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined text-[15px]">verified</span>Verify Payment
+              </button>
+              <button type="button" onclick="verifyPaymentDecision('${escapeHtml(app.uid)}', 'rejected')" class="px-3 py-1.5 rounded border border-error/50 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">cancel</span>Reject Payment
+              </button>
+            </div>
+          </div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1844,6 +2051,17 @@
       document.getElementById('editDob').value = app.dob || '';
       document.getElementById('editCategory').value = app.category || 'Youth Men';
       document.getElementById('editClub').value = app.club || '';
+      const distSel = document.getElementById('editDistrict');
+      if (distSel) {
+        const curDist = app.district || 'Virudhunagar';
+        if (!Array.from(distSel.options).some((o) => o.value === curDist)) {
+          const legOpt = document.createElement('option');
+          legOpt.value = curDist;
+          legOpt.textContent = `${curDist} (Legacy)`;
+          distSel.appendChild(legOpt);
+        }
+        distSel.value = curDist;
+      }
       document.getElementById('editDisciplines').value = app.disciplines || '';
       document.getElementById('editAmount').value = app.amount || 0;
       document.getElementById('editUtr').value = app.utr || '';
@@ -1895,6 +2113,7 @@
         dob: document.getElementById('editDob').value.trim(),
         category: document.getElementById('editCategory').value,
         club: document.getElementById('editClub').value.trim(),
+        district: document.getElementById('editDistrict').value,
         disciplines: document.getElementById('editDisciplines').value.trim(),
         amount: Number(document.getElementById('editAmount').value || 0),
         utr: document.getElementById('editUtr').value.trim(),

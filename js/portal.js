@@ -54,16 +54,12 @@
     return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
   }
 
-  // Configure your Official Rifle Club Bank Account, IFSC & Optional UPI VPA / QR here
+  // Official Club Bank Account Details for Direct Bank Transfer
   const BANK_CONFIG = {
-    accountName: 'MSEC AIR RIFLE CLUB',
-    bankName: 'Tamilnad Mercantile Bank (TMB)',
-    accountNumber: '003100050344424',
+    accountName: 'MSEC Air Rifle Club',
+    bankName: 'Tamilnad Mercantile Bank',
+    accountNumber: '003100050332332',
     ifscCode: 'TMBL0000003',
-    // Set your registered UPI ID (e.g. 'msecairrifle@tmb') once created so GPay/PhonePe/Paytm QR scan works.
-    upiVpa: '',
-    // Or set a static Bank / Merchant QR image path (e.g. 'assets/club-upi-qr.png').
-    qrImageSrc: '',
     isConfigured() {
       return Boolean(
         this.accountNumber &&
@@ -71,39 +67,6 @@
         !this.accountNumber.startsWith('SET_') &&
         !this.ifscCode.startsWith('SET_')
       );
-    },
-    hasScannableUpi() {
-      return Boolean((this.upiVpa && this.upiVpa.includes('@')) || this.qrImageSrc);
-    },
-    getIfscUpiVpa() {
-      if (this.upiVpa && this.upiVpa.includes('@')) {
-        return this.upiVpa.trim();
-      }
-      return `${this.accountNumber}@${this.ifscCode}.ifsc.npci`;
-    },
-    buildUpiUri(amount, note) {
-      const pa = this.hasScannableUpi()
-        ? this.getIfscUpiVpa()
-        : (this.isConfigured() ? `${this.accountNumber}@${this.ifscCode}.ifsc.npci` : 'ACCOUNTNO@IFSCCODE.ifsc.npci');
-      const amt = Number(amount || 0);
-      const parts = [
-        `pa=${encodeURIComponent(pa).replace(/%40/g, '@')}`,
-        `pn=${encodeURIComponent(this.accountName)}`,
-        ...(amt > 0 ? [`am=${amt.toFixed(2)}`] : []),
-        `cu=INR`,
-        `tn=${encodeURIComponent(note || 'MSEC Rifle Entry')}`
-      ];
-      return `upi://pay?${parts.join('&')}`;
-    }
-  };
-
-  // Configure Razorpay Key ID & Optional Apps Script Receipt Email Webhook
-  const RAZORPAY_CONFIG = {
-    keyId: 'SET_RAZORPAY_KEY_ID', // Replace with rzp_test_... or rzp_live_...
-    companyName: 'MSEC 10M Air Rifle Club',
-    description: 'Southern Region Inter-District Air Rifle Shooting Competition 2027 - District Level Entry Fee',
-    isConfigured() {
-      return Boolean(this.keyId && !this.keyId.startsWith('SET_'));
     }
   };
 
@@ -117,20 +80,25 @@
   const SUPABASE_CONFIG = {
     url: 'https://btcvzvvkrgyyrdsmolst.supabase.co',
     publishableKey: 'sb_publishable_66N_BfSHKvCYKdfYsls79A_odfx8p7G',
+    paymentProofBucket: 'payment-proofs',
     isConfigured() {
       return Boolean(this.url && this.publishableKey && this.url.startsWith('https://'));
     }
   };
 
   const ADMIN_SESSION_KEY = 'msec_rifle_admin_session_v1';
+  const SIGHT_RESTRICTION_MESSAGE = 'Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.';
 
   const DISTRICT_CODES = {
-    'Madurai': 'MDU',
-    'Virudhunagar': 'VNR',
+    'Tenkasi': 'TKS',
+    'Thoothukudi': 'TTK',
     'Tirunelveli': 'TVL',
     'Kanyakumari': 'KKI',
-    'Tenkasi': 'TKS',
-    'Thoothukudi': 'TTK'
+    'Virudhunagar': 'VNR'
+  };
+
+  const LEGACY_DISTRICT_CODES = {
+    'Madurai': 'MDU'
   };
 
   const ELIGIBLE_DISTRICTS = Object.keys(DISTRICT_CODES);
@@ -139,8 +107,6 @@
     { name: 'MSEC 10M Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
     { name: 'Rajapalayam Rifle Club (RRC), Virudhunagar', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
     { name: 'Virudhunagar District Rifle Association (VDRA)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'The Madurai Rifle Club (MRC), Race Course Road, Madurai', district: 'Madurai', assoc: 'Madurai District Rifle Association' },
-    { name: 'Tamil Nadu Shooting Association (TNSA) Madurai Unit', district: 'Madurai', assoc: 'Madurai District Rifle Association' },
     { name: 'Tuticorin Rifle Club (TRC), Sankaraperi, Thoothukudi', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
     { name: 'Tirunelveli District Rifle Club & Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
     { name: 'Kanyakumari District Rifle Club & Shooting Academy', district: 'Kanyakumari', assoc: 'Kanyakumari District Rifle Association' },
@@ -363,10 +329,19 @@
       receiptNo: '',
       orderRef: '',
       utr: '',
-      mode: 'UPI QR Transfer',
+      mode: 'Bank Transfer (UPI / IMPS / NEFT)',
       timestamp: '',
       submitted: false,
-      status: 'pending'
+      status: 'pending',
+      paymentStatus: 'pending_verification',
+      proofPath: '',
+      proofName: '',
+      proofSize: '',
+      proofMimeType: '',
+      proofUploadedAt: '',
+      verifiedAt: '',
+      verifiedBy: '',
+      rejectionReason: ''
     },
     allotment: {
       bay: 'Pending Clearance',
@@ -502,10 +477,19 @@
           receiptNo: app.receiptNo || `RCPT-MSEC-2026-${user.uid.slice(-4)}`,
           orderRef: app.orderRef || `#MSEC-2026-REG-${user.uid.slice(-4)}`,
           utr: app.utr && app.utr !== 'Pending' ? app.utr : '',
-          mode: app.paymentMode || 'UPI QR Transfer',
+          mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
           timestamp: app.paymentTimestamp || '',
-          submitted: Boolean(app.registrationCompleted),
-          status: app.status === 'flagged' ? 'action' : (app.status || 'pending')
+          submitted: Boolean(app.registrationCompleted && (app.paymentProofName || app.paymentProofPath)),
+          status: app.status === 'flagged' ? 'action' : (app.status || 'pending'),
+          paymentStatus: app.paymentStatus || (app.status === 'approved' ? 'verified' : 'pending_verification'),
+          proofPath: app.paymentProofPath || '',
+          proofName: app.paymentProofName || '',
+          proofSize: app.paymentProofSize || '',
+          proofMimeType: app.paymentProofMimeType || '',
+          proofUploadedAt: app.paymentProofUploadedAt || '',
+          verifiedAt: app.paymentVerifiedAt || '',
+          verifiedBy: app.paymentVerifiedBy || '',
+          rejectionReason: app.paymentRejectionReason || ''
         });
         s.allotment.bay = app.bay || 'Pending Clearance';
         s.allotment.relayWindow = app.relayWindow || '23 Jan 2026 • Tentative';
@@ -526,7 +510,7 @@
   }
 
   function generateDistrictAadhaarUid(district, aadhaar, existingApps) {
-    const distCode = DISTRICT_CODES[district] || 'VNR';
+    const distCode = DISTRICT_CODES[district] || LEGACY_DISTRICT_CODES[district] || 'VNR';
     const cleanAadhaar = normalizeAadhaar(aadhaar);
     const last3 = cleanAadhaar.length >= 3 ? cleanAadhaar.slice(-3) : '000';
     const baseUid = `MSEC-${distCode}-${last3}`;
@@ -555,7 +539,7 @@
     if (!st.uid) {
       const dist = (st.athlete && st.athlete.district) || 'Virudhunagar';
       const aadh = (st.athlete && st.athlete.aadhaarNumber) || '';
-      const genUid = aadh.length >= 3 ? generateDistrictAadhaarUid(dist, aadh, st.applications) : `MSEC-${DISTRICT_CODES[dist] || 'VNR'}-000`;
+      const genUid = aadh.length >= 3 ? generateDistrictAadhaarUid(dist, aadh, st.applications) : `MSEC-${DISTRICT_CODES[dist] || LEGACY_DISTRICT_CODES[dist] || 'VNR'}-000`;
       st = updateState((s) => {
         s.uid = genUid;
         s.payment.receiptNo = `RCPT-MSEC-2027-${genUid.slice(-3)}`;
@@ -618,14 +602,19 @@
   function sendPaymentReceiptEmail(appRecord) {
     if (!appRecord) return { ok: false, dispatchedLive: false };
     const evList = (appRecord.selectedEvents || []).map((e) => `${e.code}: ${e.title}`).join(', ') || appRecord.disciplines || 'N/A';
+    const pInfo = getPaymentStatusInfo(appRecord);
+    const subjectLabel = pInfo.isVerified ? 'Official Payment Receipt' : 'Payment Submission Acknowledgement';
+    const statusText = pInfo.isVerified
+      ? `Payment of ${formatINR(appRecord.amount)} verified`
+      : `Payment proof of ${formatINR(appRecord.amount)} submitted (PENDING VERIFICATION)`;
     const receiptEntry = {
       id: 'rcpt-' + Date.now(),
       uid: appRecord.uid,
-      status: 'receipt',
+      status: pInfo.isVerified ? 'receipt' : 'acknowledgement',
       email: appRecord.email || '',
       phone: appRecord.phone || '',
-      subject: `MSEC 10M Air Rifle Club Payment Receipt • ${appRecord.receiptNo || appRecord.uid}`,
-      message: `Thank you ${appRecord.name}! Payment of ${formatINR(appRecord.amount)} received (Ref: ${appRecord.utr || appRecord.razorpayPaymentId || 'Recorded'}). UID: ${appRecord.uid} | Aadhaar: ${appRecord.aadhaarNumber || 'N/A'} | Categories (${(appRecord.selectedEvents || []).length}): ${evList}.`,
+      subject: `MSEC 10M Air Rifle Club ${subjectLabel} • ${appRecord.receiptNo || appRecord.uid}`,
+      message: `Thank you ${appRecord.name}! ${statusText} (Ref: ${appRecord.utr || 'Pending Verification'}). UID: ${appRecord.uid} | Aadhaar: ${appRecord.aadhaarNumber || 'N/A'} | Categories (${(appRecord.selectedEvents || []).length}): ${evList}.`,
       link: `participant-status.html?uid=${encodeURIComponent(appRecord.uid)}`,
       timestamp: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     };
@@ -894,11 +883,20 @@
       discipline_desc: app.disciplineDesc || '',
       amount: Number(app.amount || 0),
       utr: app.utr || '',
-      razorpay_payment_id: app.razorpayPaymentId || '',
+      razorpay_payment_id: '',
       receipt_no: app.receiptNo || '',
       order_ref: app.orderRef || '',
-      payment_mode: app.paymentMode || 'UPI QR Transfer',
+      payment_mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
       payment_timestamp: app.paymentTimestamp || '',
+      payment_status: app.paymentStatus || 'pending_verification',
+      payment_proof_path: app.paymentProofPath || '',
+      payment_proof_name: app.paymentProofName || '',
+      payment_proof_size: app.paymentProofSize || '',
+      payment_proof_mime: app.paymentProofMimeType || '',
+      payment_proof_uploaded_at: app.paymentProofUploadedAt || '',
+      payment_verified_at: app.paymentVerifiedAt || '',
+      payment_verified_by: app.paymentVerifiedBy || '',
+      payment_rejection_reason: app.paymentRejectionReason || '',
       registration_completed: Boolean(app.registrationCompleted),
       status: app.status || 'pending',
       bay: app.bay || 'Pending',
@@ -969,8 +967,17 @@
       razorpayPaymentId: row.razorpay_payment_id || '',
       receiptNo: row.receipt_no || '',
       orderRef: row.order_ref || '',
-      paymentMode: row.payment_mode || 'UPI QR Transfer',
+      paymentMode: row.payment_mode || 'Bank Transfer (UPI / IMPS / NEFT)',
       paymentTimestamp: row.payment_timestamp || '',
+      paymentStatus: row.payment_status || (row.status === 'approved' ? 'verified' : 'pending_verification'),
+      paymentProofPath: row.payment_proof_path || '',
+      paymentProofName: row.payment_proof_name || '',
+      paymentProofSize: row.payment_proof_size || '',
+      paymentProofMimeType: row.payment_proof_mime || '',
+      paymentProofUploadedAt: row.payment_proof_uploaded_at || '',
+      paymentVerifiedAt: row.payment_verified_at || '',
+      paymentVerifiedBy: row.payment_verified_by || '',
+      paymentRejectionReason: row.payment_rejection_reason || '',
       registrationCompleted: Boolean(row.registration_completed),
       status: row.status || 'pending',
       bay: row.bay || 'Pending',
@@ -1001,8 +1008,205 @@
     };
   }
 
+  function validateSightCombination(selectedEvents) {
+    const list = Array.isArray(selectedEvents) ? selectedEvents : [];
+    let hasOpen = false;
+    let hasPeep = false;
+    let hasPistol = false;
+    list.forEach((ev) => {
+      const t = classifyEventWeaponType(ev);
+      if (t === 'open') hasOpen = true;
+      else if (t === 'peep') hasPeep = true;
+      else if (t === 'pistol') hasPistol = true;
+    });
+    if (hasOpen && hasPeep) {
+      return {
+        ok: false,
+        hasOpen,
+        hasPeep,
+        hasPistol,
+        lockedSight: 'both',
+        message: SIGHT_RESTRICTION_MESSAGE
+      };
+    }
+    return {
+      ok: true,
+      hasOpen,
+      hasPeep,
+      hasPistol,
+      lockedSight: hasPeep ? 'open' : (hasOpen ? 'peep' : null),
+      message: (hasOpen || hasPeep) ? SIGHT_RESTRICTION_MESSAGE : ''
+    };
+  }
+
+  function validateEligibleDistrict(district, allowLegacy) {
+    const clean = String(district || '').trim();
+    if (!clean) return { ok: false, error: 'Please select an eligible district.' };
+    if (ELIGIBLE_DISTRICTS.includes(clean)) return { ok: true, district: clean };
+    if (allowLegacy && LEGACY_DISTRICT_CODES[clean]) return { ok: true, district: clean, legacy: true };
+    return {
+      ok: false,
+      error: `Selected district must be one of: ${ELIGIBLE_DISTRICTS.join(', ')}.`
+    };
+  }
+
+  // ---- Secure File Storage (IndexedDB local binary + Supabase Private Storage Bucket) ----
+  function openLocalFilesDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open('MSECPortalFilesDB', 1);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('paymentProofs')) {
+          db.createObjectStore('paymentProofs', { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Failed to open file store'));
+    });
+  }
+
+  async function savePaymentProofBlobLocally(key, fileOrBlob, meta) {
+    if (!key || !fileOrBlob) return false;
+    try {
+      const db = await openLocalFilesDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('paymentProofs', 'readwrite');
+        tx.objectStore('paymentProofs').put({
+          key: String(key),
+          blob: fileOrBlob,
+          name: (meta && meta.name) || fileOrBlob.name || 'payment-proof',
+          mimeType: (meta && meta.mimeType) || fileOrBlob.type || 'image/png',
+          size: (meta && meta.size) || '',
+          savedAt: new Date().toISOString()
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function getPaymentProofBlobLocally(key) {
+    if (!key) return null;
+    try {
+      const db = await openLocalFilesDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('paymentProofs', 'readonly');
+        const req = tx.objectStore('paymentProofs').get(String(key));
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function sanitizeProofExt(file) {
+    const ext = String((file && file.name && file.name.split('.').pop()) || '').toLowerCase();
+    if (ext === 'png' || (file && file.type === 'image/png')) return 'png';
+    return 'jpg';
+  }
+
+  function buildProofStoragePath(uid, file) {
+    const safeUid = String(uid || 'SHOOTER').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const ext = sanitizeProofExt(file);
+    const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+      : Math.random().toString(36).slice(2, 14);
+    return `${safeUid}/${Date.now()}-${rand}.${ext}`;
+  }
+
+  async function uploadPaymentProofToSupabase(uid, file) {
+    if (!file) return { ok: false, error: 'Missing payment screenshot file.' };
+    const ext = String((file.name || '').split('.').pop() || '').toLowerCase();
+    const mime = String(file.type || '').toLowerCase();
+    const validImg = ['jpg', 'jpeg', 'png'].includes(ext) && (!mime || ['image/jpeg', 'image/png'].includes(mime));
+    if (!validImg) {
+      return { ok: false, error: 'Only JPG, JPEG, or PNG images are accepted.' };
+    }
+    if (file.size > 1024 * 1024) {
+      return { ok: false, error: 'Payment proof exceeds 1 MB max upload limit.' };
+    }
+    const objectPath = buildProofStoragePath(uid, file);
+    if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
+      return { ok: false, path: objectPath, error: 'Supabase not configured' };
+    }
+    try {
+      const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${objectPath}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_CONFIG.publishableKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`,
+          'Content-Type': mime || (ext === 'png' ? 'image/png' : 'image/jpeg'),
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return { ok: false, path: objectPath, status: res.status, error: errText || `Storage HTTP ${res.status}` };
+      }
+      return { ok: true, path: objectPath };
+    } catch (err) {
+      return { ok: false, path: objectPath, error: err && err.message ? err.message : 'Network error' };
+    }
+  }
+
+  async function fetchPaymentProofBlobAsync(app) {
+    if (!app) return { ok: false, error: 'Missing application record.' };
+    const localKeys = [app.paymentProofPath, app.uid ? `uid:${String(app.uid).toUpperCase()}` : ''].filter(Boolean);
+    for (const k of localKeys) {
+      const localEntry = await getPaymentProofBlobLocally(k);
+      if (localEntry && localEntry.blob) {
+        return { ok: true, blob: localEntry.blob, name: app.paymentProofName || localEntry.name, source: 'indexeddb' };
+      }
+    }
+    if (app.paymentProofPath && SUPABASE_CONFIG.isConfigured() && typeof fetch === 'function') {
+      try {
+        const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${app.paymentProofPath}`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            apikey: SUPABASE_CONFIG.publishableKey,
+            Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
+          }
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          return { ok: true, blob, name: app.paymentProofName || app.paymentProofPath.split('/').pop(), source: 'supabase' };
+        }
+        return { ok: false, error: `Storage HTTP ${res.status}` };
+      } catch (err) {
+        return { ok: false, error: err && err.message ? err.message : 'Network error' };
+      }
+    }
+    return { ok: false, error: 'Payment proof screenshot not found in storage.' };
+  }
+
+  function getPaymentStatusInfo(app) {
+    const raw = String((app && app.paymentStatus) || '').toLowerCase();
+    const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || (app.payment && app.payment.submitted)));
+    if (raw === 'verified') {
+      return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
+    }
+    if (raw === 'rejected') {
+      return { code: 'rejected', label: 'REJECTED', isVerified: false, hasProof };
+    }
+    return { code: 'pending_verification', label: 'PENDING VERIFICATION', isVerified: false, hasProof };
+  }
+
   async function syncRegistrationToSupabase(appRecord) {
     if (!appRecord || !appRecord.uid) return { ok: false, error: 'Missing UID' };
+    const sightCheck = validateSightCombination(appRecord.selectedEvents || []);
+    if (!sightCheck.ok) return { ok: false, error: sightCheck.message };
+    const distCheck = validateEligibleDistrict(appRecord.district, true);
+    if (!distCheck.ok) return { ok: false, error: distCheck.error };
     const payload = mapAppToSupabasePayload(appRecord);
     return supabaseRpc('upsert_registration', { p_payload: payload });
   }
@@ -1092,6 +1296,10 @@
       if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'pending'));
     }
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
+    if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
+    if (patch && patch.paymentVerifiedAt !== undefined) dbPatch.payment_verified_at = patch.paymentVerifiedAt;
+    if (patch && patch.paymentVerifiedBy !== undefined) dbPatch.payment_verified_by = patch.paymentVerifiedBy;
+    if (patch && patch.paymentRejectionReason !== undefined) dbPatch.payment_rejection_reason = patch.paymentRejectionReason;
 
     const res = await supabaseRpc('admin_update_registration', {
       p_admin_id: admin.adminId || admin.username,
@@ -1361,7 +1569,14 @@
         if (patch.pincode) s.athlete.pincode = patch.pincode;
         if (patch.categorySlug) s.athlete.categorySlug = patch.categorySlug;
         if (patch.category) s.athlete.categoryBadge = patch.category;
-        if (patch.utr) s.payment.utr = patch.utr;
+        if (patch.utr !== undefined) s.payment.utr = patch.utr;
+        if (patch.paymentStatus) s.payment.paymentStatus = patch.paymentStatus;
+        if (patch.paymentVerifiedAt !== undefined) s.payment.verifiedAt = patch.paymentVerifiedAt;
+        if (patch.paymentVerifiedBy !== undefined) s.payment.verifiedBy = patch.paymentVerifiedBy;
+        if (patch.paymentRejectionReason !== undefined) s.payment.rejectionReason = patch.paymentRejectionReason;
+        if (patch.paymentProofPath !== undefined) s.payment.proofPath = patch.paymentProofPath;
+        if (patch.paymentProofName !== undefined) s.payment.proofName = patch.paymentProofName;
+        if (patch.paymentProofSize !== undefined) s.payment.proofSize = patch.paymentProofSize;
         if (patch.docs) s.athlete.docs = deepClone(patch.docs);
         if (patch.status) {
           s.payment.status = patch.status === 'flagged' ? 'action' : patch.status;
@@ -2022,26 +2237,29 @@
               group: 'A'
             },
             {
-              code: 'NR 2',
-              title: '10M Peep Sight Air Rifle Youth Men | NR',
-              shortTitle: '10M Peep Sight Youth Men',
-              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-3',
+              code: 'NP 2',
+              title: '10M Air Pistol Youth Men | NR',
+              shortTitle: '10M Air Pistol Youth Men',
+              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Charlie-2',
               categoryLabel: 'Youth Men',
               dates: '23–24 Jan 2027',
               fee: 1,
               spotFee: 1,
-              group: 'B'
+              group: 'C'
             }
           ],
-          disciplines: 'NOR 2 • NR 2',
-          disciplineDesc: '10M Open Sight Youth Men, 10M Peep Sight Youth Men',
+          disciplines: 'NOR 2 • NP 2',
+          disciplineDesc: '10M Open Sight Youth Men, 10M Air Pistol Youth Men',
           amount: 2,
           utr: 'DEMOUTR20261001',
           paymentProofName: 'demo-payment-1001.png',
           paymentProofSize: '85 KB',
+          paymentStatus: 'verified',
+          paymentVerifiedAt: '09 Dec 2026, 10:00 AM IST',
+          paymentVerifiedBy: 'Dr. S. Rajkumaran (Match Secretary)',
           receiptNo: 'RCPT-MSEC-2026-1001',
           orderRef: '#MSEC-2026-REG-1001',
-          paymentMode: 'UPI QR Transfer',
+          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
           paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
           registrationCompleted: true,
           registrationOrder: 1,
@@ -2049,7 +2267,7 @@
           bay: 'Bay Alpha-3 • Lane 07',
           relayWindow: '23 Jan 2026 • 08:30 AM',
           isDemoLocalhost: true,
-          demoSeedVersion: 3
+          demoSeedVersion: 4
         }
       },
       {
@@ -2083,7 +2301,7 @@
           fatherName: 'SURESH BABU',
           maritalStatus: 'Unmarried',
           spouseName: '',
-          placeOfBirth: 'MADURAI',
+          placeOfBirth: 'VIRUDHUNAGAR',
           nraiId: 'NRAI-DEMO-1002',
           aadhaarNumber: '987654321098',
           address: 'MSEC Ladies Hostel Block, Sivakasi',
@@ -2141,9 +2359,10 @@
           utr: 'DEMOUTR20261002',
           paymentProofName: 'demo-payment-1002.png',
           paymentProofSize: '92 KB',
+          paymentStatus: 'pending_verification',
           receiptNo: 'RCPT-MSEC-2026-1002',
           orderRef: '#MSEC-2026-REG-1002',
-          paymentMode: 'UPI QR Transfer',
+          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
           paymentTimestamp: '09 Dec 2026, 09:15 AM IST',
           registrationCompleted: true,
           registrationOrder: 2,
@@ -2151,7 +2370,7 @@
           bay: 'Pending',
           relayWindow: '23 Jan 2026 • Tentative',
           isDemoLocalhost: true,
-          demoSeedVersion: 3
+          demoSeedVersion: 4
         }
       }
     ];
@@ -2165,7 +2384,7 @@
     const needsSync = forceReset || demos.some((d) => {
       const app = (st.applications || []).find((a) => a && a.uid === d.application.uid);
       const usr = (st.users || []).find((u) => u && u.uid === d.user.uid);
-      return !app || !usr || app.demoSeedVersion !== 3;
+      return !app || !usr || app.demoSeedVersion !== 4;
     });
 
     if (needsSync) {
@@ -2174,14 +2393,14 @@
           const uIdx = s.users.findIndex((u) => u && u.uid === d.user.uid);
           if (uIdx < 0) {
             s.users.push(deepClone(d.user));
-          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 3)) {
+          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 4)) {
             s.users[uIdx] = deepClone(d.user);
           }
 
           const aIdx = s.applications.findIndex((a) => a && a.uid === d.application.uid);
           if (aIdx < 0) {
             s.applications.push(deepClone(d.application));
-          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 3) {
+          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 4) {
             s.applications[aIdx] = deepClone(d.application);
           }
         });
@@ -2504,20 +2723,185 @@
     modal.classList.add('flex');
   }
 
+  function buildPaymentDocumentPdfBlob(app, kindOverride) {
+    const pInfo = getPaymentStatusInfo(app);
+    const isOfficialReceipt = kindOverride === 'receipt' ? pInfo.isVerified : pInfo.isVerified;
+    const docTitle = isOfficialReceipt ? 'OFFICIAL PAYMENT RECEIPT' : 'PAYMENT SUBMISSION ACKNOWLEDGEMENT';
+    const statusStamp = isOfficialReceipt
+      ? 'VERIFIED & PAID'
+      : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'PENDING VERIFICATION (UNVERIFIED)');
+    const docNoLabel = isOfficialReceipt ? 'Official Receipt No' : 'Acknowledgement Ref No';
+    const feeLabel = isOfficialReceipt ? 'Total Amount Paid' : 'Submitted Registration Fee';
+    const categoriesText = (app && app.disciplines) || getParticipantCategories(app).map((c) => c.code || c.category).join(' • ') || 'N/A';
+
+    if (window.jspdf && window.jspdf.jsPDF) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      // Header Band
+      doc.setFillColor(0, 63, 138);
+      doc.rect(14, 16, 182, 26, 'F');
+      doc.setTextColor(188, 208, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE, SIVAKASI', 20, 24);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text(docTitle, 20, 34);
+
+      // Status Banner
+      if (isOfficialReceipt) {
+        doc.setFillColor(220, 252, 231);
+        doc.setDrawColor(22, 163, 74);
+        doc.setTextColor(20, 83, 45);
+      } else {
+        doc.setFillColor(254, 243, 199);
+        doc.setDrawColor(217, 119, 6);
+        doc.setTextColor(120, 53, 15);
+      }
+      doc.roundedRect(14, 47, 182, 12, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(`PAYMENT STATUS: ${statusStamp}`, 20, 54.5);
+
+      let y = 68;
+      const drawRow = (label, val) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(String(label).toUpperCase(), 18, y);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(11, 28, 48);
+        const lines = doc.splitTextToSize(String(val || 'N/A'), 112);
+        doc.text(lines, 78, y);
+        y += Math.max(8, lines.length * 5.2 + 3.5);
+        doc.setDrawColor(226, 232, 240);
+        doc.line(14, y - 2.5, 196, y - 2.5);
+      };
+
+      drawRow(docNoLabel, (app && app.receiptNo) || (app && app.uid) || 'N/A');
+      drawRow('Participant UID', (app && app.uid) || 'N/A');
+      drawRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
+      drawRow('District', (app && app.district) || 'N/A');
+      drawRow('Club / Institution', (app && app.club) || 'N/A');
+      drawRow('Selected Categories', categoriesText);
+      drawRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
+      drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
+      drawRow('Transaction Ref / UTR', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Not Provided / Pending Verification');
+      drawRow('Payment Proof File', (app && app.paymentProofName) || 'Attached Screenshot');
+      drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
+      if (isOfficialReceipt) {
+        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Verified by Admin');
+        drawRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
+      }
+
+      y += 4;
+      doc.setFillColor(239, 244, 255);
+      doc.roundedRect(14, y, 182, 24, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(0, 63, 138);
+      doc.text('CLUB BANK ACCOUNT DETAILS', 18, y + 6.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text(`${BANK_CONFIG.accountName}  |  ${BANK_CONFIG.bankName}`, 18, y + 12.5);
+      doc.text(`A/C No: ${BANK_CONFIG.accountNumber}  |  IFSC: ${BANK_CONFIG.ifscCode}`, 18, y + 18);
+
+      y += 32;
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      const footNote = isOfficialReceipt
+        ? 'This is an official verified payment receipt generated after Admin bank credit confirmation.'
+        : 'NOTICE: This is a Payment Submission Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after Admin verifies your transfer screenshot.';
+      doc.text(doc.splitTextToSize(footNote, 180), 14, y);
+
+      return {
+        blob: doc.output('blob'),
+        filename: `${isOfficialReceipt ? 'Official-Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
+        isOfficialReceipt
+      };
+    }
+
+    // Minimal plain PDF fallback when jsPDF CDN is unavailable
+    const lines = [
+      `MSEC 10M AIR RIFLE CLUB - ${docTitle}`,
+      `Status: ${statusStamp}`,
+      `${docNoLabel}: ${(app && app.receiptNo) || 'N/A'}`,
+      `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
+      `Categories: ${categoriesText}`,
+      `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)}`,
+      `UTR / Ref: ${(app && app.utr) || 'Not Provided'}`,
+      `Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
+    ];
+    const esc = (t) => String(t || '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    let stream = '';
+    lines.forEach((ln, i) => { stream += `BT /F1 10 Tf 40 ${780 - i * 18} Td (${esc(ln)}) Tj ET\n`; });
+    const objs = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objs.forEach((o) => { offsets.push(pdf.length); pdf += o; });
+    const xrefPos = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+    return {
+      blob: new Blob([pdf], { type: 'application/pdf' }),
+      filename: `${isOfficialReceipt ? 'Official-Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
+      isOfficialReceipt
+    };
+  }
+
+  function downloadPaymentDocumentPdf(app, requestedType) {
+    if (!app) {
+      showToast('Registration record not found.', 'error');
+      return { ok: false };
+    }
+    const pInfo = getPaymentStatusInfo(app);
+    if (!pInfo.hasProof && !pInfo.isVerified) {
+      showToast('Please upload your payment screenshot and complete submission first.', 'warning');
+      return { ok: false };
+    }
+    if (requestedType === 'receipt' && !pInfo.isVerified) {
+      showToast('Official Payment Receipt is only available after Admin verifies your payment.', 'warning');
+      return { ok: false };
+    }
+    const built = buildPaymentDocumentPdfBlob(app, requestedType);
+    const url = URL.createObjectURL(built.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = built.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Downloaded ${built.filename}`, 'success');
+    return { ok: true, filename: built.filename, isOfficialReceipt: built.isOfficialReceipt };
+  }
+
   window.MSECPortal = {
     ROUTES,
     BANK_CONFIG,
-    RAZORPAY_CONFIG,
     EMAIL_CONFIG,
     SUPABASE_CONFIG,
     COMPETITION_CONFIG,
     DISTRICT_CODES,
+    LEGACY_DISTRICT_CODES,
     ELIGIBLE_DISTRICTS,
     CLUB_CATALOG,
     WEAPON_GROUPS,
     ELIGIBLE_BRACKET_MAP,
     MEET_CUTOFF_DATE,
     AGE_BRACKETS,
+    SIGHT_RESTRICTION_MESSAGE,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
     getRegistrationMode,
@@ -2525,6 +2909,9 @@
     isRegistrationLocked,
     openRangeModal,
     getEligibleWeaponEvents,
+    classifyEventWeaponType,
+    validateSightCombination,
+    validateEligibleDistrict,
     generateDistrictAadhaarUid,
     generateRandomUid,
     ensureRegistrationDraft,
@@ -2532,6 +2919,12 @@
     findByAadhaar,
     getAadhaarClassificationSummary,
     sendPaymentReceiptEmail,
+    savePaymentProofBlobLocally,
+    getPaymentProofBlobLocally,
+    uploadPaymentProofToSupabase,
+    fetchPaymentProofBlobAsync,
+    getPaymentStatusInfo,
+    downloadPaymentDocumentPdf,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,

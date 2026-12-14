@@ -341,6 +341,12 @@
                 </div>
               </div>
 
+              <!-- Sight Mutual Exclusion Validation Banner -->
+              <div id="sightRestrictionNotice" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm font-semibold flex items-start gap-2">
+                <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">info</span>
+                <span id="sightRestrictionText">Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.</span>
+              </div>
+
               <!-- Multi-Category Selected Cart Preview -->
               <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -507,13 +513,12 @@
                 </label>
                 <div class="relative">
                   <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resDistrict" onchange="handleDistrictChange(this.value)" required>
-                    <option value="">Select Eligible District</option>
-                    <option value="Madurai">Madurai</option>
-                    <option selected value="Virudhunagar">Virudhunagar</option>
-                    <option value="Tirunelveli">Tirunelveli</option>
-                    <option value="Kanyakumari">Kanyakumari</option>
+                    <option value="">Select District</option>
                     <option value="Tenkasi">Tenkasi</option>
                     <option value="Thoothukudi">Thoothukudi</option>
+                    <option value="Tirunelveli">Tirunelveli</option>
+                    <option value="Kanyakumari">Kanyakumari</option>
+                    <option value="Virudhunagar">Virudhunagar</option>
                   </select>
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
@@ -737,9 +742,50 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261216"></script>
+  <script src="js/portal.js?v=20261219"></script>
   <script>
     let eligibleEventMap = {};
+
+    function syncCategorySelectRestrictions(forceShowNotice) {
+      const st = MSECPortal.getState();
+      const events = st.selectedEvents || [];
+      const check = MSECPortal.validateSightCombination(events);
+      const catSelect = document.getElementById('categorySelect');
+      const noticeBox = document.getElementById('sightRestrictionNotice');
+      const noticeText = document.getElementById('sightRestrictionText');
+
+      if (noticeText) noticeText.textContent = MSECPortal.SIGHT_RESTRICTION_MESSAGE;
+
+      if (catSelect) {
+        Array.from(catSelect.options).forEach((opt) => {
+          const ev = eligibleEventMap[opt.value];
+          if (!ev) return;
+          if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent;
+          const wType = MSECPortal.classifyEventWeaponType(ev);
+          const isBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep');
+          opt.disabled = isBlocked;
+          opt.textContent = isBlocked
+            ? `${opt.dataset.baseLabel} (Disabled)`
+            : opt.dataset.baseLabel;
+        });
+
+        const selectedOpt = catSelect.options[catSelect.selectedIndex];
+        if (selectedOpt && selectedOpt.disabled) {
+          const firstEnabled = Array.from(catSelect.options).find((o) => o.value && !o.disabled);
+          if (firstEnabled) catSelect.value = firstEnabled.value;
+        }
+      }
+
+      if (noticeBox) {
+        const shouldShow = Boolean(forceShowNotice || check.hasOpen || check.hasPeep || !check.ok);
+        noticeBox.classList.toggle('hidden', !shouldShow);
+        if (!check.ok || forceShowNotice) {
+          noticeBox.className = 'p-2.5 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2';
+        } else {
+          noticeBox.className = 'p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm font-semibold flex items-start gap-2';
+        }
+      }
+    }
 
     function renderWizardCart() {
       const st = MSECPortal.getState();
@@ -750,6 +796,7 @@
       const wrap = document.getElementById('wizardEventCart');
       if (events.length === 0) {
         wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (Open Sight / Peep Sight / Air Pistol), and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
+        syncCategorySelectRestrictions(false);
         return;
       }
       wrap.innerHTML = events.map((ev) => `
@@ -766,6 +813,7 @@
           </div>
         </div>
       `).join('');
+      syncCategorySelectRestrictions(false);
     }
 
     function addSelectedEventToCart(silentIfEmpty) {
@@ -775,18 +823,26 @@
         if (!silentIfEmpty) MSECPortal.showToast('Please select Gender, DOB, and an eligible category first.', 'warning');
         return false;
       }
-      let added = false;
+      const currentEvents = (MSECPortal.getState().selectedEvents || []).slice();
+      if (currentEvents.some((x) => x.code === ev.code)) {
+        if (!silentIfEmpty) MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
+        return true;
+      }
+      const sightCheck = MSECPortal.validateSightCombination([...currentEvents, ev]);
+      if (!sightCheck.ok) {
+        syncCategorySelectRestrictions(true);
+        if (!silentIfEmpty) MSECPortal.showToast(sightCheck.message, 'error');
+        return false;
+      }
       MSECPortal.updateState((s) => {
         s.selectedEvents = s.selectedEvents || [];
         if (!s.selectedEvents.some((x) => x.code === ev.code)) {
           s.selectedEvents.push(ev);
-          added = true;
         }
       });
       renderWizardCart();
       if (!silentIfEmpty) {
-        if (added) MSECPortal.showToast(`Added ${ev.code} (${ev.shortTitle}) to your cart!`, 'success');
-        else MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
+        MSECPortal.showToast(`Added ${ev.code} (${ev.shortTitle}) to your cart!`, 'success');
       }
       return true;
     }
@@ -1207,6 +1263,23 @@
       if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
         scrollToStep("sec-personal");
         MSECPortal.showToast("Please select Gender, DOB, and add at least one eligible category to your cart.", "error");
+        return;
+      }
+
+      const sightCheck = MSECPortal.validateSightCombination(currentSt.selectedEvents);
+      if (!sightCheck.ok) {
+        syncCategorySelectRestrictions(true);
+        scrollToStep("sec-personal");
+        MSECPortal.showToast(sightCheck.message, "error");
+        return;
+      }
+
+      const distVal = document.getElementById("resDistrict").value;
+      const distCheck = MSECPortal.validateEligibleDistrict(distVal, false);
+      if (!distCheck.ok) {
+        scrollToStep("sec-residential");
+        document.getElementById("resDistrict").focus();
+        MSECPortal.showToast(distCheck.error, "error");
         return;
       }
 

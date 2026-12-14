@@ -305,9 +305,16 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261216"></script>
+  <script src="js/portal.js?v=20261219"></script>
   <script>
     let verifiedCardsData = [];
+    let verifiedRegistrationsData = [];
+
+    function downloadParticipantPaymentDoc(regIndex, requestedType) {
+      const app = verifiedRegistrationsData[regIndex];
+      if (!app) return;
+      MSECPortal.downloadPaymentDocumentPdf(app, requestedType);
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -361,6 +368,7 @@
       const countBadge = document.getElementById('competitorCardsCountBadge');
 
       verifiedCardsData = [];
+      verifiedRegistrationsData = applications || [];
       let anyRejected = false;
       let anyMissing = false;
       let pendingSampleEval = null;
@@ -413,6 +421,47 @@
         const photoInfo = buildDocBadgeHtml(docs.photo, docEval.photo, false);
         const aadharInfo = buildDocBadgeHtml(docs.aadhar, docEval.aadhar, false);
         const optInfo = buildDocBadgeHtml(docs.birthCert, docEval.optionalCert, true);
+        const pInfo = MSECPortal.getPaymentStatusInfo(app);
+
+        let payBadgeCls = 'bg-amber-100 text-amber-900 border border-amber-300';
+        let payBadgeIcon = 'hourglass_top';
+        let payBadgeText = 'PENDING VERIFICATION';
+        if (pInfo.isVerified) {
+          payBadgeCls = 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+          payBadgeIcon = 'verified';
+          payBadgeText = 'VERIFIED & PAID';
+        } else if (pInfo.code === 'rejected') {
+          payBadgeCls = 'bg-error-container text-on-error-container border border-error/30';
+          payBadgeIcon = 'cancel';
+          payBadgeText = 'PAYMENT REJECTED';
+        }
+
+        const paymentActionsHtml = pInfo.isVerified
+          ? `
+            <button type="button" onclick="downloadParticipantPaymentDoc(${regIdx}, 'receipt')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-body-md">receipt_long</span>
+              <span>Download Official Payment Receipt</span>
+            </button>
+          `
+          : pInfo.hasProof
+          ? `
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadParticipantPaymentDoc(${regIdx}, 'acknowledgement')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-label-md font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">picture_as_pdf</span>
+                <span>Download Payment Submission Acknowledgement</span>
+              </button>
+              <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
+                <span class="material-symbols-outlined text-body-sm">lock</span>
+                <span>Official Receipt locked until Admin verifies payment</span>
+              </span>
+            </div>
+          `
+          : `
+            <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
+              <span class="material-symbols-outlined text-body-sm">lock</span>
+              <span>Upload payment screenshot in Checkout to unlock Acknowledgement</span>
+            </span>
+          `;
 
         const catsHtml = categories.length > 0
           ? categories.map((cat) => `
@@ -458,7 +507,7 @@
                     <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase">${escapeHtml(app.name || 'Participant')}</h2>
                     ${applications.length > 1 ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm font-bold">Registration #${regIdx + 1}</span>` : ''}
                   </div>
-                  <p class="font-body-sm text-body-sm text-secondary">UID: <strong class="font-mono text-primary">${escapeHtml(app.uid)}</strong> • Aadhaar: <strong class="font-mono">${escapeHtml(app.aadhaarNumber || 'N/A')}</strong> • ${escapeHtml(app.club || 'MSEC Air Rifle Club')}</p>
+                  <p class="font-body-sm text-body-sm text-secondary">UID: <strong class="font-mono text-primary">${escapeHtml(app.uid)}</strong> • Aadhaar: <strong class="font-mono">${escapeHtml(app.aadhaarNumber || 'N/A')}</strong> • District: <strong>${escapeHtml(app.district || 'N/A')}</strong> • ${escapeHtml(app.club || 'MSEC Air Rifle Club')}</p>
                 </div>
               </div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-md text-label-md font-bold self-start md:self-auto ${badgeCls}">${badgeHtml}</span>
@@ -498,6 +547,25 @@
                   </div>
                   ${optInfo.badgeHtml}
                 </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-space-xs mb-space-sm">
+                <h3 class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Payment Verification &amp; Receipt</h3>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold ${payBadgeCls}">
+                  <span class="material-symbols-outlined text-body-sm">${payBadgeIcon}</span>
+                  <span>${escapeHtml(payBadgeText)}</span>
+                </span>
+              </div>
+              <div class="p-space-md rounded-xl border border-outline-variant/40 bg-surface-container-low/50 space-y-space-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm text-body-sm">
+                  <div><span class="text-secondary block text-label-sm uppercase font-bold">Fee Amount</span><strong class="text-primary">${escapeHtml(MSECPortal.formatINR(app.amount))}</strong></div>
+                  <div><span class="text-secondary block text-label-sm uppercase font-bold">UTR / Transaction Ref</span><strong class="font-mono">${escapeHtml(app.utr && app.utr !== 'Pending' ? app.utr : 'Pending Verification')}</strong></div>
+                  <div><span class="text-secondary block text-label-sm uppercase font-bold">Proof Screenshot</span><strong>${escapeHtml(app.paymentProofName || 'Not uploaded')}</strong></div>
+                </div>
+                ${pInfo.code === 'rejected' && app.paymentRejectionReason ? `<div class="p-2 rounded bg-error-container text-on-error-container text-body-sm font-semibold">Rejection Note: ${escapeHtml(app.paymentRejectionReason)}</div>` : ''}
+                <div class="pt-1">${paymentActionsHtml}</div>
               </div>
             </div>
           </section>

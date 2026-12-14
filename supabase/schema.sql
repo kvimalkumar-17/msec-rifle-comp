@@ -47,8 +47,17 @@ create table if not exists public.registrations (
   razorpay_payment_id text not null default '',
   receipt_no text not null default '',
   order_ref text not null default '',
-  payment_mode text not null default 'UPI QR Transfer',
+  payment_mode text not null default 'Bank Transfer (UPI / IMPS / NEFT)',
   payment_timestamp text not null default '',
+  payment_status text not null default 'pending_verification',
+  payment_proof_path text not null default '',
+  payment_proof_name text not null default '',
+  payment_proof_size text not null default '',
+  payment_proof_mime text not null default '',
+  payment_proof_uploaded_at text not null default '',
+  payment_verified_at text not null default '',
+  payment_verified_by text not null default '',
+  payment_rejection_reason text not null default '',
   registration_completed boolean not null default false,
   status text not null default 'pending',
   bay text not null default 'Pending',
@@ -69,6 +78,50 @@ create table if not exists public.registrations (
 create index if not exists idx_registrations_aadhaar on public.registrations (aadhaar_number);
 create index if not exists idx_registrations_order on public.registrations (registration_order, id);
 create index if not exists idx_registrations_status on public.registrations (status);
+create index if not exists idx_registrations_payment_status on public.registrations (payment_status);
+
+-- Safe column migrations for existing databases
+alter table public.registrations add column if not exists payment_status text not null default 'pending_verification';
+alter table public.registrations add column if not exists payment_proof_path text not null default '';
+alter table public.registrations add column if not exists payment_proof_name text not null default '';
+alter table public.registrations add column if not exists payment_proof_size text not null default '';
+alter table public.registrations add column if not exists payment_proof_mime text not null default '';
+alter table public.registrations add column if not exists payment_proof_uploaded_at text not null default '';
+alter table public.registrations add column if not exists payment_verified_at text not null default '';
+alter table public.registrations add column if not exists payment_verified_by text not null default '';
+alter table public.registrations add column if not exists payment_rejection_reason text not null default '';
+
+-- Private Storage Bucket for Payment Proof Screenshots (JPG/JPEG/PNG only, Max 1 MB)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-proofs',
+  'payment-proofs',
+  false,
+  1048576,
+  array['image/jpeg', 'image/png']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = 1048576,
+    allowed_mime_types = array['image/jpeg', 'image/png'];
+
+drop policy if exists "payment_proofs_anon_insert" on storage.objects;
+create policy "payment_proofs_anon_insert"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (
+    bucket_id = 'payment-proofs'
+    and name ~* '^[A-Z0-9_-]+/[0-9]+-[a-z0-9_-]+\.(jpg|jpeg|png)$'
+  );
+
+drop policy if exists "payment_proofs_private_read" on storage.objects;
+create policy "payment_proofs_private_read"
+  on storage.objects for select
+  to anon, authenticated
+  using (
+    bucket_id = 'payment-proofs'
+    and name ~* '^[A-Z0-9_-]+/[0-9]+-[a-z0-9_-]+\.(jpg|jpeg|png)$'
+  );
 
 -- 3. Admin Users table (stores bcrypt-hashed admin credentials)
 create table if not exists public.admin_users (
@@ -146,7 +199,53 @@ create policy "public_read_released_results"
     )
   );
 
--- 6. RPC Functions (Registration Save, Aadhaar Status Lookup, Admin Auth & CRUD)
+-- 6. Validation Helpers & RPC Functions (Registration Save, Aadhaar Status Lookup, Admin Auth & CRUD)
+create or replace function public.validate_sight_selection(p_events jsonb, p_disciplines text)
+returns void
+language plpgsql
+immutable
+as $$
+declare
+  v_item jsonb;
+  v_code text;
+  v_group text;
+  v_text text;
+  v_has_open boolean := false;
+  v_has_peep boolean := false;
+  v_token text;
+begin
+  if jsonb_typeof(coalesce(p_events, '[]'::jsonb)) = 'array' then
+    for v_item in select * from jsonb_array_elements(coalesce(p_events, '[]'::jsonb))
+    loop
+      v_code := upper(trim(coalesce(v_item->>'code', '')));
+      v_group := upper(trim(coalesce(v_item->>'group', '')));
+      v_text := lower(coalesce(v_item->>'weaponLabel', '') || ' ' || coalesce(v_item->>'title', '') || ' ' || coalesce(v_item->>'shortTitle', ''));
+      if v_group = 'A' or v_text like '%open sight%' or v_code ~ '^NOR\y' then
+        v_has_open := true;
+      elsif v_group = 'B' or v_text like '%peep sight%' or v_code ~ '^(NPR|NR)\y' then
+        v_has_peep := true;
+      end if;
+    end loop;
+  end if;
+
+  if coalesce(trim(p_disciplines), '') <> '' then
+    foreach v_token in array regexp_split_to_array(upper(p_disciplines), '[•,]')
+    loop
+      v_token := trim(v_token);
+      if v_token ~ '^NOR\y' then
+        v_has_open := true;
+      elsif v_token ~ '^(NPR|NR)\y' then
+        v_has_peep := true;
+      end if;
+    end loop;
+  end if;
+
+  if v_has_open and v_has_peep then
+    raise exception 'Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.';
+  end if;
+end;
+$$;
+
 create or replace function public.upsert_registration(p_payload jsonb)
 returns public.registrations
 language plpgsql
@@ -155,11 +254,40 @@ set search_path = public, extensions
 as $$
 declare
   v_uid text := upper(trim(coalesce(p_payload->>'uid', '')));
+  v_district text := trim(coalesce(p_payload->>'district', ''));
+  v_utr text := trim(coalesce(p_payload->>'utr', ''));
+  v_events jsonb := coalesce(p_payload->'selected_events', '[]'::jsonb);
+  v_disciplines text := coalesce(p_payload->>'disciplines', '');
+  v_existing public.registrations;
+  v_has_existing boolean := false;
   v_next_order integer;
   v_row public.registrations;
 begin
   if v_uid = '' then
     raise exception 'UID is required';
+  end if;
+
+  select * into v_existing from public.registrations where upper(uid) = v_uid limit 1;
+  v_has_existing := found;
+
+  if v_district <> '' and v_district not in ('Tenkasi', 'Thoothukudi', 'Tirunelveli', 'Kanyakumari', 'Virudhunagar') then
+    if not (v_has_existing and coalesce(v_existing.district, '') = v_district) then
+      raise exception 'Invalid district: only Tenkasi, Thoothukudi, Tirunelveli, Kanyakumari, and Virudhunagar are permitted.';
+    end if;
+  end if;
+
+  perform public.validate_sight_selection(v_events, v_disciplines);
+
+  if v_utr <> '' and upper(v_utr) <> 'PENDING' then
+    if exists (
+      select 1 from public.registrations r
+      where upper(r.uid) <> v_uid
+        and upper(trim(r.utr)) = upper(v_utr)
+        and trim(r.utr) <> ''
+        and upper(trim(r.utr)) <> 'PENDING'
+    ) then
+      raise exception 'This Transaction Reference / UTR is already linked to another registration.';
+    end if;
   end if;
 
   select coalesce(max(registration_order), 0) + 1 into v_next_order from public.registrations;
@@ -172,6 +300,9 @@ begin
     club, assoc_name, coach_name, selected_events, opted_category_count,
     disciplines, discipline_desc, amount, utr, razorpay_payment_id,
     receipt_no, order_ref, payment_mode, payment_timestamp,
+    payment_status, payment_proof_path, payment_proof_name, payment_proof_size,
+    payment_proof_mime, payment_proof_uploaded_at, payment_verified_at,
+    payment_verified_by, payment_rejection_reason,
     registration_completed, status, bay, relay_window,
     photo_name, photo_size, photo_status,
     aadhar_name, aadhar_size, aadhar_status,
@@ -208,17 +339,26 @@ begin
     coalesce(p_payload->>'club', ''),
     coalesce(p_payload->>'assoc_name', ''),
     coalesce(p_payload->>'coach_name', ''),
-    coalesce(p_payload->'selected_events', '[]'::jsonb),
+    v_events,
     coalesce((p_payload->>'opted_category_count')::integer, 0),
-    coalesce(p_payload->>'disciplines', ''),
+    v_disciplines,
     coalesce(p_payload->>'discipline_desc', ''),
     coalesce((p_payload->>'amount')::numeric, 0),
-    coalesce(p_payload->>'utr', ''),
-    coalesce(p_payload->>'razorpay_payment_id', ''),
+    v_utr,
+    '',
     coalesce(p_payload->>'receipt_no', ''),
     coalesce(p_payload->>'order_ref', ''),
-    coalesce(p_payload->>'payment_mode', 'UPI QR Transfer'),
+    coalesce(p_payload->>'payment_mode', 'Bank Transfer (UPI / IMPS / NEFT)'),
     coalesce(p_payload->>'payment_timestamp', ''),
+    'pending_verification',
+    coalesce(p_payload->>'payment_proof_path', ''),
+    coalesce(p_payload->>'payment_proof_name', ''),
+    coalesce(p_payload->>'payment_proof_size', ''),
+    coalesce(p_payload->>'payment_proof_mime', ''),
+    coalesce(p_payload->>'payment_proof_uploaded_at', ''),
+    '',
+    '',
+    '',
     coalesce((p_payload->>'registration_completed')::boolean, false),
     coalesce(p_payload->>'status', 'pending'),
     coalesce(p_payload->>'bay', 'Pending'),
@@ -266,13 +406,51 @@ begin
     opted_category_count = excluded.opted_category_count,
     disciplines = excluded.disciplines,
     discipline_desc = excluded.discipline_desc,
-    amount = excluded.amount,
-    utr = excluded.utr,
-    razorpay_payment_id = excluded.razorpay_payment_id,
+    amount = case
+      when public.registrations.payment_status = 'verified' then public.registrations.amount
+      else excluded.amount
+    end,
+    utr = case
+      when public.registrations.payment_status = 'verified' then public.registrations.utr
+      else coalesce(nullif(excluded.utr, ''), public.registrations.utr)
+    end,
     receipt_no = excluded.receipt_no,
     order_ref = excluded.order_ref,
     payment_mode = excluded.payment_mode,
-    payment_timestamp = excluded.payment_timestamp,
+    payment_timestamp = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_timestamp
+      else coalesce(nullif(excluded.payment_timestamp, ''), public.registrations.payment_timestamp)
+    end,
+    payment_status = case
+      when public.registrations.payment_status = 'verified' then 'verified'
+      when nullif(excluded.payment_proof_path, '') is not null then 'pending_verification'
+      else public.registrations.payment_status
+    end,
+    payment_proof_path = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_path
+      else coalesce(nullif(excluded.payment_proof_path, ''), public.registrations.payment_proof_path)
+    end,
+    payment_proof_name = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_name
+      else coalesce(nullif(excluded.payment_proof_name, ''), public.registrations.payment_proof_name)
+    end,
+    payment_proof_size = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_size
+      else coalesce(nullif(excluded.payment_proof_size, ''), public.registrations.payment_proof_size)
+    end,
+    payment_proof_mime = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_mime
+      else coalesce(nullif(excluded.payment_proof_mime, ''), public.registrations.payment_proof_mime)
+    end,
+    payment_proof_uploaded_at = case
+      when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_uploaded_at
+      else coalesce(nullif(excluded.payment_proof_uploaded_at, ''), public.registrations.payment_proof_uploaded_at)
+    end,
+    payment_rejection_reason = case
+      when public.registrations.payment_status = 'verified' then ''
+      when nullif(excluded.payment_proof_path, '') is not null then ''
+      else public.registrations.payment_rejection_reason
+    end,
     registration_completed = excluded.registration_completed,
     photo_name = coalesce(nullif(excluded.photo_name, ''), public.registrations.photo_name),
     photo_size = coalesce(nullif(excluded.photo_size, ''), public.registrations.photo_size),
@@ -361,6 +539,13 @@ begin
     raise exception 'Unauthorized: Invalid Admin ID or Password';
   end if;
 
+  if (p_patch ? 'disciplines') or (p_patch ? 'selected_events') then
+    perform public.validate_sight_selection(
+      coalesce(p_patch->'selected_events', '[]'::jsonb),
+      coalesce(p_patch->>'disciplines', '')
+    );
+  end if;
+
   update public.registrations set
     name = coalesce(nullif(upper(trim(p_patch->>'name')), ''), name),
     phone = coalesce(p_patch->>'phone', phone),
@@ -368,10 +553,15 @@ begin
     dob = coalesce(p_patch->>'dob', dob),
     category = coalesce(p_patch->>'category', category),
     club = coalesce(p_patch->>'club', club),
+    district = coalesce(p_patch->>'district', district),
     disciplines = coalesce(p_patch->>'disciplines', disciplines),
     amount = coalesce((p_patch->>'amount')::numeric, amount),
     utr = coalesce(p_patch->>'utr', utr),
     status = coalesce(p_patch->>'status', status),
+    payment_status = coalesce(p_patch->>'payment_status', payment_status),
+    payment_verified_at = coalesce(p_patch->>'payment_verified_at', payment_verified_at),
+    payment_verified_by = coalesce(p_patch->>'payment_verified_by', payment_verified_by),
+    payment_rejection_reason = coalesce(p_patch->>'payment_rejection_reason', payment_rejection_reason),
     bay = coalesce(p_patch->>'bay', bay),
     relay_window = coalesce(p_patch->>'relay_window', relay_window),
     address = coalesce(p_patch->>'address', address),

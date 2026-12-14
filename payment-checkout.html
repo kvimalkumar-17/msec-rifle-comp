@@ -337,232 +337,159 @@
               </div>
             </div>
 
-            <!-- Payment Mode Select & Interaction -->
+            <!-- Direct Club Bank Transfer Instructions & Proof Upload -->
             <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant/30">
                 <div class="flex items-center gap-space-sm">
-                  <span class="material-symbols-outlined text-primary text-headline-sm">account_balance_wallet</span>
-                  <h2 class="font-title-md text-title-md font-bold text-on-surface">Select Payment Gateway Instrument</h2>
-                </div>
-              </div>
-
-              <!-- Payment Tabs Nav (Direct Bank Transfer / UPI Primary, 0% Gateway Fee) -->
-              <div class="flex gap-space-xs p-1 bg-surface-container rounded-lg">
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5" id="tabBtnUpi" onclick="switchTab('upi')" type="button">
-                  <span class="material-symbols-outlined text-body-md">account_balance</span>
-                  <span id="tabBtnUpiLabel">Bank Transfer / UPI (0% Fee)</span>
-                </button>
-                <button class="flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnNet" onclick="switchTab('net')" type="button">
-                  <span class="material-symbols-outlined text-body-md">swap_horiz</span>
-                  <span>NEFT / IMPS</span>
-                </button>
-                <button class="hidden flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5" id="tabBtnRzp" onclick="switchTab('rzp')" type="button">
-                  <span class="material-symbols-outlined text-body-md">bolt</span>
-                  <span>Razorpay (UPI / Card)</span>
-                </button>
-              </div>
-
-              <!-- TAB 0 CONTENT: Razorpay Instant Gateway (Only shown when configured) -->
-              <div class="hidden flex flex-col gap-space-md" id="tabContentRzp">
-                <div id="rzpConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
-                  <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">info</span>
-                  <span><strong>Razorpay Key Setup:</strong> Add your <code>rzp_test_...</code> or <code>rzp_live_...</code> Key ID in <code>js/portal.js</code> (<code>RAZORPAY_CONFIG.keyId</code>) to open the live Razorpay payment popup. You can also pay via the <strong>Bank / IFSC QR</strong> tab right now.</span>
-                </div>
-                <div class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/40 space-y-space-md">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span class="font-label-sm uppercase tracking-wider text-secondary font-bold">Total Entry Fee Payable</span>
-                      <div id="rzpAmountHeading" class="font-headline-md font-extrabold text-primary tabular-nums">₹0.00</div>
-                    </div>
-                    <span id="rzpCatCountBadge" class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md font-bold">0 Categories</span>
-                  </div>
-                  <div class="text-body-sm text-on-surface-variant grid grid-cols-1 sm:grid-cols-2 gap-2 bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
-                    <div><strong>Primary UID:</strong> <span id="rzpUidLabel" class="font-mono text-primary">--</span></div>
-                    <div><strong>Aadhaar:</strong> <span id="rzpAadhaarLabel" class="font-mono">--</span></div>
-                    <div class="sm:col-span-2"><strong>Receipt Email:</strong> <span id="rzpEmailLabel" class="font-semibold text-on-surface">--</span></div>
-                  </div>
-                  <button type="button" onclick="openRazorpayCheckout()" class="w-full py-3.5 px-space-lg rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-title-md">payments</span>
-                    <span id="rzpPayBtnText">Pay ₹0.00 Now via Razorpay</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- TAB 1 CONTENT: Direct Bank Transfer & UPI QR (Default Primary) -->
-              <div class="flex flex-col gap-space-md" id="tabContentUpi">
-                <div id="bankConfigAlert" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm flex items-start gap-2">
-                  <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">warning</span>
-                  <span><strong>Organizer Bank Setup Needed:</strong> Update <code>BANK_CONFIG</code> (Account Number &amp; IFSC) in <code>js/portal.js</code> so payments route directly to your Rifle Club bank account.</span>
-                </div>
-
-                <!-- Notice shown when no dedicated UPI VPA / Merchant QR is configured yet -->
-                <div id="noUpiQrBanner" class="hidden p-3 rounded-lg bg-surface-container border border-primary/20 text-on-surface font-body-sm space-y-1.5">
-                  <div class="flex items-start gap-2">
-                    <span class="material-symbols-outlined text-primary text-body-md shrink-0">info</span>
-                    <div>
-                      <strong class="text-primary">Pay via Bank Transfer in GPay / PhonePe / Paytm (0% Fee):</strong>
-                      <span class="text-on-surface-variant">Copy the Account Number &amp; IFSC below and use <strong>"Bank transfer"</strong> (GPay) or <strong>"To Bank Account"</strong> (PhonePe / Paytm). Standard UPI QR scan is not active until a club UPI ID is linked.</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bg-surface-bright rounded-xl p-space-md flex flex-col md:flex-row items-center gap-space-lg border border-outline-variant/30">
-                  <!-- QR Panel (Shown directly if UPI VPA / QR image is configured; otherwise optional BHIM toggle) -->
-                  <div id="qrBoxPanel" class="flex flex-col items-center justify-center p-3 bg-surface-container-lowest rounded-xl shadow-sm text-center relative group shrink-0">
-                    <div class="w-48 h-48 bg-white rounded-lg p-2 flex items-center justify-center relative overflow-hidden border border-outline-variant/30">
-                      <img id="dynamicQrImg" alt="UPI Payment QR Code" class="w-full h-full object-contain hidden" src="">
-                      <svg id="qrFallbackSvg" class="w-full h-full text-primary" fill="none" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="12" y="12"></rect>
-                        <rect fill="currentColor" height="20" rx="2" width="20" x="22" y="22"></rect>
-                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="108" y="12"></rect>
-                        <rect fill="currentColor" height="20" rx="2" width="20" x="118" y="22"></rect>
-                        <rect fill="currentColor" fill-opacity="0.1" height="40" rx="4" stroke="currentColor" stroke-width="4" width="40" x="12" y="108"></rect>
-                        <rect fill="currentColor" height="20" rx="2" width="20" x="22" y="118"></rect>
-                        <circle cx="80" cy="80" fill="#ffffff" r="24" stroke="currentColor" stroke-width="3"></circle>
-                        <circle cx="80" cy="80" fill="currentColor" r="8"></circle>
-                      </svg>
-                      <div id="qrBadgeTag" class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-primary text-on-primary font-label-sm text-label-sm rounded uppercase font-bold">UPI QR</div>
-                    </div>
-                    <span id="qrAmountLabel" class="font-label-sm text-label-sm text-secondary mt-2 font-semibold">Amount: ₹0.00 INR</span>
-                    <a id="upiDeepLinkBtn" href="#" class="hidden mt-2 w-full py-1.5 px-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold inline-flex items-center justify-center gap-1 shadow-sm transition-colors">
-                      <span class="material-symbols-outlined text-body-sm">open_in_new</span>
-                      <span>Open UPI App</span>
-                    </a>
-                  </div>
-
-                  <div class="flex-1 space-y-space-sm w-full">
-                    <div id="bankPanelHeading" class="font-title-md text-title-md font-bold text-on-surface">Pay Directly to Rifle Club Bank Account</div>
-
-                    <!-- Copyable Bank Account & IFSC Grid -->
-                    <div class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-low p-3 rounded-lg border border-outline-variant/40">
-                      <div class="flex items-center justify-between gap-2">
-                        <div>
-                          <span class="font-label-sm uppercase text-secondary font-bold block">Beneficiary / Account Name</span>
-                          <span id="bankAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
-                        </div>
-                        <button type="button" onclick="copyTextValue(document.getElementById('bankAcctName').textContent, 'Account Name', this)" class="px-2.5 py-1 bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container text-primary rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
-                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                          <span>Copy</span>
-                        </button>
-                      </div>
-                      <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
-                        <div>
-                          <span class="font-label-sm uppercase text-secondary font-bold block">Bank &amp; Account Number</span>
-                          <span id="bankAcctNoDisplay" class="font-mono font-bold text-primary text-body-md">--</span>
-                          <span id="bankAcctIfsc" class="hidden">--</span>
-                        </div>
-                        <button type="button" id="copyAcctNoBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)" class="px-2.5 py-1 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
-                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                          <span>Copy A/c</span>
-                        </button>
-                      </div>
-                      <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
-                        <div>
-                          <span class="font-label-sm uppercase text-secondary font-bold block">IFSC Code (<span id="bankNameLabel">TMB</span>)</span>
-                          <span id="bankIfscDisplay" class="font-mono font-bold text-primary text-body-md">--</span>
-                        </div>
-                        <button type="button" id="copyIfscBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)" class="px-2.5 py-1 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0">
-                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                          <span>Copy IFSC</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <!-- App Steps when paying via Bank Transfer -->
-                    <div id="bankTransferStepsBox" class="hidden p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-body-sm text-on-surface-variant space-y-1">
-                      <div class="font-label-sm uppercase font-bold text-primary">How to Pay (0% Fee via Any UPI App):</div>
-                      <ul class="list-disc pl-4 space-y-0.5 text-body-sm">
-                        <li><strong>Google Pay:</strong> Tap <em>Bank transfer</em> → Enter Account No &amp; IFSC → Pay exact fee.</li>
-                        <li><strong>PhonePe / Paytm:</strong> Tap <em>To Bank / Self Account</em> → Add Account No &amp; IFSC → Pay.</li>
-                      </ul>
-                      <div class="pt-1">
-                        <button type="button" id="toggleBhimQrBtn" onclick="toggleBhimQrPanel()" class="text-label-md font-bold text-primary hover:underline inline-flex items-center gap-1">
-                          <span class="material-symbols-outlined text-body-sm">qr_code_2</span>
-                          <span id="toggleBhimQrText">Using BHIM App? Show BHIM IFSC-QR</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div id="upiIdRow" class="space-y-1">
-                      <label id="upiIdInputLabel" class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct UPI Address</label>
-                      <div class="flex items-center gap-space-xs">
-                        <input class="w-full bg-surface-container-lowest border border-outline-variant/50 px-3 py-2 rounded text-body-sm font-mono font-semibold text-primary focus:outline-none" id="upiIdInput" readonly type="text" value="ACCOUNT@IFSC.ifsc.npci">
-                        <button class="px-space-md py-2 bg-secondary text-on-secondary rounded font-label-sm text-label-sm font-bold hover:bg-secondary/90 transition-all flex items-center gap-1 shrink-0" id="copyBtn" onclick="copyUpiId()" type="button">
-                          <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                          <span id="copyBtnText">Copy</span>
-                        </button>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2 p-2 rounded bg-amber-50 text-amber-900 font-body-sm text-body-sm">
-                      <span class="material-symbols-outlined text-body-md text-amber-700 shrink-0">verified_user</span>
-                      <span>Security Rule: Your Competitor Card stays locked until Admin verifies your 12-digit UTR &amp; payment screenshot against bank credits.</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- TAB 2: Net Banking -->
-              <div class="hidden flex flex-col gap-space-sm" id="tabContentNet">
-                <span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Select Institutional Partner Bank</span>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-space-xs">
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input checked class="accent-primary" name="bank" type="radio" value="sbi">
-                    <span class="font-title-md text-title-md text-on-surface">State Bank of India</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input class="accent-primary" name="bank" type="radio" value="hdfc">
-                    <span class="font-title-md text-title-md text-on-surface">HDFC Bank</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input class="accent-primary" name="bank" type="radio" value="icici">
-                    <span class="font-title-md text-title-md text-on-surface">ICICI Bank</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input class="accent-primary" name="bank" type="radio" value="indian">
-                    <span class="font-title-md text-title-md text-on-surface">Indian Bank (Mepco Desk)</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input class="accent-primary" name="bank" type="radio" value="axis">
-                    <span class="font-title-md text-title-md text-on-surface">Axis Bank</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition">
-                    <input class="accent-primary" name="bank" type="radio" value="canara">
-                    <span class="font-title-md text-title-md text-on-surface">Canara Bank</span>
-                  </label>
-                </div>
-                <p id="netBankingHint" class="font-body-sm text-body-sm text-secondary">Authorize the fee via NEFT / IMPS to the official Rifle Club bank account and record the UTR reference below.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface-container-low p-3 rounded-lg border border-outline-variant/40">
+                  <span class="material-symbols-outlined text-primary text-headline-sm">account_balance</span>
                   <div>
-                    <span class="font-label-sm uppercase text-secondary font-bold block">Beneficiary Name</span>
-                    <span id="neftAcctName" class="font-semibold text-on-surface">MSEC AIR RIFLE CLUB</span>
-                  </div>
-                  <div>
-                    <span class="font-label-sm uppercase text-secondary font-bold block">Account &amp; IFSC</span>
-                    <span id="neftAcctIfsc" class="font-mono font-bold text-primary">--</span>
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct Bank Transfer • 0% Fee</span>
+                    <h2 class="font-title-md text-title-md font-bold text-on-surface">Bank Transfer Instructions &amp; Proof Upload</h2>
                   </div>
                 </div>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold">Manual Verification</span>
               </div>
 
-              <!-- Transaction Reference UTR & Screenshot Proof Box -->
-              <div class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm">
+              <!-- Sight Conflict Blocker Banner (if somehow reached with incompatible categories) -->
+              <div id="checkoutSightErrorBanner" class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
+                <span class="material-symbols-outlined text-body-md shrink-0">error</span>
                 <div>
-                  <label class="font-title-md text-title-md font-bold text-on-surface flex items-center justify-between" for="utrInputField">
-                    <span>Enter Bank UTR / Transaction Reference Number <span class="text-error">*</span></span>
-                    <span class="font-label-sm text-label-sm text-primary font-normal">12-digit UPI / IMPS Ref</span>
+                  <span id="checkoutSightErrorText">Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.</span>
+                  <a href="registration-wizard.html#sec-personal" class="underline font-bold ml-1">Fix Categories →</a>
+                </div>
+              </div>
+
+              <!-- Step-by-Step Bank Transfer Instructions -->
+              <div class="space-y-space-sm">
+                <!-- Step 1 -->
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <div>
+                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 1: Open your UPI application</div>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Open Google Pay, PhonePe, Paytm or another banking application.</p>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <div>
+                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 2: Select Bank Transfer</div>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Choose the option called <strong>"Bank Transfer"</strong>, <strong>"Pay to Bank Account"</strong> or equivalent.</p>
+                  </div>
+                </div>
+
+                <!-- Step 3: Enter Bank Details with Individual Copy Buttons -->
+                <div class="p-3.5 rounded-xl bg-surface-bright border border-primary-container/30 space-y-2.5">
+                  <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <div>
+                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 3: Enter bank details</div>
+                      <p class="font-body-sm text-on-surface-variant mt-0.5">Copy and paste the following official club bank details:</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Name</span>
+                        <span id="bankAcctName" class="font-bold text-on-surface text-body-md">MSEC Air Rifle Club</span>
+                      </div>
+                      <button type="button" id="copyAcctNameBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountName, 'Account Name', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                        <span>Copy Name</span>
+                      </button>
+                    </div>
+
+                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Number</span>
+                        <span id="bankAcctNoDisplay" class="font-mono font-bold text-primary text-body-lg">003100050332332</span>
+                      </div>
+                      <button type="button" id="copyAcctNoBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                        <span>Copy A/c</span>
+                      </button>
+                    </div>
+
+                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">IFSC Code</span>
+                        <span id="bankIfscDisplay" class="font-mono font-bold text-primary text-body-lg">TMBL0000003</span>
+                      </div>
+                      <button type="button" id="copyIfscBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
+                        <span>Copy IFSC</span>
+                      </button>
+                    </div>
+
+                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-label-sm uppercase text-secondary font-bold block">Bank Name</span>
+                        <span id="bankNameDisplay" class="font-semibold text-on-surface">Tamilnad Mercantile Bank</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Exact Registration Fee -->
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <div>
+                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 4: Enter registration fee</div>
+                      <p class="font-body-sm text-on-surface-variant mt-0.5">Pay the displayed total fee calculated from your selected categories only.</p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="font-label-sm uppercase text-secondary font-bold block">Payable Fee</span>
+                    <span id="step4FeeAmount" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
+                  </div>
+                </div>
+
+                <!-- Step 5: Complete Payment -->
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                  <div>
+                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 5: Complete payment</div>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Complete the bank transfer and retain the successful transaction screenshot for upload below.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Proof Screenshot & Optional UTR Box -->
+              <div class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm border border-outline-variant/40">
+                <div>
+                  <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
+                    Upload Successful Payment Screenshot (JPG, JPEG, or PNG • Max 1 MB) <span class="text-error">*</span>
+                  </label>
+                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
+                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload JPG, JPEG, or PNG screenshot (max 1 MB).</div>
+                </div>
+
+                <!-- Uploaded Screenshot Preview & Replace Action -->
+                <div id="paymentProofPreviewWrap" class="hidden p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex flex-col sm:flex-row items-center gap-3">
+                  <img id="paymentProofPreviewImg" alt="Uploaded payment screenshot preview" class="w-28 h-28 object-contain rounded-lg border border-outline-variant/40 bg-surface shrink-0" src="">
+                  <div class="flex-1 min-w-0 space-y-1 text-center sm:text-left">
+                    <div class="font-label-sm uppercase text-primary font-bold">Screenshot Preview Ready</div>
+                    <div id="paymentProofPreviewMeta" class="font-body-sm font-semibold text-on-surface truncate"></div>
+                    <button type="button" id="replacePaymentProofBtn" onclick="replacePaymentProof()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold transition-colors">
+                      <span class="material-symbols-outlined text-body-sm">swap_horiz</span>
+                      <span>Replace Screenshot</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="font-title-md text-body-md font-bold text-on-surface flex items-center justify-between" for="utrInputField">
+                    <span>Transaction Reference / UTR Number <span class="font-body-sm font-normal text-secondary">(Optional, if available)</span></span>
+                    <span class="font-label-sm text-label-sm text-primary font-normal">UPI / IMPS / NEFT Ref</span>
                   </label>
                   <div class="relative mt-1">
                     <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary">tag</span>
-                    <input class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-lg font-bold tracking-widest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono" id="utrInputField" type="text" placeholder="Enter 12-digit UTR / Reference">
+                    <input class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-md font-bold tracking-wider text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono" id="utrInputField" type="text" placeholder="Enter UTR / Transaction Ref (if available)">
                   </div>
                 </div>
-                <div>
-                  <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
-                    Upload Payment Receipt / UPI Screenshot (JPG, PNG, or PDF • Max 1 MB) <span class="text-error">*</span>
-                  </label>
-                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
-                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">No screenshot uploaded yet (required for Admin cross-verification).</div>
-                </div>
-                <p id="utrPayTargetHint" class="font-body-sm text-body-sm text-secondary">Ensure your 12-digit UTR and screenshot match the transfer sent to the Rifle Club Account.</p>
               </div>
 
               <!-- Scrutiny Undertaking Checkbox -->
@@ -575,9 +502,9 @@
 
               <!-- CTAs Row -->
               <div class="flex flex-col sm:flex-row items-center gap-space-sm pt-space-xs">
-                <button class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2" id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
+                <button class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed" id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
                   <span class="material-symbols-outlined text-title-md">task_alt</span>
-                  <span>Submit Payment Proof for Admin Verification</span>
+                  <span>Submit Payment Proof for Verification</span>
                 </button>
               </div>
               <div class="flex items-center justify-between pt-space-xs">
@@ -619,11 +546,11 @@
                 </button>
               </div>
               <p class="font-body-sm text-body-sm text-on-primary/90">
-                Format: <span class="font-mono font-semibold">MSEC-&lt;District Code&gt;-&lt;Last 3 Aadhaar Digits&gt;</span>. Save this UID or download your e-Receipt below to check your verification status and Competitor Card anytime.
+                Format: <span class="font-mono font-semibold">MSEC-&lt;District Code&gt;-&lt;Last 3 Aadhaar Digits&gt;</span>. Save this UID or download your Payment Submission Acknowledgement below once submitted.
               </p>
             </div>
 
-            <!-- Official MSEC Rifle Club Digital Receipt Card -->
+            <!-- Official MSEC Rifle Club Payment Acknowledgement / Receipt Card -->
             <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-md p-space-lg relative overflow-hidden flex flex-col gap-space-md">
               <!-- Bullseye Watermark -->
               <div class="absolute -right-16 -top-16 w-64 h-64 pointer-events-none opacity-5">
@@ -648,8 +575,8 @@
                 <div class="h-10 w-px bg-outline-variant/30"></div>
                 <div class="flex items-center gap-space-xs">
                   <div class="flex flex-col text-right">
-                    <span class="font-label-sm text-label-sm uppercase font-bold text-on-surface">MSEC Rifle Club</span>
-                    <span class="font-label-sm text-label-sm text-secondary font-semibold">Affiliated to TNSSA</span>
+                    <span id="receiptDocHeading" class="font-label-sm text-label-sm uppercase font-bold text-on-surface">Payment Submission Acknowledgement</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-semibold">MSEC Rifle Club</span>
                   </div>
                   <img alt="MSEC Rifle Club Target &amp; Laurel Shield" class="w-12 h-12 object-contain" src="assets/club-shield.png">
                 </div>
@@ -658,11 +585,11 @@
               <!-- Receipt Key Metadata Strip -->
               <div class="grid grid-cols-2 gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
                 <div>
-                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Official Receipt No</span>
+                  <span id="receiptNumberLabel" class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Acknowledgement Ref No</span>
                   <span id="receiptNumberDisplay" class="font-title-md text-title-md font-bold text-primary font-mono">--</span>
                 </div>
                 <div class="text-right">
-                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Issue Timestamp</span>
+                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Upload Timestamp</span>
                   <span id="receiptTimestampDisplay" class="font-body-sm text-body-sm font-semibold text-on-surface">--</span>
                 </div>
               </div>
@@ -683,11 +610,11 @@
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Payment Mode:</span>
-                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank / IFSC UPI QR</span>
+                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank Transfer (UPI / IMPS / NEFT)</span>
                 </div>
                 <div class="flex justify-between py-1">
-                  <span class="text-secondary">Bank UTR / Transaction ID:</span>
-                  <span class="font-mono font-bold text-primary" id="receiptUtrDisplay">Pending</span>
+                  <span class="text-secondary">Transaction Ref / UTR:</span>
+                  <span class="font-mono font-bold text-primary" id="receiptUtrDisplay">Pending Verification</span>
                 </div>
                 <div class="flex justify-between py-1 bg-surface-bright px-2 rounded">
                   <span class="text-secondary">Selected Disciplines:</span>
@@ -705,21 +632,25 @@
               </div>
 
               <!-- Official Status Stamp Indicator -->
-              <div class="p-space-sm rounded-lg bg-surface-container text-center flex flex-col items-center justify-center gap-1" id="receiptStatusStamp">
-                <span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Transaction Authentication State</span>
-                <div class="flex items-center gap-1.5 text-primary font-bold font-title-md text-title-md">
+              <div class="p-space-sm rounded-lg bg-amber-50 border border-amber-200 text-center flex flex-col items-center justify-center gap-1" id="receiptStatusStamp">
+                <span class="font-label-sm text-label-sm uppercase tracking-widest text-amber-800 font-bold">Payment Verification Status</span>
+                <div class="flex items-center gap-1.5 text-amber-900 font-bold font-title-md text-title-md">
                   <span class="material-symbols-outlined text-headline-sm">hourglass_top</span>
-                  <span>PENDING ADMIN APPROVAL</span>
+                  <span>PENDING VERIFICATION</span>
                 </div>
               </div>
 
-              <!-- Official Receipt Action CTAs -->
+              <div id="receiptLockNote" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 font-body-sm text-on-surface-variant">
+                Upload your payment screenshot and submit to download your <strong>Payment Submission Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your payment.
+              </div>
+
+              <!-- Official Receipt / Acknowledgement Action CTAs -->
               <div class="flex flex-col sm:flex-row gap-space-xs pt-space-xs no-print">
-                <button class="flex-1 py-2.5 px-3 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm" onclick="downloadReceiptPdf()" type="button">
+                <button id="downloadAckOrReceiptBtn" disabled class="flex-1 py-2.5 px-3 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed" onclick="downloadReceiptPdf()" type="button">
                   <span class="material-symbols-outlined text-body-md">picture_as_pdf</span>
-                  <span>Download e-Receipt</span>
+                  <span id="downloadAckBtnLabel">Download Acknowledgement</span>
                 </button>
-                <button class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5" onclick="window.print()" type="button">
+                <button id="printAckBtn" disabled class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed" onclick="window.print()" type="button">
                   <span class="material-symbols-outlined text-body-md">print</span>
                   <span>Print</span>
                 </button>
@@ -750,46 +681,76 @@
     </div>
   </footer>
 
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/portal.js?v=20261218"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="js/portal.js?v=20261219"></script>
   <script>
-    let currentPaymentMode = 'Bank / IFSC UPI QR';
-    let paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
+    const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
+    let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
+    let selectedPaymentProofFile = null;
+    let proofPreviewObjectUrl = '';
+    let isSubmittingPayment = false;
+
+    function clearProofPreviewUrl() {
+      if (proofPreviewObjectUrl) {
+        URL.revokeObjectURL(proofPreviewObjectUrl);
+        proofPreviewObjectUrl = '';
+      }
+    }
+
+    function showProofPreview(fileOrBlob, name, sizeStr) {
+      clearProofPreviewUrl();
+      proofPreviewObjectUrl = URL.createObjectURL(fileOrBlob);
+      const wrap = document.getElementById('paymentProofPreviewWrap');
+      const img = document.getElementById('paymentProofPreviewImg');
+      const meta = document.getElementById('paymentProofPreviewMeta');
+      if (img) img.src = proofPreviewObjectUrl;
+      if (meta) meta.textContent = `${name}${sizeStr ? ' (' + sizeStr + ')' : ''}`;
+      if (wrap) wrap.classList.remove('hidden');
+    }
+
+    function replacePaymentProof() {
+      const input = document.getElementById('paymentProofInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
 
     function handlePaymentProofSelect(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const validType = ['jpg', 'jpeg', 'png', 'pdf'].includes(ext) ||
-        ['image/jpeg', 'image/png', 'application/pdf'].includes((file.type || '').toLowerCase());
-      if (!validType) {
+      const mime = (file.type || '').toLowerCase();
+      const validExt = ['jpg', 'jpeg', 'png'].includes(ext);
+      const validMime = !mime || ['image/jpeg', 'image/png'].includes(mime);
+      if (!validExt || !validMime) {
         input.value = '';
-        paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
-        document.getElementById('paymentProofLabel').textContent = 'Invalid format: Upload JPG, PNG, or PDF only.';
+        selectedPaymentProofFile = null;
+        paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
+        clearProofPreviewUrl();
+        document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
+        document.getElementById('paymentProofLabel').textContent = 'Unsupported format: Upload JPG, JPEG, or PNG image only.';
         document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Payment proof must be JPG, PNG, or PDF.', 'error');
+        MSECPortal.showToast('Unsupported format. Upload JPG, JPEG, or PNG screenshot only.', 'error');
         return;
       }
       if (file.size > 1024 * 1024) {
         input.value = '';
-        paymentProofMeta = { name: '', size: '', dataUrl: '', mimeType: '' };
-        document.getElementById('paymentProofLabel').textContent = 'File exceeds 1 MB max limit.';
+        selectedPaymentProofFile = null;
+        paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
+        clearProofPreviewUrl();
+        document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
+        document.getElementById('paymentProofLabel').textContent = 'File exceeds 1 MB max upload limit. Please upload a smaller JPG/PNG screenshot.';
         document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Payment proof size must be 1 MB or less.', 'error');
+        MSECPortal.showToast('Payment screenshot size exceeds the 1 MB limit.', 'error');
         return;
       }
       const kb = Math.max(1, Math.round(file.size / 1024));
       const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
-      paymentProofMeta = { name: file.name, size: sizeStr, dataUrl: '', mimeType: file.type || '' };
-      document.getElementById('paymentProofLabel').textContent = `Attached: ${file.name} (${sizeStr})`;
+      selectedPaymentProofFile = file;
+      paymentProofMeta = { name: file.name, size: sizeStr, mimeType: mime || (ext === 'png' ? 'image/png' : 'image/jpeg'), path: '', uploadedAt: '' };
+      document.getElementById('paymentProofLabel').textContent = `Ready to submit: ${file.name} (${sizeStr})`;
       document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          paymentProofMeta.dataUrl = reader.result;
-        }
-      };
-      reader.readAsDataURL(file);
+      showProofPreview(file, file.name, sizeStr);
     }
 
     function copyTextValue(val, label, btnEl) {
@@ -825,144 +786,186 @@
       }
     }
 
-    function copyUpiId() {
-      const input = document.getElementById('upiIdInput');
-      copyTextValue(input.value, 'UPI Address', document.getElementById('copyBtn'));
-    }
-
-    function toggleBhimQrPanel() {
-      const qrBox = document.getElementById('qrBoxPanel');
-      const upiRow = document.getElementById('upiIdRow');
-      const btnText = document.getElementById('toggleBhimQrText');
-      if (!qrBox) return;
-      const isHidden = qrBox.classList.contains('hidden');
-      qrBox.classList.toggle('hidden', !isHidden);
-      if (upiRow) upiRow.classList.toggle('hidden', !isHidden);
-      if (btnText) {
-        btnText.textContent = isHidden ? 'Hide BHIM IFSC-QR' : 'Using BHIM App? Show BHIM IFSC-QR';
-      }
-    }
-
-    function switchTab(tab) {
-      const tabRzp = document.getElementById('tabContentRzp');
-      const tabUpi = document.getElementById('tabContentUpi');
-      const tabNet = document.getElementById('tabContentNet');
-      const btnRzp = document.getElementById('tabBtnRzp');
-      const btnUpi = document.getElementById('tabBtnUpi');
-      const btnNet = document.getElementById('tabBtnNet');
-
-      [btnRzp, btnUpi, btnNet].forEach((b) => {
-        if (b) b.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all text-secondary hover:text-on-surface font-medium flex items-center justify-center gap-1.5";
-      });
-
-      [tabRzp, tabUpi, tabNet].forEach((el) => { if (el) el.classList.add('hidden'); });
-
-      if (tab === 'rzp') {
-        tabRzp.classList.remove('hidden');
-        btnRzp.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'Razorpay Checkout';
-      } else if (tab === 'upi') {
-        tabUpi.classList.remove('hidden');
-        btnUpi.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'Bank / IFSC UPI QR';
-      } else if (tab === 'net') {
-        tabNet.classList.remove('hidden');
-        btnNet.className = "flex-1 py-2 px-3 rounded font-title-md text-title-md text-center transition-all bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center justify-center gap-1.5";
-        currentPaymentMode = 'NEFT / IMPS Transfer';
-      }
-      document.getElementById('receiptPaymentMode').textContent = currentPaymentMode;
-    }
-
-    function openRazorpayCheckout() {
-      if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
-        return;
-      }
-      const st = MSECPortal.getState();
-      const totals = MSECPortal.calculateTotals(st);
-      if (!st.selectedEvents || st.selectedEvents.length === 0 || totals.grandTotal <= 0) {
-        MSECPortal.showToast('Please select at least one eligible category in Events first.', 'warning');
-        return;
-      }
-      if (!MSECPortal.RAZORPAY_CONFIG.isConfigured() || typeof window.Razorpay !== 'function') {
-        MSECPortal.showToast('Razorpay Key ID not configured yet (js/portal.js -> RAZORPAY_CONFIG.keyId). Using Bank / IFSC QR tab or configure Key ID.', 'warning');
-        switchTab('upi');
-        return;
-      }
-
-      const options = {
-        key: MSECPortal.RAZORPAY_CONFIG.keyId,
-        amount: Math.round(totals.grandTotal * 100),
-        currency: 'INR',
-        name: MSECPortal.RAZORPAY_CONFIG.companyName,
-        description: `${st.selectedEvents.length} Category Entry (${st.selectedEvents.map((e) => e.code).join(', ')})`,
-        prefill: {
-          name: st.athlete.name || '',
-          email: st.athlete.email || '',
-          contact: st.athlete.phone ? `+91${st.athlete.phone}` : ''
-        },
-        notes: {
-          uid: st.uid,
-          aadhaarNumber: st.athlete.aadhaarNumber || '',
-          categories: st.selectedEvents.map((e) => e.code).join(', ')
-        },
-        theme: { color: '#2457a7' },
-        handler: function (response) {
-          finalizeCheckoutPayment(response.razorpay_payment_id, 'Razorpay Gateway');
-        }
+    function updateConfirmationPanelState(st, appRecord) {
+      const targetApp = appRecord || (st && st.applications && st.applications.find((a) => a.uid === st.uid)) || {
+        uid: st && st.uid,
+        name: st && st.athlete && st.athlete.name,
+        district: st && st.athlete && st.athlete.district,
+        club: st && st.athlete && st.athlete.clubName,
+        disciplines: ((st && st.selectedEvents) || []).map((e) => e.code).join(' • '),
+        amount: MSECPortal.calculateTotals(st || {}).grandTotal,
+        utr: st && st.payment && st.payment.utr,
+        receiptNo: st && st.payment && st.payment.receiptNo,
+        paymentMode: PAYMENT_MODE_LABEL,
+        paymentTimestamp: st && st.payment && st.payment.timestamp,
+        paymentStatus: (st && st.payment && st.payment.paymentStatus) || 'pending_verification',
+        paymentProofPath: st && st.payment && st.payment.proofPath,
+        paymentProofName: st && st.payment && st.payment.proofName,
+        paymentProofUploadedAt: st && st.payment && st.payment.proofUploadedAt,
+        paymentVerifiedAt: st && st.payment && st.payment.verifiedAt,
+        paymentVerifiedBy: st && st.payment && st.payment.verifiedBy,
+        payment: st && st.payment
       };
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+
+      const pInfo = MSECPortal.getPaymentStatusInfo(targetApp);
+      const isSubmitted = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified);
+
+      const dlBtn = document.getElementById('downloadAckOrReceiptBtn');
+      const dlLabel = document.getElementById('downloadAckBtnLabel');
+      const printBtn = document.getElementById('printAckBtn');
+      const lockNote = document.getElementById('receiptLockNote');
+      const docHeading = document.getElementById('receiptDocHeading');
+      const numLabel = document.getElementById('receiptNumberLabel');
+      const stamp = document.getElementById('receiptStatusStamp');
+      const ribbon = document.getElementById('statusRibbon');
+      const statusIcon = document.getElementById('statusIcon');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusDesc = document.getElementById('statusDesc');
+      const submitBtn = document.getElementById('submitPaymentBtn');
+
+      if (pInfo.isVerified) {
+        if (docHeading) docHeading.textContent = 'Official Payment Receipt';
+        if (numLabel) numLabel.textContent = 'Official Receipt No';
+        if (stamp) {
+          stamp.className = 'p-space-sm rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-center flex flex-col items-center justify-center gap-1';
+          stamp.innerHTML = `
+            <span class="font-label-sm text-label-sm uppercase tracking-widest text-emerald-700 font-bold">Payment Verification Status</span>
+            <div class="flex items-center gap-1.5 text-emerald-800 font-bold font-title-md text-title-md">
+              <span class="material-symbols-outlined text-headline-sm text-emerald-600">check_circle</span>
+              <span>VERIFIED &amp; PAID</span>
+            </div>
+          `;
+        }
+        if (dlBtn) dlBtn.disabled = false;
+        if (printBtn) printBtn.disabled = false;
+        if (dlLabel) dlLabel.textContent = 'Download Official Payment Receipt';
+        if (lockNote) lockNote.innerHTML = 'Payment verified by Admin. You can download your <strong>Official Payment Receipt</strong> now.';
+        if (ribbon) ribbon.className = 'bg-emerald-100 border border-emerald-300 text-emerald-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
+        if (statusIcon) {
+          statusIcon.className = 'material-symbols-outlined text-headline-md text-emerald-700 shrink-0';
+          statusIcon.textContent = 'verified';
+        }
+        if (statusTitle) statusTitle.textContent = `Payment Verified • UID ${st.uid}`;
+        if (statusDesc) statusDesc.innerHTML = `Admin verified your bank transfer. Download your Official Payment Receipt below or open <a href="participant-status.html?aadhaar=${encodeURIComponent(st.athlete.aadhaarNumber || '')}" class="underline font-bold">Participant Status →</a>`;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified</span><span>Payment Already Verified</span>`;
+        }
+        return;
+      }
+
+      if (pInfo.code === 'rejected') {
+        if (docHeading) docHeading.textContent = 'Payment Submission Acknowledgement';
+        if (numLabel) numLabel.textContent = 'Acknowledgement Ref No';
+        if (stamp) {
+          stamp.className = 'p-space-sm rounded-lg bg-error-container border border-error/40 text-on-error-container text-center flex flex-col items-center justify-center gap-1';
+          stamp.innerHTML = `
+            <span class="font-label-sm text-label-sm uppercase tracking-widest font-bold">Payment Verification Status</span>
+            <div class="flex items-center gap-1.5 font-bold font-title-md text-title-md">
+              <span class="material-symbols-outlined text-headline-sm">cancel</span>
+              <span>REJECTED — RE-UPLOAD PROOF</span>
+            </div>
+          `;
+        }
+        if (dlBtn) dlBtn.disabled = !isSubmitted;
+        if (printBtn) printBtn.disabled = !isSubmitted;
+        if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
+        if (lockNote) lockNote.textContent = targetApp.paymentRejectionReason
+          ? `Rejected by Admin: ${targetApp.paymentRejectionReason}. Please upload a valid payment screenshot and resubmit.`
+          : 'Previous payment proof was rejected by Admin. Please upload a valid payment screenshot and resubmit.';
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+      }
+
+      if (docHeading) docHeading.textContent = 'Payment Submission Acknowledgement';
+      if (numLabel) numLabel.textContent = 'Acknowledgement Ref No';
+      if (stamp) {
+        stamp.className = 'p-space-sm rounded-lg bg-amber-50 border border-amber-200 text-center flex flex-col items-center justify-center gap-1';
+        stamp.innerHTML = `
+          <span class="font-label-sm text-label-sm uppercase tracking-widest text-amber-800 font-bold">Payment Verification Status</span>
+          <div class="flex items-center gap-1.5 text-amber-900 font-bold font-title-md text-title-md">
+            <span class="material-symbols-outlined text-headline-sm">hourglass_top</span>
+            <span>PENDING VERIFICATION</span>
+          </div>
+        `;
+      }
+
+      if (isSubmitted) {
+        if (dlBtn) dlBtn.disabled = false;
+        if (printBtn) printBtn.disabled = false;
+        if (dlLabel) dlLabel.textContent = 'Download Payment Submission Acknowledgement';
+        if (lockNote) lockNote.innerHTML = 'Your payment proof is submitted with status <strong>PENDING VERIFICATION</strong>. You may download your <strong>Payment Submission Acknowledgement</strong> now. The Official Payment Receipt unlocks only after Admin verifies your payment.';
+        if (ribbon) ribbon.className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
+        if (statusIcon) {
+          statusIcon.className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
+          statusIcon.textContent = 'hourglass_top';
+        }
+        if (statusTitle) statusTitle.textContent = `Submitted • Pending Verification (${st.uid})`;
+        if (statusDesc) statusDesc.textContent = `Payment proof recorded under UID ${st.uid}. Status: PENDING VERIFICATION. Download your Payment Submission Acknowledgement below or track verification anytime on Participant Status.`;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<span class="material-symbols-outlined text-title-md">lock_clock</span><span>Proof Submitted • Pending Verification</span>`;
+        }
+      } else {
+        if (dlBtn) dlBtn.disabled = true;
+        if (printBtn) printBtn.disabled = true;
+        if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
+        if (lockNote) lockNote.innerHTML = 'Upload your payment screenshot and submit to download your <strong>Payment Submission Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your payment.';
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
-    async function finalizeCheckoutPayment(refId, modeName) {
+    async function finalizeCheckoutPayment(refId, uploadInfo) {
       const now = new Date();
       const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+      const proofPath = (uploadInfo && uploadInfo.path) || paymentProofMeta.path || '';
+      const uploadedAt = (uploadInfo && uploadInfo.uploadedAt) || new Date().toISOString();
       let savedRecord = null;
+
       const st = MSECPortal.updateState((s) => {
         const totals = MSECPortal.calculateTotals(s);
-        s.payment.utr = refId;
-        s.payment.razorpayPaymentId = refId;
-        s.payment.proofName = paymentProofMeta.name || (modeName === 'Razorpay Gateway' ? 'Razorpay Verified Ref' : '');
+        s.payment.utr = refId || '';
+        s.payment.razorpayPaymentId = '';
+        s.payment.proofPath = proofPath;
+        s.payment.proofName = paymentProofMeta.name || '';
         s.payment.proofSize = paymentProofMeta.size || '';
-        s.payment.mode = modeName || currentPaymentMode;
+        s.payment.proofMimeType = paymentProofMeta.mimeType || '';
+        s.payment.proofUploadedAt = ts;
+        s.payment.mode = PAYMENT_MODE_LABEL;
         s.payment.timestamp = ts;
         s.payment.submitted = true;
         s.payment.status = 'pending';
+        s.payment.paymentStatus = 'pending_verification';
+        s.payment.rejectionReason = '';
         s.allotment.bay = 'Pending Clearance';
         s.allotment.relayWindow = '23 Jan 2027 • Tentative';
-        syncApplicationRecord(s, totals, 'pending');
+        syncApplicationRecord(s, totals, 'pending', uploadedAt);
         savedRecord = s.applications.find((a) => a.uid === s.uid);
       });
 
       if (savedRecord) {
-        await MSECPortal.syncRegistrationToSupabase(savedRecord);
+        const syncRes = await MSECPortal.syncRegistrationToSupabase(savedRecord);
+        if (!syncRes.ok) {
+          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
+        }
       }
 
-      const emailRes = MSECPortal.sendPaymentReceiptEmail(savedRecord);
+      MSECPortal.sendPaymentReceiptEmail(savedRecord);
       document.getElementById('checkoutUidCopyValue').textContent = st.uid;
       document.getElementById('receiptUidDisplay').textContent = st.uid;
       document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
-      document.getElementById('receiptUtrDisplay').textContent = refId;
-      document.getElementById('statusRibbon').className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
-      document.getElementById('statusIcon').className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
-      document.getElementById('statusIcon').textContent = 'hourglass_top';
-      document.getElementById('statusTitle').textContent = `Payment Logged • Save UID ${st.uid}`;
-      document.getElementById('statusDesc').textContent = `Ref ${refId} saved under UID ${st.uid}. Copy your UID or click "Download e-Receipt" below before checking status later. Receipt ${emailRes.dispatchedLive ? 'emailed to' : 'ready for'} ${st.athlete.email || 'your email'}.`;
+      document.getElementById('receiptUtrDisplay').textContent = refId || 'Pending Verification';
+      document.getElementById('paymentProofInput').disabled = true;
+      const replaceBtn = document.getElementById('replacePaymentProofBtn');
+      if (replaceBtn) replaceBtn.classList.add('hidden');
+      updateConfirmationPanelState(st, savedRecord);
 
-      const btn = document.getElementById('submitPaymentBtn');
-      btn.innerHTML = `<span class="material-symbols-outlined text-title-md text-tertiary-fixed">done_all</span><span>Completed • View Status (${st.uid})</span>`;
-      btn.classList.remove('bg-primary-container');
-      btn.classList.add('bg-primary');
-      btn.disabled = false;
-      btn.onclick = () => { window.location.href = `participant-status.html?uid=${encodeURIComponent(st.uid)}`; };
-
-      MSECPortal.showToast(`Payment saved under UID ${st.uid}! Receipt generated for ${st.athlete.email || 'participant'}.`, 'success');
+      MSECPortal.showToast(`Payment proof submitted under UID ${st.uid}. Status: PENDING VERIFICATION.`, 'success');
     }
 
     const utrInput = document.getElementById('utrInputField');
     utrInput.addEventListener('input', (e) => {
-      document.getElementById('receiptUtrDisplay').innerText = e.target.value.trim() || 'Pending';
+      document.getElementById('receiptUtrDisplay').innerText = e.target.value.trim() || 'Pending Verification';
     });
 
     // Countdown Session Timer
@@ -977,9 +980,8 @@
       }
     }, 1000);
 
-    function syncApplicationRecord(st, totals, statusOverride) {
+    function syncApplicationRecord(st, totals, statusOverride, proofUploadedIso) {
       const targetStatus = statusOverride || 'pending';
-      const sess = MSECPortal.getSession();
       const uIdx = (st.users || []).findIndex((u) => u.uid === st.uid);
       if (uIdx >= 0 && st.athlete.phone) {
         st.users[uIdx].phone = st.athlete.phone;
@@ -1024,15 +1026,20 @@
         disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • ') || 'Pending',
         disciplineDesc: (st.selectedEvents || []).map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
         amount: totals.grandTotal,
-        utr: st.payment.utr || 'Pending',
-        razorpayPaymentId: st.payment.razorpayPaymentId || '',
+        utr: st.payment.utr || '',
+        razorpayPaymentId: '',
+        paymentProofPath: paymentProofMeta.path || st.payment.proofPath || '',
         paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
         paymentProofSize: paymentProofMeta.size || st.payment.proofSize || '',
-        paymentProofDataUrl: paymentProofMeta.dataUrl || st.payment.proofDataUrl || '',
         paymentProofMimeType: paymentProofMeta.mimeType || st.payment.proofMimeType || '',
+        paymentProofUploadedAt: st.payment.proofUploadedAt || proofUploadedIso || '',
+        paymentStatus: st.payment.paymentStatus || 'pending_verification',
+        paymentVerifiedAt: st.payment.verifiedAt || '',
+        paymentVerifiedBy: st.payment.verifiedBy || '',
+        paymentRejectionReason: st.payment.rejectionReason || '',
         receiptNo: st.payment.receiptNo,
         orderRef: st.payment.orderRef,
-        paymentMode: st.payment.mode,
+        paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
         paymentTimestamp: st.payment.timestamp,
         registrationCompleted: true,
         status: targetStatus,
@@ -1043,90 +1050,124 @@
       else st.applications.push(record);
     }
 
-    function triggerPaymentSubmission() {
+    async function triggerPaymentSubmission() {
+      if (isSubmittingPayment) return;
       if (MSECPortal.isRegistrationLocked()) {
         MSECPortal.showToast(`Online registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
         return;
       }
+      const st = MSECPortal.getState();
+      const existingApp = (st.applications || []).find((a) => a.uid === st.uid);
+      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
+      if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
+        MSECPortal.showToast('Payment proof has already been submitted for this registration.', 'info');
+        return;
+      }
+
+      const sightCheck = MSECPortal.validateSightCombination(st.selectedEvents || []);
+      if (!sightCheck.ok) {
+        MSECPortal.showToast(sightCheck.message, 'error');
+        return;
+      }
+      const distCheck = MSECPortal.validateEligibleDistrict(st.athlete && st.athlete.district, false);
+      if (!distCheck.ok) {
+        MSECPortal.showToast(distCheck.error, 'error');
+        return;
+      }
+      const totals = MSECPortal.calculateTotals(st);
+      if (!st.selectedEvents || st.selectedEvents.length === 0 || totals.grandTotal <= 0) {
+        MSECPortal.showToast('Please select at least one eligible category before submitting payment.', 'warning');
+        return;
+      }
+
       const agree = document.getElementById('scrutinyAgreeCheck').checked;
-      const utrVal = utrInput.value.trim();
       if (!agree) {
         MSECPortal.showToast('Please accept the NRAI Scrutiny Undertaking before submitting.', 'warning');
         return;
       }
-      if (!utrVal || utrVal.length < 8) {
-        MSECPortal.showToast('Please enter a valid 12-digit Bank UTR / Transaction Reference Number (min 8 chars).', 'error');
-        utrInput.focus();
-        return;
-      }
-      if (!paymentProofMeta.name) {
-        MSECPortal.showToast('Please upload your UPI / Bank payment screenshot for Admin verification.', 'warning');
+
+      if (!selectedPaymentProofFile) {
+        MSECPortal.showToast('Mandatory: Please upload your JPG, JPEG, or PNG payment screenshot.', 'error');
         document.getElementById('paymentProofInput').focus();
         return;
       }
 
+      const utrVal = utrInput.value.trim();
+      if (utrVal) {
+        if (utrVal.length < 6) {
+          MSECPortal.showToast('If provided, Transaction Reference / UTR must be at least 6 characters.', 'error');
+          utrInput.focus();
+          return;
+        }
+        const dupUtrApp = (st.applications || []).find((a) =>
+          a.uid !== st.uid &&
+          a.utr &&
+          a.utr.toUpperCase() !== 'PENDING' &&
+          a.utr.trim().toUpperCase() === utrVal.toUpperCase()
+        );
+        if (dupUtrApp) {
+          MSECPortal.showToast('This Transaction Reference / UTR is already linked to another registration.', 'error');
+          utrInput.focus();
+          return;
+        }
+      }
+
       const btn = document.getElementById('submitPaymentBtn');
-      btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Submitting to Ledger...</span>`;
+      isSubmittingPayment = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Uploading Proof &amp; Saving...</span>`;
       btn.disabled = true;
 
-      setTimeout(() => {
-        finalizeCheckoutPayment(utrVal, currentPaymentMode);
-      }, 500);
-    }
+      try {
+        const uploadRes = await MSECPortal.uploadPaymentProofToSupabase(st.uid, selectedPaymentProofFile);
+        const storedPath = uploadRes.path || `${st.uid}/${Date.now()}-${selectedPaymentProofFile.name}`;
+        paymentProofMeta.path = storedPath;
 
-    function simulateVerificationSuccess() {
-      const utrVal = utrInput.value.trim() || 'PENDING';
-      MSECPortal.updateState((s) => {
-        const totals = MSECPortal.calculateTotals(s);
-        s.payment.utr = utrVal;
-        s.payment.mode = currentPaymentMode;
-        s.payment.submitted = true;
-        s.payment.status = 'approved';
-        s.allotment.bay = s.allotment.confirmedBay;
-        s.allotment.relayWindow = s.allotment.confirmedRelay;
-        syncApplicationRecord(s, totals, 'approved');
-      });
+        // Always keep a local binary copy in IndexedDB (never Base64 in localStorage or DB)
+        await MSECPortal.savePaymentProofBlobLocally(storedPath, selectedPaymentProofFile, paymentProofMeta);
+        await MSECPortal.savePaymentProofBlobLocally(`uid:${String(st.uid).toUpperCase()}`, selectedPaymentProofFile, paymentProofMeta);
 
-      const ribbon = document.getElementById('statusRibbon');
-      const icon = document.getElementById('statusIcon');
-      const title = document.getElementById('statusTitle');
-      const desc = document.getElementById('statusDesc');
-      const stamp = document.getElementById('receiptStatusStamp');
+        if (!uploadRes.ok) {
+          console.warn('Supabase Storage upload fallback:', uploadRes.error);
+        }
 
-      ribbon.className = "bg-emerald-100 border border-emerald-300 text-emerald-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print";
-      icon.className = "material-symbols-outlined text-headline-md text-emerald-700 shrink-0";
-      icon.innerText = "verified";
-      title.innerText = "Payment Verified & Scrutiny Cleared";
-      desc.innerHTML = `Scrutiny Officer verified all credentials. <a href="participant-status.html" class="underline font-bold">Open Competitor Card →</a>`;
-
-      stamp.className = "p-space-sm rounded-lg bg-emerald-50 text-emerald-900 text-center flex flex-col items-center justify-center gap-1";
-      stamp.innerHTML = `
-        <span class="font-label-sm text-label-sm uppercase tracking-widest text-emerald-700 font-bold">Transaction Authentication State</span>
-        <div class="flex items-center gap-1.5 text-emerald-800 font-bold font-title-md text-title-md">
-          <span class="material-symbols-outlined text-headline-sm text-emerald-600">check_circle</span>
-          <span>VERIFIED &amp; APPROVED BY SCRUTINY OFFICER</span>
-        </div>
-      `;
-      MSECPortal.showToast('Demo state updated to Approved! Admit Card is now unlocked.', 'success');
+        await finalizeCheckoutPayment(utrVal, {
+          path: storedPath,
+          uploadedAt: st.payment.proofUploadedAt || new Date().toLocaleString('en-IN')
+        });
+      } finally {
+        isSubmittingPayment = false;
+      }
     }
 
     function copyCheckoutUid() {
       const uid = document.getElementById('checkoutUidCopyValue').textContent.trim();
       if (!uid || uid === '--') return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(uid).then(() => {
-          MSECPortal.showToast(`UID ${uid} copied to clipboard!`, 'success');
-        }).catch(() => {
-          MSECPortal.showToast(`Your Primary UID is ${uid}. Note it down safely.`, 'info');
-        });
-      } else {
-        MSECPortal.showToast(`Your Primary UID is ${uid}. Note it down safely.`, 'info');
-      }
+      copyTextValue(uid, 'UID', document.getElementById('copyCheckoutUidBtn'));
     }
 
     function downloadReceiptPdf() {
-      MSECPortal.showToast('Opening print-ready Official MSEC Rifle Club e-Receipt...', 'info');
-      setTimeout(() => window.print(), 300);
+      const st = MSECPortal.getState();
+      const appRecord = (st.applications || []).find((a) => a.uid === st.uid) || {
+        uid: st.uid,
+        name: st.athlete.name,
+        district: st.athlete.district,
+        club: st.athlete.clubName,
+        disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • '),
+        amount: MSECPortal.calculateTotals(st).grandTotal,
+        utr: st.payment.utr,
+        receiptNo: st.payment.receiptNo,
+        paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
+        paymentTimestamp: st.payment.timestamp,
+        paymentStatus: st.payment.paymentStatus || 'pending_verification',
+        paymentProofPath: st.payment.proofPath,
+        paymentProofName: st.payment.proofName,
+        paymentProofUploadedAt: st.payment.proofUploadedAt,
+        paymentVerifiedAt: st.payment.verifiedAt,
+        paymentVerifiedBy: st.payment.verifiedBy,
+        payment: st.payment
+      };
+      const pInfo = MSECPortal.getPaymentStatusInfo(appRecord);
+      MSECPortal.downloadPaymentDocumentPdf(appRecord, pInfo.isVerified ? 'receipt' : 'acknowledgement');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1145,19 +1186,12 @@
       document.getElementById('checkoutCatBadge').textContent = st.athlete.categoryBadge || 'Category Pending';
       document.getElementById('checkoutOrderRef').textContent = st.payment.orderRef || `#MSEC-2027-REG-${st.uid.slice(-4)}`;
 
-      // Populate Razorpay tab summary
-      document.getElementById('rzpAmountHeading').textContent = MSECPortal.formatINR(totals.grandTotal);
-      document.getElementById('rzpPayBtnText').textContent = `Pay ${MSECPortal.formatINR(totals.grandTotal)} Now via Razorpay`;
-      document.getElementById('rzpCatCountBadge').textContent = `${events.length} Categor${events.length === 1 ? 'y' : 'ies'} Opted`;
-      document.getElementById('rzpUidLabel').textContent = st.uid;
-      document.getElementById('rzpAadhaarLabel').textContent = st.athlete.aadhaarNumber || 'Not set';
-      document.getElementById('rzpEmailLabel').textContent = st.athlete.email || 'Not set';
-      if (MSECPortal.RAZORPAY_CONFIG.isConfigured()) {
-        document.getElementById('tabBtnRzp').classList.remove('hidden');
-      } else {
-        document.getElementById('rzpConfigAlert').classList.remove('hidden');
+      const sightCheck = MSECPortal.validateSightCombination(events);
+      if (!sightCheck.ok) {
+        document.getElementById('checkoutSightErrorText').textContent = sightCheck.message;
+        document.getElementById('checkoutSightErrorBanner').classList.remove('hidden');
+        document.getElementById('submitPaymentBtn').disabled = true;
       }
-      switchTab('upi');
 
       document.getElementById('checkoutEventCountLabel').textContent = `Chosen Championship Entries (${events.length})`;
       document.getElementById('checkoutEventList').innerHTML = events.map((ev) => `
@@ -1177,93 +1211,45 @@
       document.getElementById('checkoutAmmoTotal').textContent = MSECPortal.formatINR(totals.ammo);
       document.getElementById('checkoutAffilTotal').textContent = MSECPortal.formatINR(totals.affiliation);
       document.getElementById('checkoutGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
-      document.getElementById('qrAmountLabel').textContent = `Amount: ${MSECPortal.formatINR(totals.grandTotal)} INR`;
-      document.getElementById('netBankingHint').textContent = `Authorize ${MSECPortal.formatINR(totals.grandTotal)} via NEFT / IMPS to ${MSECPortal.BANK_CONFIG.accountName} and record the UTR reference below.`;
+      document.getElementById('step4FeeAmount').textContent = MSECPortal.formatINR(totals.grandTotal);
 
-      // Populate Bank Transfer / UPI QR & NEFT Config
+      // Populate Official Club Bank Account Details
       const bank = MSECPortal.BANK_CONFIG;
-      const acctIfscLabel = bank.isConfigured()
-        ? `A/C: ${bank.accountNumber} • IFSC: ${bank.ifscCode}`
-        : 'Account No & IFSC Pending Setup';
       document.getElementById('bankAcctName').textContent = bank.accountName;
-      document.getElementById('bankAcctIfsc').textContent = acctIfscLabel;
-      document.getElementById('bankAcctNoDisplay').textContent = bank.isConfigured() ? bank.accountNumber : 'Pending Setup';
-      document.getElementById('bankIfscDisplay').textContent = bank.isConfigured() ? bank.ifscCode : 'Pending Setup';
-      document.getElementById('bankNameLabel').textContent = bank.bankName || 'Bank';
-      document.getElementById('neftAcctName').textContent = bank.accountName;
-      document.getElementById('neftAcctIfsc').textContent = acctIfscLabel;
-      document.getElementById('upiIdInput').value = bank.getIfscUpiVpa();
+      document.getElementById('bankAcctNoDisplay').textContent = bank.accountNumber;
+      document.getElementById('bankIfscDisplay').textContent = bank.ifscCode;
+      document.getElementById('bankNameDisplay').textContent = bank.bankName;
 
-      const hasScannableUpi = typeof bank.hasScannableUpi === 'function' && bank.hasScannableUpi();
-      const qrBoxPanel = document.getElementById('qrBoxPanel');
-      const noUpiQrBanner = document.getElementById('noUpiQrBanner');
-      const bankTransferStepsBox = document.getElementById('bankTransferStepsBox');
-      const upiIdRow = document.getElementById('upiIdRow');
-      const upiIdInputLabel = document.getElementById('upiIdInputLabel');
-      const qrBadgeTag = document.getElementById('qrBadgeTag');
-      const upiDeepLinkBtn = document.getElementById('upiDeepLinkBtn');
-      const tabBtnUpiLabel = document.getElementById('tabBtnUpiLabel');
-
-      if (!bank.isConfigured() && !hasScannableUpi) {
-        document.getElementById('bankConfigAlert').classList.remove('hidden');
-      } else {
-        const upiUri = bank.buildUpiUri(totals.grandTotal, st.uid);
-        const qrImg = document.getElementById('dynamicQrImg');
-        qrImg.onload = () => {
-          qrImg.classList.remove('hidden');
-          document.getElementById('qrFallbackSvg').classList.add('hidden');
-        };
-        qrImg.onerror = () => {
-          if (!qrImg.dataset.fallbackTried) {
-            qrImg.dataset.fallbackTried = '1';
-            qrImg.src = `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(upiUri)}`;
-          }
-        };
-
-        if (bank.qrImageSrc) {
-          qrImg.src = bank.qrImageSrc;
-        } else {
-          qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(upiUri)}`;
-        }
-
-        if (hasScannableUpi) {
-          if (tabBtnUpiLabel) tabBtnUpiLabel.textContent = 'UPI QR / Bank (0% Fee)';
-          if (upiIdInputLabel) upiIdInputLabel.textContent = 'Official Club UPI ID (Works in GPay / PhonePe / Paytm / BHIM)';
-          if (qrBadgeTag) qrBadgeTag.textContent = 'UPI QR';
-          if (upiIdRow && (!bank.upiVpa || !bank.upiVpa.includes('@'))) {
-            upiIdRow.classList.add('hidden');
-          }
-          if (upiDeepLinkBtn && bank.upiVpa) {
-            upiDeepLinkBtn.href = upiUri;
-            upiDeepLinkBtn.classList.remove('hidden');
-          }
-        } else {
-          // No VPA/QR configured yet: default to clear Bank Transfer instructions (works in all apps)
-          // and hide the BHIM-only @ifsc.npci QR unless explicitly expanded.
-          if (tabBtnUpiLabel) tabBtnUpiLabel.textContent = 'Bank Transfer (0% Fee)';
-          if (noUpiQrBanner) noUpiQrBanner.classList.remove('hidden');
-          if (bankTransferStepsBox) bankTransferStepsBox.classList.remove('hidden');
-          if (qrBoxPanel) qrBoxPanel.classList.add('hidden');
-          if (upiIdRow) upiIdRow.classList.add('hidden');
-          if (upiIdInputLabel) upiIdInputLabel.textContent = 'BHIM-Only IFSC-UPI Address (Not supported by GPay/PhonePe QR scan)';
-          if (qrBadgeTag) qrBadgeTag.textContent = 'BHIM ONLY';
-        }
-      }
-
-      // Populate Receipt Card & UID Banner
+      // Populate Acknowledgement / Receipt Card & UID Banner
       document.getElementById('checkoutUidCopyValue').textContent = st.uid;
       document.getElementById('receiptUidDisplay').textContent = st.uid;
       document.getElementById('receiptNumberDisplay').textContent = st.payment.receiptNo;
       document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Submission';
       document.getElementById('receiptAthleteName').textContent = st.athlete.name || 'Shooter';
       document.getElementById('receiptCategoryDob').textContent = `${st.athlete.categoryBadge || 'Pending'} (${MSECPortal.formatDisplayDob(st.athlete.dob)})`;
-      document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending';
+      document.getElementById('receiptPaymentMode').textContent = PAYMENT_MODE_LABEL;
+      document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending Verification';
       document.getElementById('utrInputField').value = st.payment.utr || '';
       document.getElementById('receiptDisciplines').textContent = events.map((e) => e.code).join(' • ') || 'None';
       document.getElementById('receiptGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
 
-      if (st.payment.status === 'approved') {
-        simulateVerificationSuccess();
+      const appRecord = (st.applications || []).find((a) => a.uid === st.uid);
+      updateConfirmationPanelState(st, appRecord);
+
+      const pInfo = MSECPortal.getPaymentStatusInfo(appRecord || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
+      if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
+        document.getElementById('paymentProofInput').disabled = true;
+        const replaceBtn = document.getElementById('replacePaymentProofBtn');
+        if (replaceBtn) replaceBtn.classList.add('hidden');
+        if (st.payment.proofName) {
+          document.getElementById('paymentProofLabel').textContent = `Submitted: ${st.payment.proofName}${st.payment.proofSize ? ' (' + st.payment.proofSize + ')' : ''}`;
+          document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
+        }
+        MSECPortal.fetchPaymentProofBlobAsync(appRecord || { uid: st.uid, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName }).then((res) => {
+          if (res && res.ok && res.blob) {
+            showProofPreview(res.blob, res.name || st.payment.proofName || 'Payment Screenshot', st.payment.proofSize || '');
+          }
+        });
       }
     });
   </script>
