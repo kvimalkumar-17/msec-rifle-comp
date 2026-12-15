@@ -1,22 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>Review &amp; Payment Checkout | MSEC Rifle Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet">
   <style>
     @layer base {
-      html, body { margin: 0; padding: 0; }
-      body { overscroll-behavior: none; }
-      main > :first-child { margin-top: 0 !important; }
-      main > :last-child { margin-bottom: 0 !important; }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        overscroll-behavior: none;
+      }
+
+      main> :first-child {
+        margin-top: 0 !important;
+      }
+
+      main> :last-child {
+        margin-bottom: 0 !important;
+      }
     }
-    ::-webkit-scrollbar { display: none; }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
     @media print {
-      header, footer, .no-print { display: none !important; }
-      body { background: #ffffff !important; }
+
+      header,
+      footer,
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
     }
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -128,91 +159,130 @@
     };
   </script>
 </head>
+
 <body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
   <!-- Top Institutional Crest Header & Accreditation Banner -->
   <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter no-print">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
-      <a href="index.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      <a href="index.html"
+        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain"
+          src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Club</span>
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <span
+          class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC
+          10M Air Rifle Club</span>
+        <span
+          class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco
+          Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
-          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
-            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+          <span
+            class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container"
+              style="font-variation-settings: 'FILL' 1;">military_tech</span>
             Official State &amp; National Rules Championship
           </span>
-          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+          <span
+            class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
             <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
           </span>
         </div>
       </div>
-      <a href="about-club.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+      <a href="about-club.html"
+        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
         <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
   </div>
 
   <!-- Horizontal Navigation -->
-  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40 no-print">
+  <header
+    class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40 no-print">
     <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
       <div class="flex items-center gap-space-md">
         <div class="flex xl:hidden items-center gap-2">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Review &amp; Checkout</span>
+          <span
+            class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Review
+            &amp; Checkout</span>
         </div>
         <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
       </div>
 
       <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
-        <a aria-current="page" class="hidden transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page"
+          class="hidden transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap"
+          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="participant-status" href="participant-status.html">Participant Status</a>
       </nav>
 
       <div class="flex items-center gap-space-md shrink-0">
         <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap"
+            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
           <div class="relative group admin-portal-wrapper">
-            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
+              class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
               <span>Admin Portal</span>
               <span class="material-symbols-outlined text-body-sm">expand_more</span>
             </button>
-            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
-              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="admin-dashboard" href="admin-login.html">
+            <div
+              class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
+                Portal</div>
+              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+                data-path="admin-dashboard" href="admin-login.html">
                 <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
             </div>
           </div>
         </div>
-        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+        <button aria-label="Toggle navigation menu"
+          onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')"
+          class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+          type="button">
           <span class="material-symbols-outlined text-headline-sm">menu</span>
         </button>
       </div>
     </div>
 
-    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+    <div id="mobileNavMenu"
+      class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
       <nav class="flex flex-col gap-1">
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
-        <a aria-current="page" class="hidden px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a aria-current="page"
+          class="hidden px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm"
+          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard<span
+            class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="participant-status" href="participant-status.html">Participant Status</a>
       </nav>
       <div class="mt-3 pt-3 border-t border-outline-variant/40">
-        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
+          Portal</div>
         <div class="flex flex-col gap-1">
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors" data-path="admin-dashboard" href="admin-login.html">
+          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors"
+            data-path="admin-dashboard" href="admin-login.html">
             <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
             <span>Admin Dashboard</span>
           </a>
         </div>
         <div class="mt-3">
-          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
+          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm"
+            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
         </div>
       </div>
     </div>
@@ -224,21 +294,28 @@
       <section class="w-full bg-surface-container-low py-space-md px-gutter no-print">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
           <div class="flex items-center gap-space-md">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary-container text-on-primary">
+            <span
+              class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary-container text-on-primary">
               <span class="material-symbols-outlined text-headline-sm">verified</span>
             </span>
             <div>
               <div class="flex items-center gap-space-xs">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Phase 3 of 3 • Final Stage</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Ballistic Scrutiny Cycle 2026</span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Phase 3 of 3 • Final
+                  Stage</span>
+                <span
+                  class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Ballistic
+                  Scrutiny Cycle 2027</span>
               </div>
-              <h1 class="font-headline-md text-headline-md font-bold text-on-surface">Payment &amp; Verification Gateway</h1>
+              <h1 class="font-headline-md text-headline-md font-bold text-on-surface">Bank Transfer &amp; Payment
+                Verification</h1>
             </div>
           </div>
-          <div class="flex items-center gap-space-md self-start md:self-auto bg-surface-container-lowest px-space-md py-space-xs rounded shadow-sm border border-outline-variant/40">
+          <div
+            class="flex items-center gap-space-md self-start md:self-auto bg-surface-container-lowest px-space-md py-space-xs rounded shadow-sm border border-outline-variant/40">
             <div class="flex flex-col text-right">
               <span class="font-label-sm text-label-sm text-secondary font-medium">Session Order Ref</span>
-              <span id="checkoutOrderRef" class="font-title-md text-title-md font-bold tracking-tight text-primary">#MSEC-2026-REG-8942</span>
+              <span id="checkoutOrderRef"
+                class="font-title-md text-title-md font-bold tracking-tight text-primary">#MSEC-2027-REG-8942</span>
             </div>
             <div class="h-8 w-px bg-outline-variant/30"></div>
             <div class="flex items-center gap-1.5 text-error">
@@ -253,33 +330,40 @@
       <div class="w-full bg-surface-container border-y border-outline-variant/30 no-print">
         <div class="max-w-7xl mx-auto px-gutter py-space-xs">
           <div class="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 text-secondary">
-            <a href="registration-wizard.html#sec-personal" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-personal"
+              class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
               <span class="font-label-md text-label-md text-on-surface font-semibold">1. Profile &amp; NRAI ID</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="registration-wizard.html#sec-affiliation" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-affiliation"
+              class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
               <span class="font-label-md text-label-md text-on-surface font-semibold">2. Category Cart</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="registration-wizard.html#sec-address" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-address"
+              class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
               <span class="font-label-md text-label-md text-on-surface font-semibold">3. District &amp; Club</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="registration-wizard.html#sec-documents" class="flex items-center gap-space-xs hover:text-primary transition-colors">
+            <a href="registration-wizard.html#sec-documents"
+              class="flex items-center gap-space-xs hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
               <span class="font-label-md text-label-md text-on-surface font-semibold">4. Documents</span>
             </a>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
             <div class="flex items-center gap-space-xs">
-              <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">5</span>
+              <span
+                class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">5</span>
               <span class="font-label-md text-label-md text-primary font-bold">5. Review &amp; Checkout</span>
             </div>
             <span class="hidden md:inline-block w-8 h-0.5 bg-outline-variant/40"></span>
-            <a href="participant-status.html" class="flex items-center gap-space-xs opacity-75 hover:opacity-100 hover:text-primary transition-all">
-              <span class="w-5 h-5 rounded-full bg-surface-variant text-secondary flex items-center justify-center font-label-sm text-label-sm font-bold">6</span>
+            <a href="participant-status.html"
+              class="flex items-center gap-space-xs opacity-75 hover:opacity-100 hover:text-primary transition-all">
+              <span
+                class="w-5 h-5 rounded-full bg-surface-variant text-secondary flex items-center justify-center font-label-sm text-label-sm font-bold">6</span>
               <span class="font-label-md text-label-md text-secondary">6. Admit Card Release</span>
             </a>
           </div>
@@ -292,32 +376,44 @@
           <!-- LEFT SECTION (Review & Secure Payment) - 7 cols -->
           <div class="lg:col-span-7 flex flex-col gap-space-lg no-print">
             <!-- Participant & Event Summary Card -->
-            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl gap-space-xs border-b border-outline-variant/30">
+            <div
+              class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+              <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl gap-space-xs border-b border-outline-variant/30">
                 <div class="flex items-center gap-space-sm">
                   <span class="material-symbols-outlined text-primary text-headline-sm">person_outline</span>
                   <div>
-                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Athlete Roster Details</span>
-                    <h2 id="checkoutAthleteName" class="font-title-md text-title-md font-bold text-on-surface">Shooter Profile</h2>
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Athlete Roster
+                      Details</span>
+                    <h2 id="checkoutAthleteName" class="font-title-md text-title-md font-bold text-on-surface">Shooter
+                      Profile</h2>
                   </div>
                 </div>
                 <div class="flex items-center gap-space-xs">
-                  <span id="checkoutDobBadge" class="px-space-sm py-0.5 bg-surface-container-highest text-primary font-label-sm text-label-sm font-bold rounded">DOB: Pending</span>
-                  <span id="checkoutCatBadge" class="px-space-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold rounded">Category Pending</span>
+                  <span id="checkoutDobBadge"
+                    class="px-space-sm py-0.5 bg-surface-container-highest text-primary font-label-sm text-label-sm font-bold rounded">DOB:
+                    Pending</span>
+                  <span id="checkoutCatBadge"
+                    class="px-space-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold rounded">Category
+                    Pending</span>
                 </div>
               </div>
 
               <!-- Selected Events Schedule Item List -->
               <div>
                 <div class="flex items-center justify-between mb-space-xs">
-                  <div id="checkoutEventCountLabel" class="font-label-sm text-label-sm uppercase text-secondary font-bold tracking-wider">Chosen Championship Entries (2)</div>
-                  <a href="registration-wizard.html#sec-affiliation" class="font-label-sm text-primary font-bold hover:underline">Modify Categories</a>
+                  <div id="checkoutEventCountLabel"
+                    class="font-label-sm text-label-sm uppercase text-secondary font-bold tracking-wider">Chosen
+                    Championship Entries (2)</div>
+                  <a href="registration-wizard.html#sec-affiliation"
+                    class="font-label-sm text-primary font-bold hover:underline">Modify Categories</a>
                 </div>
                 <div id="checkoutEventList" class="space-y-space-xs"></div>
               </div>
 
               <!-- Fee Calculation Table -->
-              <div class="bg-surface-container-low p-space-md rounded-lg space-y-space-xs text-body-sm border border-outline-variant/30">
+              <div
+                class="bg-surface-container-low p-space-md rounded-lg space-y-space-xs text-body-sm border border-outline-variant/30">
                 <div class="flex justify-between text-on-surface-variant">
                   <span>Selected Disciplines Subtotal (₹1/Category)</span>
                   <span id="checkoutBaseTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
@@ -332,29 +428,37 @@
                 </div>
                 <div class="pt-space-xs border-t border-outline-variant/40 flex justify-between items-center">
                   <span class="font-title-md font-bold text-on-surface">Grand Total Payable</span>
-                  <span id="checkoutGrandTotal" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
+                  <span id="checkoutGrandTotal"
+                    class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
                 </div>
               </div>
             </div>
 
             <!-- Direct Club Bank Transfer Instructions & Proof Upload -->
-            <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant/30">
+            <div
+              class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant/30">
                 <div class="flex items-center gap-space-sm">
                   <span class="material-symbols-outlined text-primary text-headline-sm">account_balance</span>
                   <div>
-                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct Bank Transfer • 0% Fee</span>
-                    <h2 class="font-title-md text-title-md font-bold text-on-surface">Bank Transfer Instructions &amp; Proof Upload</h2>
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct Bank
+                      Transfer • 0% Fee</span>
+                    <h2 class="font-title-md text-title-md font-bold text-on-surface">Bank Transfer Instructions &amp;
+                      Proof Upload</h2>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold">Manual Verification</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold">Manual
+                  Verification</span>
               </div>
 
               <!-- Sight Conflict Blocker Banner (if somehow reached with incompatible categories) -->
-              <div id="checkoutSightErrorBanner" class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
+              <div id="checkoutSightErrorBanner"
+                class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
                 <span class="material-symbols-outlined text-body-md shrink-0">error</span>
                 <div>
-                  <span id="checkoutSightErrorText">Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.</span>
+                  <span id="checkoutSightErrorText">Participants entering in Peep Sight matches cannot enter in Open
+                    Sight matches and vice versa.</span>
                   <a href="registration-wizard.html#sec-personal" class="underline font-bold ml-1">Fix Categories →</a>
                 </div>
               </div>
@@ -362,40 +466,55 @@
               <!-- Step-by-Step Bank Transfer Instructions -->
               <div class="space-y-space-sm">
                 <!-- Step 1 -->
-                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div
+                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span
+                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
                   <div>
-                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 1: Open your UPI application</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Open Google Pay, PhonePe, Paytm or another banking application.</p>
+                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 1: Open Google Pay / PhonePe
+                      / banking app</div>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Open Google Pay, PhonePe, Paytm or your
+                      mobile banking application.</p>
                   </div>
                 </div>
 
                 <!-- Step 2 -->
-                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div
+                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span
+                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
                   <div>
                     <div class="font-title-md text-body-md font-bold text-on-surface">Step 2: Select Bank Transfer</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Choose the option called <strong>"Bank Transfer"</strong>, <strong>"Pay to Bank Account"</strong> or equivalent.</p>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Choose the option called <strong>"Bank
+                        Transfer"</strong> or <strong>"Pay to Bank Account"</strong>.</p>
                   </div>
                 </div>
 
-                <!-- Step 3: Enter Bank Details with Individual Copy Buttons -->
+                <!-- Step 3 & 4: Enter Account Number & IFSC, Verify Beneficiary Name -->
                 <div class="p-3.5 rounded-xl bg-surface-bright border border-primary-container/30 space-y-2.5">
                   <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span
+                      class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
                     <div>
-                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 3: Enter bank details</div>
-                      <p class="font-body-sm text-on-surface-variant mt-0.5">Copy and paste the following official club bank details:</p>
+                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 3: Enter Account Number and
+                        IFSC &amp; Step 4: Verify beneficiary name</div>
+                      <p class="font-body-sm text-on-surface-variant mt-0.5">Enter the official club bank details below
+                        and confirm the beneficiary name shows <strong>MSEC Air Rifle Club</strong> (Tamilnad Mercantile
+                        Bank) before paying:</p>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
+                  <div
+                    class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
                     <div class="flex items-center justify-between gap-2">
                       <div>
                         <span class="font-label-sm uppercase text-secondary font-bold block">Account Name</span>
-                        <span id="bankAcctName" class="font-bold text-on-surface text-body-md">MSEC Air Rifle Club</span>
+                        <span id="bankAcctName" class="font-bold text-on-surface text-body-md">MSEC Air Rifle
+                          Club</span>
                       </div>
-                      <button type="button" id="copyAcctNameBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountName, 'Account Name', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                      <button type="button" id="copyAcctNameBtn"
+                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountName, 'Account Name', this)"
+                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
                         <span class="material-symbols-outlined text-body-sm">content_copy</span>
                         <span>Copy Name</span>
                       </button>
@@ -404,9 +523,12 @@
                     <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
                       <div>
                         <span class="font-label-sm uppercase text-secondary font-bold block">Account Number</span>
-                        <span id="bankAcctNoDisplay" class="font-mono font-bold text-primary text-body-lg">003100050332332</span>
+                        <span id="bankAcctNoDisplay"
+                          class="font-mono font-bold text-primary text-body-lg">003100050332332</span>
                       </div>
-                      <button type="button" id="copyAcctNoBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                      <button type="button" id="copyAcctNoBtn"
+                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)"
+                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
                         <span class="material-symbols-outlined text-body-sm">content_copy</span>
                         <span>Copy A/c</span>
                       </button>
@@ -415,9 +537,12 @@
                     <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
                       <div>
                         <span class="font-label-sm uppercase text-secondary font-bold block">IFSC Code</span>
-                        <span id="bankIfscDisplay" class="font-mono font-bold text-primary text-body-lg">TMBL0000003</span>
+                        <span id="bankIfscDisplay"
+                          class="font-mono font-bold text-primary text-body-lg">TMBL0000003</span>
                       </div>
-                      <button type="button" id="copyIfscBtn" onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)" class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
+                      <button type="button" id="copyIfscBtn"
+                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)"
+                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
                         <span class="material-symbols-outlined text-body-sm">content_copy</span>
                         <span>Copy IFSC</span>
                       </button>
@@ -432,48 +557,67 @@
                   </div>
                 </div>
 
-                <!-- Step 4: Exact Registration Fee -->
-                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start justify-between gap-3">
+                <!-- Step 5: Exact Registration Fee -->
+                <div
+                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start justify-between gap-3">
                   <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <span
+                      class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
                     <div>
-                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 4: Enter registration fee</div>
-                      <p class="font-body-sm text-on-surface-variant mt-0.5">Pay the displayed total fee calculated from your selected categories only.</p>
+                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 5: Enter exact registration
+                        fee</div>
+                      <p class="font-body-sm text-on-surface-variant mt-0.5">Pay only the displayed total fee calculated
+                        from your selected categories.</p>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
                     <span class="font-label-sm uppercase text-secondary font-bold block">Payable Fee</span>
-                    <span id="step4FeeAmount" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
+                    <span id="step4FeeAmount"
+                      class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
                   </div>
                 </div>
 
-                <!-- Step 5: Complete Payment -->
-                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <!-- Step 6-8: Complete Payment, Upload Proof, Submit -->
+                <div
+                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
+                  <span
+                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
                   <div>
-                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 5: Complete payment</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Complete the bank transfer and retain the successful transaction screenshot for upload below.</p>
+                    <div class="font-title-md text-body-md font-bold text-on-surface">Steps 6–8: Complete payment,
+                      upload proof &amp; submit registration</div>
+                    <p class="font-body-sm text-on-surface-variant mt-0.5">Complete the bank transfer, upload the
+                      successful payment screenshot (JPG/JPEG/PNG) below, and click <strong>Submit Registration &amp;
+                        Payment Proof</strong>.</p>
                   </div>
                 </div>
               </div>
 
               <!-- Payment Proof Screenshot & Optional UTR Box -->
-              <div class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm border border-outline-variant/40">
+              <div
+                class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm border border-outline-variant/40">
                 <div>
                   <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
-                    Upload Successful Payment Screenshot (JPG, JPEG, or PNG • Max 1 MB) <span class="text-error">*</span>
+                    Step 7: Upload Payment Proof Screenshot (JPG, JPEG, or PNG • Max 1 MB) <span
+                      class="text-error">*</span>
                   </label>
-                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handlePaymentProofSelect(this)" class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
-                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload JPG, JPEG, or PNG screenshot (max 1 MB).</div>
+                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    onchange="handlePaymentProofSelect(this)"
+                    class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
+                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload JPG, JPEG, or
+                    PNG screenshot (max 1 MB).</div>
                 </div>
 
                 <!-- Uploaded Screenshot Preview & Replace Action -->
-                <div id="paymentProofPreviewWrap" class="hidden p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex flex-col sm:flex-row items-center gap-3">
-                  <img id="paymentProofPreviewImg" alt="Uploaded payment screenshot preview" class="w-28 h-28 object-contain rounded-lg border border-outline-variant/40 bg-surface shrink-0" src="">
+                <div id="paymentProofPreviewWrap"
+                  class="hidden p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex flex-col sm:flex-row items-center gap-3">
+                  <img id="paymentProofPreviewImg" alt="Uploaded payment screenshot preview"
+                    class="w-28 h-28 object-contain rounded-lg border border-outline-variant/40 bg-surface shrink-0"
+                    src="">
                   <div class="flex-1 min-w-0 space-y-1 text-center sm:text-left">
                     <div class="font-label-sm uppercase text-primary font-bold">Screenshot Preview Ready</div>
                     <div id="paymentProofPreviewMeta" class="font-body-sm font-semibold text-on-surface truncate"></div>
-                    <button type="button" id="replacePaymentProofBtn" onclick="replacePaymentProof()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold transition-colors">
+                    <button type="button" id="replacePaymentProofBtn" onclick="replacePaymentProof()"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold transition-colors">
                       <span class="material-symbols-outlined text-body-sm">swap_horiz</span>
                       <span>Replace Screenshot</span>
                     </button>
@@ -481,38 +625,48 @@
                 </div>
 
                 <div>
-                  <label class="font-title-md text-body-md font-bold text-on-surface flex items-center justify-between" for="utrInputField">
-                    <span>Transaction Reference / UTR Number <span class="font-body-sm font-normal text-secondary">(Optional, if available)</span></span>
+                  <label class="font-title-md text-body-md font-bold text-on-surface flex items-center justify-between"
+                    for="utrInputField">
+                    <span>Transaction Reference / UTR Number <span
+                        class="font-body-sm font-normal text-secondary">(Optional, if available)</span></span>
                     <span class="font-label-sm text-label-sm text-primary font-normal">UPI / IMPS / NEFT Ref</span>
                   </label>
                   <div class="relative mt-1">
                     <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary">tag</span>
-                    <input class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-md font-bold tracking-wider text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono" id="utrInputField" type="text" placeholder="Enter UTR / Transaction Ref (if available)">
+                    <input
+                      class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-md font-bold tracking-wider text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono"
+                      id="utrInputField" type="text" placeholder="Enter UTR / Transaction Ref (if available)">
                   </div>
                 </div>
               </div>
 
               <!-- Scrutiny Undertaking Checkbox -->
-              <label class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40 cursor-pointer">
+              <label
+                class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40 cursor-pointer">
                 <input id="scrutinyAgreeCheck" checked type="checkbox" class="mt-0.5 rounded accent-primary">
                 <span class="font-body-sm text-body-sm text-on-surface-variant">
-                  I certify that all personal details, DOB records, and weapon categories are accurate under NRAI rules and authorize the MSEC Range Scrutiny Board to verify this transaction.
+                  I certify that all personal details, DOB records, and weapon categories are accurate under NRAI rules
+                  and authorize the MSEC Range Scrutiny Board to verify this transaction.
                 </span>
               </label>
 
               <!-- CTAs Row -->
               <div class="flex flex-col sm:flex-row items-center gap-space-sm pt-space-xs">
-                <button class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed" id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
+                <button
+                  class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
                   <span class="material-symbols-outlined text-title-md">task_alt</span>
-                  <span>Submit Payment Proof for Verification</span>
+                  <span>Step 8: Submit Registration &amp; Payment Proof</span>
                 </button>
               </div>
               <div class="flex items-center justify-between pt-space-xs">
-                <a href="registration-wizard.html" class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
+                <a href="registration-wizard.html"
+                  class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
                   <span class="material-symbols-outlined text-body-md">arrow_back</span>
                   <span>Back to Registration Form</span>
                 </a>
-                <a href="participant-status.html" class="inline-flex items-center gap-1 text-body-sm font-bold text-primary hover:underline">
+                <a href="participant-status.html"
+                  class="inline-flex items-center gap-1 text-body-sm font-bold text-primary hover:underline">
                   <span>Go to Participant Status</span>
                   <span class="material-symbols-outlined text-body-md">arrow_forward</span>
                 </a>
@@ -523,35 +677,47 @@
           <!-- RIGHT SECTION (Live Payment Status & Receipt Preview) - 5 cols -->
           <div class="lg:col-span-5 flex flex-col gap-space-lg lg:sticky lg:top-24">
             <!-- Live Status Flag Ribbon -->
-            <div id="statusRibbon" class="bg-amber-50 border border-amber-200 text-amber-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print">
-              <span id="statusIcon" class="material-symbols-outlined text-headline-md text-amber-700 shrink-0">pending_actions</span>
+            <div id="statusRibbon"
+              class="bg-amber-50 border border-amber-200 text-amber-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print">
+              <span id="statusIcon"
+                class="material-symbols-outlined text-headline-md text-amber-700 shrink-0">pending_actions</span>
               <div>
-                <div id="statusTitle" class="font-title-md text-title-md font-bold">Awaiting Payment Proof Submission</div>
+                <div id="statusTitle" class="font-title-md text-title-md font-bold">Awaiting Payment Proof Submission
+                </div>
                 <p id="statusDesc" class="font-body-sm text-body-sm text-amber-900/90 mt-0.5">
-                  Enter your 12-digit UTR reference and submit payment proof to enter the Range Scrutiny Queue.
+                  Upload your successful bank transfer screenshot (and optional UTR) and submit to enter the Range
+                  Scrutiny Queue.
                 </p>
               </div>
             </div>
 
             <!-- Primary UID Copy Box (Always Save for Status Check) -->
-            <div id="checkoutUidBanner" class="bg-primary text-on-primary p-space-md rounded-xl shadow-sm flex flex-col gap-2">
+            <div id="checkoutUidBanner"
+              class="bg-primary text-on-primary p-space-md rounded-xl shadow-sm flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Your Primary Participant UID</span>
-                  <div id="checkoutUidCopyValue" class="font-headline-sm text-headline-sm font-extrabold font-mono tracking-wider mt-0.5">--</div>
+                  <span
+                    class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Your
+                    Primary Participant UID</span>
+                  <div id="checkoutUidCopyValue"
+                    class="font-headline-sm text-headline-sm font-extrabold font-mono tracking-wider mt-0.5">--</div>
                 </div>
-                <button type="button" id="copyCheckoutUidBtn" onclick="copyCheckoutUid()" class="px-3 py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-primary-fixed font-label-md text-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-all shrink-0 no-print">
+                <button type="button" id="copyCheckoutUidBtn" onclick="copyCheckoutUid()"
+                  class="px-3 py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-primary-fixed font-label-md text-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-all shrink-0 no-print">
                   <span class="material-symbols-outlined text-body-md">content_copy</span>
                   <span>Copy UID</span>
                 </button>
               </div>
               <p class="font-body-sm text-body-sm text-on-primary/90">
-                Format: <span class="font-mono font-semibold">MSEC-&lt;District Code&gt;-&lt;Last 3 Aadhaar Digits&gt;</span>. Save this UID or download your Payment Submission Acknowledgement below once submitted.
+                Format: <span class="font-mono font-semibold">MSEC-&lt;District Code&gt;-&lt;Last 3 Aadhaar
+                  Digits&gt;</span>. Save this UID or download your Payment Submission Acknowledgement below once
+                submitted.
               </p>
             </div>
 
             <!-- Official MSEC Rifle Club Payment Acknowledgement / Receipt Card -->
-            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-md p-space-lg relative overflow-hidden flex flex-col gap-space-md">
+            <div
+              class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-md p-space-lg relative overflow-hidden flex flex-col gap-space-md">
               <!-- Bullseye Watermark -->
               <div class="absolute -right-16 -top-16 w-64 h-64 pointer-events-none opacity-5">
                 <svg class="w-full h-full fill-none stroke-current text-primary" stroke-width="2" viewBox="0 0 100 100">
@@ -564,9 +730,11 @@
               </div>
 
               <!-- Receipt Header -->
-              <div class="flex items-center justify-between pb-space-md bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
+              <div
+                class="flex items-center justify-between pb-space-md bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl border-b border-outline-variant/30">
                 <div class="flex items-center gap-space-xs">
-                  <img alt="Mepco Schlenk Engineering College Official Gear Crest" class="w-12 h-12 object-contain" src="assets/msec-crest.png">
+                  <img alt="Mepco Schlenk Engineering College Official Gear Crest" class="w-12 h-12 object-contain"
+                    src="assets/msec-crest.png">
                   <div class="flex flex-col">
                     <span class="font-label-sm text-label-sm uppercase font-bold text-primary">Mepco Schlenk</span>
                     <span class="font-label-sm text-label-sm text-secondary">Autonomous • Sivakasi</span>
@@ -575,22 +743,30 @@
                 <div class="h-10 w-px bg-outline-variant/30"></div>
                 <div class="flex items-center gap-space-xs">
                   <div class="flex flex-col text-right">
-                    <span id="receiptDocHeading" class="font-label-sm text-label-sm uppercase font-bold text-on-surface">Payment Submission Acknowledgement</span>
+                    <span id="receiptDocHeading"
+                      class="font-label-sm text-label-sm uppercase font-bold text-on-surface">Payment Submission
+                      Acknowledgement</span>
                     <span class="font-label-sm text-label-sm text-secondary font-semibold">MSEC Rifle Club</span>
                   </div>
-                  <img alt="MSEC Rifle Club Target &amp; Laurel Shield" class="w-12 h-12 object-contain" src="assets/club-shield.png">
+                  <img alt="MSEC Rifle Club Target &amp; Laurel Shield" class="w-12 h-12 object-contain"
+                    src="assets/club-shield.png">
                 </div>
               </div>
 
               <!-- Receipt Key Metadata Strip -->
               <div class="grid grid-cols-2 gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
                 <div>
-                  <span id="receiptNumberLabel" class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Acknowledgement Ref No</span>
-                  <span id="receiptNumberDisplay" class="font-title-md text-title-md font-bold text-primary font-mono">--</span>
+                  <span id="receiptNumberLabel"
+                    class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Acknowledgement Ref
+                    No</span>
+                  <span id="receiptNumberDisplay"
+                    class="font-title-md text-title-md font-bold text-primary font-mono">--</span>
                 </div>
                 <div class="text-right">
-                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Upload Timestamp</span>
-                  <span id="receiptTimestampDisplay" class="font-body-sm text-body-sm font-semibold text-on-surface">--</span>
+                  <span class="font-label-sm text-label-sm uppercase text-secondary font-bold block">Upload
+                    Timestamp</span>
+                  <span id="receiptTimestampDisplay"
+                    class="font-body-sm text-body-sm font-semibold text-on-surface">--</span>
                 </div>
               </div>
 
@@ -610,7 +786,8 @@
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Payment Mode:</span>
-                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank Transfer (UPI / IMPS / NEFT)</span>
+                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank Transfer (UPI / IMPS /
+                    NEFT)</span>
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Transaction Ref / UTR:</span>
@@ -625,36 +802,51 @@
               <!-- Amount Total -->
               <div class="bg-primary-container text-on-primary p-space-md rounded-lg flex items-center justify-between">
                 <div class="flex flex-col">
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold">Total Amount Payable</span>
-                  <span class="font-label-sm text-label-sm text-on-primary-container">Inclusive of Range &amp; NRAI Fees</span>
+                  <span
+                    class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold">Total
+                    Amount Payable</span>
+                  <span class="font-label-sm text-label-sm text-on-primary-container">Inclusive of Range &amp; NRAI
+                    Fees</span>
                 </div>
-                <div id="receiptGrandTotal" class="font-headline-md text-headline-md font-extrabold tracking-tight tabular-nums">₹0.00</div>
+                <div id="receiptGrandTotal"
+                  class="font-headline-md text-headline-md font-extrabold tracking-tight tabular-nums">₹0.00</div>
               </div>
 
               <!-- Official Status Stamp Indicator -->
-              <div class="p-space-sm rounded-lg bg-amber-50 border border-amber-200 text-center flex flex-col items-center justify-center gap-1" id="receiptStatusStamp">
-                <span class="font-label-sm text-label-sm uppercase tracking-widest text-amber-800 font-bold">Payment Verification Status</span>
+              <div
+                class="p-space-sm rounded-lg bg-amber-50 border border-amber-200 text-center flex flex-col items-center justify-center gap-1"
+                id="receiptStatusStamp">
+                <span class="font-label-sm text-label-sm uppercase tracking-widest text-amber-800 font-bold">Payment
+                  Verification Status</span>
                 <div class="flex items-center gap-1.5 text-amber-900 font-bold font-title-md text-title-md">
                   <span class="material-symbols-outlined text-headline-sm">hourglass_top</span>
                   <span>PENDING VERIFICATION</span>
                 </div>
               </div>
 
-              <div id="receiptLockNote" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 font-body-sm text-on-surface-variant">
-                Upload your payment screenshot and submit to download your <strong>Payment Submission Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your payment.
+              <div id="receiptLockNote"
+                class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 font-body-sm text-on-surface-variant">
+                Upload your payment screenshot and submit to download your <strong>Payment Submission
+                  Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your
+                payment.
               </div>
 
               <!-- Official Receipt / Acknowledgement Action CTAs -->
               <div class="flex flex-col sm:flex-row gap-space-xs pt-space-xs no-print">
-                <button id="downloadAckOrReceiptBtn" disabled class="flex-1 py-2.5 px-3 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed" onclick="downloadReceiptPdf()" type="button">
+                <button id="downloadAckOrReceiptBtn" disabled
+                  class="flex-1 py-2.5 px-3 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed"
+                  onclick="downloadReceiptPdf()" type="button">
                   <span class="material-symbols-outlined text-body-md">picture_as_pdf</span>
                   <span id="downloadAckBtnLabel">Download Acknowledgement</span>
                 </button>
-                <button id="printAckBtn" disabled class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed" onclick="window.print()" type="button">
+                <button id="printAckBtn" disabled
+                  class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+                  onclick="window.print()" type="button">
                   <span class="material-symbols-outlined text-body-md">print</span>
                   <span>Print</span>
                 </button>
-                <a class="py-2.5 px-3 bg-surface-container-highest hover:bg-surface-variant text-primary rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 text-center" data-path="participant-status" href="participant-status.html">
+                <a class="py-2.5 px-3 bg-surface-container-highest hover:bg-surface-variant text-primary rounded font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-1.5 text-center"
+                  data-path="participant-status" href="participant-status.html">
                   <span class="material-symbols-outlined text-body-md">query_stats</span>
                   <span>Track Status</span>
                 </a>
@@ -668,7 +860,8 @@
 
   <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg no-print">
     <div class="w-full px-gutter max-w-7xl mx-auto">
-      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+      <div
+        class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
         <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
         <div class="flex items-center gap-space-md font-label-md text-label-md">
           <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
@@ -682,7 +875,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261219"></script>
+  <script src="js/portal.js?v=20261220"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
@@ -1254,4 +1447,5 @@
     });
   </script>
 </body>
+
 </html>

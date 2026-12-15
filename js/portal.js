@@ -392,7 +392,7 @@
   function saveState(nextState) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-    } catch (e) {}
+    } catch (e) { }
     return nextState;
   }
 
@@ -412,26 +412,26 @@
         const parsed = JSON.parse(raw);
         user = parsed.user || null;
       }
-    } catch (e) {}
+    } catch (e) { }
     try {
       if (typeof sessionStorage !== 'undefined') {
         const rawAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY);
         if (rawAdmin) admin = JSON.parse(rawAdmin) || null;
       }
-    } catch (e) {}
+    } catch (e) { }
     return { user, admin };
   }
 
   function saveSession(session) {
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify({ user: session.user || null }));
-    } catch (e) {}
+    } catch (e) { }
     try {
       if (typeof sessionStorage !== 'undefined') {
         if (session.admin) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session.admin));
         else sessionStorage.removeItem(ADMIN_SESSION_KEY);
       }
-    } catch (e) {}
+    } catch (e) { }
     return session;
   }
 
@@ -474,8 +474,8 @@
         });
         s.selectedEvents = Array.isArray(app.selectedEvents) ? deepClone(app.selectedEvents) : [];
         s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
-          receiptNo: app.receiptNo || `RCPT-MSEC-2026-${user.uid.slice(-4)}`,
-          orderRef: app.orderRef || `#MSEC-2026-REG-${user.uid.slice(-4)}`,
+          receiptNo: app.receiptNo || `RCPT-MSEC-2027-${user.uid.slice(-4)}`,
+          orderRef: app.orderRef || `#MSEC-2027-REG-${user.uid.slice(-4)}`,
           utr: app.utr && app.utr !== 'Pending' ? app.utr : '',
           mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
           timestamp: app.paymentTimestamp || '',
@@ -492,7 +492,7 @@
           rejectionReason: app.paymentRejectionReason || ''
         });
         s.allotment.bay = app.bay || 'Pending Clearance';
-        s.allotment.relayWindow = app.relayWindow || '23 Jan 2026 • Tentative';
+        s.allotment.relayWindow = app.relayWindow || '23 Jan 2027 • Tentative';
       } else {
         s.athlete = Object.assign(deepClone(EMPTY_ATHLETE), {
           name: user.name || '',
@@ -501,8 +501,8 @@
         });
         s.selectedEvents = [];
         s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
-          receiptNo: `RCPT-MSEC-2026-${user.uid.slice(-4)}`,
-          orderRef: `#MSEC-2026-REG-${user.uid.slice(-4)}`
+          receiptNo: `RCPT-MSEC-2027-${user.uid.slice(-4)}`,
+          orderRef: `#MSEC-2027-REG-${user.uid.slice(-4)}`
         });
         s.allotment = deepClone(DEFAULT_STATE.allotment);
       }
@@ -634,9 +634,9 @@
             aadhaarNumber: appRecord.aadhaarNumber,
             events: appRecord.selectedEvents || []
           }))
-        }).catch(() => {});
+        }).catch(() => { });
         dispatchedLive = true;
-      } catch (e) {}
+      } catch (e) { }
     }
     return { ok: true, dispatchedLive, receiptEntry };
   }
@@ -2265,7 +2265,7 @@
           registrationOrder: 1,
           status: 'approved',
           bay: 'Bay Alpha-3 • Lane 07',
-          relayWindow: '23 Jan 2026 • 08:30 AM',
+          relayWindow: '23 Jan 2027 • 08:30 AM',
           isDemoLocalhost: true,
           demoSeedVersion: 4
         }
@@ -2368,7 +2368,7 @@
           registrationOrder: 2,
           status: 'pending',
           bay: 'Pending',
-          relayWindow: '23 Jan 2026 • Tentative',
+          relayWindow: '23 Jan 2027 • Tentative',
           isDemoLocalhost: true,
           demoSeedVersion: 4
         }

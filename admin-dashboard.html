@@ -1,19 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>Admin Dashboard | MSEC Air Rifle Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet">
   <style>
     @layer base {
-      html, body { margin: 0; padding: 0; }
-      body { overscroll-behavior: none; }
-      main > :first-child { margin-top: 0 !important; }
-      main > :last-child { margin-bottom: 0 !important; }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        overscroll-behavior: none;
+      }
+
+      main> :first-child {
+        margin-top: 0 !important;
+      }
+
+      main> :last-child {
+        margin-bottom: 0 !important;
+      }
     }
-    ::-webkit-scrollbar { display: none; }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">
@@ -124,85 +146,126 @@
     };
   </script>
 </head>
+
 <body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
   <!-- Top Institutional Crest Header & Accreditation Banner -->
   <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
-      <a href="index.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain" src="assets/msec-crest.png">
+      <a href="index.html"
+        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain"
+          src="assets/msec-crest.png">
       </a>
       <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC 10M Air Rifle Club</span>
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco Schlenk Engineering College</span>
+        <span
+          class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC
+          10M Air Rifle Club</span>
+        <span
+          class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco
+          Schlenk Engineering College</span>
         <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
-          <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
-            <span class="material-symbols-outlined text-body-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+          <span
+            class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-sm text-tertiary-container"
+              style="font-variation-settings: 'FILL' 1;">military_tech</span>
             Official State &amp; National Rules Championship
           </span>
-          <span class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
+          <span
+            class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
             <span class="material-symbols-outlined text-body-sm text-primary">verified</span> NRAI Approved Standards
           </span>
         </div>
       </div>
-      <a href="about-club.html" class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+      <a href="about-club.html"
+        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
         <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
   </div>
 
   <!-- Horizontal Navigation -->
-  <header class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
+  <header
+    class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
     <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
       <div class="flex items-center gap-space-md">
         <div class="flex xl:hidden items-center gap-2">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Admin Dashboard</span>
+          <span
+            class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Admin
+            Dashboard</span>
         </div>
         <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
       </div>
 
       <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="home" href="index.html">Home</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="about-club" href="about-club.html">About Club</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
-        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap" data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="home" href="index.html">Home</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="about-club" href="about-club.html">About Club</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
+          class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+          data-path="participant-status" href="participant-status.html">Participant Status</a>
       </nav>
 
       <div class="flex items-center gap-space-md shrink-0">
         <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap" data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
+          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap"
+            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
           <div class="relative group admin-portal-wrapper">
-            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm bg-primary text-on-primary border border-primary hover:bg-primary-container transition-all rounded shadow-sm whitespace-nowrap">
+            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
+              class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm bg-primary text-on-primary border border-primary hover:bg-primary-container transition-all rounded shadow-sm whitespace-nowrap">
               <span>Admin Portal</span>
               <span class="material-symbols-outlined text-body-sm">expand_more</span>
             </button>
-            <div class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
-              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
-              <a aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-semibold" data-path="admin-dashboard" href="admin-login.html">
+            <div
+              class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
+              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
+                Portal</div>
+              <a aria-current="page"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-semibold"
+                data-path="admin-dashboard" href="admin-login.html">
                 <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
                 <span>Admin Dashboard</span>
               </a>
             </div>
           </div>
         </div>
-        <button aria-label="Toggle navigation menu" onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')" class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors" type="button">
+        <button aria-label="Toggle navigation menu"
+          onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')"
+          class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+          type="button">
           <span class="material-symbols-outlined text-headline-sm">menu</span>
         </button>
       </div>
     </div>
 
-    <div id="mobileNavMenu" class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+    <div id="mobileNavMenu"
+      class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
       <nav class="flex flex-col gap-1">
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="home" href="index.html">Home</a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="about-club" href="about-club.html">About Club</a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
-        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors" data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="home" href="index.html">Home</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="about-club" href="about-club.html">About Club</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+        <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
+          class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="participant-status" href="participant-status.html">Participant Status</a>
       </nav>
       <div class="mt-3 pt-3 border-t border-outline-variant/40">
-        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin Portal</div>
+        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
+          Portal</div>
         <div class="flex flex-col gap-1">
-          <a aria-current="page" class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center gap-2 shadow-sm" data-path="admin-dashboard" href="admin-login.html">
+          <a aria-current="page"
+            class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center gap-2 shadow-sm"
+            data-path="admin-dashboard" href="admin-login.html">
             <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
             <span>Admin Dashboard</span>
           </a>
@@ -214,22 +277,27 @@
   <main class="w-full bg-surface flex-1">
     <!-- Restricted Gate (shown when not logged in as Admin) -->
     <section id="adminRestrictedGate" class="hidden max-w-xl mx-auto px-gutter py-space-xl my-space-xl">
-      <div class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-lg overflow-hidden text-center">
-        <div class="bg-error-container text-on-error-container px-space-xl py-space-lg flex flex-col items-center gap-2">
+      <div
+        class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-lg overflow-hidden text-center">
+        <div
+          class="bg-error-container text-on-error-container px-space-xl py-space-lg flex flex-col items-center gap-2">
           <span class="material-symbols-outlined text-[48px]">gpp_bad</span>
           <span class="font-label-sm uppercase tracking-widest font-bold">HTTP 403 • Access Restricted</span>
           <h1 class="font-headline-md text-headline-md font-extrabold">Admin Portal Restricted</h1>
         </div>
         <div class="p-space-xl space-y-space-md">
           <p class="font-body-md text-on-surface-variant">
-            This console is strictly restricted to authorized MSEC Rifle Club Administrators and Range Marshals. Participant accounts and guests cannot view or modify database records.
+            This console is strictly restricted to authorized MSEC Rifle Club Administrators and Range Marshals.
+            Participant accounts and guests cannot view or modify database records.
           </p>
           <div class="flex flex-col sm:flex-row gap-space-sm justify-center pt-space-xs">
-            <a href="admin-login.html" class="px-space-lg py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5">
+            <a href="admin-login.html"
+              class="px-space-lg py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-title-md">lock_open</span>
               <span>Admin Login</span>
             </a>
-            <a href="index.html" class="px-space-lg py-2.5 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-lg font-semibold transition-colors">
+            <a href="index.html"
+              class="px-space-lg py-2.5 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-lg font-semibold transition-colors">
               Back to Home
             </a>
           </div>
@@ -238,332 +306,413 @@
     </section>
 
     <div id="adminAuthorizedContent" class="hidden">
-    <!-- Top Admin Console Header -->
-    <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-space-xs">
-              <span class="material-symbols-outlined text-body-sm text-primary">admin_panel_settings</span>
-              <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
-            </span>
-            <h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
-              Championship Scrutiny &amp; Participant DB Console
-            </h1>
-          </div>
-          <div class="flex flex-wrap items-center gap-space-sm shrink-0">
-            <!-- 3-Dash Statistics Selector Menu -->
-            <div id="statsMenuWrapper" class="relative">
-              <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-title-md">menu</span>
-                <span id="statsMenuActiveLabel">Statistics</span>
-              </button>
-              <div id="statsDropdownMenu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-xl p-1.5 z-40">
-                <div class="px-3 py-1.5 text-label-sm uppercase tracking-wider text-outline font-bold">Select Statistics View</div>
-                <button type="button" data-stat-opt="registrations" onclick="selectStatisticView('registrations')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">assignment</span>
-                  <span>Total Registrations (UIDs)</span>
+      <!-- Top Admin Console Header -->
+      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+            <div>
+              <span
+                class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-space-xs">
+                <span class="material-symbols-outlined text-body-sm text-primary">admin_panel_settings</span>
+                <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
+              </span>
+              <h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
+                Championship Scrutiny &amp; Participant DB Console
+              </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-space-sm shrink-0">
+              <!-- 3-Dash Statistics Selector Menu -->
+              <div id="statsMenuWrapper" class="relative">
+                <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
+                  class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                  <span class="material-symbols-outlined text-title-md">menu</span>
+                  <span id="statsMenuActiveLabel">Statistics</span>
                 </button>
-                <button type="button" data-stat-opt="participants" onclick="selectStatisticView('participants')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">groups</span>
-                  <span>Total Participants (Aadhaar)</span>
-                </button>
-                <button type="button" data-stat-opt="categories" onclick="selectStatisticView('categories')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">target</span>
-                  <span>Open / Peep / Pistol Categories</span>
-                </button>
-                <button type="button" data-stat-opt="clubs" onclick="selectStatisticView('clubs')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">apartment</span>
-                  <span>No. of Clubs</span>
-                </button>
-                <button type="button" data-stat-opt="fees" onclick="selectStatisticView('fees')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">account_balance_wallet</span>
-                  <span>Fee &amp; Approval Summary</span>
-                </button>
-                <div class="my-1 border-t border-outline-variant/40"></div>
-                <button type="button" data-stat-opt="all" onclick="selectStatisticView('all')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-primary hover:bg-surface-container font-body-sm font-bold transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-primary">analytics</span>
-                  <span>Show All Statistics</span>
-                </button>
-                <button type="button" data-stat-opt="none" onclick="selectStatisticView('none')" class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-secondary hover:bg-surface-container font-body-sm font-medium transition-colors">
-                  <span class="material-symbols-outlined text-body-md text-secondary">visibility_off</span>
-                  <span>Hide Statistics Panel</span>
-                </button>
+                <div id="statsDropdownMenu"
+                  class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-xl p-1.5 z-40">
+                  <div class="px-3 py-1.5 text-label-sm uppercase tracking-wider text-outline font-bold">Select
+                    Statistics View</div>
+                  <button type="button" data-stat-opt="registrations" onclick="selectStatisticView('registrations')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">assignment</span>
+                    <span>Total Registrations (UIDs)</span>
+                  </button>
+                  <button type="button" data-stat-opt="participants" onclick="selectStatisticView('participants')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">groups</span>
+                    <span>Total Participants (Aadhaar)</span>
+                  </button>
+                  <button type="button" data-stat-opt="categories" onclick="selectStatisticView('categories')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">target</span>
+                    <span>Open / Peep / Pistol Categories</span>
+                  </button>
+                  <button type="button" data-stat-opt="clubs" onclick="selectStatisticView('clubs')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">apartment</span>
+                    <span>No. of Clubs</span>
+                  </button>
+                  <button type="button" data-stat-opt="fees" onclick="selectStatisticView('fees')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">account_balance_wallet</span>
+                    <span>Fee &amp; Approval Summary</span>
+                  </button>
+                  <div class="my-1 border-t border-outline-variant/40"></div>
+                  <button type="button" data-stat-opt="all" onclick="selectStatisticView('all')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-primary hover:bg-surface-container font-body-sm font-bold transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-primary">analytics</span>
+                    <span>Show All Statistics</span>
+                  </button>
+                  <button type="button" data-stat-opt="none" onclick="selectStatisticView('none')"
+                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-secondary hover:bg-surface-container font-body-sm font-medium transition-colors">
+                    <span class="material-symbols-outlined text-body-md text-secondary">visibility_off</span>
+                    <span>Hide Statistics Panel</span>
+                  </button>
+                </div>
               </div>
+
+              <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">emoji_events</span>
+                <span>Result Publication</span>
+                <span id="navResultReleasePill"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
+              </button>
+              <a href="participant-status.html"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
+                <span class="material-symbols-outlined text-body-md">query_stats</span>
+                <span>Participant Tracker</span>
+              </a>
+              <button type="button" onclick="handleAdminSignOut()"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
+                <span class="material-symbols-outlined text-body-md">logout</span>
+                <span>Admin Sign Out</span>
+              </button>
             </div>
-
-            <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-              <span class="material-symbols-outlined text-body-md">emoji_events</span>
-              <span>Result Publication</span>
-              <span id="navResultReleasePill" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
-            </button>
-            <a href="participant-status.html" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
-              <span class="material-symbols-outlined text-body-md">query_stats</span>
-              <span>Participant Tracker</span>
-            </a>
-            <button type="button" onclick="handleAdminSignOut()" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
-              <span class="material-symbols-outlined text-body-md">logout</span>
-              <span>Admin Sign Out</span>
-            </button>
           </div>
-        </div>
 
-        <!-- Dynamic Selected Statistics Display Panel (Opened from 3-Dash Menu) -->
-        <div id="statsSelectedPanel" class="hidden mt-space-lg"></div>
-      </div>
-    </section>
-
-    <!-- Main Dashboard Workspace -->
-    <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
-      <!-- Admin Registration Portal Gate Control (Open / Lock / Auto Cutoff) -->
-      <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
-        <div class="flex items-start sm:items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-title-md">vpn_key</span>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-title-md font-bold text-on-surface">Registration Portal Gate Control</span>
-              <span id="adminRegGateBadge" class="px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900">OPEN</span>
-            </div>
-            <p id="adminRegGateDesc" class="font-body-sm text-secondary mt-0.5">
-              Auto-locks on Wed, 20 Jan 2027 • 05:00 PM IST (or override Open / Lock anytime).
-            </p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" id="regGateBtnOpen" onclick="handleAdminRegModeChange('open')" class="px-3.5 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
-            Force Open
-          </button>
-          <button type="button" id="regGateBtnLock" onclick="handleAdminRegModeChange('locked')" class="px-3.5 py-2 rounded-lg border border-error/40 text-error hover:bg-error-container font-label-md font-bold transition-colors">
-            Lock Registration
-          </button>
-          <button type="button" id="regGateBtnAuto" onclick="handleAdminRegModeChange('auto')" class="px-3.5 py-2 rounded-lg border border-primary/40 text-primary hover:bg-surface-container font-label-md font-bold transition-colors">
-            Auto (20 Jan 5 PM)
-          </button>
+          <!-- Dynamic Selected Statistics Display Panel (Opened from 3-Dash Menu) -->
+          <div id="statsSelectedPanel" class="hidden mt-space-lg"></div>
         </div>
       </section>
 
-      <!-- RESULT PUBLICATION & OVERALL CLUB LEADERBOARD SECTION (Admin Only) -->
-      <section id="resultPublicationSection" class="hidden bg-surface-container-lowest border-2 border-primary-container/40 rounded-xl shadow-sm overflow-hidden">
-        <div class="px-space-lg py-space-md bg-primary text-on-primary flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
-          <div class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined text-headline-md text-tertiary-fixed">emoji_events</span>
+      <!-- Main Dashboard Workspace -->
+      <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+        <!-- Admin Registration Portal Gate Control (Open / Lock / Auto Cutoff) -->
+        <section
+          class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md">vpn_key</span>
+            </div>
             <div>
-              <h2 class="font-headline-sm text-headline-sm font-extrabold text-on-primary">Result Publication &amp; Overall Club Leaderboard</h2>
-              <p id="resReleaseStatusText" class="font-body-sm text-on-primary-container">Currently Draft — Hidden from Participant Home Page until you click Release.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-title-md font-bold text-on-surface">Registration Portal Gate Control</span>
+                <span id="adminRegGateBadge"
+                  class="px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900">OPEN</span>
+              </div>
+              <p id="adminRegGateDesc" class="font-body-sm text-secondary mt-0.5">
+                Auto-locks on Wed, 20 Jan 2027 • 05:00 PM IST (or override Open / Lock anytime).
+              </p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="handleReleaseResults(true)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-sm transition-colors">
-              <span class="material-symbols-outlined text-body-md">campaign</span>
-              <span>Release Results to Home Page</span>
+            <button type="button" id="regGateBtnOpen" onclick="handleAdminRegModeChange('open')"
+              class="px-3.5 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
+              Force Open
             </button>
-            <button type="button" onclick="handleReleaseResults(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-on-primary/15 hover:bg-on-primary/25 text-on-primary border border-on-primary/30 font-label-md font-bold transition-colors">
-              <span class="material-symbols-outlined text-body-md">visibility_off</span>
-              <span>Unpublish</span>
+            <button type="button" id="regGateBtnLock" onclick="handleAdminRegModeChange('locked')"
+              class="px-3.5 py-2 rounded-lg border border-error/40 text-error hover:bg-error-container font-label-md font-bold transition-colors">
+              Lock Registration
             </button>
-            <button type="button" onclick="toggleResultPublicationSection(false)" aria-label="Close Result Publication" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center text-on-primary">
-              <span class="material-symbols-outlined text-title-md">close</span>
+            <button type="button" id="regGateBtnAuto" onclick="handleAdminRegModeChange('auto')"
+              class="px-3.5 py-2 rounded-lg border border-primary/40 text-primary hover:bg-surface-container font-label-md font-bold transition-colors">
+              Auto (20 Jan 5 PM)
             </button>
           </div>
-        </div>
+        </section>
 
-        <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
-          <!-- Left: Category Result Entry Form -->
-          <form onsubmit="submitResultEntry(event)" class="lg:col-span-5 bg-surface-container-low/60 border border-outline-variant/50 rounded-xl p-space-md space-y-space-md">
-            <input type="hidden" id="resEditEntryId">
-            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2">
-              <h3 class="font-title-md font-bold text-on-surface">Add / Update Category Result</h3>
-              <button type="button" onclick="resetResultForm()" class="text-xs font-bold text-primary hover:underline">Clear Form</button>
-            </div>
-
-            <div class="space-y-1">
-              <label class="font-label-md font-bold text-on-surface block" for="resCategorySelect">Select Category <span class="text-error">*</span></label>
-              <select id="resCategorySelect" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
-            </div>
-
-            <div class="space-y-1">
-              <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span class="text-error">*</span></label>
-              <input id="resUidInput" type="text" list="resUidSuggestions" required oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-RFC-2026-1001)" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
-              <datalist id="resUidSuggestions"></datalist>
-            </div>
-
-            <!-- Auto-Loaded Participant Photo, Name & Club Preview -->
-            <div id="resAutoLookupBox" class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/50 flex items-center gap-3">
-              <div id="resAutoPhotoWrap" class="w-14 h-16 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
-                <span class="material-symbols-outlined text-title-md text-outline">person</span>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div id="resAutoName" class="font-title-md font-bold text-secondary truncate">Type a registered UID above</div>
-                <div id="resAutoClub" class="text-xs text-on-surface-variant truncate">Photo, Name &amp; Club will load automatically</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
-              <div class="space-y-1">
-                <label class="font-label-md font-bold text-on-surface block" for="resPositionSelect">Prize / Rank <span class="text-error">*</span></label>
-                <select id="resPositionSelect" required class="w-full h-10 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
-                  <option value="1">1st Prize</option>
-                  <option value="2">2nd Prize</option>
-                  <option value="3">3rd Prize</option>
-                  <option value="4">4th / Merit</option>
-                </select>
-              </div>
-              <div class="space-y-1">
-                <label class="font-label-md font-bold text-on-surface block" for="resPointsInput">Club Points <span class="text-error">*</span></label>
-                <input id="resPointsInput" type="number" min="0" step="0.5" required placeholder="e.g. 10" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
-              </div>
-              <div class="space-y-1">
-                <label class="font-label-md font-bold text-on-surface block" for="resScoreInput">Score (Opt.)</label>
-                <input id="resScoreInput" type="text" placeholder="e.g. 388/400" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
-              </div>
-            </div>
-
-            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-body-md">save</span>
-              <span id="resSubmitBtnLabel">Save Category Result</span>
-            </button>
-          </form>
-
-          <!-- Right: Live Calculated Overall Club Leaderboard + Published Entries -->
-          <div class="lg:col-span-7 space-y-space-md">
-            <!-- Overall Club Standings (Top 3 Highlighted + All) -->
-            <div class="bg-surface-container-low/50 border border-outline-variant/50 rounded-xl p-space-md space-y-space-sm">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-title-md font-bold text-on-surface flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-primary text-title-md">leaderboard</span>
-                  <span>Overall Club Points Leaderboard (Auto-Calculated)</span>
-                </h3>
-                <span id="resClubCountBadge" class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold">0 Clubs</span>
-              </div>
-              <div id="adminClubLeaderboardList" class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm"></div>
-            </div>
-
-            <!-- Saved Category Winners List -->
-            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden">
-              <div class="px-space-md py-space-sm bg-surface-container-low/60 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
-                <span class="font-label-md font-bold text-on-surface uppercase tracking-wider">Entered Category Winners (<span id="resEntriesCount">0</span>)</span>
-                <select id="resFilterCategory" onchange="renderAdminResultsSection()" class="h-8 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-xs font-semibold text-secondary">
-                  <option value="all">All Categories</option>
-                </select>
-              </div>
-              <div id="adminResultsTableWrap" class="max-h-[340px] overflow-y-auto divide-y divide-outline-variant/30"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
-        <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
-        <div class="px-space-lg py-space-md border-b border-outline-variant/40 bg-surface-container-low/40 space-y-space-sm">
-          <div class="flex flex-wrap items-center justify-between gap-space-sm">
-            <div class="flex flex-wrap items-center gap-space-sm">
-              <select id="reportFilter" onchange="handleReportFilterChange()" class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-primary-container/40 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
-                <option value="overall">1. Overall Participants</option>
-                <option value="open_men">2. Open Sight Men</option>
-                <option value="open_women">3. Open Sight Women</option>
-                <option value="peep_men">4. Peep Sight Men</option>
-                <option value="peep_women">5. Peep Sight Women</option>
-                <option value="pistol_men">6. Pistol Men</option>
-                <option value="pistol_women">7. Pistol Women</option>
-                <option value="club_wise">8. Club Wise</option>
-              </select>
-              <select id="clubFilterSelect" onchange="handleClubFilterChange()" class="hidden h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-on-surface max-w-[260px] focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
-              <span id="reportMatchCount" class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold whitespace-nowrap">0 Participants</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-space-sm">
-              <button type="button" onclick="exportFilteredParticipantsPdf('print')" class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">print</span>
-                <span>Print PDF</span>
-              </button>
-              <button type="button" onclick="exportFilteredParticipantsPdf('download')" class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md font-bold transition-colors">
-                <span class="material-symbols-outlined text-body-md">download</span>
-                <span>Download PDF</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Club-Wise Separate PDF Export Bar (Visible when 8. Club Wise is active) -->
-          <div id="clubWiseExportBar" class="hidden p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/50 space-y-space-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate PDFs (Name &amp; Aadhaar Only)</span>
-              <button type="button" onclick="downloadAllClubsSeparately()" class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
-                <span class="material-symbols-outlined text-[15px]">folder_zip</span>
-                <span>Download All Clubs Separately</span>
-              </button>
-            </div>
-            <div id="clubWiseButtonsList" class="flex flex-wrap gap-2 pt-1"></div>
-          </div>
-
-          <!-- Search & Scrutiny Status Filter -->
-          <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant/30">
-            <div class="relative flex-1 min-w-[220px] max-w-md">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
-              <input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, name, club..." type="text">
-            </div>
+        <!-- RESULT PUBLICATION & OVERALL CLUB LEADERBOARD SECTION (Admin Only) -->
+        <section id="resultPublicationSection"
+          class="hidden bg-surface-container-lowest border-2 border-primary-container/40 rounded-xl shadow-sm overflow-hidden">
+          <div
+            class="px-space-lg py-space-md bg-primary text-on-primary flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
             <div class="flex items-center gap-space-sm">
-              <select class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container" id="statusFilter" onchange="filterQueue()">
-                <option value="all">All Statuses</option>
-                <option value="pending">Pending Review</option>
-                <option value="approved">Approved</option>
-                <option value="flagged">Rejected / Action Required</option>
-              </select>
+              <span class="material-symbols-outlined text-headline-md text-tertiary-fixed">emoji_events</span>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm font-extrabold text-on-primary">Result Publication &amp;
+                  Overall Club Leaderboard</h2>
+                <p id="resReleaseStatusText" class="font-body-sm text-on-primary-container">Currently Draft — Hidden
+                  from Participant Home Page until you click Release.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="handleReleaseResults(true)"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">campaign</span>
+                <span>Release Results to Home Page</span>
+              </button>
+              <button type="button" onclick="handleReleaseResults(false)"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-on-primary/15 hover:bg-on-primary/25 text-on-primary border border-on-primary/30 font-label-md font-bold transition-colors">
+                <span class="material-symbols-outlined text-body-md">visibility_off</span>
+                <span>Unpublish</span>
+              </button>
+              <button type="button" onclick="toggleResultPublicationSection(false)"
+                aria-label="Close Result Publication"
+                class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center text-on-primary">
+                <span class="material-symbols-outlined text-title-md">close</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <!-- Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
-            <thead>
-              <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-                <th class="py-space-sm px-space-md font-semibold min-w-[200px]"># &amp; Registration UID</th>
-                <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
-                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Passport Photo</th>
-                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Aadhaar Card (PDF)</th>
-                <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Optional Certificate</th>
-                <th class="py-space-sm px-space-md font-semibold text-right min-w-[130px]">Update &amp; Actions</th>
-              </tr>
-            </thead>
-            <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+          <div class="p-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Left: Category Result Entry Form -->
+            <form onsubmit="submitResultEntry(event)"
+              class="lg:col-span-5 bg-surface-container-low/60 border border-outline-variant/50 rounded-xl p-space-md space-y-space-md">
+              <input type="hidden" id="resEditEntryId">
+              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2">
+                <h3 class="font-title-md font-bold text-on-surface">Add / Update Category Result</h3>
+                <button type="button" onclick="resetResultForm()"
+                  class="text-xs font-bold text-primary hover:underline">Clear Form</button>
+              </div>
+
+              <div class="space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resCategorySelect">Select Category
+                  <span class="text-error">*</span></label>
+                <select id="resCategorySelect" required
+                  class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span
+                    class="text-error">*</span></label>
+                <input id="resUidInput" type="text" list="resUidSuggestions" required
+                  oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-RFC-2026-1001)"
+                  class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <datalist id="resUidSuggestions"></datalist>
+              </div>
+
+              <!-- Auto-Loaded Participant Photo, Name & Club Preview -->
+              <div id="resAutoLookupBox"
+                class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/50 flex items-center gap-3">
+                <div id="resAutoPhotoWrap"
+                  class="w-14 h-16 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
+                  <span class="material-symbols-outlined text-title-md text-outline">person</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div id="resAutoName" class="font-title-md font-bold text-secondary truncate">Type a registered UID
+                    above</div>
+                  <div id="resAutoClub" class="text-xs text-on-surface-variant truncate">Photo, Name &amp; Club will
+                    load automatically</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+                <div class="space-y-1">
+                  <label class="font-label-md font-bold text-on-surface block" for="resPositionSelect">Prize / Rank
+                    <span class="text-error">*</span></label>
+                  <select id="resPositionSelect" required
+                    class="w-full h-10 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+                    <option value="1">1st Prize</option>
+                    <option value="2">2nd Prize</option>
+                    <option value="3">3rd Prize</option>
+                    <option value="4">4th / Merit</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label class="font-label-md font-bold text-on-surface block" for="resPointsInput">Club Points <span
+                      class="text-error">*</span></label>
+                  <input id="resPointsInput" type="number" min="0" step="0.5" required placeholder="e.g. 10"
+                    class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                </div>
+                <div class="space-y-1">
+                  <label class="font-label-md font-bold text-on-surface block" for="resScoreInput">Score (Opt.)</label>
+                  <input id="resScoreInput" type="text" placeholder="e.g. 388/400"
+                    class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+                </div>
+              </div>
+
+              <button type="submit"
+                class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-body-md">save</span>
+                <span id="resSubmitBtnLabel">Save Category Result</span>
+              </button>
+            </form>
+
+            <!-- Right: Live Calculated Overall Club Leaderboard + Published Entries -->
+            <div class="lg:col-span-7 space-y-space-md">
+              <!-- Overall Club Standings (Top 3 Highlighted + All) -->
+              <div
+                class="bg-surface-container-low/50 border border-outline-variant/50 rounded-xl p-space-md space-y-space-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-title-md font-bold text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-title-md">leaderboard</span>
+                    <span>Overall Club Points Leaderboard (Auto-Calculated)</span>
+                  </h3>
+                  <span id="resClubCountBadge"
+                    class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold">0
+                    Clubs</span>
+                </div>
+                <div id="adminClubLeaderboardList" class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm"></div>
+              </div>
+
+              <!-- Saved Category Winners List -->
+              <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden">
+                <div
+                  class="px-space-md py-space-sm bg-surface-container-low/60 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-label-md font-bold text-on-surface uppercase tracking-wider">Entered Category
+                    Winners (<span id="resEntriesCount">0</span>)</span>
+                  <select id="resFilterCategory" onchange="renderAdminResultsSection()"
+                    class="h-8 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-xs font-semibold text-secondary">
+                    <option value="all">All Categories</option>
+                  </select>
+                </div>
+                <div id="adminResultsTableWrap"
+                  class="max-h-[340px] overflow-y-auto divide-y divide-outline-variant/30"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
+          <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
+          <div
+            class="px-space-lg py-space-md border-b border-outline-variant/40 bg-surface-container-low/40 space-y-space-sm">
+            <div class="flex flex-wrap items-center justify-between gap-space-sm">
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <select id="reportFilter" onchange="handleReportFilterChange()"
+                  class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-primary-container/40 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                  <option value="overall">1. Overall Participants</option>
+                  <option value="open_men">2. Open Sight Men</option>
+                  <option value="open_women">3. Open Sight Women</option>
+                  <option value="peep_men">4. Peep Sight Men</option>
+                  <option value="peep_women">5. Peep Sight Women</option>
+                  <option value="pistol_men">6. Pistol Men</option>
+                  <option value="pistol_women">7. Pistol Women</option>
+                  <option value="club_wise">8. Club Wise</option>
+                </select>
+                <select id="clubFilterSelect" onchange="handleClubFilterChange()"
+                  class="hidden h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-on-surface max-w-[260px] focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
+                <span id="reportMatchCount"
+                  class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold whitespace-nowrap">0
+                  Participants</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <button type="button" onclick="exportFilteredParticipantsPdf('print')"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md">print</span>
+                  <span>Print PDF</span>
+                </button>
+                <button type="button" onclick="exportFilteredParticipantsPdf('download')"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md">download</span>
+                  <span>Download PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Club-Wise Separate PDF Export Bar (Visible when 8. Club Wise is active) -->
+            <div id="clubWiseExportBar"
+              class="hidden p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/50 space-y-space-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate PDFs
+                  (Name &amp; Aadhaar Only)</span>
+                <button type="button" onclick="downloadAllClubsSeparately()"
+                  class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
+                  <span class="material-symbols-outlined text-[15px]">folder_zip</span>
+                  <span>Download All Clubs Separately</span>
+                </button>
+              </div>
+              <div id="clubWiseButtonsList" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+
+            <!-- Search & Scrutiny Status Filter -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant/30">
+              <div class="relative flex-1 min-w-[220px] max-w-md">
+                <span
+                  class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
+                <input
+                  class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, name, club..." type="text">
+              </div>
+              <div class="flex items-center gap-space-sm">
+                <select
+                  class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  id="statusFilter" onchange="filterQueue()">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending Review</option>
+                  <option value="approved">Approved</option>
+                  <option value="flagged">Rejected / Action Required</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
+              <thead>
+                <tr
+                  class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+                  <th class="py-space-sm px-space-md font-semibold min-w-[200px]"># &amp; Registration UID</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Passport Photo</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Aadhaar Card (PDF)</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Optional Certificate</th>
+                  <th class="py-space-sm px-space-md font-semibold text-right min-w-[130px]">Update &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
   <!-- VIEW FULL DETAILS MODAL -->
-  <div id="viewUserModal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+  <div id="viewUserModal"
+    class="fixed inset-0 z-[105] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
         <div>
-          <span class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold">Full Participant Record</span>
+          <span class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold">Full Participant
+            Record</span>
           <h3 id="viewModalTitle" class="font-headline-sm font-bold text-on-primary"></h3>
         </div>
-        <button type="button" onclick="closeModal('viewUserModal')" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+        <button type="button" onclick="closeModal('viewUserModal')"
+          class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
           <span class="material-symbols-outlined text-title-md">close</span>
         </button>
       </div>
       <div id="viewModalBody" class="p-6 overflow-y-auto space-y-4 text-body-sm"></div>
       <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
-        <button type="button" id="viewToEditBtn" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg font-bold hover:bg-primary transition-colors">Edit This Record</button>
-        <button type="button" onclick="closeModal('viewUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Close</button>
+        <button type="button" id="viewToEditBtn"
+          class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg font-bold hover:bg-primary transition-colors">Edit
+          This Record</button>
+        <button type="button" onclick="closeModal('viewUserModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Close</button>
       </div>
     </div>
   </div>
 
   <!-- EDIT / UPDATE USER MODAL -->
-  <div id="editUserModal" class="fixed inset-0 z-[106] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+  <div id="editUserModal"
+    class="fixed inset-0 z-[106] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div
+        class="px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
         <div>
           <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Update Database Record</span>
           <h3 id="editModalHeading" class="font-headline-sm font-bold text-on-surface">Edit Participant</h3>
         </div>
-        <button type="button" onclick="closeModal('editUserModal')" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-secondary">
+        <button type="button" onclick="closeModal('editUserModal')"
+          class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-secondary">
           <span class="material-symbols-outlined text-title-md">close</span>
         </button>
       </div>
@@ -572,23 +721,30 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Full Name *</label>
-            <input id="editName" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            <input id="editName" type="text" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Number *</label>
-            <input id="editPhone" type="tel" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editPhone" type="tel" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email Address</label>
-            <input id="editEmail" type="email" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editEmail" type="email"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth (DD/MM/YYYY)</label>
-            <input id="editDob" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth
+              (DD/MM/YYYY)</label>
+            <input id="editDob" type="text" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Category Bracket</label>
-            <select id="editCategory" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Category
+              Bracket</label>
+            <select id="editCategory"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
               <option value="Sub Youth Men">Sub Youth Men (12–16)</option>
               <option value="Youth Men">Youth Men (16–18)</option>
               <option value="Junior Men">Junior Men (18–22)</option>
@@ -607,11 +763,13 @@
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editClub">Club / Institution</label>
-            <input id="editClub" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editClub" type="text" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">District</label>
-            <select id="editDistrict" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <select id="editDistrict"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
               <option value="Tenkasi">Tenkasi</option>
               <option value="Thoothukudi">Thoothukudi</option>
               <option value="Tirunelveli">Tirunelveli</option>
@@ -620,135 +778,174 @@
             </select>
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g. NOR 2 • NPR 2)</label>
-            <input id="editDisciplines" type="text" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g.
+              NOR 2 • NPR 2)</label>
+            <input id="editDisciplines" type="text" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
-            <input id="editAmount" type="number" min="0" required class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editAmount" type="number" min="0" required
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if available)</label>
-            <input id="editUtr" type="text" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if
+              available)</label>
+            <input id="editUtr" type="text"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editStatus">Scrutiny Status</label>
-            <select id="editStatus" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-semibold">
+            <select id="editStatus"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-semibold">
               <option value="pending">Pending Review</option>
               <option value="approved">Approved</option>
               <option value="flagged">Action Required (Flagged)</option>
             </select>
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editBay">Firing Bay &amp; Lane</label>
-            <input id="editBay" type="text" placeholder="e.g. Bay Alpha-3 • Lane 07" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editBay">Firing Bay &amp;
+              Lane</label>
+            <input id="editBay" type="text" placeholder="e.g. Bay Alpha-3 • Lane 07"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editRelay">Relay Window</label>
-            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2027 • 08:30 AM" class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2027 • 08:30 AM"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
         </div>
         <div>
           <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Postal Address</label>
-          <textarea id="editAddress" rows="2" class="w-full p-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
+          <textarea id="editAddress" rows="2"
+            class="w-full p-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
         </div>
         <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('editUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save Changes to DB</button>
+          <button type="button" onclick="closeModal('editUserModal')"
+            class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+          <button type="submit"
+            class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save
+            Changes to DB</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- DELETE CONFIRMATION MODAL -->
-  <div id="deleteUserModal" class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+  <div id="deleteUserModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
       <div class="px-6 py-4 bg-error-container text-on-error-container flex items-center gap-3">
         <span class="material-symbols-outlined text-headline-sm">delete_forever</span>
         <h3 class="font-headline-sm font-bold">Delete Participant Record?</h3>
       </div>
       <div class="p-6 space-y-2 text-body-md text-on-surface-variant">
-        <p>Are you sure you want to permanently remove <strong id="deleteTargetName" class="text-on-surface"></strong> (<span id="deleteTargetUid" class="font-mono text-primary font-bold"></span>) from the database?</p>
-        <p class="text-body-sm text-error font-semibold">This action removes the unwanted/duplicate record immediately.</p>
+        <p>Are you sure you want to permanently remove <strong id="deleteTargetName" class="text-on-surface"></strong>
+          (<span id="deleteTargetUid" class="font-mono text-primary font-bold"></span>) from the database?</p>
+        <p class="text-body-sm text-error font-semibold">This action removes the unwanted/duplicate record immediately.
+        </p>
       </div>
       <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteUserModal')" class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
-        <button type="button" onclick="confirmDeleteUser()" class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90">Confirm Delete</button>
+        <button type="button" onclick="closeModal('deleteUserModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" onclick="confirmDeleteUser()"
+          class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90">Confirm
+          Delete</button>
       </div>
     </div>
   </div>
 
   <!-- NOTIFICATION DISPATCHED MODAL (Email + SMS Preview) -->
-  <div id="notifDispatchModal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest border-2 border-primary-container rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+  <div id="notifDispatchModal"
+    class="fixed inset-0 z-[108] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-primary-container rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-headline-sm">notifications_active</span>
           <h3 class="font-headline-sm font-bold">Email &amp; Mobile Notification Sent</h3>
         </div>
-        <button type="button" onclick="closeModal('notifDispatchModal')" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+        <button type="button" onclick="closeModal('notifDispatchModal')"
+          class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
           <span class="material-symbols-outlined text-title-md">close</span>
         </button>
       </div>
       <div class="p-6 space-y-4 text-body-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Email Recipient</span><strong id="notifEmailTo" class="text-primary"></strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">SMS / WhatsApp To</span><strong id="notifPhoneTo" class="text-primary"></strong></div>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Email Recipient</span><strong
+              id="notifEmailTo" class="text-primary"></strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">SMS / WhatsApp To</span><strong
+              id="notifPhoneTo" class="text-primary"></strong></div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-2">
           <div class="font-label-sm uppercase text-secondary font-bold">Message Sent</div>
           <p id="notifBodyPreview" class="text-on-surface leading-relaxed"></p>
           <div class="pt-1">
             <span class="text-outline text-label-sm uppercase font-bold block">Portal Download Link</span>
-            <a id="notifLinkPreview" href="participant-status.html" class="text-primary font-mono font-bold hover:underline break-all"></a>
+            <a id="notifLinkPreview" href="participant-status.html"
+              class="text-primary font-mono font-bold hover:underline break-all"></a>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <a id="notifMailtoBtn" href="#" class="flex-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
+          <a id="notifMailtoBtn" href="#"
+            class="flex-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
             <span class="material-symbols-outlined text-body-md">mail</span>
             <span>Open Email Client</span>
           </a>
-          <a id="notifWaBtn" target="_blank" rel="noopener" href="#" class="flex-1 py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
+          <a id="notifWaBtn" target="_blank" rel="noopener" href="#"
+            class="flex-1 py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold text-center inline-flex items-center justify-center gap-1">
             <span class="material-symbols-outlined text-body-md">chat</span>
             <span>Send WhatsApp SMS</span>
           </a>
         </div>
       </div>
       <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end">
-        <button type="button" onclick="closeModal('notifDispatchModal')" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label-lg font-bold">Done</button>
+        <button type="button" onclick="closeModal('notifDispatchModal')"
+          class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label-lg font-bold">Done</button>
       </div>
     </div>
   </div>
 
   <!-- DOCUMENT & REGISTRATION PDF PREVIEW MODAL -->
-  <div id="docPreviewModal" class="fixed inset-0 z-[109] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden">
+  <div id="docPreviewModal"
+    class="fixed inset-0 z-[109] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between gap-3 shrink-0">
         <div class="min-w-0">
-          <span id="docPreviewSub" class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Document Preview</span>
+          <span id="docPreviewSub"
+            class="font-label-sm uppercase tracking-wider text-on-primary-container font-bold block">Document
+            Preview</span>
           <h3 id="docPreviewTitle" class="font-headline-sm font-bold text-on-primary truncate">Preview</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="printPreviewContent()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary/15 text-on-primary border border-on-primary/30 font-label-md font-bold hover:bg-on-primary/25 transition-colors">
+          <button type="button" onclick="printPreviewContent()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary/15 text-on-primary border border-on-primary/30 font-label-md font-bold hover:bg-on-primary/25 transition-colors">
             <span class="material-symbols-outlined text-body-md">print</span>
             <span>Print</span>
           </button>
-          <a id="docPreviewDownloadBtn" href="#" download class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary text-primary font-label-md font-bold hover:bg-surface-container transition-colors">
+          <a id="docPreviewDownloadBtn" href="#" download
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-on-primary text-primary font-label-md font-bold hover:bg-surface-container transition-colors">
             <span class="material-symbols-outlined text-body-md">download</span>
             <span>Download</span>
           </a>
-          <button type="button" onclick="closePreviewModal()" class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+          <button type="button" onclick="closePreviewModal()"
+            class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
             <span class="material-symbols-outlined text-title-md">close</span>
           </button>
         </div>
       </div>
-      <div id="docPreviewStage" class="flex-1 bg-surface-container-low p-4 overflow-auto flex items-center justify-center"></div>
+      <div id="docPreviewStage"
+        class="flex-1 bg-surface-container-low p-4 overflow-auto flex items-center justify-center"></div>
     </div>
   </div>
 
   <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
     <div class="w-full px-gutter max-w-7xl mx-auto">
-      <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+      <div
+        class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
         <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
         <div class="flex items-center gap-space-md font-label-md text-label-md">
           <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
@@ -762,7 +959,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261219"></script>
+  <script src="js/portal.js?v=20261220"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -805,12 +1002,12 @@
           iframe.contentWindow.focus();
           iframe.contentWindow.print();
           return;
-        } catch (err) {}
+        } catch (err) { }
       }
       if (activePreviewBlobUrl) {
         const win = window.open(activePreviewBlobUrl, '_blank');
         if (win) {
-          win.onload = () => { try { win.print(); } catch (e) {} };
+          win.onload = () => { try { win.print(); } catch (e) { } };
           return;
         }
       }
@@ -1001,83 +1198,6 @@
       openModal('docPreviewModal');
     }
 
-    async function handlePaymentProofAction(uid, downloadOnly) {
-      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
-      if (!app) return;
-      const pInfo = MSECPortal.getPaymentStatusInfo(app);
-      if (!pInfo.hasProof && !app.paymentProofPath) {
-        MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
-        return;
-      }
-      const res = await MSECPortal.fetchPaymentProofBlobAsync(app);
-      if (!res.ok || !res.blob) {
-        MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
-        return;
-      }
-      const filename = res.name || app.paymentProofName || `${uid}-payment-proof.png`;
-      const url = URL.createObjectURL(res.blob);
-      if (downloadOnly) {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        MSECPortal.showToast(`Downloaded ${filename}`, 'success');
-        return;
-      }
-      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
-      activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `Payment Proof Screenshot • ${app.uid}`;
-      document.getElementById('docPreviewTitle').textContent = `${filename} (${app.paymentProofSize || 'Image'})`;
-      const dlBtn = document.getElementById('docPreviewDownloadBtn');
-      dlBtn.href = url;
-      dlBtn.download = filename;
-      document.getElementById('docPreviewStage').innerHTML = `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
-      openModal('docPreviewModal');
-    }
-
-    async function verifyPaymentDecision(uid, decision) {
-      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
-      if (!app) return;
-      const admin = MSECPortal.requireAdminAuth();
-      const nowTs = new Date().toLocaleString('en-IN', {
-        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
-      }) + ' IST';
-
-      let rejectionReason = '';
-      if (decision === 'rejected') {
-        rejectionReason = window.prompt('Optional reason for rejecting payment proof (shown to participant):', app.paymentRejectionReason || 'Payment screenshot could not be matched with bank credits.') || 'Payment proof could not be verified.';
-      }
-
-      const patch = decision === 'verified'
-        ? {
-            paymentStatus: 'verified',
-            paymentVerifiedAt: nowTs,
-            paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
-            paymentRejectionReason: ''
-          }
-        : {
-            paymentStatus: 'rejected',
-            paymentVerifiedAt: '',
-            paymentVerifiedBy: '',
-            paymentRejectionReason: rejectionReason
-          };
-
-      const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
-      renderQueue();
-      openViewUser(uid);
-      if (!res.ok) {
-        MSECPortal.showToast(`Updated locally; Supabase sync note: ${res.error}`, 'warning');
-      }
-      if (decision === 'verified') {
-        MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
-      } else {
-        MSECPortal.showToast(`Payment rejected for ${uid}. Official Receipt remains locked.`, 'warning');
-      }
-    }
-
     function buildDemoPhotoBlob(app) {
       const canvas = document.createElement('canvas');
       canvas.width = 400;
@@ -1250,17 +1370,17 @@
 
       const patch = decision === 'verified'
         ? {
-            paymentStatus: 'verified',
-            paymentVerifiedAt: nowTs,
-            paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
-            paymentRejectionReason: ''
-          }
+          paymentStatus: 'verified',
+          paymentVerifiedAt: nowTs,
+          paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
+          paymentRejectionReason: ''
+        }
         : {
-            paymentStatus: 'rejected',
-            paymentVerifiedAt: '',
-            paymentVerifiedBy: '',
-            paymentRejectionReason: rejectionReason
-          };
+          paymentStatus: 'rejected',
+          paymentVerifiedAt: '',
+          paymentVerifiedBy: '',
+          paymentRejectionReason: rejectionReason
+        };
 
       const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
@@ -1287,8 +1407,8 @@
       const statusBadge = isApp
         ? `<span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-bold text-[10px]">Approved</span>`
         : isRej
-        ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
-        : `<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">Pending</span>`;
+          ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">Pending</span>`;
 
       return `
         <div class="space-y-1.5">
@@ -1403,15 +1523,15 @@
           const pillHtml = isApproved
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">verified</span> Approved</span>`
             : isFlagged
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
 
           const pInfo = MSECPortal.getPaymentStatusInfo(app);
           const payPillHtml = pInfo.isVerified
             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
             : pInfo.code === 'rejected'
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
 
           return `
             <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}">
@@ -1505,8 +1625,8 @@
             <span class="font-body-sm text-body-sm text-secondary font-medium">${escapeHtml(subtitle)}</span>
           </div>
           ${badgeText
-            ? `<span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold shrink-0">${escapeHtml(badgeText)}</span>`
-            : `<div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-sm">${escapeHtml(icon || 'analytics')}</span></div>`}
+          ? `<span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold shrink-0">${escapeHtml(badgeText)}</span>`
+          : `<div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-sm">${escapeHtml(icon || 'analytics')}</span></div>`}
         </div>
       `;
     }
@@ -1734,7 +1854,7 @@
             try {
               iframe.contentWindow.focus();
               iframe.contentWindow.print();
-            } catch (err) {}
+            } catch (err) { }
           };
         }
       }
@@ -2398,8 +2518,8 @@
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-11 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
                   ${e.photoDataUrl
-                    ? `<img src="${e.photoDataUrl}" alt="${escapeHtml(e.name)}" class="w-full h-full object-cover">`
-                    : `<span class="material-symbols-outlined text-body-md text-primary">person</span>`}
+              ? `<img src="${e.photoDataUrl}" alt="${escapeHtml(e.name)}" class="w-full h-full object-cover">`
+              : `<span class="material-symbols-outlined text-body-md text-primary">person</span>`}
                 </div>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -2487,4 +2607,5 @@
     });
   </script>
 </body>
+
 </html>
