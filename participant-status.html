@@ -305,7 +305,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261219"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
     let verifiedCardsData = [];
     let verifiedRegistrationsData = [];
@@ -481,7 +481,7 @@
         if (docEval.canGenerateCards && categories.length > 0) {
           const participantAge = MSECPortal.getParticipantAge(app);
           const participantDob = app.dob || MSECPortal.formatDisplayDob(app.dobIso) || 'Not Provided';
-          const photoDataUrl = (docs.photo && docs.photo.dataUrl) || '';
+          const photoDataUrl = (docs.photo && docs.photo.dataUrl) || MSECPortal.getApprovedCardPhotoUrl(app) || '';
           categories.forEach((cat) => {
             verifiedCardsData.push({
               uid: app.uid,
@@ -609,13 +609,13 @@
                 </div>
               </div>
 
-              <!-- Sub-Header: Competitor Card + Category -->
-              <div class="bg-surface-container px-space-md py-space-sm border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+              <!-- Sub-Header: Competitor Card + Centered Bold Category -->
+              <div class="bg-surface-container px-space-md py-space-sm border-b border-outline-variant/40 flex flex-col items-center justify-center text-center gap-1">
+                <div class="flex items-center justify-center gap-2">
                   <span class="font-title-md text-title-md font-extrabold uppercase tracking-wider text-primary">Competitor Card</span>
                   ${card.code ? `<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(card.code)}</span>` : ''}
                 </div>
-                <span class="font-body-sm text-body-sm font-semibold text-secondary">${escapeHtml(card.category)}</span>
+                <div class="font-title-md text-[15px] sm:text-[16px] font-black uppercase tracking-wide text-on-surface leading-snug">${escapeHtml(card.category)}</div>
               </div>
 
               <!-- Body Structure (Matching Reference Card): Left Participant Photo, Right Name / UID / Age / DOB -->
@@ -623,28 +623,28 @@
                 <div class="sm:col-span-4 flex flex-col items-center">
                   <div class="w-28 h-36 rounded-xl bg-surface-container-low border-2 border-outline-variant/60 flex flex-col items-center justify-center text-secondary overflow-hidden shadow-inner">
                     ${card.photoDataUrl
-                      ? `<img src="${card.photoDataUrl}" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover">`
+                      ? `<img src="${card.photoDataUrl}" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
                       : `<span class="material-symbols-outlined text-[48px] text-primary/70">person</span><span class="font-label-sm text-label-sm uppercase font-bold text-outline mt-1">Photo</span>`
                     }
                   </div>
                 </div>
 
-                <div class="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                  <div class="sm:col-span-2">
-                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Name</span>
-                    <div class="font-title-md text-title-md font-extrabold text-on-surface uppercase mt-0.5">${escapeHtml(card.name)}</div>
+                <div class="sm:col-span-8 flex flex-col justify-center gap-2.5">
+                  <div class="grid grid-cols-[118px_1fr] items-baseline gap-2 border-b border-outline-variant/25 pb-1.5">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold">Name</span>
+                    <div class="font-title-md text-title-md font-extrabold text-on-surface uppercase break-words">${escapeHtml(card.name)}</div>
                   </div>
-                  <div class="sm:col-span-2">
-                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">UID</span>
-                    <div class="font-title-md text-title-md font-mono font-extrabold text-primary mt-0.5">${escapeHtml(card.uid)}</div>
+                  <div class="grid grid-cols-[118px_1fr] items-baseline gap-2 border-b border-outline-variant/25 pb-1.5">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold">UID</span>
+                    <div class="font-title-md text-title-md font-mono font-extrabold text-primary break-all">${escapeHtml(card.uid)}</div>
                   </div>
-                  <div>
-                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Age</span>
-                    <div class="font-body-md text-body-md font-bold text-on-surface mt-0.5">${escapeHtml(card.age)}</div>
+                  <div class="grid grid-cols-[118px_1fr] items-baseline gap-2 border-b border-outline-variant/25 pb-1.5">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold">Age</span>
+                    <div class="font-body-md text-body-md font-bold text-on-surface">${escapeHtml(card.age)}</div>
                   </div>
-                  <div>
-                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold block">Date of Birth</span>
-                    <div class="font-body-md text-body-md font-mono font-bold text-on-surface mt-0.5">${escapeHtml(card.dob)}</div>
+                  <div class="grid grid-cols-[118px_1fr] items-baseline gap-2">
+                    <span class="font-label-sm text-label-sm uppercase text-outline font-bold">Date of Birth</span>
+                    <div class="font-body-md text-body-md font-mono font-bold text-on-surface">${escapeHtml(card.dob)}</div>
                   </div>
                 </div>
               </div>
@@ -769,6 +769,7 @@
       if (!dataUrl) return Promise.resolve(null);
       return new Promise((resolve) => {
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.onload = () => {
           try {
             const canvas = document.createElement('canvas');
@@ -811,7 +812,7 @@
         const cardY = 20;
         const cardW = 180;
         const topHeaderH = 28;
-        const subHeaderH = 15;
+        const subHeaderH = 19;
         const bodyH = 56;
         const totalCardH = topHeaderH + subHeaderH + bodyH;
 
@@ -840,7 +841,7 @@
         doc.setFontSize(13.5);
         doc.text('MSEC 10M AIR RIFLE CLUB', cardX + cardW / 2, cardY + 18.5, { align: 'center' });
 
-        // 2. Sub-Header Strip: COMPETITOR CARD + Category
+        // 2. Sub-Header Strip: COMPETITOR CARD + Centered Bold Category
         const subY = cardY + topHeaderH;
         doc.setFillColor(229, 238, 255);
         doc.rect(cardX + 0.4, subY, cardW - 0.8, subHeaderH, 'F');
@@ -850,16 +851,16 @@
 
         doc.setTextColor(0, 63, 138);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11.5);
-        doc.text(`COMPETITOR CARD${card.code ? '  •  ' + card.code : ''}`, cardX + 7, subY + 9.5);
+        doc.setFontSize(10.5);
+        doc.text(`COMPETITOR CARD${card.code ? '  •  ' + card.code : ''}`, cardX + cardW / 2, subY + 7, { align: 'center' });
 
-        doc.setTextColor(67, 95, 137);
+        doc.setTextColor(11, 28, 48);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
-        const catLine = doc.splitTextToSize(String(card.category || '-'), 96)[0];
-        doc.text(catLine, cardX + cardW - 7, subY + 9.5, { align: 'right' });
+        doc.setFontSize(11.5);
+        const catLine = doc.splitTextToSize(String(card.category || '-').toUpperCase(), cardW - 14)[0];
+        doc.text(catLine, cardX + cardW / 2, subY + 14.5, { align: 'center' });
 
-        // 3. Body: Left Portrait Photo, Right 2-column Name / UID / Age / Date of Birth
+        // 3. Body: Left Portrait Photo, Right Horizontal Rows (Name, UID, Age, Date of Birth)
         const bodyY = subY + subHeaderH + 7;
         const photoX = cardX + 8;
         const photoW = 32;
@@ -878,24 +879,30 @@
           doc.text('PHOTO', photoX + photoW / 2, bodyY + photoH / 2 + 1, { align: 'center' });
         }
 
-        const drawField = (label, value, x, y, width, isAccent) => {
+        const infoX = photoX + photoW + 8;
+        const valueX = infoX + 34;
+        const valueWidth = cardX + cardW - valueX - 6;
+        let rowY = bodyY + 6;
+
+        const drawInlineRow = (label, value, isAccent) => {
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(8);
+          doc.setFontSize(8.5);
           doc.setTextColor(115, 119, 131);
-          doc.text(label.toUpperCase(), x, y);
+          doc.text(`${label.toUpperCase()} :`, infoX, rowY);
+
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(11.5);
+          doc.setFontSize(11);
           if (isAccent) doc.setTextColor(0, 63, 138);
           else doc.setTextColor(11, 28, 48);
-          const lines = doc.splitTextToSize(String(value || '-'), width);
-          doc.text(lines, x, y + 5.5);
+          const lines = doc.splitTextToSize(String(value || '-'), valueWidth);
+          doc.text(lines, valueX, rowY);
+          rowY += Math.max(9.5, lines.length * 4.8 + 4.5);
         };
 
-        const infoX = photoX + photoW + 10;
-        drawField('Name', String(card.name).toUpperCase(), infoX, bodyY + 4, 116, false);
-        drawField('UID', card.uid, infoX, bodyY + 18, 116, true);
-        drawField('Age', card.age, infoX, bodyY + 32, 52, false);
-        drawField('Date of Birth', card.dob, infoX + 60, bodyY + 32, 56, false);
+        drawInlineRow('Name', String(card.name).toUpperCase(), false);
+        drawInlineRow('UID', card.uid, true);
+        drawInlineRow('Age', card.age, false);
+        drawInlineRow('Date of Birth', card.dob, false);
 
         doc.save(filename);
       } else {

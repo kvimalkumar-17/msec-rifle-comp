@@ -1,0 +1,61 @@
+const {
+  uploadParticipantDocument,
+  normalizeAadhaar
+} = require('../../lib/drive-client');
+
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? JSON.parse(raw) : {};
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  }
+
+  try {
+    const body = await readJsonBody(req);
+    const uid = String(body.uid || '').trim().toUpperCase();
+    const name = String(body.name || '').trim();
+    const aadhaar = normalizeAadhaar(body.aadhaar);
+    const docKey = String(body.docKey || '').trim();
+
+    if (!uid || !name || aadhaar.length !== 12) {
+      return res.status(400).json({
+        ok: false,
+        error: 'UID, participant name, and 12-digit Aadhaar number are required.'
+      });
+    }
+
+    const result = await uploadParticipantDocument({
+      uid,
+      name,
+      aadhaar,
+      docKey,
+      base64Data: body.base64Data,
+      dataUrl: body.dataUrl,
+      details: body.details
+    });
+
+    return res.status(200).json({
+      ok: true,
+      uid,
+      docKey,
+      folderId: result.folderId,
+      folderName: result.folderName,
+      fileId: result.fileId,
+      fileName: result.fileName,
+      mimeType: result.mimeType,
+      sizeBytes: result.sizeBytes
+    });
+  } catch (err) {
+    const msg = err && err.message ? err.message : 'Failed to upload document to Google Drive.';
+    const status = /missing|must be|exceeds|invalid|required/i.test(msg) ? 400 : 500;
+    return res.status(status).json({ ok: false, error: msg });
+  }
+};

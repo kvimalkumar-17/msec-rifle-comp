@@ -509,18 +509,77 @@
     });
   }
 
-  function generateDistrictAadhaarUid(district, aadhaar, existingApps) {
+  function mergeUniqueEvents(listA, listB) {
+    const out = [];
+    const seen = new Set();
+    [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])].forEach((ev) => {
+      if (!ev || !ev.code) return;
+      const key = String(ev.code).trim().toUpperCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(ev);
+    });
+    return out;
+  }
+
+  function findExistingParticipantByAadhaar(aadhaar, existingApps) {
+    const clean = normalizeAadhaar(aadhaar);
+    if (clean.length !== 12) return null;
+    const st = getState();
+    const remoteMap = (st && st._remoteAadhaarApps) || {};
+    const remoteUidMap = (st && st._remoteAadhaarUidMap) || {};
+    const apps = existingApps || st.applications || [];
+    const localMatches = apps
+      .filter((a) => normalizeAadhaar(a.aadhaarNumber) === clean && a.uid)
+      .sort((a, b) => {
+        if (Boolean(a.registrationCompleted) !== Boolean(b.registrationCompleted)) {
+          return a.registrationCompleted ? -1 : 1;
+        }
+        return Number(a.registrationOrder || 999999) - Number(b.registrationOrder || 999999);
+      });
+
+    if (remoteMap[clean] && remoteMap[clean].uid) {
+      const rem = remoteMap[clean];
+      const localMatch = localMatches.find((a) => String(a.uid || '').toUpperCase() === String(rem.uid || '').toUpperCase());
+      return localMatch
+        ? Object.assign({}, rem, localMatch, { selectedEvents: mergeUniqueEvents(rem.selectedEvents, localMatch.selectedEvents) })
+        : rem;
+    }
+    if (localMatches.length > 0) return localMatches[0];
+    if (remoteUidMap[clean]) return { uid: remoteUidMap[clean], aadhaarNumber: clean };
+    return null;
+  }
+
+  function generateDistrictAadhaarUid(district, aadhaar, existingApps, currentDraftUid) {
     const distCode = DISTRICT_CODES[district] || LEGACY_DISTRICT_CODES[district] || 'VNR';
     const cleanAadhaar = normalizeAadhaar(aadhaar);
+    const existingMatch = cleanAadhaar.length === 12 ? findExistingParticipantByAadhaar(cleanAadhaar, existingApps) : null;
+    if (existingMatch && existingMatch.uid) {
+      return String(existingMatch.uid).trim().toUpperCase();
+    }
+
     const last3 = cleanAadhaar.length >= 3 ? cleanAadhaar.slice(-3) : '000';
     const baseUid = `MSEC-${distCode}-${last3}`;
 
-    const apps = existingApps || getApplications();
-    const remoteUids = Array.isArray(getState()._remoteTakenUids) ? getState()._remoteTakenUids : [];
-    const usedUids = new Set([
-      ...apps.map((a) => String(a.uid || '').toUpperCase()),
-      ...remoteUids.map((u) => String(u || '').toUpperCase())
-    ]);
+    const st = getState();
+    const currentUpper = String(currentDraftUid || st.uid || '').trim().toUpperCase();
+    const apps = existingApps || st.applications || [];
+    const remoteUids = Array.isArray(st._remoteTakenUids) ? st._remoteTakenUids : [];
+    const usedUids = new Set();
+
+    apps.forEach((a) => {
+      const u = String(a && a.uid ? a.uid : '').trim().toUpperCase();
+      if (!u) return;
+      if (currentUpper && u === currentUpper && !a.registrationCompleted) return;
+      usedUids.add(u);
+    });
+
+    remoteUids.forEach((uRaw) => {
+      const u = String(uRaw || '').trim().toUpperCase();
+      if (!u) return;
+      usedUids.add(u);
+    });
+
     if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
 
     let counter = 2;
@@ -556,6 +615,7 @@
       s.preferredGroup = '';
       s.athlete = deepClone(EMPTY_ATHLETE);
       s.selectedEvents = [];
+      s._returningBaseApp = null;
       s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
         receiptNo: 'RCPT-MSEC-2027-000',
         orderRef: '#MSEC-2027-REG-000'
@@ -1211,6 +1271,136 @@
     return supabaseRpc('upsert_registration', { p_payload: payload });
   }
 
+  async function uploadDocumentToDrive({ uid, name, aadhaar, docKey, fileName, mimeType, dataUrl }) {
+    if (!uid || !aadhaar || !docKey || !dataUrl || typeof fetch !== 'function') {
+      return { ok: false, error: 'Missing required upload fields.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    try {
+      const res = await fetch('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: String(uid || '').trim().toUpperCase(),
+          name: String(name || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(aadhaar),
+          docKey,
+          fileName: fileName || '',
+          mimeType: mimeType || '',
+          dataUrl
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: (data && data.error) || `Drive upload failed (${res.status})`
+        };
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Drive upload API.' };
+    }
+  }
+
+  async function fetchAdminDriveDocumentBlob({ uid, aadhaar, name, docKey, download }) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Admin session expired. Please sign in again.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, error: 'Drive API requires Vercel deployment (vercel dev / https).' };
+    }
+    try {
+      const res = await fetch('/api/drive/file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          adminId: admin.adminId || admin.username,
+          adminPassword: admin._authPass,
+          uid: String(uid || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(aadhaar),
+          name: String(name || '').trim().toUpperCase(),
+          docKey,
+          download: Boolean(download)
+        })
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        return { ok: false, status: res.status, error: (errJson && errJson.error) || `Drive fetch failed (${res.status})` };
+      }
+      const blob = await res.blob();
+      const fileName = res.headers.get('X-Drive-File-Name') || `${uid}-${docKey}`;
+      return { ok: true, blob, fileName, mimeType: blob.type || '' };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Google Drive file API.' };
+    }
+  }
+
+  function getApprovedCardPhotoUrl(app) {
+    if (!app || !app.uid) return '';
+    if (window.location && window.location.protocol === 'file:') return '';
+    const cleanAadhaar = normalizeAadhaar(app.aadhaarNumber || '');
+    if (cleanAadhaar.length !== 12) return '';
+    return `/api/drive/file?mode=card_photo&uid=${encodeURIComponent(String(app.uid).toUpperCase())}&aadhaar=${encodeURIComponent(cleanAadhaar)}`;
+  }
+
+  async function uploadGeneratedDocToDrive(appRecord, docKey, fallbackError) {
+    if (!appRecord || !appRecord.uid || !appRecord.aadhaarNumber || typeof fetch !== 'function') {
+      return { ok: false, error: 'Missing registration details for Drive upload.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    const cleanDocs = {};
+    const srcDocs = appRecord.docs || {};
+    for (const k of ['photo', 'aadhar', 'birthCert']) {
+      if (srcDocs[k]) {
+        cleanDocs[k] = {
+          name: srcDocs[k].name || '',
+          size: srcDocs[k].size || '',
+          status: srcDocs[k].status || ''
+        };
+      }
+    }
+    const sanitizedDetails = Object.assign({}, appRecord, { docs: cleanDocs });
+    try {
+      const res = await fetch('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: String(appRecord.uid || '').trim().toUpperCase(),
+          name: String(appRecord.name || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(appRecord.aadhaarNumber),
+          docKey,
+          details: sanitizedDetails
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: (data && data.error) || `${fallbackError} (${res.status})`
+        };
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Drive upload API.' };
+    }
+  }
+
+  function uploadRegistrationDetailsToDrive(appRecord) {
+    return uploadGeneratedDocToDrive(appRecord, 'details', 'Details PDF upload failed');
+  }
+
+  function uploadPaymentReceiptToDrive(appRecord) {
+    return uploadGeneratedDocToDrive(appRecord, 'receipt', 'Payment receipt PDF upload failed');
+  }
+
   async function fetchTakenUidsFromSupabase() {
     const res = await supabaseRpc('get_taken_uids', {});
     if (!res.ok || !Array.isArray(res.data)) return [];
@@ -1233,6 +1423,15 @@
         const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
         return mapSupabaseRowToApp(row, localMatch);
       });
+      if (mapped[0] && mapped[0].uid) {
+        const canonicalUid = String(mapped[0].uid).trim().toUpperCase();
+        updateState((s) => {
+          s._remoteAadhaarUidMap = s._remoteAadhaarUidMap || {};
+          s._remoteAadhaarApps = s._remoteAadhaarApps || {};
+          s._remoteAadhaarUidMap[clean] = canonicalUid;
+          s._remoteAadhaarApps[clean] = deepClone(mapped[0]);
+        });
+      }
       return { ok: true, aadhaar: clean, applications: mapped };
     }
     return lookupApplicationsByAadhaar(clean);
@@ -2912,6 +3111,8 @@
     classifyEventWeaponType,
     validateSightCombination,
     validateEligibleDistrict,
+    mergeUniqueEvents,
+    findExistingParticipantByAadhaar,
     generateDistrictAadhaarUid,
     generateRandomUid,
     ensureRegistrationDraft,
@@ -2949,6 +3150,11 @@
     lookupApplicationsByAadhaar,
     lookupApplicationsByAadhaarAsync,
     syncRegistrationToSupabase,
+    uploadDocumentToDrive,
+    uploadRegistrationDetailsToDrive,
+    uploadPaymentReceiptToDrive,
+    fetchAdminDriveDocumentBlob,
+    getApprovedCardPhotoUrl,
     fetchTakenUidsFromSupabase,
     fetchAdminApplicationsAsync,
     updateAdminApplicationAsync,

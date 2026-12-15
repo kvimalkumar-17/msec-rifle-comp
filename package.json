@@ -1,0 +1,9 @@
+{
+  "name": "msec-rifle-comp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MSEC 10M Air Rifle Club Portal with Supabase and Private Google Drive Storage",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

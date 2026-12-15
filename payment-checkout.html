@@ -875,13 +875,22 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261220"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
     let selectedPaymentProofFile = null;
     let proofPreviewObjectUrl = '';
     let isSubmittingPayment = false;
+
+    function readFileAsDataUrlAsync(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+    }
 
     function clearProofPreviewUrl() {
       if (proofPreviewObjectUrl) {
@@ -1133,10 +1142,49 @@
         s.allotment.bay = 'Pending Clearance';
         s.allotment.relayWindow = '23 Jan 2027 • Tentative';
         syncApplicationRecord(s, totals, 'pending', uploadedAt);
+        s._returningBaseApp = null;
         savedRecord = s.applications.find((a) => a.uid === s.uid);
       });
 
       if (savedRecord) {
+        let driveOfflineNotice = false;
+        if (selectedPaymentProofFile) {
+          try {
+            const proofDataUrl = await readFileAsDataUrlAsync(selectedPaymentProofFile);
+            if (proofDataUrl) {
+              const billRes = await MSECPortal.uploadDocumentToDrive({
+                uid: savedRecord.uid,
+                name: savedRecord.name,
+                aadhaar: savedRecord.aadhaarNumber,
+                docKey: 'paymentProof',
+                fileName: paymentProofMeta.name || selectedPaymentProofFile.name,
+                mimeType: paymentProofMeta.mimeType || selectedPaymentProofFile.type,
+                dataUrl: proofDataUrl
+              });
+              if (!billRes.ok) {
+                if (billRes.skippedLocal || billRes.status === 404) {
+                  driveOfflineNotice = true;
+                } else {
+                  MSECPortal.showToast(`Google Drive bill upload note: ${billRes.error}`, 'warning');
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (!driveOfflineNotice) {
+          const [rcptRes, detRes] = await Promise.all([
+            MSECPortal.uploadPaymentReceiptToDrive(savedRecord),
+            MSECPortal.uploadRegistrationDetailsToDrive(savedRecord)
+          ]);
+          if (!rcptRes.ok && !rcptRes.skippedLocal && rcptRes.status !== 404) {
+            MSECPortal.showToast(`Payment receipt PDF note: ${rcptRes.error}`, 'warning');
+          }
+          if (!detRes.ok && !detRes.skippedLocal && detRes.status !== 404) {
+            MSECPortal.showToast(`Registration details PDF note: ${detRes.error}`, 'warning');
+          }
+        }
+
         const syncRes = await MSECPortal.syncRegistrationToSupabase(savedRecord);
         if (!syncRes.ok) {
           MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
@@ -1181,13 +1229,28 @@
       }
       const idx = st.applications.findIndex((app) => app.uid === st.uid);
       const existingApp = idx >= 0 ? st.applications[idx] : null;
+      const priorCompletedApp = (st._returningBaseApp && st._returningBaseApp.uid === st.uid && st._returningBaseApp.registrationCompleted)
+        ? st._returningBaseApp
+        : null;
+      const mergedEvents = priorCompletedApp
+        ? MSECPortal.mergeUniqueEvents(priorCompletedApp.selectedEvents, st.selectedEvents)
+        : JSON.parse(JSON.stringify(st.selectedEvents || []));
+      const combinedAmount = priorCompletedApp
+        ? Number(priorCompletedApp.amount || 0) + Number(totals.grandTotal || 0)
+        : totals.grandTotal;
+      const combinedUtr = (priorCompletedApp && priorCompletedApp.utr && priorCompletedApp.utr !== 'Pending' && st.payment.utr && !String(priorCompletedApp.utr).includes(st.payment.utr))
+        ? `${priorCompletedApp.utr} | ${st.payment.utr}`
+        : (st.payment.utr || (priorCompletedApp && priorCompletedApp.utr) || '');
+      const combinedReceiptNo = (priorCompletedApp && priorCompletedApp.receiptNo && st.payment.receiptNo && !String(priorCompletedApp.receiptNo).includes(st.payment.receiptNo))
+        ? `${priorCompletedApp.receiptNo}, ${st.payment.receiptNo}`
+        : (st.payment.receiptNo || (priorCompletedApp && priorCompletedApp.receiptNo));
       const nextOrder = existingApp && typeof existingApp.registrationOrder === 'number'
         ? existingApp.registrationOrder
         : st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
       const record = {
         uid: st.uid,
         registrationOrder: nextOrder,
-        createdAt: (existingApp && existingApp.createdAt) || new Date().toISOString(),
+        createdAt: (priorCompletedApp && priorCompletedApp.createdAt) || (existingApp && existingApp.createdAt) || new Date().toISOString(),
         name: st.athlete.name || 'Shooter',
         gender: st.athlete.gender || '',
         email: st.athlete.email || '',
@@ -1214,12 +1277,12 @@
         city: st.athlete.city || '',
         pincode: st.athlete.pincode || '',
         docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
-        selectedEvents: JSON.parse(JSON.stringify(st.selectedEvents || [])),
-        optedCategoryCount: (st.selectedEvents || []).length,
-        disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • ') || 'Pending',
-        disciplineDesc: (st.selectedEvents || []).map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
-        amount: totals.grandTotal,
-        utr: st.payment.utr || '',
+        selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),
+        optedCategoryCount: mergedEvents.length,
+        disciplines: mergedEvents.map((e) => e.code).join(' • ') || 'Pending',
+        disciplineDesc: mergedEvents.map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
+        amount: combinedAmount,
+        utr: combinedUtr,
         razorpayPaymentId: '',
         paymentProofPath: paymentProofMeta.path || st.payment.proofPath || '',
         paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
@@ -1230,7 +1293,7 @@
         paymentVerifiedAt: st.payment.verifiedAt || '',
         paymentVerifiedBy: st.payment.verifiedBy || '',
         paymentRejectionReason: st.payment.rejectionReason || '',
-        receiptNo: st.payment.receiptNo,
+        receiptNo: combinedReceiptNo,
         orderRef: st.payment.orderRef,
         paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
         paymentTimestamp: st.payment.timestamp,

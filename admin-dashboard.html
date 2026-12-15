@@ -959,7 +959,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261220"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1254,11 +1254,12 @@
       return buildRegistrationDetailsPdfBlob(app);
     }
 
-    function handleUploadedDocAction(uid, docKey, downloadOnly) {
+    async function handleUploadedDocAction(uid, docKey, downloadOnly) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
+      const isDriveOnlyDoc = docKey === 'paymentProof' || docKey === 'receipt' || docKey === 'details';
       const docObj = (app.docs && app.docs[docKey]) || {};
-      if (!docObj.size) {
+      if (!isDriveOnlyDoc && !docObj.size) {
         MSECPortal.showToast('Document has not been uploaded.', 'warning');
         return;
       }
@@ -1266,26 +1267,42 @@
       const labelMap = {
         photo: 'Passport Size Photo',
         aadhar: 'Aadhaar Card',
-        birthCert: 'Optional Certificate'
+        birthCert: 'Optional Certificate',
+        paymentProof: 'Payment Bill Receipt',
+        receipt: 'Payment Receipt PDF',
+        details: 'Registration Details PDF'
       };
       let blob;
       let filename = docObj.name || `${uid}-${docKey}`;
       let isImage = false;
 
-      if (docObj.dataUrl) {
+      if (!isDriveOnlyDoc && docObj.dataUrl) {
         blob = dataUrlToBlob(docObj.dataUrl);
         isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
-      } else if (app.isDemoLocalhost && docKey === 'photo') {
+      } else if (!isDriveOnlyDoc && app.isDemoLocalhost && docKey === 'photo') {
         blob = buildDemoPhotoBlob(app);
         isImage = true;
         if (!/\.(png|jpe?g)$/i.test(filename)) filename += '.png';
-      } else if (app.isDemoLocalhost) {
+      } else if (!isDriveOnlyDoc && app.isDemoLocalhost) {
         blob = buildDemoDocPdfBlob(app, docKey);
         isImage = false;
         if (!/\.pdf$/i.test(filename)) filename += '.pdf';
       } else {
-        MSECPortal.showToast('File binary is not stored in Supabase (excluded per privacy setup); only verification status is synced.', 'info');
-        return;
+        MSECPortal.showToast(`Fetching ${labelMap[docKey] || 'document'} from Google Drive...`, 'info');
+        const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
+          uid: app.uid,
+          aadhaar: app.aadhaarNumber,
+          name: app.name,
+          docKey,
+          download: Boolean(downloadOnly)
+        });
+        if (!driveRes.ok || !driveRes.blob) {
+          MSECPortal.showToast(driveRes.error || 'Document not found in Google Drive.', 'warning');
+          return;
+        }
+        blob = driveRes.blob;
+        filename = driveRes.fileName || filename;
+        isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
       }
 
       const url = URL.createObjectURL(blob);
@@ -1304,7 +1321,8 @@
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
       document.getElementById('docPreviewSub').textContent = `${labelMap[docKey] || 'Document'} • ${app.uid}`;
-      document.getElementById('docPreviewTitle').textContent = `${filename} (${docObj.size})`;
+      const sizeText = docObj.size ? ` (${docObj.size})` : '';
+      document.getElementById('docPreviewTitle').textContent = `${filename}${sizeText}`;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
       dlBtn.download = filename;
@@ -1323,16 +1341,43 @@
       if (!app) return;
       const pInfo = MSECPortal.getPaymentStatusInfo(app);
       if (!pInfo.hasProof && !app.paymentProofPath) {
-        MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
-        return;
+        const driveFallback = await MSECPortal.fetchAdminDriveDocumentBlob({
+          uid: app.uid,
+          aadhaar: app.aadhaarNumber,
+          name: app.name,
+          docKey: 'paymentProof',
+          download: Boolean(downloadOnly)
+        });
+        if (!driveFallback.ok || !driveFallback.blob) {
+          MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
+          return;
+        }
+        return presentPaymentProofBlob(app, uid, driveFallback.blob, driveFallback.fileName, downloadOnly);
       }
-      const res = await MSECPortal.fetchPaymentProofBlobAsync(app);
+      let res = await MSECPortal.fetchPaymentProofBlobAsync(app);
+      if (!res.ok || !res.blob) {
+        const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
+          uid: app.uid,
+          aadhaar: app.aadhaarNumber,
+          name: app.name,
+          docKey: 'paymentProof',
+          download: Boolean(downloadOnly)
+        });
+        if (driveRes.ok && driveRes.blob) {
+          res = { ok: true, blob: driveRes.blob, name: driveRes.fileName };
+        }
+      }
       if (!res.ok || !res.blob) {
         MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
         return;
       }
-      const filename = res.name || app.paymentProofName || `${uid}-payment-proof.png`;
-      const url = URL.createObjectURL(res.blob);
+      return presentPaymentProofBlob(app, uid, res.blob, res.name, downloadOnly);
+    }
+
+    function presentPaymentProofBlob(app, uid, blob, resName, downloadOnly) {
+      const filename = resName || app.paymentProofName || `${uid}-payment-proof.png`;
+      const isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
+      const url = URL.createObjectURL(blob);
       if (downloadOnly) {
         const a = document.createElement('a');
         a.href = url;
@@ -1351,7 +1396,9 @@
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
       dlBtn.download = filename;
-      document.getElementById('docPreviewStage').innerHTML = `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
+      document.getElementById('docPreviewStage').innerHTML = isImage
+        ? `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`
+        : `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
       openModal('docPreviewModal');
     }
 
