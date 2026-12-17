@@ -743,7 +743,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261222"></script>
+  <script src="js/portal.js?v=20261223"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1076,6 +1076,13 @@
         st.athlete.docs[docKey].mimeType = file.type || '';
         st.athlete.docs[docKey].status = 'Pending Review';
         st.athlete.docs[docKey].reviewStatus = 'pending';
+      });
+
+      const currentUidNow = (MSECPortal.getState() && MSECPortal.getState().uid) || 'DRAFT';
+      MSECPortal.saveRegistrationDocBlobLocally(currentUidNow, docKey, file, {
+        name: file.name,
+        size: sizeLabel,
+        mimeType: file.type || ''
       });
 
       const reader = new FileReader();
@@ -1519,55 +1526,29 @@
       }
 
       const savedSt = persistFormToState();
-      const savedApp = (savedSt.applications || []).find((a) => a.uid === savedSt.uid);
 
-      // Upload attached documents to private personal Google Drive folder (<FULLNAME>_<AADHAAR>_<UID>)
-      const docKeysToUpload = ['photo', 'aadhar', 'birthCert'];
-      let driveOfflineNotice = false;
-      for (const dk of docKeysToUpload) {
+      // Save attached documents locally (IndexedDB) under the final resolved UID;
+      // Google Drive folder upload and database sync run only when payment proof is submitted in checkout,
+      // preventing duplicate or abandoned Drive uploads when a participant pays later.
+      const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
+      for (const dk of docKeysToStage) {
         const docMeta = (savedSt.athlete && savedSt.athlete.docs && savedSt.athlete.docs[dk]) || {};
         const pendingItem = pendingDriveFiles[dk];
-        let payloadDataUrl = (pendingItem && pendingItem.dataUrl) || docMeta.dataUrl || '';
-        if (!payloadDataUrl && pendingItem && pendingItem.file) {
+        if (pendingItem && pendingItem.file) {
+          await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, pendingItem.file, {
+            name: docMeta.name || pendingItem.file.name,
+            size: docMeta.size || '',
+            mimeType: docMeta.mimeType || pendingItem.file.type || ''
+          });
+        } else if (docMeta.dataUrl) {
           try {
-            payloadDataUrl = await readFileAsDataUrlAsync(pendingItem.file);
-            pendingItem.dataUrl = payloadDataUrl;
+            const resBlob = await fetch(docMeta.dataUrl).then((r) => r.blob());
+            await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, resBlob, {
+              name: docMeta.name || dk,
+              size: docMeta.size || '',
+              mimeType: docMeta.mimeType || resBlob.type || ''
+            });
           } catch (e) {}
-        }
-        if (!payloadDataUrl) continue;
-
-        MSECPortal.showToast(`Responding... Saving ${docMeta.name || dk}...`, 'info');
-        const upRes = await MSECPortal.uploadDocumentToDrive({
-          uid: savedSt.uid,
-          name: (savedSt.athlete && savedSt.athlete.name) || '',
-          aadhaar: (savedSt.athlete && savedSt.athlete.aadhaarNumber) || '',
-          docKey: dk,
-          fileName: docMeta.name || '',
-          mimeType: docMeta.mimeType || '',
-          dataUrl: payloadDataUrl
-        });
-        if (!upRes.ok) {
-          if (upRes.skippedLocal || upRes.status === 404) {
-            driveOfflineNotice = true;
-          } else {
-            MSECPortal.showToast(`Document upload issue (${dk}): ${upRes.error}`, 'error');
-            return;
-          }
-        }
-      }
-      if (driveOfflineNotice) {
-        MSECPortal.showToast('Preview mode: registration files saved locally.', 'info');
-      } else if (savedApp) {
-        const detRes = await MSECPortal.uploadRegistrationDetailsToDrive(savedApp);
-        if (!detRes.ok && !detRes.skippedLocal && detRes.status !== 404) {
-          MSECPortal.showToast(`Registration details notice: ${detRes.error}`, 'warning');
-        }
-      }
-
-      if (savedApp) {
-        const syncRes = await MSECPortal.syncRegistrationToSupabase(savedApp);
-        if (!syncRes.ok) {
-          MSECPortal.showToast(`Saved locally; server sync notice: ${syncRes.error}`, 'warning');
         }
       }
       window.location.href = 'payment-checkout.html';

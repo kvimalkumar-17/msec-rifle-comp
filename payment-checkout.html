@@ -874,7 +874,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261222"></script>
+  <script src="js/portal.js?v=20261223"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
@@ -1152,7 +1152,43 @@
 
       if (savedRecord) {
         let driveOfflineNotice = false;
-        if (selectedPaymentProofFile) {
+        let anyDriveFailure = false;
+
+        // Upload staged registration documents (Photo, Aadhaar, Optional Cert) only now when payment proof is submitted
+        for (const dk of ['photo', 'aadhar', 'birthCert']) {
+          const docMeta = (savedRecord.docs && savedRecord.docs[dk]) || {};
+          let docDataUrl = docMeta.dataUrl || '';
+          if (!docDataUrl) {
+            try {
+              const storedDoc = await MSECPortal.getRegistrationDocBlobLocally(savedRecord.uid, dk);
+              if (storedDoc && storedDoc.blob) {
+                docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob);
+              }
+            } catch (e) {}
+          }
+          if (!docDataUrl) continue;
+
+          const docUpRes = await MSECPortal.uploadDocumentToDrive({
+            uid: savedRecord.uid,
+            name: savedRecord.name,
+            aadhaar: savedRecord.aadhaarNumber,
+            docKey: dk,
+            fileName: docMeta.name || '',
+            mimeType: docMeta.mimeType || '',
+            dataUrl: docDataUrl
+          });
+          if (!docUpRes.ok) {
+            if (docUpRes.skippedLocal || docUpRes.status === 404) {
+              driveOfflineNotice = true;
+              break;
+            } else {
+              anyDriveFailure = true;
+              MSECPortal.showToast(`Document upload notice (${dk}): ${docUpRes.error}`, 'warning');
+            }
+          }
+        }
+
+        if (selectedPaymentProofFile && !driveOfflineNotice) {
           try {
             const proofDataUrl = await readFileAsDataUrlAsync(selectedPaymentProofFile);
             if (proofDataUrl) {
@@ -1169,6 +1205,7 @@
                 if (billRes.skippedLocal || billRes.status === 404) {
                   driveOfflineNotice = true;
                 } else {
+                  anyDriveFailure = true;
                   MSECPortal.showToast(`Payment screenshot save notice: ${billRes.error}`, 'warning');
                 }
               }
@@ -1182,10 +1219,15 @@
             MSECPortal.uploadRegistrationDetailsToDrive(savedRecord)
           ]);
           if (!rcptRes.ok && !rcptRes.skippedLocal && rcptRes.status !== 404) {
+            anyDriveFailure = true;
             MSECPortal.showToast(`Payment receipt PDF note: ${rcptRes.error}`, 'warning');
           }
           if (!detRes.ok && !detRes.skippedLocal && detRes.status !== 404) {
+            anyDriveFailure = true;
             MSECPortal.showToast(`Registration details PDF note: ${detRes.error}`, 'warning');
+          }
+          if (!anyDriveFailure) {
+            MSECPortal.clearRegistrationDocBlobsLocally(savedRecord.uid);
           }
         }
 

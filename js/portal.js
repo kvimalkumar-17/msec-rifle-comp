@@ -1166,6 +1166,43 @@
     }
   }
 
+  function buildRegDocLocalKey(uid, docKey) {
+    const cleanUid = String(uid || 'DRAFT').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'DRAFT';
+    return `regdoc:${cleanUid}:${String(docKey || '').trim()}`;
+  }
+
+  function saveRegistrationDocBlobLocally(uid, docKey, fileOrBlob, meta) {
+    return savePaymentProofBlobLocally(buildRegDocLocalKey(uid, docKey), fileOrBlob, meta);
+  }
+
+  function getRegistrationDocBlobLocally(uid, docKey) {
+    return getPaymentProofBlobLocally(buildRegDocLocalKey(uid, docKey));
+  }
+
+  async function clearRegistrationDocBlobsLocally(uid) {
+    try {
+      const db = await openLocalFilesDb();
+      const tx = db.transaction('paymentProofs', 'readwrite');
+      const store = tx.objectStore('paymentProofs');
+      ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+        store.delete(buildRegDocLocalKey(uid, dk));
+      });
+    } catch (e) {}
+  }
+
+  function blobToDataUrlAsync(blob) {
+    return new Promise((resolve, reject) => {
+      if (!blob) {
+        resolve('');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(new Error('Failed to read file blob.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
   function sanitizeProofExt(file) {
     const ext = String((file && file.name && file.name.split('.').pop()) || '').toLowerCase();
     const mime = String((file && file.type) || '').toLowerCase();
@@ -3138,6 +3175,10 @@
     sendPaymentReceiptEmail,
     savePaymentProofBlobLocally,
     getPaymentProofBlobLocally,
+    saveRegistrationDocBlobLocally,
+    getRegistrationDocBlobLocally,
+    clearRegistrationDocBlobsLocally,
+    blobToDataUrlAsync,
     uploadPaymentProofToSupabase,
     fetchPaymentProofBlobAsync,
     getPaymentStatusInfo,
