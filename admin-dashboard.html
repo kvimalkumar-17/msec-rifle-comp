@@ -656,8 +656,8 @@
             <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
               <thead>
                 <tr
-                  class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-                  <th class="py-space-sm px-space-md font-semibold min-w-[205px]"># &amp; Registration UID</th>
+                  class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
+                  <th class="py-space-sm px-space-md font-semibold min-w-[205px]">S.No &amp; Registration UID</th>
                   <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
                   <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Passport Photo</th>
                   <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Aadhaar Card (PDF)</th>
@@ -1637,28 +1637,17 @@
           participantCounter++;
           groupApps.sort((a, b) => Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0));
           const isMultiGroup = groupApps.length > 1;
-          const headApp = groupApps[0];
+          const groupBg = participantCounter % 2 === 0 ? 'bg-surface-container-low/45' : 'bg-surface-container-lowest';
 
-          if (isMultiGroup) {
+          if (participantCounter > 1) {
             rowsHtml.push(`
-              <tr class="bg-primary/[0.06] border-t-2 border-l-4 border-r-2 border-primary/40 border-l-primary" data-group-header="${escapeHtml(groupKey)}">
-                <td colspan="7" class="py-2 px-space-md">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="px-2 py-0.5 rounded bg-primary text-on-primary font-bold">Participant #${participantCounter}</span>
-                      <strong class="text-on-surface uppercase text-sm">${escapeHtml(headApp.name || 'Shooter')}</strong>
-                      <span class="font-mono text-secondary">Aadhaar: <strong>${escapeHtml(headApp.aadhaarNumber || 'Not set')}</strong></span>
-                      <span class="text-secondary">• ${escapeHtml(headApp.district || '')}</span>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-primary/30 text-primary font-bold">${groupApps.length} Registrations (Stacked Top-to-Bottom)</span>
-                  </div>
-                </td>
+              <tr class="h-3 bg-surface-container/80 border-y border-outline-variant/60" data-group-spacer="${escapeHtml(groupKey)}">
+                <td colspan="7" class="p-0"></td>
               </tr>
             `);
           }
 
           groupApps.forEach((app, subIdx) => {
-            const isLastInGroup = subIdx === groupApps.length - 1;
             const docEval = MSECPortal.evaluateDocumentVerification(app);
             const docs = app.docs || {};
             const isApproved = app.status === 'approved' && docEval.canGenerateCards;
@@ -1680,18 +1669,24 @@
 
             const eventsList = Array.isArray(app.selectedEvents) ? app.selectedEvents : [];
             const stackedCatsHtml = eventsList.length > 1
-              ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => `<div class="text-[11px] px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/40 text-on-surface"><strong class="text-primary">Reg ${ei + 1}:</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}</div>`).join('')}</div>`
+              ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => `<div class="text-[11px] px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/40 text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}</div>`).join('')}</div>`
               : `<div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
 
-            const groupRowClasses = isMultiGroup
-              ? `bg-primary/[0.02] hover:bg-primary/[0.05] border-l-4 border-l-primary border-r-2 border-r-primary/40 ${isLastInGroup ? 'border-b-2 border-b-primary/40' : 'border-b border-outline-variant/50'}`
-              : 'hover:bg-surface-container-low/50';
+            const snoText = isMultiGroup && subIdx > 0
+              ? `${participantCounter}.${subIdx + 1}`
+              : `${participantCounter}`;
+            const snoCls = subIdx > 0
+              ? 'px-1.5 py-0.5 rounded bg-surface-container-high text-primary border border-primary/30 font-mono text-[11px] font-bold'
+              : 'px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold';
+            const rowDividerCls = isMultiGroup && subIdx < groupApps.length - 1
+              ? 'border-b border-dashed border-outline-variant/70'
+              : '';
 
             rowsHtml.push(`
-              <tr class="${groupRowClasses} transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}">
+              <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}">
                 <td class="py-space-md px-space-md space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold">${isMultiGroup ? `Reg ${subIdx + 1}` : `#${participantCounter}`}</span>
+                    <span class="${snoCls}">#${snoText}</span>
                     <span class="font-mono font-extrabold text-primary text-[14px]">${escapeHtml(app.uid)}</span>
                   </div>
                   <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
@@ -2156,9 +2151,18 @@
         if (visible && groupKey) visibleGroups.add(groupKey);
       });
 
-      document.querySelectorAll('#scrutinyTable tbody tr[data-group-header]').forEach((hdr) => {
-        const gk = hdr.getAttribute('data-group-header');
-        hdr.style.display = visibleGroups.has(gk) ? '' : 'none';
+      let anyGroupShown = false;
+      const orderedGroups = [];
+      rows.forEach((row) => {
+        const gk = row.getAttribute('data-group-key');
+        if (row.style.display !== 'none' && gk && !orderedGroups.includes(gk)) {
+          orderedGroups.push(gk);
+        }
+      });
+      const firstVisibleGroup = orderedGroups[0] || '';
+      document.querySelectorAll('#scrutinyTable tbody tr[data-group-spacer]').forEach((sp) => {
+        const gk = sp.getAttribute('data-group-spacer');
+        sp.style.display = (visibleGroups.has(gk) && gk !== firstVisibleGroup) ? '' : 'none';
       });
 
       const report = MSECPortal.getFilteredParticipantsForReport(reportKey, clubVal);
