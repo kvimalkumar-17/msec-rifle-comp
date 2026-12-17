@@ -1168,7 +1168,10 @@
 
   function sanitizeProofExt(file) {
     const ext = String((file && file.name && file.name.split('.').pop()) || '').toLowerCase();
-    if (ext === 'png' || (file && file.type === 'image/png')) return 'png';
+    const mime = String((file && file.type) || '').toLowerCase();
+    if (ext === 'png' || mime === 'image/png') return 'png';
+    if (ext === 'webp' || mime === 'image/webp') return 'webp';
+    if (ext === 'pdf' || mime === 'application/pdf') return 'pdf';
     return 'jpg';
   }
 
@@ -1185,12 +1188,12 @@
     if (!file) return { ok: false, error: 'Missing payment screenshot file.' };
     const ext = String((file.name || '').split('.').pop() || '').toLowerCase();
     const mime = String(file.type || '').toLowerCase();
-    const validImg = ['jpg', 'jpeg', 'png'].includes(ext) && (!mime || ['image/jpeg', 'image/png'].includes(mime));
-    if (!validImg) {
-      return { ok: false, error: 'Only JPG, JPEG, or PNG images are accepted.' };
+    const validProof = ['jpg', 'jpeg', 'png', 'webp', 'pdf'].includes(ext) && (!mime || ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(mime));
+    if (!validProof) {
+      return { ok: false, error: 'Only JPG, JPEG, PNG, WEBP images or PDF receipts are accepted.' };
     }
-    if (file.size > 1024 * 1024) {
-      return { ok: false, error: 'Payment proof exceeds 1 MB max upload limit.' };
+    if (file.size > 2 * 1024 * 1024) {
+      return { ok: false, error: 'Payment proof exceeds 2 MB max upload limit.' };
     }
     const objectPath = buildProofStoragePath(uid, file);
     if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
@@ -1302,41 +1305,54 @@
       }
       return data;
     } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Drive upload API.' };
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document upload service.' };
     }
   }
 
-  async function fetchAdminDriveDocumentBlob({ uid, aadhaar, name, docKey, download }) {
+  async function fetchAdminDriveDocumentBlob({ uid, aadhaar, name, docKey, download, proofIndex }) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) {
       return { ok: false, error: 'Admin session expired. Please sign in again.' };
     }
     if (window.location && window.location.protocol === 'file:') {
-      return { ok: false, error: 'Drive API requires Vercel deployment (vercel dev / https).' };
+      return { ok: false, error: 'Document preview requires hosted deployment.' };
     }
     try {
+      const payload = {
+        adminId: admin.adminId || admin.username,
+        adminPassword: admin._authPass,
+        uid: String(uid || '').trim().toUpperCase(),
+        aadhaar: normalizeAadhaar(aadhaar),
+        name: String(name || '').trim().toUpperCase(),
+        docKey,
+        download: Boolean(download)
+      };
+      if (typeof proofIndex === 'number' && !Number.isNaN(proofIndex)) {
+        payload.proofIndex = proofIndex;
+      }
       const res = await fetch('/api/drive/file', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          adminId: admin.adminId || admin.username,
-          adminPassword: admin._authPass,
-          uid: String(uid || '').trim().toUpperCase(),
-          aadhaar: normalizeAadhaar(aadhaar),
-          name: String(name || '').trim().toUpperCase(),
-          docKey,
-          download: Boolean(download)
-        })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        return { ok: false, status: res.status, error: (errJson && errJson.error) || `Drive fetch failed (${res.status})` };
+        return { ok: false, status: res.status, error: (errJson && errJson.error) || `Document fetch failed (${res.status})` };
       }
       const blob = await res.blob();
       const fileName = res.headers.get('X-Drive-File-Name') || `${uid}-${docKey}`;
-      return { ok: true, blob, fileName, mimeType: blob.type || '' };
+      const proofCountHeader = Number(res.headers.get('X-Drive-Proof-Count') || 0);
+      const proofIndexHeader = Number(res.headers.get('X-Drive-Proof-Index') || 0);
+      return {
+        ok: true,
+        blob,
+        fileName,
+        mimeType: blob.type || '',
+        proofCount: proofCountHeader,
+        proofIndex: proofIndexHeader
+      };
     } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Google Drive file API.' };
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document service.' };
     }
   }
 
@@ -1389,7 +1405,7 @@
       }
       return data;
     } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Drive upload API.' };
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document upload service.' };
     }
   }
 

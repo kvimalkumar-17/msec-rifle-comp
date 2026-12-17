@@ -77,6 +77,7 @@ module.exports = async (req, res) => {
     const aadhaar = normalizeAadhaar(body.aadhaar);
     const docKey = String(body.docKey || '').trim();
     const download = Boolean(body.download);
+    const proofIndex = typeof body.proofIndex === 'number' ? body.proofIndex : undefined;
 
     if (!['photo', 'aadhar', 'birthCert', 'details', 'paymentProof', 'receipt'].includes(docKey)) {
       return res.status(400).json({ ok: false, error: 'Invalid document key.' });
@@ -93,7 +94,7 @@ module.exports = async (req, res) => {
       return res.status(404).json({ ok: false, error: 'No Google Drive folder found for this participant.' });
     }
 
-    const fileMeta = await findDocumentInFolder(folder.id, docKey);
+    const fileMeta = await findDocumentInFolder(folder.id, docKey, proofIndex);
     if (!fileMeta) {
       return res.status(404).json({ ok: false, error: 'Document not uploaded to Google Drive yet.' });
     }
@@ -102,6 +103,10 @@ module.exports = async (req, res) => {
     const safeName = safeDownloadFilename(fileMeta.name, `${uid}-${docKey}`);
     res.setHeader('Content-Type', fileMeta.mimeType || 'application/octet-stream');
     res.setHeader('X-Drive-File-Name', safeName);
+    if (typeof fileMeta.proofCount === 'number') {
+      res.setHeader('X-Drive-Proof-Count', String(fileMeta.proofCount));
+      res.setHeader('X-Drive-Proof-Index', String(fileMeta.proofIndex || 0));
+    }
     res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${safeName}"`);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');

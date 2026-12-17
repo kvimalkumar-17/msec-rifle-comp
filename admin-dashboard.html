@@ -657,11 +657,12 @@
               <thead>
                 <tr
                   class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-                  <th class="py-space-sm px-space-md font-semibold min-w-[200px]"># &amp; Registration UID</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[205px]"># &amp; Registration UID</th>
                   <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Passport Photo</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Aadhaar Card (PDF)</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[185px]">Optional Certificate</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Passport Photo</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Aadhaar Card (PDF)</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[190px]">Payment Screenshot</th>
+                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Optional Certificate</th>
                   <th class="py-space-sm px-space-md font-semibold text-right min-w-[130px]">Update &amp; Actions</th>
                 </tr>
               </thead>
@@ -959,7 +960,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261221"></script>
+  <script src="js/portal.js?v=20261222"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1288,7 +1289,7 @@
         isImage = false;
         if (!/\.pdf$/i.test(filename)) filename += '.pdf';
       } else {
-        MSECPortal.showToast(`Fetching ${labelMap[docKey] || 'document'} from Google Drive...`, 'info');
+        MSECPortal.showToast(`Responding... Loading ${labelMap[docKey] || 'document'}...`, 'info');
         const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -1297,7 +1298,7 @@
           download: Boolean(downloadOnly)
         });
         if (!driveRes.ok || !driveRes.blob) {
-          MSECPortal.showToast(driveRes.error || 'Document not found in Google Drive.', 'warning');
+          MSECPortal.showToast(driveRes.error || 'Document is not available yet.', 'warning');
           return;
         }
         blob = driveRes.blob;
@@ -1336,11 +1337,12 @@
       openModal('docPreviewModal');
     }
 
-    async function handlePaymentProofAction(uid, downloadOnly) {
+    async function handlePaymentProofAction(uid, downloadOnly, proofIndex) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
       const pInfo = MSECPortal.getPaymentStatusInfo(app);
-      if (!pInfo.hasProof && !app.paymentProofPath) {
+      MSECPortal.showToast('Responding... Loading payment screenshot...', 'info');
+      if (typeof proofIndex !== 'number' && !pInfo.hasProof && !app.paymentProofPath) {
         const driveFallback = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -1352,18 +1354,25 @@
           MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
           return;
         }
-        return presentPaymentProofBlob(app, uid, driveFallback.blob, driveFallback.fileName, downloadOnly);
+        return presentPaymentProofBlob(app, uid, driveFallback.blob, driveFallback.fileName, downloadOnly, driveFallback.proofCount, driveFallback.proofIndex);
       }
-      let res = await MSECPortal.fetchPaymentProofBlobAsync(app);
-      if (!res.ok || !res.blob) {
-        const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
-          uid: app.uid,
-          aadhaar: app.aadhaarNumber,
-          name: app.name,
-          docKey: 'paymentProof',
-          download: Boolean(downloadOnly)
-        });
-        if (driveRes.ok && driveRes.blob) {
+      let res = typeof proofIndex === 'number'
+        ? { ok: false }
+        : await MSECPortal.fetchPaymentProofBlobAsync(app);
+      let proofCount = 0;
+      let resolvedIdx = 0;
+      const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
+        uid: app.uid,
+        aadhaar: app.aadhaarNumber,
+        name: app.name,
+        docKey: 'paymentProof',
+        download: Boolean(downloadOnly),
+        proofIndex: typeof proofIndex === 'number' ? proofIndex : undefined
+      });
+      if (driveRes.ok && driveRes.blob) {
+        proofCount = driveRes.proofCount || 0;
+        resolvedIdx = driveRes.proofIndex || 0;
+        if (!res.ok || !res.blob || typeof proofIndex === 'number') {
           res = { ok: true, blob: driveRes.blob, name: driveRes.fileName };
         }
       }
@@ -1371,10 +1380,10 @@
         MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
         return;
       }
-      return presentPaymentProofBlob(app, uid, res.blob, res.name, downloadOnly);
+      return presentPaymentProofBlob(app, uid, res.blob, res.name, downloadOnly, proofCount, resolvedIdx);
     }
 
-    function presentPaymentProofBlob(app, uid, blob, resName, downloadOnly) {
+    function presentPaymentProofBlob(app, uid, blob, resName, downloadOnly, proofCount, proofIndex) {
       const filename = resName || app.paymentProofName || `${uid}-payment-proof.png`;
       const isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
       const url = URL.createObjectURL(blob);
@@ -1391,18 +1400,32 @@
       }
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `Payment Proof Screenshot • ${app.uid}`;
-      document.getElementById('docPreviewTitle').textContent = `${filename} (${app.paymentProofSize || 'Image'})`;
+      const totalProofs = Number(proofCount || 0);
+      const curIdx = Number(proofIndex || 0);
+      document.getElementById('docPreviewSub').textContent = totalProofs > 1
+        ? `Payment Screenshot ${curIdx + 1} of ${totalProofs} • ${app.uid}`
+        : `Payment Screenshot • ${app.uid}`;
+      document.getElementById('docPreviewTitle').textContent = `${filename}${app.paymentProofSize ? ' (' + app.paymentProofSize + ')' : ''}`;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
       dlBtn.download = filename;
-      document.getElementById('docPreviewStage').innerHTML = isImage
+      const navHtml = totalProofs > 1
+        ? `<div class="flex items-center justify-center gap-2 mb-3 flex-wrap">${Array.from({ length: totalProofs }, (_, i) => `
+            <button type="button" onclick="handlePaymentProofAction('${escapeHtml(uid)}', false, ${i})" class="px-3 py-1 rounded-full font-label-sm font-bold border ${i === curIdx ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-primary border-outline-variant hover:bg-surface-container'}">
+              Screenshot #${i + 1}
+            </button>
+          `).join('')}</div>`
+        : '';
+      const mediaHtml = isImage
         ? `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`
         : `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+      document.getElementById('docPreviewStage').innerHTML = totalProofs > 1
+        ? `<div class="w-full h-full flex flex-col items-center justify-center">${navHtml}<div class="flex-1 w-full min-h-0 flex items-center justify-center">${mediaHtml}</div></div>`
+        : mediaHtml;
       openModal('docPreviewModal');
     }
 
-    async function verifyPaymentDecision(uid, decision) {
+    async function verifyPaymentDecision(uid, decision, skipModal) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
       const admin = MSECPortal.requireAdminAuth();
@@ -1431,9 +1454,9 @@
 
       const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
-      openViewUser(uid);
+      if (!skipModal) openViewUser(uid);
       if (!res.ok) {
-        MSECPortal.showToast(`Updated locally; Supabase sync note: ${res.error}`, 'warning');
+        MSECPortal.showToast(`Updated locally; server sync notice: ${res.error}`, 'warning');
       }
       if (decision === 'verified') {
         MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
@@ -1539,7 +1562,7 @@
       const updRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
       if (!updRes.ok) {
-        MSECPortal.showToast(`Updated locally; Supabase sync note: ${updRes.error}`, 'warning');
+        MSECPortal.showToast(`Updated locally; server sync notice: ${updRes.error}`, 'warning');
       }
 
       if (nextStatus === 'flagged') {
@@ -1553,81 +1576,169 @@
       }
     }
 
+    function renderPaymentScreenshotCellHtml(app, pInfo) {
+      const hasAnyProof = Boolean(pInfo.hasProof || app.paymentProofPath || (app.utr && app.utr !== 'Pending'));
+      const statusBadge = pInfo.isVerified
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">Verified</span>`
+        : pInfo.code === 'rejected'
+          ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Pending</span>`;
+      const utrs = String(app.utr || '').split(/\s*\|\s*/).map((u) => u.trim()).filter((u) => u && u !== 'Pending');
+      const utrListHtml = utrs.length
+        ? `<div class="space-y-0.5 pt-0.5">${utrs.map((u, ui) => `<div class="text-[11px] font-mono text-secondary break-all">${utrs.length > 1 ? `<span class="font-bold text-primary">#${ui + 1}:</span> ` : ''}${escapeHtml(u)}</div>`).join('')}</div>`
+        : '';
+
+      if (!hasAnyProof) {
+        return `<div class="text-xs text-secondary italic">No Payment Screenshot Yet</div>`;
+      }
+
+      const uidEsc = escapeHtml(app.uid);
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold text-on-surface truncate max-w-[125px]" title="${escapeHtml(app.paymentProofName || 'Payment Screenshot')}">${escapeHtml(app.paymentProofName || 'Payment Proof')}</span>
+            ${statusBadge}
+          </div>
+          ${utrListHtml}
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[14px]">visibility</span>View
+            </button>
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[14px]">download</span>Save
+            </button>
+          </div>
+          <div class="flex items-center gap-1 pt-0.5 text-[11px]">
+            <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'verified', true)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold">Verify</button>
+            <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'rejected', true)" class="px-2 py-0.5 rounded bg-error-container/50 hover:bg-error-container text-error border border-error/20 font-bold">Reject</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderQueue() {
       const apps = MSECPortal.getApplications();
       const tbody = document.getElementById('scrutinyTableBody');
 
       if (apps.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
       } else {
-        tbody.innerHTML = apps.map((app, index) => {
-          const docEval = MSECPortal.evaluateDocumentVerification(app);
-          const docs = app.docs || {};
-          const isApproved = app.status === 'approved' && docEval.canGenerateCards;
-          const isFlagged = app.status === 'flagged' || docEval.hasRejected;
-          const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
+        const groupMap = new Map();
+        apps.forEach((app) => {
+          const cleanAadhaar = MSECPortal.normalizeAadhaar(app.aadhaarNumber || '');
+          const groupKey = cleanAadhaar.length === 12 ? `A_${cleanAadhaar}` : `U_${String(app.uid || '').toUpperCase()}`;
+          if (!groupMap.has(groupKey)) groupMap.set(groupKey, []);
+          groupMap.get(groupKey).push(app);
+        });
 
-          const pillHtml = isApproved
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">verified</span> Approved</span>`
-            : isFlagged
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
-              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
+        let participantCounter = 0;
+        const rowsHtml = [];
+        groupMap.forEach((groupApps, groupKey) => {
+          participantCounter++;
+          groupApps.sort((a, b) => Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0));
+          const isMultiGroup = groupApps.length > 1;
+          const headApp = groupApps[0];
 
-          const pInfo = MSECPortal.getPaymentStatusInfo(app);
-          const payPillHtml = pInfo.isVerified
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
-            : pInfo.code === 'rejected'
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
-              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
-
-          return `
-            <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}">
-              <td class="py-space-md px-space-md space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold">#${index + 1}</span>
-                  <span class="font-mono font-extrabold text-primary text-[14px]">${escapeHtml(app.uid)}</span>
-                </div>
-                <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
-                <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
-                <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong></div>
-                <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
-                <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
-              </td>
-              <td class="py-space-md px-space-md">
-                <div class="space-y-1.5">
-                  <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                    <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
-                    <span>Registration Details</span>
-                  </button>
-                  <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2.5 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                    <span class="material-symbols-outlined text-[14px]">download</span>
-                    <span>Download PDF</span>
-                  </button>
-                  <div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>
-                </div>
-              </td>
-              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
-              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
-              <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
-              <td class="py-space-md px-space-md text-right whitespace-nowrap">
-                <div class="flex flex-col items-end gap-1.5">
-                  <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
-                    <span class="material-symbols-outlined text-[15px]">check_circle</span>
-                    <span>Update</span>
-                  </button>
-                  <div class="inline-flex items-center gap-1">
-                    <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
-                      <span class="material-symbols-outlined text-[14px]">edit</span>Edit
-                    </button>
-                    <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
-                      <span class="material-symbols-outlined text-[14px]">delete</span>Del
-                    </button>
+          if (isMultiGroup) {
+            rowsHtml.push(`
+              <tr class="bg-primary/[0.06] border-t-2 border-l-4 border-r-2 border-primary/40 border-l-primary" data-group-header="${escapeHtml(groupKey)}">
+                <td colspan="7" class="py-2 px-space-md">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-primary text-on-primary font-bold">Participant #${participantCounter}</span>
+                      <strong class="text-on-surface uppercase text-sm">${escapeHtml(headApp.name || 'Shooter')}</strong>
+                      <span class="font-mono text-secondary">Aadhaar: <strong>${escapeHtml(headApp.aadhaarNumber || 'Not set')}</strong></span>
+                      <span class="text-secondary">• ${escapeHtml(headApp.district || '')}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-primary/30 text-primary font-bold">${groupApps.length} Registrations (Stacked Top-to-Bottom)</span>
                   </div>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
+                </td>
+              </tr>
+            `);
+          }
+
+          groupApps.forEach((app, subIdx) => {
+            const isLastInGroup = subIdx === groupApps.length - 1;
+            const docEval = MSECPortal.evaluateDocumentVerification(app);
+            const docs = app.docs || {};
+            const isApproved = app.status === 'approved' && docEval.canGenerateCards;
+            const isFlagged = app.status === 'flagged' || docEval.hasRejected;
+            const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
+
+            const pillHtml = isApproved
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">verified</span> Approved</span>`
+              : isFlagged
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
+
+            const pInfo = MSECPortal.getPaymentStatusInfo(app);
+            const payPillHtml = pInfo.isVerified
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
+              : pInfo.code === 'rejected'
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
+
+            const eventsList = Array.isArray(app.selectedEvents) ? app.selectedEvents : [];
+            const stackedCatsHtml = eventsList.length > 1
+              ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => `<div class="text-[11px] px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/40 text-on-surface"><strong class="text-primary">Reg ${ei + 1}:</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}</div>`).join('')}</div>`
+              : `<div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
+
+            const groupRowClasses = isMultiGroup
+              ? `bg-primary/[0.02] hover:bg-primary/[0.05] border-l-4 border-l-primary border-r-2 border-r-primary/40 ${isLastInGroup ? 'border-b-2 border-b-primary/40' : 'border-b border-outline-variant/50'}`
+              : 'hover:bg-surface-container-low/50';
+
+            rowsHtml.push(`
+              <tr class="${groupRowClasses} transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}">
+                <td class="py-space-md px-space-md space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold">${isMultiGroup ? `Reg ${subIdx + 1}` : `#${participantCounter}`}</span>
+                    <span class="font-mono font-extrabold text-primary text-[14px]">${escapeHtml(app.uid)}</span>
+                  </div>
+                  <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
+                  <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                  <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong></div>
+                  <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
+                  <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
+                </td>
+                <td class="py-space-md px-space-md">
+                  <div class="space-y-1.5">
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+                      <span>Registration Details</span>
+                    </button>
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2.5 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[14px]">download</span>
+                      <span>Download PDF</span>
+                    </button>
+                    ${stackedCatsHtml}
+                  </div>
+                </td>
+                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
+                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
+                <td class="py-space-md px-space-md">${renderPaymentScreenshotCellHtml(app, pInfo)}</td>
+                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
+                <td class="py-space-md px-space-md text-right whitespace-nowrap">
+                  <div class="flex flex-col items-end gap-1.5">
+                    <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
+                      <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                      <span>Update</span>
+                    </button>
+                    <div class="inline-flex items-center gap-1">
+                      <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">edit</span>Edit
+                      </button>
+                      <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">delete</span>Del
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            `);
+          });
+        });
+
+        tbody.innerHTML = rowsHtml.join('');
       }
 
       updateKpis(apps);
@@ -2031,14 +2142,23 @@
       );
 
       const rows = document.querySelectorAll('#scrutinyTable tbody tr[data-uid]');
+      const visibleGroups = new Set();
       rows.forEach((row) => {
         const uid = row.getAttribute('data-uid');
+        const groupKey = row.getAttribute('data-group-key');
         const text = row.textContent.toLowerCase();
         const rowStatus = row.getAttribute('data-status');
         const matchesQuery = text.includes(q);
         const matchesStatus = status === 'all' || rowStatus === status;
         const matchesReport = matchedMap.has(uid);
-        row.style.display = matchesQuery && matchesStatus && matchesReport ? '' : 'none';
+        const visible = matchesQuery && matchesStatus && matchesReport;
+        row.style.display = visible ? '' : 'none';
+        if (visible && groupKey) visibleGroups.add(groupKey);
+      });
+
+      document.querySelectorAll('#scrutinyTable tbody tr[data-group-header]').forEach((hdr) => {
+        const gk = hdr.getAttribute('data-group-header');
+        hdr.style.display = visibleGroups.has(gk) ? '' : 'none';
       });
 
       const report = MSECPortal.getFilteredParticipantsForReport(reportKey, clubVal);
@@ -2645,7 +2765,7 @@
         MSECPortal.fetchAdminResultsAsync()
       ]);
       if (!appsRes.ok && appsRes.error) {
-        MSECPortal.showToast(`Supabase load note: ${appsRes.error}`, 'warning');
+        MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
       }
       populateResultCategoryOptions();
       renderAdminResultsSection();

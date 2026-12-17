@@ -743,7 +743,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261221"></script>
+  <script src="js/portal.js?v=20261222"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1536,7 +1536,7 @@
         }
         if (!payloadDataUrl) continue;
 
-        MSECPortal.showToast(`Uploading ${docMeta.name || dk} to Google Drive...`, 'info');
+        MSECPortal.showToast(`Responding... Saving ${docMeta.name || dk}...`, 'info');
         const upRes = await MSECPortal.uploadDocumentToDrive({
           uid: savedSt.uid,
           name: (savedSt.athlete && savedSt.athlete.name) || '',
@@ -1550,24 +1550,24 @@
           if (upRes.skippedLocal || upRes.status === 404) {
             driveOfflineNotice = true;
           } else {
-            MSECPortal.showToast(`Google Drive upload error (${dk}): ${upRes.error}`, 'error');
+            MSECPortal.showToast(`Document upload issue (${dk}): ${upRes.error}`, 'error');
             return;
           }
         }
       }
       if (driveOfflineNotice) {
-        MSECPortal.showToast('Local preview mode: documents will upload to Google Drive when hosted on Vercel.', 'info');
+        MSECPortal.showToast('Preview mode: registration files saved locally.', 'info');
       } else if (savedApp) {
         const detRes = await MSECPortal.uploadRegistrationDetailsToDrive(savedApp);
         if (!detRes.ok && !detRes.skippedLocal && detRes.status !== 404) {
-          MSECPortal.showToast(`Google Drive details summary warning: ${detRes.error}`, 'warning');
+          MSECPortal.showToast(`Registration details notice: ${detRes.error}`, 'warning');
         }
       }
 
       if (savedApp) {
         const syncRes = await MSECPortal.syncRegistrationToSupabase(savedApp);
         if (!syncRes.ok) {
-          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
+          MSECPortal.showToast(`Saved locally; server sync notice: ${syncRes.error}`, 'warning');
         }
       }
       window.location.href = 'payment-checkout.html';

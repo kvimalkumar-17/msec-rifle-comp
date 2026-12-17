@@ -305,7 +305,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261221"></script>
+  <script src="js/portal.js?v=20261222"></script>
   <script>
     let verifiedCardsData = [];
     let verifiedRegistrationsData = [];
@@ -923,6 +923,7 @@
     async function lookupApplication(e) {
       if (e) e.preventDefault();
       const aadhaarQuery = document.getElementById('lookupAadhaar').value;
+      MSECPortal.showToast('Responding...', 'info');
       const res = await MSECPortal.lookupApplicationsByAadhaarAsync(aadhaarQuery);
       if (!res.ok) {
         showLookupError(res.error);

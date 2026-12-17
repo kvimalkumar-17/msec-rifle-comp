@@ -597,14 +597,13 @@
                 class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm border border-outline-variant/40">
                 <div>
                   <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
-                    Step 7: Upload Payment Proof Screenshot (JPG, JPEG, or PNG • Max 1 MB) <span
+                    Step 7: Upload Payment App Screenshot / Receipt (JPG, PNG, WEBP, or PDF • Max 2 MB) <span
                       class="text-error">*</span>
                   </label>
-                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
                     onchange="handlePaymentProofSelect(this)"
                     class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
-                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload JPG, JPEG, or
-                    PNG screenshot (max 1 MB).</div>
+                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload screenshot or receipt from any UPI / Bank payment app (GPay, PhonePe, Paytm, BHIM, NetBanking • Max 2 MB).</div>
                 </div>
 
                 <!-- Uploaded Screenshot Preview & Replace Action -->
@@ -875,7 +874,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261221"></script>
+  <script src="js/portal.js?v=20261222"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
@@ -905,7 +904,11 @@
       const wrap = document.getElementById('paymentProofPreviewWrap');
       const img = document.getElementById('paymentProofPreviewImg');
       const meta = document.getElementById('paymentProofPreviewMeta');
-      if (img) img.src = proofPreviewObjectUrl;
+      const isPdf = (fileOrBlob && fileOrBlob.type === 'application/pdf') || /\.pdf$/i.test(String(name || ''));
+      if (img) {
+        img.classList.toggle('hidden', isPdf);
+        img.src = isPdf ? '' : proofPreviewObjectUrl;
+      }
       if (meta) meta.textContent = `${name}${sizeStr ? ' (' + sizeStr + ')' : ''}`;
       if (wrap) wrap.classList.remove('hidden');
     }
@@ -922,34 +925,35 @@
       if (!file) return;
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       const mime = (file.type || '').toLowerCase();
-      const validExt = ['jpg', 'jpeg', 'png'].includes(ext);
-      const validMime = !mime || ['image/jpeg', 'image/png'].includes(mime);
+      const validExt = ['jpg', 'jpeg', 'png', 'webp', 'pdf'].includes(ext);
+      const validMime = !mime || ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(mime);
       if (!validExt || !validMime) {
         input.value = '';
         selectedPaymentProofFile = null;
         paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
         clearProofPreviewUrl();
         document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
-        document.getElementById('paymentProofLabel').textContent = 'Unsupported format: Upload JPG, JPEG, or PNG image only.';
+        document.getElementById('paymentProofLabel').textContent = 'Unsupported format: Upload JPG, PNG, WEBP image or PDF receipt.';
         document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Unsupported format. Upload JPG, JPEG, or PNG screenshot only.', 'error');
+        MSECPortal.showToast('Unsupported format. Upload JPG, PNG, WEBP screenshot or PDF receipt.', 'error');
         return;
       }
-      if (file.size > 1024 * 1024) {
+      if (file.size > 2 * 1024 * 1024) {
         input.value = '';
         selectedPaymentProofFile = null;
         paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
         clearProofPreviewUrl();
         document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
-        document.getElementById('paymentProofLabel').textContent = 'File exceeds 1 MB max upload limit. Please upload a smaller JPG/PNG screenshot.';
+        document.getElementById('paymentProofLabel').textContent = 'File exceeds 2 MB max upload limit. Please upload a smaller screenshot or PDF.';
         document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Payment screenshot size exceeds the 1 MB limit.', 'error');
+        MSECPortal.showToast('Payment screenshot size exceeds the 2 MB limit.', 'error');
         return;
       }
       const kb = Math.max(1, Math.round(file.size / 1024));
       const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
+      const fallbackMime = ext === 'pdf' ? 'application/pdf' : (ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : 'image/jpeg'));
       selectedPaymentProofFile = file;
-      paymentProofMeta = { name: file.name, size: sizeStr, mimeType: mime || (ext === 'png' ? 'image/png' : 'image/jpeg'), path: '', uploadedAt: '' };
+      paymentProofMeta = { name: file.name, size: sizeStr, mimeType: mime || fallbackMime, path: '', uploadedAt: '' };
       document.getElementById('paymentProofLabel').textContent = `Ready to submit: ${file.name} (${sizeStr})`;
       document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
       showProofPreview(file, file.name, sizeStr);
@@ -1165,7 +1169,7 @@
                 if (billRes.skippedLocal || billRes.status === 404) {
                   driveOfflineNotice = true;
                 } else {
-                  MSECPortal.showToast(`Google Drive bill upload note: ${billRes.error}`, 'warning');
+                  MSECPortal.showToast(`Payment screenshot save notice: ${billRes.error}`, 'warning');
                 }
               }
             }
@@ -1187,7 +1191,7 @@
 
         const syncRes = await MSECPortal.syncRegistrationToSupabase(savedRecord);
         if (!syncRes.ok) {
-          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
+          MSECPortal.showToast(`Saved locally; server sync notice: ${syncRes.error}`, 'warning');
         }
       }
 
