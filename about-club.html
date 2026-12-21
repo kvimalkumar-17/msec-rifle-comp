@@ -150,36 +150,26 @@
 <body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
   <!-- Top Institutional Crest Header & Accreditation Banner -->
   <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-[auto_1fr_auto] items-center gap-y-3 gap-x-4 md:gap-x-6">
       <a href="index.html"
-        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        class="order-1 justify-self-start md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain"
           src="assets/msec-crest.png">
       </a>
-      <div class="flex-1 flex flex-col items-center text-center gap-space-xs">
-        <span
-          class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] uppercase text-[24px] md:text-[34px] leading-tight text-primary font-extrabold tracking-tight">MSEC
-          10M Air Rifle Club</span>
-        <span
-          class="font-['Plus_Jakarta_Sans',sans-serif] text-[16px] md:text-[20px] leading-snug text-secondary font-bold tracking-normal">Mepco
-          Schlenk Engineering College</span>
-        <div class="flex flex-wrap items-center justify-center gap-space-xs mt-1">
-          <span
-            class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-tertiary-container/10 text-on-tertiary-fixed-variant rounded font-label-md text-label-md font-bold uppercase tracking-wider">
-            <span class="material-symbols-outlined text-body-sm text-tertiary-container"
-              style="font-variation-settings: 'FILL' 1;">military_tech</span>
-            Official State &amp; National Rules Championship
-          </span>
-          <span
-            class="inline-flex items-center gap-1 px-space-sm py-1 bg-surface-container text-secondary font-label-md text-label-md rounded font-semibold">
-            <span class="material-symbols-outlined text-body-sm text-primary">verified</span> In Association with Mepco
-            Sports Academy • Tamil Nadu Shooting Association
-          </span>
-        </div>
+      <div class="order-3 md:order-2 col-span-2 md:col-span-1 flex flex-col items-center text-center gap-0.5 leading-snug">
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[18px] sm:text-[22px] md:text-[26px] leading-tight text-primary font-extrabold uppercase tracking-tight">MEPCO SCHLENK ENGINEERING COLLEGE, Sivakasi</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] text-secondary font-medium">(An Autonomous Institution)</span>
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[17px] sm:text-[20px] md:text-[24px] leading-tight text-[#143058] font-black uppercase tracking-wide mt-1">MSEC AIR RIFLE CLUB</span>
+        <span class="text-[11px] sm:text-[12px] text-secondary font-semibold italic mt-1">In Association with</span>
+        <span class="text-[12px] sm:text-[13px] md:text-[14px] text-on-surface font-semibold">(Mepco Sports Academy)</span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-widest text-tertiary-container font-bold mt-1">ORGANISED BY</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] uppercase text-primary font-bold tracking-wide">THE MEPCO SCHLENK ENGINEERING COLLEGE AIR RIFLE CLUB</span>
+        <span class="text-[11px] sm:text-[12px] text-secondary font-semibold italic mt-1">Under the auspices of</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] uppercase text-on-surface font-extrabold tracking-wider">TAMIL NADU SHOOTING ASSOCIATION</span>
       </div>
       <a href="about-club.html"
-        class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-        <img alt="MSEC Rifle Club Shield" class="w-full h-full object-contain" src="assets/club-shield.png">
+        class="order-2 md:order-3 justify-self-end md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        <img alt="MSEC Air Rifle Club Logo" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
   </div>
@@ -204,7 +194,7 @@
           class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap"
           data-path="about-club" href="about-club.html">About Club</a>
         <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+          data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
         <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
           data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
           class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
@@ -254,7 +244,7 @@
           data-path="about-club" href="about-club.html">About Club<span
             class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
-          data-path="competition-and-events" href="competition-events.html">Competition &amp; Events</a>
+          data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
         <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
           class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
