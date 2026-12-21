@@ -328,10 +328,10 @@
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
                   Date of Birth <span class="text-error font-bold">*</span>
-                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(as of 20 Jan 2027)</span>
+                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(until Dec 31, 2026)</span>
                 </label>
                 <div class="relative">
-                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2027-01-20" onchange="calculateShooterCategory()" required type="date">
+                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2026-12-31" onchange="calculateShooterCategory()" required type="date">
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">calendar_month</span>
                 </div>
               </div>
@@ -549,7 +549,7 @@
                   </select>
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
-                <span class="font-body-sm text-[11px] text-secondary">Eligible districts: Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi, Kanniyakumari.</span>
+                <span class="font-body-sm text-[11px] text-secondary">5 districts confirmed in 21.12.2026 circular (6th district pending organiser clarification).</span>
               </div>
 
               <div class="md:col-span-4 flex flex-col gap-space-xs">
@@ -1011,7 +1011,7 @@
         return res;
       }
 
-      titleEl.innerHTML = `Calculated Age (as of 20 Jan 2027): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
+      titleEl.innerHTML = `Calculated Age (until 31 Dec 2026): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
       badgeEl.innerText = `NR / ${res.matchedName}`;
 
       if (res.under12) {
