@@ -272,6 +272,34 @@
               </span>
             </div>
 
+            <!-- IST Entry Pricing & ISSF Qualification Check -->
+            <div id="wizardPricingBanner" class="p-3 rounded-xl bg-surface-container-low border border-primary-container/30 flex flex-wrap items-center justify-between gap-2 text-body-sm">
+              <div class="flex items-center gap-2 font-semibold text-on-surface">
+                <span class="material-symbols-outlined text-primary text-title-md">payments</span>
+                <span id="wizardPricingBannerText">Entry Fee: <strong>₹500 per event</strong> (inclusive of GST) until 20 Jan 2027, 5:00 PM IST &bull; Late Fee ₹1,500 until 23 Jan 2027, 9:30 PM IST.</span>
+              </div>
+              <span id="wizardPricingTierBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Normal Entry: ₹500/event</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <label class="font-label-lg text-label-lg font-bold text-on-surface block" for="issfQualifiedSelect">
+                    Are you already qualified in ISSF category matches? <span class="text-error font-bold">*</span>
+                  </label>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">ISSF-qualified shooters must register via paper application (non-medal/merit participation only).</p>
+                </div>
+                <select id="issfQualifiedSelect" onchange="handleIssfChange()" class="h-10 px-3 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md font-semibold md:w-64 shrink-0">
+                  <option value="no">No — Eligible for Online Entry</option>
+                  <option value="yes">Yes — ISSF Qualified Shooter</option>
+                </select>
+              </div>
+              <div id="issfPaperNotice" class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
+                <span class="material-symbols-outlined text-body-md shrink-0">block</span>
+                <span><strong>Online Registration Not Permitted for ISSF-Qualified Shooters:</strong> Shooters already qualified in ISSF category matches may participate without medals/merit, and must register through <strong>paper application</strong> submitted to the Organising Secretary — not through online registration.</span>
+              </div>
+            </div>
+
             <!-- Form Grid Row 1 -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
               <div class="md:col-span-5 flex flex-col gap-space-xs">
@@ -350,11 +378,11 @@
               <!-- Multi-Category Selected Cart Preview -->
               <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-label-sm uppercase tracking-wider font-bold text-secondary">Selected Categories Cart (<span id="wizardCartCount">0</span> Opted)</span>
+                  <span class="font-label-sm uppercase tracking-wider font-bold text-secondary">Selected Categories Cart (<span id="wizardCartCount">0</span> Opted &bull; <span id="wizardPerEventRate">₹500</span>/event incl. GST)</span>
                   <span class="font-label-md font-bold text-primary">Total Payable: <span id="wizardCartTotal">₹0.00</span></span>
                 </div>
                 <div id="wizardEventCart" class="space-y-1.5 text-body-sm text-secondary">
-                  Select Gender &amp; DOB above, pick any eligible category (Open Sight / Peep Sight / Air Pistol), and click <strong>Add Category</strong>. You can add multiple events under your single UID.
+                  Select Gender &amp; DOB above, pick any eligible category (10M Air Rifle NR / 10M Air Pistol NR / 10M Open Sight), and click <strong>Add Category</strong>. You can add multiple events under your single UID.
                 </div>
               </div>
             </div>
@@ -514,14 +542,15 @@
                 <div class="relative">
                   <select class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none" id="resDistrict" onchange="handleDistrictChange(this.value)" required>
                     <option value="">Select District</option>
-                    <option value="Tenkasi">Tenkasi</option>
-                    <option value="Thoothukudi">Thoothukudi</option>
-                    <option value="Tirunelveli">Tirunelveli</option>
-                    <option value="Kanyakumari">Kanyakumari</option>
                     <option value="Virudhunagar">Virudhunagar</option>
+                    <option value="Tirunelveli">Tirunelveli</option>
+                    <option value="Thoothukudi">Thoothukudi</option>
+                    <option value="Tenkasi">Tenkasi</option>
+                    <option value="Kanniyakumari">Kanniyakumari</option>
                   </select>
                   <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
+                <span class="font-body-sm text-[11px] text-secondary">5 districts confirmed in 21.12.2026 circular (6th district pending organiser clarification).</span>
               </div>
 
               <div class="md:col-span-4 flex flex-col gap-space-xs">
@@ -591,6 +620,23 @@
                   Mentor / Chief Coach
                 </label>
                 <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="coachName" placeholder="Coach full name" type="text">
+              </div>
+            </div>
+
+            <!-- Lunch Preference & Weapons/ID Policy -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-2 border-t border-outline-variant/30">
+              <div class="md:col-span-5 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchRequiredSelect">
+                  Lunch Facility Preference (Prior Request)
+                </label>
+                <select id="lunchRequiredSelect" onchange="handleLunchPrefChange()" class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
+                  <option value="no">No — Lunch Not Required</option>
+                  <option value="yes">Yes — Lunch Required (Paid Separately in Advance)</option>
+                </select>
+              </div>
+              <div class="md:col-span-7 p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs text-on-surface-variant space-y-1">
+                <p><strong>Lunch Facility Note:</strong> Lunch is provided on a payment basis on prior request and charges must be paid in advance. Lunch charges are separate from entry fees (exact amount not published in circular).</p>
+                <p><strong>Weapons &amp; Ammunition:</strong> Organisers will not supply arms/ammunition. Participants/units must bring their own; inform Range Officers in advance if sharing weapons.</p>
               </div>
             </div>
           </section>
@@ -716,7 +762,7 @@
                 <span class="material-symbols-outlined text-body-lg">arrow_back</span>
                 <span>Back to Home</span>
               </a>
-              <button class="w-1/2 sm:w-auto px-space-lg py-space-sm rounded bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs shadow-sm transition-all transform active:scale-95" onclick="validateAndAdvance()" type="button">
+              <button id="proceedToCheckoutBtn" class="w-1/2 sm:w-auto px-space-lg py-space-sm rounded bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-xs shadow-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" onclick="validateAndAdvance()" type="button">
                 <span>Proceed to Payment Checkout</span>
                 <span class="material-symbols-outlined text-body-lg">arrow_forward</span>
               </button>
@@ -730,7 +776,7 @@
   <footer class="w-full bg-surface-container-low border-t border-outline-variant/50 pt-space-xl pb-space-lg">
     <div class="w-full px-gutter max-w-7xl mx-auto">
       <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
-        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div>© 2027 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
         <div class="flex items-center gap-space-md font-label-md text-label-md">
           <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
           <span class="text-outline-variant">•</span>
@@ -742,7 +788,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261219"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
     let eligibleEventMap = {};
 
@@ -787,15 +833,59 @@
       }
     }
 
+    function updateWizardPricingBanner() {
+      const tier = MSECPortal.getPricingTier();
+      const bannerText = document.getElementById('wizardPricingBannerText');
+      const badgeEl = document.getElementById('wizardPricingTierBadge');
+      const rateEl = document.getElementById('wizardPerEventRate');
+      if (rateEl) rateEl.textContent = MSECPortal.formatINR(tier.perEventFee || 500);
+      if (tier.tier === 'late') {
+        if (bannerText) bannerText.innerHTML = '<strong>Late Entry Window Active:</strong> ₹1,500 per event (valid until 23 Jan 2027, 9:30 PM IST).';
+        if (badgeEl) {
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold';
+          badgeEl.textContent = 'Late Entry: ₹1,500/event';
+        }
+      } else {
+        if (bannerText) bannerText.innerHTML = 'Entry Fee: <strong>₹500 per event</strong> (inclusive of GST) until 20 Jan 2027, 5:00 PM IST &bull; Late Fee ₹1,500 until 23 Jan 2027, 9:30 PM IST.';
+        if (badgeEl) {
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold';
+          badgeEl.textContent = 'Normal Entry: ₹500/event';
+        }
+      }
+    }
+
+    function handleIssfChange() {
+      const isIssf = document.getElementById('issfQualifiedSelect').value === 'yes';
+      const notice = document.getElementById('issfPaperNotice');
+      const proceedBtn = document.getElementById('proceedToCheckoutBtn');
+      if (notice) notice.classList.toggle('hidden', !isIssf);
+      if (proceedBtn) proceedBtn.disabled = isIssf;
+      MSECPortal.updateState((st) => {
+        if (st.athlete) st.athlete.isIssfQualified = isIssf;
+      });
+      if (isIssf) {
+        MSECPortal.showToast('ISSF-qualified shooters must register through paper application.', 'warning');
+      }
+    }
+
+    function handleLunchPrefChange() {
+      const wantsLunch = document.getElementById('lunchRequiredSelect').value === 'yes';
+      MSECPortal.updateState((st) => {
+        if (st.athlete) st.athlete.lunchRequired = wantsLunch;
+      });
+    }
+
     function renderWizardCart() {
+      updateWizardPricingBanner();
       const st = MSECPortal.getState();
-      const events = st.selectedEvents || [];
-      const totals = MSECPortal.calculateTotals(st);
+      const tier = MSECPortal.getPricingTier();
+      const events = (st.selectedEvents || []).map((ev) => Object.assign({}, ev, { fee: tier.perEventFee || 500 }));
+      const totals = MSECPortal.calculateTotals(Object.assign({}, st, { selectedEvents: events }));
       document.getElementById('wizardCartCount').textContent = events.length;
       document.getElementById('wizardCartTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
       const wrap = document.getElementById('wizardEventCart');
       if (events.length === 0) {
-        wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (Open Sight / Peep Sight / Air Pistol), and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
+        wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (10M Air Rifle NR / 10M Air Pistol NR / 10M Open Sight), and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
         syncCategorySelectRestrictions(false);
         return;
       }
@@ -1154,12 +1244,17 @@
         ? document.getElementById("clubName").value.trim()
         : document.getElementById("clubSelect").value;
 
+      const isIssf = document.getElementById("issfQualifiedSelect").value === 'yes';
+      const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
+
       return MSECPortal.updateState((st) => {
         st.uid = uid;
         st.athlete.name = document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name;
         st.athlete.email = emailVal;
         st.athlete.gender = genderVal;
         st.athlete.dob = dobVal;
+        st.athlete.isIssfQualified = isIssf;
+        st.athlete.lunchRequired = wantsLunch;
         st.athlete.ageYears = calc.years;
         st.athlete.ageMonths = calc.months;
         st.athlete.category = finalCategoryFull;
@@ -1220,6 +1315,10 @@
           district: st.athlete.district || '',
           city: st.athlete.city || '',
           pincode: st.athlete.pincode || '',
+          isIssfQualified: isIssf,
+          lunchRequired: wantsLunch,
+          feeTier: totals.feeTier,
+          perEventFee: totals.perEventFee,
           docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
           selectedEvents: JSON.parse(JSON.stringify(events)),
           optedCategoryCount: events.length,
@@ -1249,6 +1348,16 @@
     }
 
     async function validateAndAdvance() {
+      if (MSECPortal.isRegistrationLocked()) {
+        MSECPortal.showToast(`Online registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        return;
+      }
+      if (document.getElementById("issfQualifiedSelect").value === 'yes') {
+        scrollToStep("sec-personal");
+        MSECPortal.showToast("ISSF-qualified shooters must apply via paper application and cannot use online registration.", "error");
+        return;
+      }
+
       const form = document.getElementById("registrationForm");
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -1323,8 +1432,13 @@
       }
       document.getElementById("wizardMain").classList.remove("hidden");
       const a = st.athlete || {};
-      const activeDist = (a.district && MSECPortal.ELIGIBLE_DISTRICTS.includes(a.district)) ? a.district : 'Virudhunagar';
+      const mappedDist = a.district === 'Kanyakumari' ? 'Kanniyakumari' : a.district;
+      const activeDist = (mappedDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(mappedDist)) ? mappedDist : 'Virudhunagar';
       document.getElementById("resDistrict").value = activeDist;
+      document.getElementById("issfQualifiedSelect").value = a.isIssfQualified ? 'yes' : 'no';
+      document.getElementById("lunchRequiredSelect").value = a.lunchRequired ? 'yes' : 'no';
+      handleIssfChange();
+      updateWizardPricingBanner();
       populateClubsForDistrict(activeDist, a.clubName || '');
       if (a.name) document.getElementById("participantName").value = a.name;
       if (a.email) document.getElementById("participantEmail").value = a.email;

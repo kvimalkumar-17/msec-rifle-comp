@@ -7,16 +7,34 @@
   const MEET_CUTOFF_DATE = '2026-12-31';
 
   const COMPETITION_CONFIG = {
-    matchDatesLabel: '23 & 24 Jan 2027',
-    matchDatesShort: '23-24 Jan 2027',
+    title: 'Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle & Pistol Shooting Championship Competition – 2027',
+    shortTitle: 'Mepco Sports Carnival – 2027 Championship',
+    organisedBy: 'The Mepco Schlenk Engineering College Air Rifle Club',
+    inAssociationWith: 'Mepco Sports Academy',
+    auspices: 'Tamil Nadu Shooting Association',
+    matchDatesLabel: '23 & 24 January 2027 (Saturday & Sunday)',
+    matchDatesShort: '23–24 Jan 2027',
     matchStartIso: '2027-01-23T08:00:00+05:30',
-    regDeadlineIso: '2027-01-20T17:00:00+05:30',
-    regDeadlineLabel: 'Wed, 20 Jan 2027 • 05:00 PM IST',
-    venueName: 'MSEC 10M Air Rifle Range',
-    venueAddress: 'Mepco Schlenk Engineering College Campus, Sivakasi – 626005',
+    normalDeadlineIso: '2027-01-20T17:00:00+05:30',
+    lateDeadlineIso: '2027-01-23T21:30:00+05:30',
+    regDeadlineIso: '2027-01-23T21:30:00+05:30',
+    normalDeadlineLabel: 'Wed, 20 Jan 2027 • 05:00 PM IST',
+    lateDeadlineLabel: 'Sat, 23 Jan 2027 • 09:30 PM IST',
+    regDeadlineLabel: 'Sat, 23 Jan 2027 • 09:30 PM IST',
+    normalFee: 500,
+    lateFee: 1500,
+    venueName: 'MSEC Air Rifle Shooting Range',
+    venueAddress: 'Mepco Schlenk Engineering College, Sivakasi – 626005',
     lat: 9.524667,
     lng: 77.855389,
     dmsLabel: '9°31\'28.8"N 77°51\'19.4"E',
+    contacts: [
+      { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038' },
+      { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674' },
+      { role: 'President, MSEC Air Rifle Club', name: 'Dr. S. Arivazhagan', org: 'MSEC Air Rifle Club', mobile: '' },
+      { role: 'Director of Competition', name: 'Mr. S. Velshankar', org: 'Hon. Secretary, The Madurai Rifle Club', mobile: '' },
+      { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy', mobile: '' }
+    ],
     getGoogleMapsUrl() {
       return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
     },
@@ -46,12 +64,48 @@
     return { mode: clean, locked: isRegistrationLocked() };
   }
 
+  function getPricingTier(nowMs) {
+    const now = typeof nowMs === 'number' ? nowMs : Date.now();
+    const mode = getRegistrationMode();
+    const normalCutoff = new Date(COMPETITION_CONFIG.normalDeadlineIso).getTime();
+    const lateCutoff = new Date(COMPETITION_CONFIG.lateDeadlineIso).getTime();
+
+    if (mode === 'locked' || (mode === 'auto' && now > lateCutoff)) {
+      return {
+        phase: 'closed',
+        tier: 'closed',
+        isClosed: true,
+        isLate: true,
+        perEventFee: 0,
+        label: 'Entries Closed (23 Jan 2027, 9:30 PM IST)'
+      };
+    }
+    if (now > normalCutoff) {
+      return {
+        phase: 'late',
+        tier: 'late',
+        isClosed: false,
+        isLate: true,
+        perEventFee: COMPETITION_CONFIG.lateFee,
+        label: 'Late Entry Fee (₹1,500 per event)'
+      };
+    }
+    return {
+      phase: 'normal',
+      tier: 'normal',
+      isClosed: false,
+      isLate: false,
+      perEventFee: COMPETITION_CONFIG.normalFee,
+      label: 'Normal Entry Fee (₹500 per event)'
+    };
+  }
+
   function isRegistrationLocked(nowMs) {
     const mode = getRegistrationMode();
     if (mode === 'locked') return true;
     if (mode === 'open') return false;
-    const deadlineMs = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
-    return (typeof nowMs === 'number' ? nowMs : Date.now()) >= deadlineMs;
+    const lateDeadlineMs = new Date(COMPETITION_CONFIG.lateDeadlineIso).getTime();
+    return (typeof nowMs === 'number' ? nowMs : Date.now()) > lateDeadlineMs;
   }
 
   // Official Club Bank Account Details for Direct Bank Transfer
@@ -87,17 +141,18 @@
   };
 
   const ADMIN_SESSION_KEY = 'msec_rifle_admin_session_v1';
-  const SIGHT_RESTRICTION_MESSAGE = 'Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.';
+  const SIGHT_RESTRICTION_MESSAGE = 'Shooters entering Peep Sight matches cannot enter Open Sight matches and vice versa.';
 
   const DISTRICT_CODES = {
-    'Tenkasi': 'TKS',
-    'Thoothukudi': 'TTK',
+    'Virudhunagar': 'VNR',
     'Tirunelveli': 'TVL',
-    'Kanyakumari': 'KKI',
-    'Virudhunagar': 'VNR'
+    'Thoothukudi': 'TTK',
+    'Tenkasi': 'TKS',
+    'Kanniyakumari': 'KKI'
   };
 
   const LEGACY_DISTRICT_CODES = {
+    'Kanyakumari': 'KKI',
     'Madurai': 'MDU'
   };
 
@@ -109,30 +164,31 @@
     { name: 'Virudhunagar District Rifle Association (VDRA)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
     { name: 'Tuticorin Rifle Club (TRC), Sankaraperi, Thoothukudi', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
     { name: 'Tirunelveli District Rifle Club & Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
-    { name: 'Kanyakumari District Rifle Club & Shooting Academy', district: 'Kanyakumari', assoc: 'Kanyakumari District Rifle Association' },
+    { name: 'Kanniyakumari District Rifle Club & Shooting Academy', district: 'Kanniyakumari', assoc: 'Kanniyakumari District Rifle Association' },
     { name: 'Tenkasi District Rifle Club & Shooting Unit', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' }
   ];
 
-  // Weapon Groups for NR Disciplines (₹1 temporary fee)
+  // Official 42 Events Structure (Circular dated 21.12.2026)
+  // A: 10M Air Rifle (NR) [PSAR1-14] • B: 10M Air Pistol (NR) [AP1-14] • C: 10M Open Sight [OSAR1-14]
   const WEAPON_GROUPS = [
-    { codePrefix: 'NOR', group: 'A', label: '10M Open Sight Air Rifle NR', shortPrefix: '10M Open Sight NR', fullPrefix: '10M Open Sight Air Rifle NR', bayPrefix: 'Bay Alpha' },
-    { codePrefix: 'NPR', group: 'B', label: '10M Peep Sight Air Rifle NR', shortPrefix: '10M Peep Sight NR', fullPrefix: '10M Peep Sight Air Rifle NR', bayPrefix: 'Bay Bravo' },
-    { codePrefix: 'NP', group: 'C', label: '10M Air Pistol NR', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol NR', bayPrefix: 'Bay Charlie' }
+    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle (NR)', shortPrefix: '10M Air Rifle NR (Peep Sight)', fullPrefix: '10M Air Rifle (NR) [Peep Sight]', bayPrefix: 'Bay Bravo' },
+    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol (NR)', bayPrefix: 'Bay Charlie' },
+    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight', bayPrefix: 'Bay Alpha' }
   ];
 
-  function getEligibleWeaponEvents(dobIso, gender) {
+  function getEligibleWeaponEvents(dobIso, gender, nowMs) {
     const calc = computeAgeAndCategories(dobIso, gender);
     if (!calc || calc.error || calc.under12 || !gender) return [];
-    const suffix = gender.toLowerCase() === 'female' ? 'Women' : 'Men';
+    const tier = getPricingTier(nowMs);
     const eligibleCats = calc.eligibleCategories || [];
     const events = [];
 
     eligibleCats.forEach((cat) => {
       const catIndex = AGE_BRACKETS.findIndex((b) => b.slug === cat.slug);
-      const genderOffset = suffix === 'Women' ? 7 : 0;
+      const genderOffset = gender.toLowerCase() === 'female' ? 7 : 0;
       const codeNum = (catIndex >= 0 ? catIndex + 1 : 1) + genderOffset;
       WEAPON_GROUPS.forEach((wg) => {
-        const code = `${wg.codePrefix} ${codeNum}`;
+        const code = `${wg.codePrefix}${codeNum}`;
         events.push({
           code,
           group: wg.group,
@@ -140,27 +196,27 @@
           slug: cat.slug,
           categoryName: cat.name,
           categoryLabel: cat.name,
+          circularCategory: cat.circularName || cat.name,
           isMatched: Boolean(cat.isMatched),
-          title: `${wg.fullPrefix} - ${cat.name}`,
-          shortTitle: `${wg.shortPrefix} ${cat.name}`,
+          title: `${wg.label} — ${cat.circularName || cat.name}`,
+          shortTitle: `${wg.shortPrefix} ${cat.circularName || cat.name}`,
           subtitle: `${cat.ageLabel} (${cat.bornLabel}) • ${wg.bayPrefix}-${(codeNum % 6) + 1}`,
-          dates: '23–24 Jan 2027',
-          fee: 1,
-          spotFee: 1
+          dates: '23 & 24 Jan 2027',
+          fee: tier.perEventFee,
+          spotFee: COMPETITION_CONFIG.lateFee
         });
       });
     });
     return events;
   }
 
-  // Official NRAI Match Book Eligibility Rules (strictly enforced):
-  // - Sub Youth: Sub Youth, Youth, Junior, Senior
-  // - Youth: Youth, Junior, Senior
-  // - Junior: Junior, Senior
-  // - Senior: Senior only
-  // - Master: Master, Senior
-  // - Senior Master: Senior Master, Master, Senior
-  // - Super Master: Super Master, Senior Master, Master, Senior (all except Sub Youth, Youth & Junior)
+  // Official NRAI Match Book Rule 11 Eligibility Rules:
+  // - Sub Youth: Youth, Juniors, Seniors
+  // - Youth: Juniors, Seniors
+  // - Juniors: Seniors
+  // - Masters: Seniors
+  // - Senior Masters: Masters, Seniors
+  // - Super Masters: Senior Masters, Masters, Seniors
   const ELIGIBLE_BRACKET_MAP = {
     'sub-youth': ['sub-youth', 'youth', 'junior', 'senior'],
     'youth': ['youth', 'junior', 'senior'],
@@ -171,15 +227,15 @@
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
-  // 7 Statutory NRAI / TNSSA Age Brackets (Age Cutoff: Up to Dec 31, 2026) x 2 Genders = 14 Categories
+  // 7 Statutory NRAI Rule 11 Age Brackets (Existing reference cutoff preserved: Dec 31, 2026)
   const AGE_BRACKETS = [
-    { slug: 'sub-youth', label: 'Sub Youth', ageLabel: '10 to 16 Years', bornLabel: 'Born 2010–2016', minAge: 10, maxAge: 16 },
-    { slug: 'youth', label: 'Youth', ageLabel: '16 to 18 Years', bornLabel: 'Born 2008–2010', minAge: 16, maxAge: 18 },
-    { slug: 'junior', label: 'Junior', ageLabel: '19 to 21 Years', bornLabel: 'Born 2005–2007', minAge: 19, maxAge: 21 },
-    { slug: 'senior', label: 'Senior', ageLabel: '22 to 44 Years', bornLabel: 'Born 1982–2004', minAge: 22, maxAge: 44 },
-    { slug: 'master', label: 'Master', ageLabel: '45 to 59 Years', bornLabel: 'Born 1967–1981', minAge: 45, maxAge: 59 },
-    { slug: 'senior-master', label: 'Senior Master', ageLabel: '60 to 69 Years', bornLabel: 'Born 1957–1966', minAge: 60, maxAge: 69 },
-    { slug: 'super-master', label: 'Super Master', ageLabel: '70+ Years', bornLabel: 'Born 1956 or before', minAge: 70, maxAge: 120 }
+    { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below 16 years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
+    { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below 18 years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
+    { slug: 'junior', label: 'Junior', circularLabel: 'Juniors', ageLabel: 'Below 21 years', bornLabel: 'Born 2006–2008', minAge: 18, maxAge: 20 },
+    { slug: 'senior', label: 'Senior', circularLabel: 'Seniors', ageLabel: 'Above 21 years', bornLabel: 'Born 1982–2005', minAge: 21, maxAge: 44 },
+    { slug: 'master', label: 'Masters', circularLabel: 'Masters', ageLabel: '45 to 59 years', bornLabel: 'Born 1967–1981', minAge: 45, maxAge: 59 },
+    { slug: 'senior-master', label: 'Senior Masters', circularLabel: 'Senior Masters', ageLabel: '60 to 69 years', bornLabel: 'Born 1957–1966', minAge: 60, maxAge: 69 },
+    { slug: 'super-master', label: 'Super Masters', circularLabel: 'Super Masters', ageLabel: '70 years and above', bornLabel: 'Born 1956 or before', minAge: 70, maxAge: 120 }
   ];
 
   function getCategoriesByGender(gender) {
@@ -193,6 +249,7 @@
         list.push({
           slug: b.slug,
           name: `${b.label} ${suffix}`,
+          circularName: `${b.circularLabel} - ${suffix}`,
           baseLabel: b.label,
           gender: g,
           divCode,
@@ -224,10 +281,10 @@
 
     let matchedSlug = 'super-master';
     if (years < 10) matchedSlug = 'under-10';
-    else if (years >= 10 && years <= 15) matchedSlug = 'sub-youth';
-    else if (years >= 16 && years <= 18) matchedSlug = 'youth';
-    else if (years >= 19 && years <= 21) matchedSlug = 'junior';
-    else if (years >= 22 && years <= 44) matchedSlug = 'senior';
+    else if (years >= 10 && years < 16) matchedSlug = 'sub-youth';
+    else if (years >= 16 && years < 18) matchedSlug = 'youth';
+    else if (years >= 18 && years < 21) matchedSlug = 'junior';
+    else if (years >= 21 && years <= 44) matchedSlug = 'senior';
     else if (years >= 45 && years <= 59) matchedSlug = 'master';
     else if (years >= 60 && years <= 69) matchedSlug = 'senior-master';
 
@@ -296,6 +353,8 @@
     placeOfBirth: '',
     nraiId: '',
     aadhaarNumber: '',
+    isIssfQualified: false,
+    lunchRequired: false,
     nationality: 'INDIAN',
     state: 'Tamil Nadu',
     district: 'Virudhunagar',
@@ -329,7 +388,10 @@
       receiptNo: '',
       orderRef: '',
       utr: '',
-      mode: 'Bank Transfer (UPI / IMPS / NEFT)',
+      payuTxnid: '',
+      payuMihpayid: '',
+      payuStatus: '',
+      mode: 'PayU Online Gateway (Test Mode)',
       timestamp: '',
       submitted: false,
       status: 'pending',
@@ -477,9 +539,12 @@
           receiptNo: app.receiptNo || `RCPT-MSEC-2027-${user.uid.slice(-4)}`,
           orderRef: app.orderRef || `#MSEC-2027-REG-${user.uid.slice(-4)}`,
           utr: app.utr && app.utr !== 'Pending' ? app.utr : '',
-          mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
+          payuTxnid: app.payuTxnid || '',
+          payuMihpayid: app.payuMihpayid || '',
+          payuStatus: app.payuStatus || '',
+          mode: app.paymentMode || 'PayU Online Gateway (Test Mode)',
           timestamp: app.paymentTimestamp || '',
-          submitted: Boolean(app.registrationCompleted && (app.paymentProofName || app.paymentProofPath)),
+          submitted: Boolean(app.registrationCompleted && (app.paymentStatus === 'verified' || app.payuTxnid || app.paymentProofName || app.paymentProofPath)),
           status: app.status === 'flagged' ? 'action' : (app.status || 'pending'),
           paymentStatus: app.paymentStatus || (app.status === 'approved' ? 'verified' : 'pending_verification'),
           proofPath: app.paymentProofPath || '',
@@ -568,6 +633,12 @@
     return String(val || '').replace(/\D/g, '').slice(0, 12);
   }
 
+  function maskAadhaar(val) {
+    const clean = normalizeAadhaar(val);
+    if (clean.length < 4) return 'Not Provided';
+    return `XXXX-XXXX-${clean.slice(-4)}`;
+  }
+
   function findByAadhaar(aadhaar) {
     const clean = normalizeAadhaar(aadhaar);
     if (clean.length !== 12) return null;
@@ -614,7 +685,7 @@
       email: appRecord.email || '',
       phone: appRecord.phone || '',
       subject: `MSEC 10M Air Rifle Club ${subjectLabel} • ${appRecord.receiptNo || appRecord.uid}`,
-      message: `Thank you ${appRecord.name}! ${statusText} (Ref: ${appRecord.utr || 'Pending Verification'}). UID: ${appRecord.uid} | Aadhaar: ${appRecord.aadhaarNumber || 'N/A'} | Categories (${(appRecord.selectedEvents || []).length}): ${evList}.`,
+      message: `Thank you ${appRecord.name}! ${statusText} (Ref: ${appRecord.utr || 'Pending Verification'}). UID: ${appRecord.uid} | ID: ${maskAadhaar(appRecord.aadhaarNumber)} | Events (${(appRecord.selectedEvents || []).length}): ${evList}.`,
       link: `participant-status.html?uid=${encodeURIComponent(appRecord.uid)}`,
       timestamp: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     };
@@ -644,10 +715,10 @@
   function generateNextUid(users) {
     let seq = 1001 + (users ? users.length : 0);
     const list = users || [];
-    while (list.some((u) => u.uid === `MSEC-RFC-2026-${seq}`)) {
+    while (list.some((u) => u.uid === `MSEC-RFC-2027-${seq}`)) {
       seq++;
     }
-    return `MSEC-RFC-2026-${seq}`;
+    return `MSEC-RFC-2027-${seq}`;
   }
 
   function loginParticipant(email, password) {
@@ -882,11 +953,18 @@
       disciplines: app.disciplines || '',
       discipline_desc: app.disciplineDesc || '',
       amount: Number(app.amount || 0),
+      fee_tier: app.feeTier || getPricingTier().phase,
+      per_event_fee: Number(app.perEventFee || getPricingTier().perEventFee),
+      is_issf_qualified: Boolean(app.isIssfQualified),
+      lunch_required: Boolean(app.lunchRequired),
+      payu_txnid: app.payuTxnid || '',
+      payu_mihpayid: app.payuMihpayid || '',
+      payu_status: app.payuStatus || '',
       utr: app.utr || '',
       razorpay_payment_id: '',
       receipt_no: app.receiptNo || '',
       order_ref: app.orderRef || '',
-      payment_mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
+      payment_mode: app.paymentMode || 'PayU Online Gateway (Test Mode)',
       payment_timestamp: app.paymentTimestamp || '',
       payment_status: app.paymentStatus || 'pending_verification',
       payment_proof_path: app.paymentProofPath || '',
@@ -963,11 +1041,19 @@
       disciplines: row.disciplines || '',
       disciplineDesc: row.discipline_desc || '',
       amount: Number(row.amount || 0),
+      feeTier: row.fee_tier || 'normal',
+      perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
+      isIssfQualified: Boolean(row.is_issf_qualified),
+      lunchRequired: Boolean(row.lunch_required),
+      payuTxnid: row.payu_txnid || '',
+      payuMihpayid: row.payu_mihpayid || '',
+      payuStatus: row.payu_status || '',
+      payuVerifiedAmount: row.payu_verified_amount !== null && row.payu_verified_amount !== undefined ? Number(row.payu_verified_amount) : null,
       utr: row.utr || '',
       razorpayPaymentId: row.razorpay_payment_id || '',
       receiptNo: row.receipt_no || '',
       orderRef: row.order_ref || '',
-      paymentMode: row.payment_mode || 'Bank Transfer (UPI / IMPS / NEFT)',
+      paymentMode: row.payment_mode || 'PayU Online Gateway (Test Mode)',
       paymentTimestamp: row.payment_timestamp || '',
       paymentStatus: row.payment_status || (row.status === 'approved' ? 'verified' : 'pending_verification'),
       paymentProofPath: row.payment_proof_path || '',
@@ -1191,7 +1277,7 @@
 
   function getPaymentStatusInfo(app) {
     const raw = String((app && app.paymentStatus) || '').toLowerCase();
-    const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || (app.payment && app.payment.submitted)));
+    const hasProof = Boolean(app && (app.payuTxnid || app.paymentProofPath || app.paymentProofName || (app.payment && (app.payment.payuTxnid || app.payment.submitted))));
     if (raw === 'verified') {
       return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
     }
@@ -1203,12 +1289,52 @@
 
   async function syncRegistrationToSupabase(appRecord) {
     if (!appRecord || !appRecord.uid) return { ok: false, error: 'Missing UID' };
+    if (appRecord.isIssfQualified) {
+      return { ok: false, error: 'ISSF-qualified shooters must register via paper application and are not eligible for online registration.' };
+    }
     const sightCheck = validateSightCombination(appRecord.selectedEvents || []);
     if (!sightCheck.ok) return { ok: false, error: sightCheck.message };
     const distCheck = validateEligibleDistrict(appRecord.district, true);
     if (!distCheck.ok) return { ok: false, error: distCheck.error };
     const payload = mapAppToSupabasePayload(appRecord);
     return supabaseRpc('upsert_registration', { p_payload: payload });
+  }
+
+  async function fetchPaymentStatusByUidAsync(uid) {
+    const cleanUid = String(uid || '').trim().toUpperCase();
+    if (!cleanUid) return { ok: false, error: 'Missing UID' };
+    const res = await supabaseRpc('get_payment_status_by_uid', { p_uid: cleanUid });
+    if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) {
+      return { ok: false, error: res.error || 'No database record found' };
+    }
+    const row = res.data[0];
+    return {
+      ok: true,
+      record: {
+        uid: row.uid,
+        paymentStatus: row.payment_status || 'pending_verification',
+        paymentMode: row.payment_mode || '',
+        feeTier: row.fee_tier || 'normal',
+        perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
+        amount: Number(row.amount || 0),
+        payuTxnid: row.payu_txnid || '',
+        payuMihpayid: row.payu_mihpayid || '',
+        payuStatus: row.payu_status || '',
+        utr: row.utr || '',
+        paymentTimestamp: row.payment_timestamp || '',
+        paymentVerifiedAt: row.payment_verified_at || '',
+        paymentVerifiedBy: row.payment_verified_by || '',
+        paymentRejectionReason: row.payment_rejection_reason || '',
+        status: row.status || 'pending',
+        registrationCompleted: Boolean(row.registration_completed),
+        lunchRequired: Boolean(row.lunch_required),
+        isIssfQualified: Boolean(row.is_issf_qualified),
+        disciplines: row.disciplines || '',
+        optedCategoryCount: Number(row.opted_category_count || 0),
+        receiptNo: row.receipt_no || '',
+        orderRef: row.order_ref || ''
+      }
+    };
   }
 
   async function fetchTakenUidsFromSupabase() {
@@ -1300,6 +1426,9 @@
     if (patch && patch.paymentVerifiedAt !== undefined) dbPatch.payment_verified_at = patch.paymentVerifiedAt;
     if (patch && patch.paymentVerifiedBy !== undefined) dbPatch.payment_verified_by = patch.paymentVerifiedBy;
     if (patch && patch.paymentRejectionReason !== undefined) dbPatch.payment_rejection_reason = patch.paymentRejectionReason;
+    if (patch && patch.lunchRequired !== undefined) dbPatch.lunch_required = Boolean(patch.lunchRequired);
+    if (patch && patch.feeTier !== undefined) dbPatch.fee_tier = patch.feeTier;
+    if (patch && patch.perEventFee !== undefined) dbPatch.per_event_fee = Number(patch.perEventFee);
 
     const res = await supabaseRpc('admin_update_registration', {
       p_admin_id: admin.adminId || admin.username,
@@ -1562,6 +1691,8 @@
         if (patch.placeOfBirth) s.athlete.placeOfBirth = patch.placeOfBirth;
         if (patch.nraiId !== undefined) s.athlete.nraiId = patch.nraiId;
         if (patch.aadhaarNumber !== undefined) s.athlete.aadhaarNumber = patch.aadhaarNumber;
+        if (patch.lunchRequired !== undefined) s.athlete.lunchRequired = Boolean(patch.lunchRequired);
+        if (patch.isIssfQualified !== undefined) s.athlete.isIssfQualified = Boolean(patch.isIssfQualified);
         if (patch.address) s.athlete.address = patch.address;
         if (patch.city) s.athlete.city = patch.city;
         if (patch.district) s.athlete.district = patch.district;
@@ -1605,12 +1736,12 @@
 
   function classifyEventWeaponType(ev) {
     if (!ev) return null;
-    const code = String(ev.code || '').trim().toUpperCase();
+    const code = String(ev.code || '').trim().toUpperCase().replace(/\s+/g, '');
     const text = `${ev.weaponLabel || ''} ${ev.title || ''} ${ev.shortTitle || ''}`.toLowerCase();
     const grp = String(ev.group || '').trim().toUpperCase();
-    if (grp === 'A' || text.includes('open sight') || /^NOR\b/.test(code)) return 'open';
-    if (grp === 'B' || text.includes('peep sight') || /^NPR\b/.test(code) || /^NR\b/.test(code)) return 'peep';
-    if (grp === 'C' || text.includes('pistol') || /^NP\b/.test(code)) return 'pistol';
+    if (grp === 'A' || text.includes('open sight') || /^OSAR(?:\d+|$)/.test(code) || /^NOR(?:\d+|$)/.test(code)) return 'open';
+    if (grp === 'B' || text.includes('peep sight') || text.includes('10m air rifle') || /^PSAR(?:\d+|$)/.test(code) || /^NPR(?:\d+|$)/.test(code) || /^NR(?:\d+|$)/.test(code)) return 'peep';
+    if (grp === 'C' || text.includes('pistol') || /^AP(?:\d+|$)/.test(code) || /^NP(?:\d+|$)/.test(code)) return 'pistol';
     return null;
   }
 
@@ -1784,21 +1915,21 @@
   // ---- Result Publication & Overall Club Leaderboard (Admin Controlled) ----
   function getAllCompetitionCategories() {
     const list = [];
-    ['Male', 'Female'].forEach((gender) => {
-      const suffix = gender === 'Female' ? 'Women' : 'Men';
-      const genderOffset = gender === 'Female' ? 7 : 0;
-      WEAPON_GROUPS.forEach((wg) => {
+    WEAPON_GROUPS.forEach((wg) => {
+      ['Male', 'Female'].forEach((gender) => {
+        const suffix = gender === 'Female' ? 'Women' : 'Men';
+        const genderOffset = gender === 'Female' ? 7 : 0;
         AGE_BRACKETS.forEach((b, bIdx) => {
           const codeNum = bIdx + 1 + genderOffset;
-          const code = `${wg.codePrefix} ${codeNum}`;
+          const code = `${wg.codePrefix}${codeNum}`;
           list.push({
             code,
             group: wg.group,
             weaponLabel: wg.label,
             gender,
-            bracketLabel: `${b.label} ${suffix}`,
-            label: `${wg.label} — ${b.label} ${suffix} (${code})`,
-            shortLabel: `${wg.shortPrefix} ${b.label} ${suffix}`
+            bracketLabel: `${b.circularLabel} - ${suffix}`,
+            label: `${wg.label} — ${b.circularLabel} - ${suffix} (${code})`,
+            shortLabel: `${wg.shortPrefix} ${b.circularLabel} - ${suffix}`
           });
         });
       });
@@ -2074,7 +2205,8 @@
     const pendingCount = uploadedDocs.filter((d) => d.reviewStatus === 'pending').length;
     const rejectedCount = uploadedDocs.filter((d) => d.reviewStatus === 'rejected').length;
 
-    const canGenerateCards = Boolean(app && app.status === 'approved' && allSubmittedDocsApproved);
+    const isPaymentVerified = getPaymentStatusInfo(app).isVerified;
+    const canGenerateCards = Boolean(app && app.status === 'approved' && allSubmittedDocsApproved && isPaymentVerified);
 
     return {
       photo,
@@ -2084,6 +2216,7 @@
       hasRejected,
       hasPending,
       allSubmittedDocsApproved,
+      isPaymentVerified,
       canGenerateCards,
       uploadedCount,
       approvedCount,
@@ -2226,48 +2359,54 @@
           },
           selectedEvents: [
             {
-              code: 'NOR 2',
-              title: '10M Open Sight Air Rifle Youth Men | NR',
-              shortTitle: '10M Open Sight Youth Men',
-              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Alpha-2',
+              code: 'OSAR2',
+              title: '10M Open Sight — Youth - Men',
+              shortTitle: '10M Open Sight Youth - Men',
+              subtitle: 'Below 18 years (Born 2009–2010) • Bay Alpha-2',
               categoryLabel: 'Youth Men',
-              dates: '23–24 Jan 2027',
-              fee: 1,
-              spotFee: 1,
+              dates: '23 & 24 Jan 2027',
+              fee: 500,
+              spotFee: 1500,
               group: 'A'
             },
             {
-              code: 'NP 2',
-              title: '10M Air Pistol Youth Men | NR',
-              shortTitle: '10M Air Pistol Youth Men',
-              subtitle: '16 to 18 Years (Born 2008–2010) • Bay Charlie-2',
+              code: 'AP2',
+              title: '10M Air Pistol (NR) — Youth - Men',
+              shortTitle: '10M Air Pistol NR Youth - Men',
+              subtitle: 'Below 18 years (Born 2009–2010) • Bay Charlie-2',
               categoryLabel: 'Youth Men',
-              dates: '23–24 Jan 2027',
-              fee: 1,
-              spotFee: 1,
+              dates: '23 & 24 Jan 2027',
+              fee: 500,
+              spotFee: 1500,
               group: 'C'
             }
           ],
-          disciplines: 'NOR 2 • NP 2',
-          disciplineDesc: '10M Open Sight Youth Men, 10M Air Pistol Youth Men',
-          amount: 2,
-          utr: 'DEMOUTR20261001',
-          paymentProofName: 'demo-payment-1001.png',
-          paymentProofSize: '85 KB',
+          disciplines: 'OSAR2 • AP2',
+          disciplineDesc: '10M Open Sight Youth - Men, 10M Air Pistol NR Youth - Men',
+          amount: 1000,
+          feeTier: 'normal',
+          perEventFee: 500,
+          isIssfQualified: false,
+          lunchRequired: true,
+          utr: 'DEMOTXN20271001',
+          payuTxnid: 'MSEC2027DEMO1001',
+          payuStatus: 'success',
+          paymentProofName: '',
+          paymentProofSize: '',
           paymentStatus: 'verified',
-          paymentVerifiedAt: '09 Dec 2026, 10:00 AM IST',
-          paymentVerifiedBy: 'Dr. S. Rajkumaran (Match Secretary)',
-          receiptNo: 'RCPT-MSEC-2026-1001',
-          orderRef: '#MSEC-2026-REG-1001',
-          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
-          paymentTimestamp: '08 Dec 2026, 11:55 PM IST',
+          paymentVerifiedAt: '21 Dec 2026, 10:00 AM IST',
+          paymentVerifiedBy: 'PayU Test Mode Server Verification',
+          receiptNo: 'RCPT-MSEC-2027-1001',
+          orderRef: '#MSEC-2027-REG-1001',
+          paymentMode: 'PayU Online Gateway (Test Mode)',
+          paymentTimestamp: '21 Dec 2026, 09:58 AM IST',
           registrationCompleted: true,
           registrationOrder: 1,
           status: 'approved',
           bay: 'Bay Alpha-3 • Lane 07',
           relayWindow: '23 Jan 2027 • 08:30 AM',
           isDemoLocalhost: true,
-          demoSeedVersion: 4
+          demoSeedVersion: 5
         }
       },
       {
@@ -2290,9 +2429,9 @@
           club: 'MSEC Rifle & Pistol Shooting Academy',
           assocName: 'Virudhunagar District Rifle Association',
           coachName: 'Range Scrutiny Demo Coach',
-          category: 'Junior Women',
+          category: 'Juniors Women',
           categorySlug: 'junior',
-          categoryFull: 'Junior Women (18 to 22 Years) [Born 2004–2008]',
+          categoryFull: 'Juniors Women (Below 21 years) [Born 2006–2008]',
           dob: '20/08/2006',
           dobIso: '2006-08-20',
           phone: '9876543211',
@@ -2331,46 +2470,52 @@
           },
           selectedEvents: [
             {
-              code: 'NR 5',
-              title: '10M Peep Sight Air Rifle Junior Women | NR',
-              shortTitle: '10M Peep Sight Junior Women',
-              subtitle: '18 to 22 Years (Born 2004–2008) • Bay Bravo-1',
+              code: 'PSAR10',
+              title: '10M Air Rifle (NR) — Juniors - Women',
+              shortTitle: '10M Air Rifle NR (Peep Sight) Juniors - Women',
+              subtitle: 'Below 21 years (Born 2006–2008) • Bay Bravo-3',
               categoryLabel: 'Junior Women',
-              dates: '23–24 Jan 2027',
-              fee: 1,
-              spotFee: 1,
+              dates: '23 & 24 Jan 2027',
+              fee: 500,
+              spotFee: 1500,
               group: 'B'
             },
             {
-              code: 'NR 6',
-              title: '10M Peep Sight Air Rifle Senior Women | NR',
-              shortTitle: '10M Peep Sight Senior Women',
-              subtitle: '23 to 45 Years Open Eligibility • Bay Bravo-2',
+              code: 'PSAR11',
+              title: '10M Air Rifle (NR) — Seniors - Women',
+              shortTitle: '10M Air Rifle NR (Peep Sight) Seniors - Women',
+              subtitle: 'Above 21 years Step-Up • Bay Bravo-4',
               categoryLabel: 'Senior Women',
-              dates: '23–24 Jan 2027',
-              fee: 1,
-              spotFee: 1,
+              dates: '23 & 24 Jan 2027',
+              fee: 500,
+              spotFee: 1500,
               group: 'B'
             }
           ],
-          disciplines: 'NR 5 • NR 6',
-          disciplineDesc: '10M Peep Sight Junior Women, 10M Peep Sight Senior Women',
-          amount: 2,
-          utr: 'DEMOUTR20261002',
-          paymentProofName: 'demo-payment-1002.png',
-          paymentProofSize: '92 KB',
+          disciplines: 'PSAR10 • PSAR11',
+          disciplineDesc: '10M Air Rifle NR (Peep Sight) Juniors - Women, Seniors - Women',
+          amount: 1000,
+          feeTier: 'normal',
+          perEventFee: 500,
+          isIssfQualified: false,
+          lunchRequired: false,
+          utr: 'Pending',
+          payuTxnid: '',
+          payuStatus: 'pending',
+          paymentProofName: '',
+          paymentProofSize: '',
           paymentStatus: 'pending_verification',
-          receiptNo: 'RCPT-MSEC-2026-1002',
-          orderRef: '#MSEC-2026-REG-1002',
-          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
-          paymentTimestamp: '09 Dec 2026, 09:15 AM IST',
+          receiptNo: 'RCPT-MSEC-2027-1002',
+          orderRef: '#MSEC-2027-REG-1002',
+          paymentMode: 'PayU Online Gateway (Test Mode)',
+          paymentTimestamp: '21 Dec 2026, 09:15 AM IST',
           registrationCompleted: true,
           registrationOrder: 2,
           status: 'pending',
           bay: 'Pending',
           relayWindow: '23 Jan 2027 • Tentative',
           isDemoLocalhost: true,
-          demoSeedVersion: 4
+          demoSeedVersion: 5
         }
       }
     ];
@@ -2384,7 +2529,7 @@
     const needsSync = forceReset || demos.some((d) => {
       const app = (st.applications || []).find((a) => a && a.uid === d.application.uid);
       const usr = (st.users || []).find((u) => u && u.uid === d.user.uid);
-      return !app || !usr || app.demoSeedVersion !== 4;
+      return !app || !usr || app.demoSeedVersion !== 5;
     });
 
     if (needsSync) {
@@ -2393,14 +2538,14 @@
           const uIdx = s.users.findIndex((u) => u && u.uid === d.user.uid);
           if (uIdx < 0) {
             s.users.push(deepClone(d.user));
-          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 4)) {
+          } else if (forceReset || (s.applications.find((a) => a && a.uid === d.application.uid)?.demoSeedVersion !== 5)) {
             s.users[uIdx] = deepClone(d.user);
           }
 
           const aIdx = s.applications.findIndex((a) => a && a.uid === d.application.uid);
           if (aIdx < 0) {
             s.applications.push(deepClone(d.application));
-          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 4) {
+          } else if (forceReset || s.applications[aIdx].demoSeedVersion !== 5) {
             s.applications[aIdx] = deepClone(d.application);
           }
         });
@@ -2444,16 +2589,25 @@
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
-  function calculateTotals(state) {
-    const events = state.selectedEvents || [];
-    const baseTotal = events.reduce((sum, ev) => sum + Number(ev.fee || 0), 0);
-    const ammo = events.length > 0 ? Number(state.fees?.ammoAndTarget ?? 0) : 0;
-    const affiliation = events.length > 0 ? Number(state.fees?.affiliation ?? 0) : 0;
+  function calculateTotals(state, nowMs) {
+    const events = (state && state.selectedEvents) || [];
+    const tier = getPricingTier(nowMs);
+    const isVerifiedPaid = Boolean(state && state.payment && state.payment.paymentStatus === 'verified' && Number(state.amount || state.payment.verifiedAmount || 0) > 0);
+    const perEventFee = isVerifiedPaid && events.length > 0
+      ? Number(state.perEventFee || (Number(state.amount || state.payment.verifiedAmount) / events.length) || tier.perEventFee)
+      : tier.perEventFee;
+    const baseTotal = isVerifiedPaid
+      ? Number(state.amount || state.payment.verifiedAmount)
+      : events.length * perEventFee;
     return {
       baseTotal,
-      ammo,
-      affiliation,
-      grandTotal: baseTotal + ammo + affiliation
+      ammo: 0,
+      affiliation: 0,
+      grandTotal: baseTotal,
+      eventCount: events.length,
+      perEventFee,
+      feeTier: (isVerifiedPaid && state.feeTier) || tier.phase,
+      isLate: (isVerifiedPaid ? state.feeTier === 'late' : tier.isLate)
     };
   }
 
@@ -2602,18 +2756,18 @@
       `,
       'Armory Safety Rules': `
         <ul class="list-disc pl-5 space-y-1.5">
-          <li>All .177 (4.5mm) air rifles and air pistols must remain cased with brightly colored safety chamber flags inserted until on the firing line.</li>
-          <li>Trigger weight (min 500g for Air Pistol) and dimensional box scrutiny are mandatory prior to relay entry.</li>
-          <li>Athletes must report to the Armory Desk 45 minutes before their allotted relay window.</li>
-          <li>Range Safety Officer (RSO) commands ("LOAD", "START", "STOP", "UNLOAD") are absolute.</li>
+          <li>All .177 (4.5mm) air rifles and air pistols must comply with NRAI specifications and remain cased with safety flags inserted until on the firing line.</li>
+          <li>Organisers will not supply arms or ammunition; participants / affiliated units must bring their own.</li>
+          <li>Shooting practice outside the range, photography inside the range (except authorised photographers), and mobile phones are strictly prohibited.</li>
+          <li>Dress code strictly enforced: chappals/sandals, jeans, sleeveless tops, miniskirts, and cargo pants/shorts with external pockets are prohibited.</li>
         </ul>
       `,
       'System Architecture': `
-        <p><strong>Portal Flow:</strong></p>
+        <p><strong>Competition Portal Flow:</strong></p>
         <ol class="list-decimal pl-5 space-y-1">
-          <li><strong>Shooter Login:</strong> Google / Email OTP + Password → opens Registration Portal for new entrants, or Profile View for completed entrants.</li>
-          <li><strong>Profile Portal:</strong> View submitted details, update password, track Admin approval, and download Competitor Card.</li>
-          <li><strong>Admin Portal (Restricted):</strong> Inspect registered members, approve/flag entries, and trigger Email &amp; SMS notifications.</li>
+          <li><strong>Registration Wizard:</strong> DOB Rule 11 category selection, Peep vs Open Sight check, Lunch preference, and document upload.</li>
+          <li><strong>Online Payment Checkout:</strong> Server-calculated ₹500 normal / ₹1,500 late fee per event via approved website online gateway (Test Mode until live keys set).</li>
+          <li><strong>Admin Verification &amp; Competitor Card:</strong> Admin approves documents &amp; payment before unlocking Official Payment Receipt &amp; Competitor Card.</li>
         </ol>
       `
     };
@@ -2740,14 +2894,17 @@
 
       // Header Band
       doc.setFillColor(0, 63, 138);
-      doc.rect(14, 16, 182, 26, 'F');
+      doc.rect(14, 14, 182, 30, 'F');
       doc.setTextColor(188, 208, 255);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE, SIVAKASI', 20, 24);
+      doc.setFontSize(7.5);
+      doc.text('THE MEPCO SCHLENK ENGINEERING COLLEGE AIR RIFLE CLUB • ASSOC: MEPCO SPORTS ACADEMY', 18, 21);
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
-      doc.text(docTitle, 20, 34);
+      doc.setFontSize(12);
+      doc.text(docTitle, 18, 28.5);
+      doc.setFontSize(7.5);
+      doc.setTextColor(219, 234, 254);
+      doc.text(doc.splitTextToSize(`${COMPETITION_CONFIG.title} | Dates: ${COMPETITION_CONFIG.matchDatesLabel}`, 174), 18, 35);
 
       // Status Banner
       if (isOfficialReceipt) {
@@ -2759,63 +2916,65 @@
         doc.setDrawColor(217, 119, 6);
         doc.setTextColor(120, 53, 15);
       }
-      doc.roundedRect(14, 47, 182, 12, 2, 2, 'FD');
+      doc.roundedRect(14, 48, 182, 11, 2, 2, 'FD');
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.text(`PAYMENT STATUS: ${statusStamp}`, 20, 54.5);
+      doc.setFontSize(9.5);
+      doc.text(`PAYMENT STATUS: ${statusStamp}`, 18, 55);
 
-      let y = 68;
+      let y = 66;
       const drawRow = (label, val) => {
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
+        doc.setFontSize(8);
         doc.setTextColor(100, 116, 139);
         doc.text(String(label).toUpperCase(), 18, y);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10.5);
+        doc.setFontSize(9.5);
         doc.setTextColor(11, 28, 48);
         const lines = doc.splitTextToSize(String(val || 'N/A'), 112);
         doc.text(lines, 78, y);
-        y += Math.max(8, lines.length * 5.2 + 3.5);
+        y += Math.max(7.2, lines.length * 4.8 + 2.8);
         doc.setDrawColor(226, 232, 240);
-        doc.line(14, y - 2.5, 196, y - 2.5);
+        doc.line(14, y - 2, 196, y - 2);
       };
 
+      const feeTierLabel = (app && app.feeTier === 'late') ? 'Late Entry (Rs. 1,500/event)' : 'Normal Entry (Rs. 500/event incl. GST)';
       drawRow(docNoLabel, (app && app.receiptNo) || (app && app.uid) || 'N/A');
       drawRow('Participant UID', (app && app.uid) || 'N/A');
       drawRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
-      drawRow('District', (app && app.district) || 'N/A');
-      drawRow('Club / Institution', (app && app.club) || 'N/A');
-      drawRow('Selected Categories', categoriesText);
+      drawRow('District & Club', `${(app && app.district) || 'N/A'} • ${(app && app.club) || 'N/A'}`);
+      drawRow('Venue & Dates', `${COMPETITION_CONFIG.venueName}, Sivakasi • ${COMPETITION_CONFIG.matchDatesLabel}`);
+      drawRow('Selected Events', categoriesText);
+      drawRow('Fee Tier & Rate', feeTierLabel);
       drawRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
-      drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
-      drawRow('Transaction Ref / UTR', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Not Provided / Pending Verification');
-      drawRow('Payment Proof File', (app && app.paymentProofName) || 'Attached Screenshot');
+      drawRow('Lunch Preference', (app && app.lunchRequired) ? 'Required (Payable separately in advance)' : 'Not Required');
+      drawRow('Payment Mode', (app && app.paymentMode) || 'PayU Online Gateway (Test Mode)');
+      drawRow('Txn / Gateway Ref', (app && (app.payuTxnid || (app.utr && app.utr !== 'Pending' ? app.utr : ''))) || 'Pending Verification');
       drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
       if (isOfficialReceipt) {
-        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Verified by Admin');
+        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Server / Admin Verified');
         drawRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
       }
 
-      y += 4;
+      y += 3;
       doc.setFillColor(239, 244, 255);
-      doc.roundedRect(14, y, 182, 24, 2, 2, 'F');
+      doc.roundedRect(14, y, 182, 22, 2, 2, 'F');
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(0, 63, 138);
-      doc.text('CLUB BANK ACCOUNT DETAILS', 18, y + 6.5);
+      doc.text('OFFICIAL CLUB BANK INFORMATION (REFERENCE ONLY — USE WEBSITE ONLINE PAYMENT)', 18, y + 6);
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(51, 65, 85);
-      doc.text(`${BANK_CONFIG.accountName}  |  ${BANK_CONFIG.bankName}`, 18, y + 12.5);
-      doc.text(`A/C No: ${BANK_CONFIG.accountNumber}  |  IFSC: ${BANK_CONFIG.ifscCode}`, 18, y + 18);
+      doc.text(`${BANK_CONFIG.accountName}  |  ${BANK_CONFIG.bankName}`, 18, y + 12);
+      doc.text(`A/C No: ${BANK_CONFIG.accountNumber}  |  IFSC: ${BANK_CONFIG.ifscCode}`, 18, y + 17.5);
 
-      y += 32;
+      y += 28;
       doc.setFont('helvetica', 'italic');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
       const footNote = isOfficialReceipt
-        ? 'This is an official verified payment receipt generated after Admin bank credit confirmation.'
-        : 'NOTICE: This is a Payment Submission Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after Admin verifies your transfer screenshot.';
+        ? 'Verified Official Receipt — under the auspices of Tamil Nadu Shooting Association. Cash/DD/Cheques not accepted.'
+        : 'NOTICE: Unverified Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after server/Admin payment verification.';
       doc.text(doc.splitTextToSize(footNote, 180), 14, y);
 
       return {
@@ -2827,14 +2986,16 @@
 
     // Minimal plain PDF fallback when jsPDF CDN is unavailable
     const lines = [
-      `MSEC 10M AIR RIFLE CLUB - ${docTitle}`,
+      `MSEC AIR RIFLE CLUB - ${docTitle}`,
+      `${COMPETITION_CONFIG.title}`,
+      `Dates: ${COMPETITION_CONFIG.matchDatesLabel} | Venue: ${COMPETITION_CONFIG.venueName}`,
       `Status: ${statusStamp}`,
       `${docNoLabel}: ${(app && app.receiptNo) || 'N/A'}`,
       `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
-      `Categories: ${categoriesText}`,
-      `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)}`,
-      `UTR / Ref: ${(app && app.utr) || 'Not Provided'}`,
-      `Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
+      `Events: ${categoriesText}`,
+      `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
+      `Lunch: ${(app && app.lunchRequired) ? 'Required (Advance Payment)' : 'Not Required'} | Txn: ${(app && (app.payuTxnid || app.utr)) || 'Pending'}`,
+      `Ref Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
     ];
     const esc = (t) => String(t || '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     let stream = '';
@@ -2867,7 +3028,7 @@
     }
     const pInfo = getPaymentStatusInfo(app);
     if (!pInfo.hasProof && !pInfo.isVerified) {
-      showToast('Please upload your payment screenshot and complete submission first.', 'warning');
+      showToast('Please complete online payment submission first. Official receipt unlocks after verification.', 'warning');
       return { ok: false };
     }
     if (requestedType === 'receipt' && !pInfo.isVerified) {
@@ -2906,6 +3067,7 @@
     EMPTY_ATHLETE,
     getRegistrationMode,
     setRegistrationMode,
+    getPricingTier,
     isRegistrationLocked,
     openRangeModal,
     getEligibleWeaponEvents,
@@ -2949,6 +3111,7 @@
     lookupApplicationsByAadhaar,
     lookupApplicationsByAadhaarAsync,
     syncRegistrationToSupabase,
+    fetchPaymentStatusByUidAsync,
     fetchTakenUidsFromSupabase,
     fetchAdminApplicationsAsync,
     updateAdminApplicationAsync,
@@ -2971,6 +3134,7 @@
     getClubLeaderboard,
     getCategoryWinnersGrouped,
     normalizeAadhaar,
+    maskAadhaar,
     evaluateDocumentVerification,
     getParticipantCategories,
     getParticipantAge,

@@ -1,0 +1,10 @@
+{
+  "name": "msec-rifle-comp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle & Pistol Shooting Championship Competition - 2027 Portal",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

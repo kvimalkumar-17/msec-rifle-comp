@@ -300,14 +300,12 @@
             </span>
             <div>
               <div class="flex items-center gap-space-xs">
-                <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Phase 3 of 3 • Final
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Phase 3 of 3 &bull; Final
                   Stage</span>
                 <span
-                  class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Ballistic
-                  Scrutiny Cycle 2027</span>
+                  class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Mepco Sports Carnival 2027</span>
               </div>
-              <h1 class="font-headline-md text-headline-md font-bold text-on-surface">Bank Transfer &amp; Payment
-                Verification</h1>
+              <h1 class="font-headline-md text-headline-md font-bold text-on-surface">Online Entry Fee Checkout (PayU Test Mode)</h1>
             </div>
           </div>
           <div
@@ -415,228 +413,71 @@
               <div
                 class="bg-surface-container-low p-space-md rounded-lg space-y-space-xs text-body-sm border border-outline-variant/30">
                 <div class="flex justify-between text-on-surface-variant">
-                  <span>Selected Disciplines Subtotal (₹1/Category)</span>
+                  <span id="checkoutBaseLabel">Selected Events (0 &times; ₹500 incl. GST &bull; Normal Rate)</span>
                   <span id="checkoutBaseTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
                 </div>
                 <div class="flex justify-between text-on-surface-variant">
-                  <span>Range Ammunition &amp; Target Scrutiny</span>
-                  <span id="checkoutAmmoTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
-                </div>
-                <div class="flex justify-between text-on-surface-variant">
-                  <span>NRAI Athlete Affiliation Fee</span>
-                  <span id="checkoutAffilTotal" class="font-semibold text-on-surface tabular-nums">₹0.00</span>
+                  <span>Lunch Facility Preference (Separate from Entry Fee)</span>
+                  <span id="checkoutLunchPref" class="font-semibold text-on-surface">Not Required</span>
                 </div>
                 <div class="pt-space-xs border-t border-outline-variant/40 flex justify-between items-center">
-                  <span class="font-title-md font-bold text-on-surface">Grand Total Payable</span>
+                  <span class="font-title-md font-bold text-on-surface">Grand Total Payable (Incl. GST)</span>
                   <span id="checkoutGrandTotal"
                     class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
                 </div>
               </div>
             </div>
 
-            <!-- Direct Club Bank Transfer Instructions & Proof Upload -->
+            <!-- PayU Online Payment Gateway Checkout -->
             <div
               class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
               <div
                 class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant/30">
                 <div class="flex items-center gap-space-sm">
-                  <span class="material-symbols-outlined text-primary text-headline-sm">account_balance</span>
+                  <span class="material-symbols-outlined text-primary text-headline-sm">payments</span>
                   <div>
-                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Direct Bank
-                      Transfer • 0% Fee</span>
-                    <h2 class="font-title-md text-title-md font-bold text-on-surface">Bank Transfer Instructions &amp;
-                      Proof Upload</h2>
+                    <span class="font-label-sm text-label-sm uppercase font-bold text-secondary block">Official Website Online Payment &bull; No Extra Fees</span>
+                    <h2 class="font-title-md text-title-md font-bold text-on-surface">PayU Online Payment Gateway (Test Mode)</h2>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm font-bold">Manual
-                  Verification</span>
+                <span id="payuModeBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">PayU Test Mode</span>
               </div>
 
-              <!-- Sight Conflict Blocker Banner (if somehow reached with incompatible categories) -->
+              <!-- ISSF / Sight / Deadline Blocker Banner -->
               <div id="checkoutSightErrorBanner"
                 class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
                 <span class="material-symbols-outlined text-body-md shrink-0">error</span>
                 <div>
                   <span id="checkoutSightErrorText">Participants entering in Peep Sight matches cannot enter in Open
                     Sight matches and vice versa.</span>
-                  <a href="registration-wizard.html#sec-personal" class="underline font-bold ml-1">Fix Categories →</a>
+                  <a href="registration-wizard.html#sec-personal" class="underline font-bold ml-1">Fix Registration &rarr;</a>
                 </div>
               </div>
 
-              <!-- Step-by-Step Bank Transfer Instructions -->
-              <div class="space-y-space-sm">
-                <!-- Step 1 -->
-                <div
-                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span
-                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                  <div>
-                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 1: Open Google Pay / PhonePe
-                      / banking app</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Open Google Pay, PhonePe, Paytm or your
-                      mobile banking application.</p>
-                  </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div
-                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span
-                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                  <div>
-                    <div class="font-title-md text-body-md font-bold text-on-surface">Step 2: Select Bank Transfer</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Choose the option called <strong>"Bank
-                        Transfer"</strong> or <strong>"Pay to Bank Account"</strong>.</p>
-                  </div>
-                </div>
-
-                <!-- Step 3 & 4: Enter Account Number & IFSC, Verify Beneficiary Name -->
-                <div class="p-3.5 rounded-xl bg-surface-bright border border-primary-container/30 space-y-2.5">
-                  <div class="flex items-start gap-3">
-                    <span
-                      class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                    <div>
-                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 3: Enter Account Number and
-                        IFSC &amp; Step 4: Verify beneficiary name</div>
-                      <p class="font-body-sm text-on-surface-variant mt-0.5">Enter the official club bank details below
-                        and confirm the beneficiary name shows <strong>MSEC Air Rifle Club</strong> (Tamilnad Mercantile
-                        Bank) before paying:</p>
-                    </div>
-                  </div>
-
-                  <div
-                    class="grid grid-cols-1 gap-2 text-body-sm bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/40">
-                    <div class="flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Name</span>
-                        <span id="bankAcctName" class="font-bold text-on-surface text-body-md">MSEC Air Rifle
-                          Club</span>
-                      </div>
-                      <button type="button" id="copyAcctNameBtn"
-                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountName, 'Account Name', this)"
-                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
-                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                        <span>Copy Name</span>
-                      </button>
-                    </div>
-
-                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">Account Number</span>
-                        <span id="bankAcctNoDisplay"
-                          class="font-mono font-bold text-primary text-body-lg">003100050332332</span>
-                      </div>
-                      <button type="button" id="copyAcctNoBtn"
-                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.accountNumber, 'Account Number', this)"
-                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
-                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                        <span>Copy A/c</span>
-                      </button>
-                    </div>
-
-                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">IFSC Code</span>
-                        <span id="bankIfscDisplay"
-                          class="font-mono font-bold text-primary text-body-lg">TMBL0000003</span>
-                      </div>
-                      <button type="button" id="copyIfscBtn"
-                        onclick="copyTextValue(MSECPortal.BANK_CONFIG.ifscCode, 'IFSC Code', this)"
-                        class="px-3 py-1.5 bg-secondary text-on-secondary hover:bg-secondary/90 rounded font-label-sm font-bold flex items-center gap-1 shrink-0 transition-colors">
-                        <span class="material-symbols-outlined text-body-sm">content_copy</span>
-                        <span>Copy IFSC</span>
-                      </button>
-                    </div>
-
-                    <div class="border-t border-outline-variant/30 pt-2 flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-label-sm uppercase text-secondary font-bold block">Bank Name</span>
-                        <span id="bankNameDisplay" class="font-semibold text-on-surface">Tamilnad Mercantile Bank</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Step 5: Exact Registration Fee -->
-                <div
-                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <span
-                      class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
-                    <div>
-                      <div class="font-title-md text-body-md font-bold text-on-surface">Step 5: Enter exact registration
-                        fee</div>
-                      <p class="font-body-sm text-on-surface-variant mt-0.5">Pay only the displayed total fee calculated
-                        from your selected categories.</p>
-                    </div>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="font-label-sm uppercase text-secondary font-bold block">Payable Fee</span>
-                    <span id="step4FeeAmount"
-                      class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
-                  </div>
-                </div>
-
-                <!-- Step 6-8: Complete Payment, Upload Proof, Submit -->
-                <div
-                  class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-start gap-3">
-                  <span
-                    class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
-                  <div>
-                    <div class="font-title-md text-body-md font-bold text-on-surface">Steps 6–8: Complete payment,
-                      upload proof &amp; submit registration</div>
-                    <p class="font-body-sm text-on-surface-variant mt-0.5">Complete the bank transfer, upload the
-                      successful payment screenshot (JPG/JPEG/PNG) below, and click <strong>Submit Registration &amp;
-                        Payment Proof</strong>.</p>
-                  </div>
-                </div>
+              <!-- Circular Policy Notice -->
+              <div class="p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-container/30 text-body-sm text-on-surface space-y-1.5">
+                <p><strong>Official Circular Rule:</strong> Entry fee must be paid online via the official website payment portal. <strong>Cash, Demand Drafts, Cheques, and other offline payment modes are not accepted.</strong></p>
+                <p class="text-xs text-secondary">Normal fee: <strong>₹500/event</strong> (incl. GST) until 20 Jan 2027, 5:00 PM IST &bull; Late fee: <strong>₹1,500/event</strong> until 23 Jan 2027, 9:30 PM IST. Amounts &amp; hashes are verified strictly on the server.</p>
               </div>
 
-              <!-- Payment Proof Screenshot & Optional UTR Box -->
-              <div
-                class="bg-surface-container-high p-space-md rounded-lg space-y-space-sm border border-outline-variant/40">
-                <div>
-                  <label class="font-label-md font-bold text-on-surface block mb-1" for="paymentProofInput">
-                    Step 7: Upload Payment Proof Screenshot (JPG, JPEG, or PNG • Max 1 MB) <span
-                      class="text-error">*</span>
-                  </label>
-                  <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                    onchange="handlePaymentProofSelect(this)"
-                    class="w-full text-body-sm bg-surface-container-lowest border border-outline-variant/50 rounded p-2">
-                  <div id="paymentProofLabel" class="font-body-sm text-secondary mt-1">Mandatory: Upload JPG, JPEG, or
-                    PNG screenshot (max 1 MB).</div>
+              <!-- Server Config / PayU Status Notice -->
+              <div id="payuConfigNotice" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-body-sm space-y-1">
+                <div class="font-bold flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-amber-700 text-body-md">settings</span>
+                  <span>Server PayU Test Credentials Required</span>
                 </div>
+                <p id="payuConfigNoticeText" class="text-xs"></p>
+              </div>
 
-                <!-- Uploaded Screenshot Preview & Replace Action -->
-                <div id="paymentProofPreviewWrap"
-                  class="hidden p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex flex-col sm:flex-row items-center gap-3">
-                  <img id="paymentProofPreviewImg" alt="Uploaded payment screenshot preview"
-                    class="w-28 h-28 object-contain rounded-lg border border-outline-variant/40 bg-surface shrink-0"
-                    src="">
-                  <div class="flex-1 min-w-0 space-y-1 text-center sm:text-left">
-                    <div class="font-label-sm uppercase text-primary font-bold">Screenshot Preview Ready</div>
-                    <div id="paymentProofPreviewMeta" class="font-body-sm font-semibold text-on-surface truncate"></div>
-                    <button type="button" id="replacePaymentProofBtn" onclick="replacePaymentProof()"
-                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold transition-colors">
-                      <span class="material-symbols-outlined text-body-sm">swap_horiz</span>
-                      <span>Replace Screenshot</span>
-                    </button>
-                  </div>
-                </div>
-
+              <!-- Fee Summary Before Payment -->
+              <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <label class="font-title-md text-body-md font-bold text-on-surface flex items-center justify-between"
-                    for="utrInputField">
-                    <span>Transaction Reference / UTR Number <span
-                        class="font-body-sm font-normal text-secondary">(Optional, if available)</span></span>
-                    <span class="font-label-sm text-label-sm text-primary font-normal">UPI / IMPS / NEFT Ref</span>
-                  </label>
-                  <div class="relative mt-1">
-                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-secondary">tag</span>
-                    <input
-                      class="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant/50 rounded text-body-md font-bold tracking-wider text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container font-mono"
-                      id="utrInputField" type="text" placeholder="Enter UTR / Transaction Ref (if available)">
-                  </div>
+                  <div class="font-title-md text-body-md font-bold text-on-surface">Server-Verified Fee Summary</div>
+                  <p id="checkoutPaySummarySub" class="font-body-sm text-on-surface-variant mt-0.5">0 events selected &bull; ₹500 per event (Normal Entry)</p>
+                </div>
+                <div class="text-right">
+                  <span class="font-label-sm uppercase text-secondary font-bold block">Payable Amount</span>
+                  <span id="step4FeeAmount" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</span>
                 </div>
               </div>
 
@@ -646,19 +487,35 @@
                 <input id="scrutinyAgreeCheck" checked type="checkbox" class="mt-0.5 rounded accent-primary">
                 <span class="font-body-sm text-body-sm text-on-surface-variant">
                   I certify that all personal details, DOB records, and weapon categories are accurate under NRAI rules
-                  and authorize the MSEC Range Scrutiny Board to verify this transaction.
+                  and understand Competitor Cards release only after server-verified payment &amp; Admin approval.
                 </span>
               </label>
 
-              <!-- CTAs Row -->
+              <!-- PayU Initiate Button -->
               <div class="flex flex-col sm:flex-row items-center gap-space-sm pt-space-xs">
                 <button
                   class="w-full py-3 px-space-lg bg-primary-container hover:bg-primary text-on-primary rounded font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                  id="submitPaymentBtn" onclick="triggerPaymentSubmission()" type="button">
-                  <span class="material-symbols-outlined text-title-md">task_alt</span>
-                  <span>Step 8: Submit Registration &amp; Payment Proof</span>
+                  id="submitPaymentBtn" onclick="triggerPayuCheckout()" type="button">
+                  <span class="material-symbols-outlined text-title-md">lock</span>
+                  <span>Pay Online via PayU (Test Mode)</span>
                 </button>
               </div>
+
+              <!-- Official Club Bank Info (Reference Only per Circular Sec 16) -->
+              <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label-sm uppercase font-bold text-secondary">Official Club Bank Information (Reference Only)</span>
+                  <span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-[11px] font-bold">Offline Modes Disabled</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-on-surface-variant">
+                  <div><strong>Account Name:</strong> <span id="bankAcctName">MSEC Air Rifle Club</span></div>
+                  <div><strong>Account Number:</strong> <span id="bankAcctNoDisplay" class="font-mono font-bold text-on-surface">003100050332332</span></div>
+                  <div><strong>Bank:</strong> <span id="bankNameDisplay">Tamilnad Mercantile Bank</span></div>
+                  <div><strong>IFSC Code:</strong> <span id="bankIfscDisplay" class="font-mono font-bold text-on-surface">TMBL0000003</span></div>
+                </div>
+                <p class="text-[11px] text-secondary">Displayed strictly as official club reference details. Online payment via this portal is mandatory per the 21.12.2026 circular.</p>
+              </div>
+
               <div class="flex items-center justify-between pt-space-xs">
                 <a href="registration-wizard.html"
                   class="inline-flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
@@ -682,11 +539,10 @@
               <span id="statusIcon"
                 class="material-symbols-outlined text-headline-md text-amber-700 shrink-0">pending_actions</span>
               <div>
-                <div id="statusTitle" class="font-title-md text-title-md font-bold">Awaiting Payment Proof Submission
+                <div id="statusTitle" class="font-title-md text-title-md font-bold">Awaiting Online Payment Verification
                 </div>
                 <p id="statusDesc" class="font-body-sm text-body-sm text-amber-900/90 mt-0.5">
-                  Upload your successful bank transfer screenshot (and optional UTR) and submit to enter the Range
-                  Scrutiny Queue.
+                  Complete PayU Online Payment to record a server-verified transaction. Official Receipt &amp; Competitor Card unlock only after verified payment and Admin approval.
                 </p>
               </div>
             </div>
@@ -786,12 +642,11 @@
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-secondary">Payment Mode:</span>
-                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">Bank Transfer (UPI / IMPS /
-                    NEFT)</span>
+                  <span id="receiptPaymentMode" class="font-semibold text-on-surface">PayU Online Gateway (Test Mode)</span>
                 </div>
                 <div class="flex justify-between py-1">
-                  <span class="text-secondary">Transaction Ref / UTR:</span>
-                  <span class="font-mono font-bold text-primary" id="receiptUtrDisplay">Pending Verification</span>
+                  <span class="text-secondary">Transaction / PayU Ref:</span>
+                  <span class="font-mono font-bold text-primary" id="receiptUtrDisplay">Awaiting Server Verification</span>
                 </div>
                 <div class="flex justify-between py-1 bg-surface-bright px-2 rounded">
                   <span class="text-secondary">Selected Disciplines:</span>
@@ -805,8 +660,7 @@
                   <span
                     class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container font-bold">Total
                     Amount Payable</span>
-                  <span class="font-label-sm text-label-sm text-on-primary-container">Inclusive of Range &amp; NRAI
-                    Fees</span>
+                  <span class="font-label-sm text-label-sm text-on-primary-container">Inclusive of GST (No Extra Fee)</span>
                 </div>
                 <div id="receiptGrandTotal"
                   class="font-headline-md text-headline-md font-extrabold tracking-tight tabular-nums">₹0.00</div>
@@ -826,9 +680,7 @@
 
               <div id="receiptLockNote"
                 class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 font-body-sm text-on-surface-variant">
-                Upload your payment screenshot and submit to download your <strong>Payment Submission
-                  Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your
-                payment.
+                Complete PayU Online Payment first. Official Payment Receipt and Competitor Card become available only after server payment verification and Admin approval.
               </div>
 
               <!-- Official Receipt / Acknowledgement Action CTAs -->
@@ -862,7 +714,7 @@
     <div class="w-full px-gutter max-w-7xl mx-auto">
       <div
         class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
-        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div>© 2027 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
         <div class="flex items-center gap-space-md font-label-md text-label-md">
           <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
           <span class="text-outline-variant">•</span>
@@ -875,108 +727,24 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261220"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
-    const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
-    let paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
-    let selectedPaymentProofFile = null;
-    let proofPreviewObjectUrl = '';
+    const PAYMENT_MODE_LABEL = 'PayU Online Gateway (Test Mode)';
     let isSubmittingPayment = false;
 
-    function clearProofPreviewUrl() {
-      if (proofPreviewObjectUrl) {
-        URL.revokeObjectURL(proofPreviewObjectUrl);
-        proofPreviewObjectUrl = '';
-      }
-    }
-
-    function showProofPreview(fileOrBlob, name, sizeStr) {
-      clearProofPreviewUrl();
-      proofPreviewObjectUrl = URL.createObjectURL(fileOrBlob);
-      const wrap = document.getElementById('paymentProofPreviewWrap');
-      const img = document.getElementById('paymentProofPreviewImg');
-      const meta = document.getElementById('paymentProofPreviewMeta');
-      if (img) img.src = proofPreviewObjectUrl;
-      if (meta) meta.textContent = `${name}${sizeStr ? ' (' + sizeStr + ')' : ''}`;
-      if (wrap) wrap.classList.remove('hidden');
-    }
-
-    function replacePaymentProof() {
-      const input = document.getElementById('paymentProofInput');
-      if (!input) return;
-      input.value = '';
-      input.click();
-    }
-
-    function handlePaymentProofSelect(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const mime = (file.type || '').toLowerCase();
-      const validExt = ['jpg', 'jpeg', 'png'].includes(ext);
-      const validMime = !mime || ['image/jpeg', 'image/png'].includes(mime);
-      if (!validExt || !validMime) {
-        input.value = '';
-        selectedPaymentProofFile = null;
-        paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
-        clearProofPreviewUrl();
-        document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
-        document.getElementById('paymentProofLabel').textContent = 'Unsupported format: Upload JPG, JPEG, or PNG image only.';
-        document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Unsupported format. Upload JPG, JPEG, or PNG screenshot only.', 'error');
-        return;
-      }
-      if (file.size > 1024 * 1024) {
-        input.value = '';
-        selectedPaymentProofFile = null;
-        paymentProofMeta = { name: '', size: '', mimeType: '', path: '', uploadedAt: '' };
-        clearProofPreviewUrl();
-        document.getElementById('paymentProofPreviewWrap').classList.add('hidden');
-        document.getElementById('paymentProofLabel').textContent = 'File exceeds 1 MB max upload limit. Please upload a smaller JPG/PNG screenshot.';
-        document.getElementById('paymentProofLabel').className = 'font-body-sm text-error font-semibold mt-1';
-        MSECPortal.showToast('Payment screenshot size exceeds the 1 MB limit.', 'error');
-        return;
-      }
-      const kb = Math.max(1, Math.round(file.size / 1024));
-      const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
-      selectedPaymentProofFile = file;
-      paymentProofMeta = { name: file.name, size: sizeStr, mimeType: mime || (ext === 'png' ? 'image/png' : 'image/jpeg'), path: '', uploadedAt: '' };
-      document.getElementById('paymentProofLabel').textContent = `Ready to submit: ${file.name} (${sizeStr})`;
-      document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
-      showProofPreview(file, file.name, sizeStr);
-    }
-
-    function copyTextValue(val, label, btnEl) {
-      const text = String(val || '').trim();
-      if (!text || text === '--') return;
-      const onSuccess = () => {
-        if (btnEl) {
-          const span = btnEl.querySelector('span:last-child');
-          const orig = span ? span.textContent : '';
-          if (span) span.textContent = 'Copied!';
-          setTimeout(() => { if (span) span.textContent = orig; }, 1800);
-        }
-        MSECPortal.showToast(`${label || 'Text'} (${text}) copied.`, 'success');
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
-          MSECPortal.showToast(`${label || 'Value'}: ${text}`, 'info');
-        });
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          onSuccess();
-        } catch (e) {
-          MSECPortal.showToast(`${label || 'Value'}: ${text}`, 'info');
-        }
-        ta.remove();
-      }
+    function submitHiddenPayuForm(actionUrl, fields) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = actionUrl;
+      Object.entries(fields || {}).forEach(([k, v]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = String(v == null ? '' : v);
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
     }
 
     function updateConfirmationPanelState(st, appRecord) {
@@ -987,21 +755,24 @@
         club: st && st.athlete && st.athlete.clubName,
         disciplines: ((st && st.selectedEvents) || []).map((e) => e.code).join(' • '),
         amount: MSECPortal.calculateTotals(st || {}).grandTotal,
-        utr: st && st.payment && st.payment.utr,
+        feeTier: MSECPortal.getPricingTier().tier,
+        perEventFee: MSECPortal.getPricingTier().perEventFee,
+        lunchRequired: Boolean(st && st.athlete && st.athlete.lunchRequired),
+        utr: (st && st.payment && (st.payment.payuTxnid || st.payment.utr)) || '',
+        payuTxnid: st && st.payment && st.payment.payuTxnid,
+        payuMihpayid: st && st.payment && st.payment.payuMihpayid,
+        payuStatus: st && st.payment && st.payment.payuStatus,
         receiptNo: st && st.payment && st.payment.receiptNo,
         paymentMode: PAYMENT_MODE_LABEL,
         paymentTimestamp: st && st.payment && st.payment.timestamp,
         paymentStatus: (st && st.payment && st.payment.paymentStatus) || 'pending_verification',
-        paymentProofPath: st && st.payment && st.payment.proofPath,
-        paymentProofName: st && st.payment && st.payment.proofName,
-        paymentProofUploadedAt: st && st.payment && st.payment.proofUploadedAt,
         paymentVerifiedAt: st && st.payment && st.payment.verifiedAt,
         paymentVerifiedBy: st && st.payment && st.payment.verifiedBy,
         payment: st && st.payment
       };
 
       const pInfo = MSECPortal.getPaymentStatusInfo(targetApp);
-      const isSubmitted = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified);
+      const isSubmitted = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified || targetApp.payuTxnid);
 
       const dlBtn = document.getElementById('downloadAckOrReceiptBtn');
       const dlLabel = document.getElementById('downloadAckBtnLabel');
@@ -1032,14 +803,14 @@
         if (dlBtn) dlBtn.disabled = false;
         if (printBtn) printBtn.disabled = false;
         if (dlLabel) dlLabel.textContent = 'Download Official Payment Receipt';
-        if (lockNote) lockNote.innerHTML = 'Payment verified by Admin. You can download your <strong>Official Payment Receipt</strong> now.';
+        if (lockNote) lockNote.innerHTML = 'Server payment verified. Download your <strong>Official Payment Receipt</strong> now; your Competitor Card unlocks once Admin approves your registration.';
         if (ribbon) ribbon.className = 'bg-emerald-100 border border-emerald-300 text-emerald-950 p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
         if (statusIcon) {
           statusIcon.className = 'material-symbols-outlined text-headline-md text-emerald-700 shrink-0';
           statusIcon.textContent = 'verified';
         }
         if (statusTitle) statusTitle.textContent = `Payment Verified • UID ${st.uid}`;
-        if (statusDesc) statusDesc.innerHTML = `Admin verified your bank transfer. Download your Official Payment Receipt below or open <a href="participant-status.html?aadhaar=${encodeURIComponent(st.athlete.aadhaarNumber || '')}" class="underline font-bold">Participant Status →</a>`;
+        if (statusDesc) statusDesc.innerHTML = `Server verified your online payment. Download your Official Payment Receipt below or open <a href="participant-status.html?aadhaar=${encodeURIComponent(st.athlete.aadhaarNumber || '')}" class="underline font-bold">Participant Status →</a>`;
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified</span><span>Payment Already Verified</span>`;
@@ -1056,7 +827,7 @@
             <span class="font-label-sm text-label-sm uppercase tracking-widest font-bold">Payment Verification Status</span>
             <div class="flex items-center gap-1.5 font-bold font-title-md text-title-md">
               <span class="material-symbols-outlined text-headline-sm">cancel</span>
-              <span>REJECTED — RE-UPLOAD PROOF</span>
+              <span>PAYMENT FAILED / REJECTED — RETRY</span>
             </div>
           `;
         }
@@ -1064,8 +835,8 @@
         if (printBtn) printBtn.disabled = !isSubmitted;
         if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
         if (lockNote) lockNote.textContent = targetApp.paymentRejectionReason
-          ? `Rejected by Admin: ${targetApp.paymentRejectionReason}. Please upload a valid payment screenshot and resubmit.`
-          : 'Previous payment proof was rejected by Admin. Please upload a valid payment screenshot and resubmit.';
+          ? `Payment unsuccessful: ${targetApp.paymentRejectionReason}. Please retry PayU online checkout.`
+          : 'Previous payment was not confirmed. Please retry PayU online checkout.';
         if (submitBtn) submitBtn.disabled = false;
         return;
       }
@@ -1086,80 +857,16 @@
       if (isSubmitted) {
         if (dlBtn) dlBtn.disabled = false;
         if (printBtn) printBtn.disabled = false;
-        if (dlLabel) dlLabel.textContent = 'Download Payment Submission Acknowledgement';
-        if (lockNote) lockNote.innerHTML = 'Your payment proof is submitted with status <strong>PENDING VERIFICATION</strong>. You may download your <strong>Payment Submission Acknowledgement</strong> now. The Official Payment Receipt unlocks only after Admin verifies your payment.';
-        if (ribbon) ribbon.className = 'bg-primary-fixed/60 border border-primary-container/40 text-on-primary-fixed p-space-md rounded-xl shadow-sm flex items-start gap-space-sm transition-all duration-300 no-print';
-        if (statusIcon) {
-          statusIcon.className = 'material-symbols-outlined text-headline-md text-primary shrink-0';
-          statusIcon.textContent = 'hourglass_top';
-        }
-        if (statusTitle) statusTitle.textContent = `Submitted • Pending Verification (${st.uid})`;
-        if (statusDesc) statusDesc.textContent = `Payment proof recorded under UID ${st.uid}. Status: PENDING VERIFICATION. Download your Payment Submission Acknowledgement below or track verification anytime on Participant Status.`;
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = `<span class="material-symbols-outlined text-title-md">lock_clock</span><span>Proof Submitted • Pending Verification</span>`;
-        }
+        if (dlLabel) dlLabel.textContent = 'Download Registration Acknowledgement';
+        if (lockNote) lockNote.innerHTML = 'Your entry status is <strong>PENDING VERIFICATION</strong>. Official Payment Receipt and Competitor Card unlock only after server payment verification and Admin approval.';
       } else {
         if (dlBtn) dlBtn.disabled = true;
         if (printBtn) printBtn.disabled = true;
         if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
-        if (lockNote) lockNote.innerHTML = 'Upload your payment screenshot and submit to download your <strong>Payment Submission Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your payment.';
-        if (submitBtn) submitBtn.disabled = false;
+        if (lockNote) lockNote.innerHTML = 'Complete PayU Online Payment first. Official Payment Receipt and Competitor Card become available only after server payment verification and Admin approval.';
       }
+      if (submitBtn) submitBtn.disabled = false;
     }
-
-    async function finalizeCheckoutPayment(refId, uploadInfo) {
-      const now = new Date();
-      const ts = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
-      const proofPath = (uploadInfo && uploadInfo.path) || paymentProofMeta.path || '';
-      const uploadedAt = (uploadInfo && uploadInfo.uploadedAt) || new Date().toISOString();
-      let savedRecord = null;
-
-      const st = MSECPortal.updateState((s) => {
-        const totals = MSECPortal.calculateTotals(s);
-        s.payment.utr = refId || '';
-        s.payment.razorpayPaymentId = '';
-        s.payment.proofPath = proofPath;
-        s.payment.proofName = paymentProofMeta.name || '';
-        s.payment.proofSize = paymentProofMeta.size || '';
-        s.payment.proofMimeType = paymentProofMeta.mimeType || '';
-        s.payment.proofUploadedAt = ts;
-        s.payment.mode = PAYMENT_MODE_LABEL;
-        s.payment.timestamp = ts;
-        s.payment.submitted = true;
-        s.payment.status = 'pending';
-        s.payment.paymentStatus = 'pending_verification';
-        s.payment.rejectionReason = '';
-        s.allotment.bay = 'Pending Clearance';
-        s.allotment.relayWindow = '23 Jan 2027 • Tentative';
-        syncApplicationRecord(s, totals, 'pending', uploadedAt);
-        savedRecord = s.applications.find((a) => a.uid === s.uid);
-      });
-
-      if (savedRecord) {
-        const syncRes = await MSECPortal.syncRegistrationToSupabase(savedRecord);
-        if (!syncRes.ok) {
-          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
-        }
-      }
-
-      MSECPortal.sendPaymentReceiptEmail(savedRecord);
-      document.getElementById('checkoutUidCopyValue').textContent = st.uid;
-      document.getElementById('receiptUidDisplay').textContent = st.uid;
-      document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp;
-      document.getElementById('receiptUtrDisplay').textContent = refId || 'Pending Verification';
-      document.getElementById('paymentProofInput').disabled = true;
-      const replaceBtn = document.getElementById('replacePaymentProofBtn');
-      if (replaceBtn) replaceBtn.classList.add('hidden');
-      updateConfirmationPanelState(st, savedRecord);
-
-      MSECPortal.showToast(`Payment proof submitted under UID ${st.uid}. Status: PENDING VERIFICATION.`, 'success');
-    }
-
-    const utrInput = document.getElementById('utrInputField');
-    utrInput.addEventListener('input', (e) => {
-      document.getElementById('receiptUtrDisplay').innerText = e.target.value.trim() || 'Pending Verification';
-    });
 
     // Countdown Session Timer
     let timeLeft = 582;
@@ -1173,7 +880,7 @@
       }
     }, 1000);
 
-    function syncApplicationRecord(st, totals, statusOverride, proofUploadedIso) {
+    function syncApplicationRecord(st, totals, statusOverride) {
       const targetStatus = statusOverride || 'pending';
       const uIdx = (st.users || []).findIndex((u) => u.uid === st.uid);
       if (uIdx >= 0 && st.athlete.phone) {
@@ -1213,6 +920,10 @@
         district: st.athlete.district || '',
         city: st.athlete.city || '',
         pincode: st.athlete.pincode || '',
+        isIssfQualified: Boolean(st.athlete.isIssfQualified),
+        lunchRequired: Boolean(st.athlete.lunchRequired),
+        feeTier: totals.feeTier,
+        perEventFee: totals.perEventFee,
         docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
         selectedEvents: JSON.parse(JSON.stringify(st.selectedEvents || [])),
         optedCategoryCount: (st.selectedEvents || []).length,
@@ -1220,12 +931,9 @@
         disciplineDesc: (st.selectedEvents || []).map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
         amount: totals.grandTotal,
         utr: st.payment.utr || '',
-        razorpayPaymentId: '',
-        paymentProofPath: paymentProofMeta.path || st.payment.proofPath || '',
-        paymentProofName: paymentProofMeta.name || st.payment.proofName || '',
-        paymentProofSize: paymentProofMeta.size || st.payment.proofSize || '',
-        paymentProofMimeType: paymentProofMeta.mimeType || st.payment.proofMimeType || '',
-        paymentProofUploadedAt: st.payment.proofUploadedAt || proofUploadedIso || '',
+        payuTxnid: st.payment.payuTxnid || '',
+        payuMihpayid: st.payment.payuMihpayid || '',
+        payuStatus: st.payment.payuStatus || '',
         paymentStatus: st.payment.paymentStatus || 'pending_verification',
         paymentVerifiedAt: st.payment.verifiedAt || '',
         paymentVerifiedBy: st.payment.verifiedBy || '',
@@ -1241,19 +949,24 @@
       };
       if (idx >= 0) st.applications[idx] = record;
       else st.applications.push(record);
+      return record;
     }
 
-    async function triggerPaymentSubmission() {
+    async function triggerPayuCheckout() {
       if (isSubmittingPayment) return;
       if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Online registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        MSECPortal.showToast(`Online registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
         return;
       }
       const st = MSECPortal.getState();
+      if (st.athlete && st.athlete.isIssfQualified) {
+        MSECPortal.showToast('ISSF-qualified shooters must apply via paper application.', 'error');
+        return;
+      }
       const existingApp = (st.applications || []).find((a) => a.uid === st.uid);
-      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
-      if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
-        MSECPortal.showToast('Payment proof has already been submitted for this registration.', 'info');
+      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || { paymentStatus: st.payment.paymentStatus });
+      if (pInfo.isVerified) {
+        MSECPortal.showToast('Payment is already verified for this registration.', 'info');
         return;
       }
 
@@ -1269,64 +982,73 @@
       }
       const totals = MSECPortal.calculateTotals(st);
       if (!st.selectedEvents || st.selectedEvents.length === 0 || totals.grandTotal <= 0) {
-        MSECPortal.showToast('Please select at least one eligible category before submitting payment.', 'warning');
+        MSECPortal.showToast('Please select at least one eligible category before initiating PayU checkout.', 'warning');
         return;
       }
-
       const agree = document.getElementById('scrutinyAgreeCheck').checked;
       if (!agree) {
-        MSECPortal.showToast('Please accept the NRAI Scrutiny Undertaking before submitting.', 'warning');
+        MSECPortal.showToast('Please accept the NRAI Scrutiny Undertaking before continuing.', 'warning');
         return;
-      }
-
-      if (!selectedPaymentProofFile) {
-        MSECPortal.showToast('Mandatory: Please upload your JPG, JPEG, or PNG payment screenshot.', 'error');
-        document.getElementById('paymentProofInput').focus();
-        return;
-      }
-
-      const utrVal = utrInput.value.trim();
-      if (utrVal) {
-        if (utrVal.length < 6) {
-          MSECPortal.showToast('If provided, Transaction Reference / UTR must be at least 6 characters.', 'error');
-          utrInput.focus();
-          return;
-        }
-        const dupUtrApp = (st.applications || []).find((a) =>
-          a.uid !== st.uid &&
-          a.utr &&
-          a.utr.toUpperCase() !== 'PENDING' &&
-          a.utr.trim().toUpperCase() === utrVal.toUpperCase()
-        );
-        if (dupUtrApp) {
-          MSECPortal.showToast('This Transaction Reference / UTR is already linked to another registration.', 'error');
-          utrInput.focus();
-          return;
-        }
       }
 
       const btn = document.getElementById('submitPaymentBtn');
+      const configNotice = document.getElementById('payuConfigNotice');
+      const configText = document.getElementById('payuConfigNoticeText');
       isSubmittingPayment = true;
-      btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Uploading Proof &amp; Saving...</span>`;
+      btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Preparing Secure PayU Session...</span>`;
       btn.disabled = true;
 
       try {
-        const uploadRes = await MSECPortal.uploadPaymentProofToSupabase(st.uid, selectedPaymentProofFile);
-        const storedPath = uploadRes.path || `${st.uid}/${Date.now()}-${selectedPaymentProofFile.name}`;
-        paymentProofMeta.path = storedPath;
+        const preRecord = syncApplicationRecord(st, totals, 'pending');
+        MSECPortal.updateState((s) => {
+          s.payment.mode = PAYMENT_MODE_LABEL;
+          s.payment.paymentStatus = 'pending_verification';
+          syncApplicationRecord(s, totals, 'pending');
+        });
+        await MSECPortal.syncRegistrationToSupabase(preRecord);
 
-        // Always keep a local binary copy in IndexedDB (never Base64 in localStorage or DB)
-        await MSECPortal.savePaymentProofBlobLocally(storedPath, selectedPaymentProofFile, paymentProofMeta);
-        await MSECPortal.savePaymentProofBlobLocally(`uid:${String(st.uid).toUpperCase()}`, selectedPaymentProofFile, paymentProofMeta);
-
-        if (!uploadRes.ok) {
-          console.warn('Supabase Storage upload fallback:', uploadRes.error);
+        const resp = await fetch('/api/payu-initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: st.uid,
+            district: st.athlete.district,
+            isIssfQualified: Boolean(st.athlete.isIssfQualified),
+            lunchRequired: Boolean(st.athlete.lunchRequired),
+            selectedEvents: (st.selectedEvents || []).map((e) => ({ code: e.code })),
+            name: st.athlete.name,
+            firstname: st.athlete.name,
+            email: st.athlete.email,
+            phone: st.athlete.phone
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.actionUrl || !data.fields) {
+          if (configNotice && configText) {
+            configNotice.classList.remove('hidden');
+            configText.textContent = data.error || 'PayU Test Mode server credentials are not configured yet on the hosting server.';
+          }
+          MSECPortal.showToast(data.error || 'Could not initiate PayU payment session.', 'warning');
+          btn.innerHTML = `<span class="material-symbols-outlined text-title-md">lock</span><span>Pay Online via PayU (Test Mode)</span>`;
+          btn.disabled = false;
+          return;
         }
 
-        await finalizeCheckoutPayment(utrVal, {
-          path: storedPath,
-          uploadedAt: st.payment.proofUploadedAt || new Date().toLocaleString('en-IN')
+        MSECPortal.updateState((s) => {
+          s.payment.payuTxnid = data.fields.txnid;
+          s.payment.utr = data.fields.txnid;
+          s.payment.submitted = true;
+          s.payment.mode = PAYMENT_MODE_LABEL;
         });
+        submitHiddenPayuForm(data.actionUrl, data.fields);
+      } catch (err) {
+        if (configNotice && configText) {
+          configNotice.classList.remove('hidden');
+          configText.textContent = 'PayU endpoint is unreachable or server environment variables are not configured yet on Vercel.';
+        }
+        MSECPortal.showToast('Unable to reach /api/payu-initiate.', 'error');
+        btn.innerHTML = `<span class="material-symbols-outlined text-title-md">lock</span><span>Pay Online via PayU (Test Mode)</span>`;
+        btn.disabled = false;
       } finally {
         isSubmittingPayment = false;
       }
@@ -1335,26 +1057,29 @@
     function copyCheckoutUid() {
       const uid = document.getElementById('checkoutUidCopyValue').textContent.trim();
       if (!uid || uid === '--') return;
-      copyTextValue(uid, 'UID', document.getElementById('copyCheckoutUidBtn'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(uid).then(() => MSECPortal.showToast('UID copied to clipboard.', 'success'));
+      }
     }
 
     function downloadReceiptPdf() {
       const st = MSECPortal.getState();
+      const totals = MSECPortal.calculateTotals(st);
       const appRecord = (st.applications || []).find((a) => a.uid === st.uid) || {
         uid: st.uid,
         name: st.athlete.name,
         district: st.athlete.district,
         club: st.athlete.clubName,
         disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • '),
-        amount: MSECPortal.calculateTotals(st).grandTotal,
-        utr: st.payment.utr,
+        amount: totals.grandTotal,
+        feeTier: totals.feeTier,
+        perEventFee: totals.perEventFee,
+        lunchRequired: Boolean(st.athlete.lunchRequired),
+        utr: st.payment.payuTxnid || st.payment.utr,
         receiptNo: st.payment.receiptNo,
         paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
         paymentTimestamp: st.payment.timestamp,
         paymentStatus: st.payment.paymentStatus || 'pending_verification',
-        paymentProofPath: st.payment.proofPath,
-        paymentProofName: st.payment.proofName,
-        paymentProofUploadedAt: st.payment.proofUploadedAt,
         paymentVerifiedAt: st.payment.verifiedAt,
         paymentVerifiedBy: st.payment.verifiedBy,
         payment: st.payment
@@ -1363,16 +1088,18 @@
       MSECPortal.downloadPaymentDocumentPdf(appRecord, pInfo.isVerified ? 'receipt' : 'acknowledgement');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Registration locked on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
+        MSECPortal.showToast(`Registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
         setTimeout(() => window.location.replace('index.html'), 900);
         return;
       }
       const st = MSECPortal.ensureRegistrationDraft();
       document.getElementById('checkoutMain').classList.remove('hidden');
-      const totals = MSECPortal.calculateTotals(st);
-      const events = st.selectedEvents || [];
+
+      const pricing = MSECPortal.getPricingTier();
+      const events = (st.selectedEvents || []).map((e) => Object.assign({}, e, { fee: pricing.perEventFee || 500 }));
+      const totals = MSECPortal.calculateTotals(Object.assign({}, st, { selectedEvents: events }));
 
       document.getElementById('checkoutAthleteName').textContent = st.athlete.name || 'Shooter';
       document.getElementById('checkoutDobBadge').textContent = `DOB: ${MSECPortal.formatDisplayDob(st.athlete.dob)}`;
@@ -1380,7 +1107,11 @@
       document.getElementById('checkoutOrderRef').textContent = st.payment.orderRef || `#MSEC-2027-REG-${st.uid.slice(-4)}`;
 
       const sightCheck = MSECPortal.validateSightCombination(events);
-      if (!sightCheck.ok) {
+      if (st.athlete && st.athlete.isIssfQualified) {
+        document.getElementById('checkoutSightErrorText').textContent = 'ISSF-qualified shooters must register through paper application and cannot complete online payment.';
+        document.getElementById('checkoutSightErrorBanner').classList.remove('hidden');
+        document.getElementById('submitPaymentBtn').disabled = true;
+      } else if (!sightCheck.ok) {
         document.getElementById('checkoutSightErrorText').textContent = sightCheck.message;
         document.getElementById('checkoutSightErrorBanner').classList.remove('hidden');
         document.getElementById('submitPaymentBtn').disabled = true;
@@ -1400,13 +1131,14 @@
         </div>
       `).join('');
 
-      document.getElementById('checkoutBaseTotal').textContent = MSECPortal.formatINR(totals.baseTotal);
-      document.getElementById('checkoutAmmoTotal').textContent = MSECPortal.formatINR(totals.ammo);
-      document.getElementById('checkoutAffilTotal').textContent = MSECPortal.formatINR(totals.affiliation);
+      document.getElementById('checkoutBaseLabel').textContent = `Selected Events (${events.length} × ${MSECPortal.formatINR(totals.perEventFee)} • ${totals.feeTier === 'late' ? 'Late Rate' : 'Normal Rate'} incl. GST)`;
+      document.getElementById('checkoutBaseTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+      document.getElementById('checkoutLunchPref').textContent = st.athlete.lunchRequired ? 'Required (Paid Separately in Advance)' : 'Not Required';
       document.getElementById('checkoutGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
       document.getElementById('step4FeeAmount').textContent = MSECPortal.formatINR(totals.grandTotal);
+      document.getElementById('checkoutPaySummarySub').textContent = `${events.length} event${events.length === 1 ? '' : 's'} × ${MSECPortal.formatINR(totals.perEventFee)} (${totals.feeTier === 'late' ? 'Late Entry Fee' : 'Normal Entry Fee incl. GST'})`;
 
-      // Populate Official Club Bank Account Details
+      // Populate Reference-Only Official Club Bank Account Details
       const bank = MSECPortal.BANK_CONFIG;
       document.getElementById('bankAcctName').textContent = bank.accountName;
       document.getElementById('bankAcctNoDisplay').textContent = bank.accountNumber;
@@ -1417,33 +1149,47 @@
       document.getElementById('checkoutUidCopyValue').textContent = st.uid;
       document.getElementById('receiptUidDisplay').textContent = st.uid;
       document.getElementById('receiptNumberDisplay').textContent = st.payment.receiptNo;
-      document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Submission';
+      document.getElementById('receiptTimestampDisplay').textContent = st.payment.timestamp || 'Pending Verification';
       document.getElementById('receiptAthleteName').textContent = st.athlete.name || 'Shooter';
       document.getElementById('receiptCategoryDob').textContent = `${st.athlete.categoryBadge || 'Pending'} (${MSECPortal.formatDisplayDob(st.athlete.dob)})`;
       document.getElementById('receiptPaymentMode').textContent = PAYMENT_MODE_LABEL;
-      document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending Verification';
-      document.getElementById('utrInputField').value = st.payment.utr || '';
+      document.getElementById('receiptUtrDisplay').textContent = st.payment.payuTxnid || st.payment.utr || 'Awaiting Server Verification';
       document.getElementById('receiptDisciplines').textContent = events.map((e) => e.code).join(' • ') || 'None';
       document.getElementById('receiptGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
 
-      const appRecord = (st.applications || []).find((a) => a.uid === st.uid);
-      updateConfirmationPanelState(st, appRecord);
-
-      const pInfo = MSECPortal.getPaymentStatusInfo(appRecord || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
-      if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
-        document.getElementById('paymentProofInput').disabled = true;
-        const replaceBtn = document.getElementById('replacePaymentProofBtn');
-        if (replaceBtn) replaceBtn.classList.add('hidden');
-        if (st.payment.proofName) {
-          document.getElementById('paymentProofLabel').textContent = `Submitted: ${st.payment.proofName}${st.payment.proofSize ? ' (' + st.payment.proofSize + ')' : ''}`;
-          document.getElementById('paymentProofLabel').className = 'font-body-sm text-emerald-800 font-semibold mt-1';
+      // Check live PayU return params strictly against Supabase DB (never trust query string)
+      const params = new URLSearchParams(window.location.search);
+      const queryUid = params.get('uid') || st.uid;
+      let dbRecord = null;
+      if (queryUid) {
+        const dbRes = await MSECPortal.fetchPaymentStatusByUidAsync(queryUid);
+        if (dbRes && dbRes.ok && dbRes.data) {
+          dbRecord = dbRes.data;
         }
-        MSECPortal.fetchPaymentProofBlobAsync(appRecord || { uid: st.uid, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName }).then((res) => {
-          if (res && res.ok && res.blob) {
-            showProofPreview(res.blob, res.name || st.payment.proofName || 'Payment Screenshot', st.payment.proofSize || '');
-          }
-        });
       }
+
+      // Check PayU server status availability
+      try {
+        const statusRes = await fetch('/api/payu-status');
+        if (statusRes.ok) {
+          const sJson = await statusRes.json();
+          const badge = document.getElementById('payuModeBadge');
+          if (badge) {
+            badge.textContent = sJson.payuConfigured ? `PayU ${(sJson.mode || 'test').toUpperCase()} Ready` : 'PayU Test Keys Pending';
+          }
+          if (!sJson.payuConfigured) {
+            const cn = document.getElementById('payuConfigNotice');
+            const ct = document.getElementById('payuConfigNoticeText');
+            if (cn && ct) {
+              cn.classList.remove('hidden');
+              ct.textContent = 'Server PayU Test Mode credentials are not configured yet on Vercel. Configure your PayU test credentials and database role key in Vercel Project Settings.';
+            }
+          }
+        }
+      } catch (e) {}
+
+      const appRecord = dbRecord || (st.applications || []).find((a) => a.uid === st.uid);
+      updateConfirmationPanelState(st, appRecord);
     });
   </script>
 </body>

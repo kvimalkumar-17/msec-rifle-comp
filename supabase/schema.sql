@@ -43,11 +43,19 @@ create table if not exists public.registrations (
   disciplines text not null default '',
   discipline_desc text not null default '',
   amount numeric(10, 2) not null default 0,
+  fee_tier text not null default 'normal',
+  per_event_fee numeric(10, 2) not null default 500,
+  is_issf_qualified boolean not null default false,
+  lunch_required boolean not null default false,
+  payu_txnid text not null default '',
+  payu_mihpayid text not null default '',
+  payu_status text not null default '',
+  payu_verified_amount numeric(10, 2),
   utr text not null default '',
   razorpay_payment_id text not null default '',
   receipt_no text not null default '',
   order_ref text not null default '',
-  payment_mode text not null default 'Bank Transfer (UPI / IMPS / NEFT)',
+  payment_mode text not null default 'PayU Online Gateway (Test Mode)',
   payment_timestamp text not null default '',
   payment_status text not null default 'pending_verification',
   payment_proof_path text not null default '',
@@ -90,6 +98,14 @@ alter table public.registrations add column if not exists payment_proof_uploaded
 alter table public.registrations add column if not exists payment_verified_at text not null default '';
 alter table public.registrations add column if not exists payment_verified_by text not null default '';
 alter table public.registrations add column if not exists payment_rejection_reason text not null default '';
+alter table public.registrations add column if not exists fee_tier text not null default 'normal';
+alter table public.registrations add column if not exists per_event_fee numeric(10, 2) not null default 500;
+alter table public.registrations add column if not exists is_issf_qualified boolean not null default false;
+alter table public.registrations add column if not exists lunch_required boolean not null default false;
+alter table public.registrations add column if not exists payu_txnid text not null default '';
+alter table public.registrations add column if not exists payu_mihpayid text not null default '';
+alter table public.registrations add column if not exists payu_status text not null default '';
+alter table public.registrations add column if not exists payu_verified_amount numeric(10, 2);
 
 -- Private Storage Bucket for Payment Proof Screenshots (JPG/JPEG/PNG only, Max 1 MB)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -220,9 +236,9 @@ begin
       v_code := upper(trim(coalesce(v_item->>'code', '')));
       v_group := upper(trim(coalesce(v_item->>'group', '')));
       v_text := lower(coalesce(v_item->>'weaponLabel', '') || ' ' || coalesce(v_item->>'title', '') || ' ' || coalesce(v_item->>'shortTitle', ''));
-      if v_group = 'A' or v_text like '%open sight%' or v_code ~ '^NOR\y' then
+      if v_group = 'A' or v_text like '%open sight%' or v_code ~ '^(OSAR|NOR)[0-9]*\y' then
         v_has_open := true;
-      elsif v_group = 'B' or v_text like '%peep sight%' or v_code ~ '^(NPR|NR)\y' then
+      elsif v_group = 'B' or v_text like '%peep sight%' or v_code ~ '^(PSAR|NPR|NR)[0-9]*\y' then
         v_has_peep := true;
       end if;
     end loop;
@@ -232,16 +248,16 @@ begin
     foreach v_token in array regexp_split_to_array(upper(p_disciplines), '[•,]')
     loop
       v_token := trim(v_token);
-      if v_token ~ '^NOR\y' then
+      if v_token ~ '^(OSAR|NOR)\s*[0-9]*\y' then
         v_has_open := true;
-      elsif v_token ~ '^(NPR|NR)\y' then
+      elsif v_token ~ '^(PSAR|NPR|NR)\s*[0-9]*\y' then
         v_has_peep := true;
       end if;
     end loop;
   end if;
 
   if v_has_open and v_has_peep then
-    raise exception 'Participants entering in Peep Sight matches cannot enter in Open Sight matches and vice versa.';
+    raise exception 'Shooters entering Peep Sight matches cannot enter Open Sight matches and vice versa.';
   end if;
 end;
 $$;
@@ -258,6 +274,14 @@ declare
   v_utr text := trim(coalesce(p_payload->>'utr', ''));
   v_events jsonb := coalesce(p_payload->'selected_events', '[]'::jsonb);
   v_disciplines text := coalesce(p_payload->>'disciplines', '');
+  v_is_issf boolean := coalesce((p_payload->>'is_issf_qualified')::boolean, false);
+  v_lunch boolean := coalesce((p_payload->>'lunch_required')::boolean, false);
+  v_normal_cutoff timestamptz := '2027-01-20 17:00:00+05:30'::timestamptz;
+  v_late_cutoff timestamptz := '2027-01-23 21:30:00+05:30'::timestamptz;
+  v_event_count integer := 0;
+  v_per_event_fee numeric(10, 2) := 500;
+  v_fee_tier text := 'normal';
+  v_trusted_amount numeric(10, 2) := 0;
   v_existing public.registrations;
   v_has_existing boolean := false;
   v_next_order integer;
@@ -267,16 +291,34 @@ begin
     raise exception 'UID is required';
   end if;
 
+  if v_is_issf then
+    raise exception 'ISSF-qualified shooters must register via paper application and cannot use online registration.';
+  end if;
+
   select * into v_existing from public.registrations where upper(uid) = v_uid limit 1;
   v_has_existing := found;
 
-  if v_district <> '' and v_district not in ('Tenkasi', 'Thoothukudi', 'Tirunelveli', 'Kanyakumari', 'Virudhunagar') then
+  if now() > v_late_cutoff and not (v_has_existing and v_existing.payment_status = 'verified') then
+    raise exception 'Online and late registration closed on 23 January 2027 at 9:30 PM IST.';
+  end if;
+
+  if v_district <> '' and v_district not in ('Virudhunagar', 'Tirunelveli', 'Thoothukudi', 'Tenkasi', 'Kanniyakumari') then
     if not (v_has_existing and coalesce(v_existing.district, '') = v_district) then
-      raise exception 'Invalid district: only Tenkasi, Thoothukudi, Tirunelveli, Kanyakumari, and Virudhunagar are permitted.';
+      raise exception 'Invalid district: only Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi, and Kanniyakumari are permitted.';
     end if;
   end if;
 
   perform public.validate_sight_selection(v_events, v_disciplines);
+
+  v_event_count := case when jsonb_typeof(v_events) = 'array' then jsonb_array_length(v_events) else coalesce((p_payload->>'opted_category_count')::integer, 0) end;
+  if now() > v_normal_cutoff then
+    v_fee_tier := 'late';
+    v_per_event_fee := 1500;
+  else
+    v_fee_tier := 'normal';
+    v_per_event_fee := 500;
+  end if;
+  v_trusted_amount := v_event_count * v_per_event_fee;
 
   if v_utr <> '' and upper(v_utr) <> 'PENDING' then
     if exists (
@@ -298,7 +340,8 @@ begin
     father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
     nrai_id, aadhaar_number, address, city, district, state, pincode,
     club, assoc_name, coach_name, selected_events, opted_category_count,
-    disciplines, discipline_desc, amount, utr, razorpay_payment_id,
+    disciplines, discipline_desc, amount, fee_tier, per_event_fee,
+    is_issf_qualified, lunch_required, utr, razorpay_payment_id,
     receipt_no, order_ref, payment_mode, payment_timestamp,
     payment_status, payment_proof_path, payment_proof_name, payment_proof_size,
     payment_proof_mime, payment_proof_uploaded_at, payment_verified_at,
@@ -340,15 +383,19 @@ begin
     coalesce(p_payload->>'assoc_name', ''),
     coalesce(p_payload->>'coach_name', ''),
     v_events,
-    coalesce((p_payload->>'opted_category_count')::integer, 0),
+    v_event_count,
     v_disciplines,
     coalesce(p_payload->>'discipline_desc', ''),
-    coalesce((p_payload->>'amount')::numeric, 0),
+    v_trusted_amount,
+    v_fee_tier,
+    v_per_event_fee,
+    v_is_issf,
+    v_lunch,
     v_utr,
     '',
     coalesce(p_payload->>'receipt_no', ''),
     coalesce(p_payload->>'order_ref', ''),
-    coalesce(p_payload->>'payment_mode', 'Bank Transfer (UPI / IMPS / NEFT)'),
+    coalesce(p_payload->>'payment_mode', 'PayU Online Gateway (Test Mode)'),
     coalesce(p_payload->>'payment_timestamp', ''),
     'pending_verification',
     coalesce(p_payload->>'payment_proof_path', ''),
@@ -410,6 +457,16 @@ begin
       when public.registrations.payment_status = 'verified' then public.registrations.amount
       else excluded.amount
     end,
+    fee_tier = case
+      when public.registrations.payment_status = 'verified' then public.registrations.fee_tier
+      else excluded.fee_tier
+    end,
+    per_event_fee = case
+      when public.registrations.payment_status = 'verified' then public.registrations.per_event_fee
+      else excluded.per_event_fee
+    end,
+    is_issf_qualified = excluded.is_issf_qualified,
+    lunch_required = excluded.lunch_required,
     utr = case
       when public.registrations.payment_status = 'verified' then public.registrations.utr
       else coalesce(nullif(excluded.utr, ''), public.registrations.utr)
@@ -484,6 +541,63 @@ begin
 end;
 $$;
 
+create or replace function public.get_payment_status_by_uid(p_uid text)
+returns table(
+  uid text,
+  payment_status text,
+  payment_mode text,
+  fee_tier text,
+  per_event_fee numeric,
+  amount numeric,
+  payu_txnid text,
+  payu_mihpayid text,
+  payu_status text,
+  utr text,
+  payment_timestamp text,
+  payment_verified_at text,
+  payment_verified_by text,
+  payment_rejection_reason text,
+  status text,
+  registration_completed boolean,
+  lunch_required boolean,
+  is_issf_qualified boolean,
+  disciplines text,
+  opted_category_count integer,
+  receipt_no text,
+  order_ref text
+)
+language sql
+security definer
+set search_path = public, extensions
+as $$
+  select
+    r.uid,
+    r.payment_status,
+    r.payment_mode,
+    r.fee_tier,
+    r.per_event_fee,
+    r.amount,
+    r.payu_txnid,
+    r.payu_mihpayid,
+    r.payu_status,
+    r.utr,
+    r.payment_timestamp,
+    r.payment_verified_at,
+    r.payment_verified_by,
+    r.payment_rejection_reason,
+    r.status,
+    r.registration_completed,
+    r.lunch_required,
+    r.is_issf_qualified,
+    r.disciplines,
+    r.opted_category_count,
+    r.receipt_no,
+    r.order_ref
+  from public.registrations r
+  where upper(r.uid) = upper(trim(coalesce(p_uid, '')))
+  limit 1;
+$$;
+
 create or replace function public.get_taken_uids()
 returns table(uid text)
 language sql
@@ -556,6 +670,9 @@ begin
     district = coalesce(p_patch->>'district', district),
     disciplines = coalesce(p_patch->>'disciplines', disciplines),
     amount = coalesce((p_patch->>'amount')::numeric, amount),
+    fee_tier = coalesce(p_patch->>'fee_tier', fee_tier),
+    per_event_fee = coalesce((p_patch->>'per_event_fee')::numeric, per_event_fee),
+    lunch_required = coalesce((p_patch->>'lunch_required')::boolean, lunch_required),
     utr = coalesce(p_patch->>'utr', utr),
     status = coalesce(p_patch->>'status', status),
     payment_status = coalesce(p_patch->>'payment_status', payment_status),
@@ -696,6 +813,7 @@ $$;
 
 grant execute on function public.upsert_registration(jsonb) to anon, authenticated;
 grant execute on function public.get_participant_status_by_aadhaar(text) to anon, authenticated;
+grant execute on function public.get_payment_status_by_uid(text) to anon, authenticated;
 grant execute on function public.get_taken_uids() to anon, authenticated;
 grant execute on function public.verify_admin_credentials(text, text) to anon, authenticated;
 grant execute on function public.admin_list_registrations(text, text) to anon, authenticated;

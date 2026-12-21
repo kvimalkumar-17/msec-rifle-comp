@@ -412,7 +412,8 @@
                   class="px-2.5 py-0.5 rounded-full text-label-sm font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900">OPEN</span>
               </div>
               <p id="adminRegGateDesc" class="font-body-sm text-secondary mt-0.5">
-                Auto-locks on Wed, 20 Jan 2027 • 05:00 PM IST (or override Open / Lock anytime).
+                Normal Fee (₹500) until 20 Jan 2027 5:00 PM IST &bull; Late Fee (₹1,500) until 23 Jan 2027 9:30 PM IST
+                (or override Open / Lock anytime).
               </p>
             </div>
           </div>
@@ -487,7 +488,7 @@
                 <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span
                     class="text-error">*</span></label>
                 <input id="resUidInput" type="text" list="resUidSuggestions" required
-                  oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-RFC-2026-1001)"
+                  oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-VNR-101)"
                   class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
                 <datalist id="resUidSuggestions"></datalist>
               </div>
@@ -628,21 +629,58 @@
               <div id="clubWiseButtonsList" class="flex flex-wrap gap-2 pt-1"></div>
             </div>
 
-            <!-- Search & Scrutiny Status Filter -->
+            <!-- Search & Multi-Criteria Scrutiny Filters (District, Gender, Category, Event, Payment, Approval) -->
             <div
               class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant/30">
-              <div class="relative flex-1 min-w-[220px] max-w-md">
+              <div class="relative flex-1 min-w-[200px] max-w-sm">
                 <span
                   class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
                 <input
                   class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"
                   id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, name, club..." type="text">
               </div>
-              <div class="flex items-center gap-space-sm">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="districtFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Districts</option>
+                  <option value="Virudhunagar">Virudhunagar</option>
+                  <option value="Tirunelveli">Tirunelveli</option>
+                  <option value="Thoothukudi">Thoothukudi</option>
+                  <option value="Tenkasi">Tenkasi</option>
+                  <option value="Kanniyakumari">Kanniyakumari</option>
+                </select>
+                <select id="genderFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Genders</option>
+                  <option value="Male">Male / Men</option>
+                  <option value="Female">Female / Women</option>
+                </select>
+                <select id="categoryFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Categories</option>
+                  <option value="Sub Youth">Sub Youth</option>
+                  <option value="Youth">Youth</option>
+                  <option value="Junior">Juniors</option>
+                  <option value="Senior">Seniors</option>
+                  <option value="Master">Masters</option>
+                  <option value="Senior Master">Senior Masters</option>
+                  <option value="Super Master">Super Masters</option>
+                </select>
+                <select id="eventFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary max-w-[200px]">
+                  <option value="all">All 42 Match Events</option>
+                </select>
+                <select id="paymentFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Payments</option>
+                  <option value="verified">Payment Verified</option>
+                  <option value="pending_verification">Payment Pending</option>
+                  <option value="rejected">Payment Rejected</option>
+                </select>
                 <select
-                  class="h-9 px-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary"
                   id="statusFilter" onchange="filterQueue()">
-                  <option value="all">All Statuses</option>
+                  <option value="all">All Approvals</option>
                   <option value="pending">Pending Review</option>
                   <option value="approved">Approved</option>
                   <option value="flagged">Rejected / Action Required</option>
@@ -745,20 +783,20 @@
               Bracket</label>
             <select id="editCategory"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="Sub Youth Men">Sub Youth Men (12–16)</option>
-              <option value="Youth Men">Youth Men (16–18)</option>
-              <option value="Junior Men">Junior Men (18–22)</option>
-              <option value="Senior Men">Senior Men (23–45)</option>
-              <option value="Master Men">Master Men (46–60)</option>
-              <option value="Senior Master Men">Senior Master Men (61–69)</option>
-              <option value="Super Master Men">Super Master Men (70+)</option>
-              <option value="Sub Youth Women">Sub Youth Women (12–16)</option>
-              <option value="Youth Women">Youth Women (16–18)</option>
-              <option value="Junior Women">Junior Women (18–22)</option>
-              <option value="Senior Women">Senior Women (23–45)</option>
-              <option value="Master Women">Master Women (46–60)</option>
-              <option value="Senior Master Women">Senior Master Women (61–69)</option>
-              <option value="Super Master Women">Super Master Women (70+)</option>
+              <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
+              <option value="Youth Men">Youth - Men (Below 18)</option>
+              <option value="Junior Men">Juniors - Men (Below 21)</option>
+              <option value="Senior Men">Seniors - Men (Above 21)</option>
+              <option value="Masters Men">Masters - Men (45–59)</option>
+              <option value="Senior Masters Men">Senior Masters - Men (60–69)</option>
+              <option value="Super Masters Men">Super Masters - Men (70+)</option>
+              <option value="Sub Youth Women">Sub Youth - Women (Below 16)</option>
+              <option value="Youth Women">Youth - Women (Below 18)</option>
+              <option value="Junior Women">Juniors - Women (Below 21)</option>
+              <option value="Senior Women">Seniors - Women (Above 21)</option>
+              <option value="Masters Women">Masters - Women (45–59)</option>
+              <option value="Senior Masters Women">Senior Masters - Women (60–69)</option>
+              <option value="Super Masters Women">Super Masters - Women (70+)</option>
             </select>
           </div>
           <div>
@@ -770,16 +808,16 @@
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">District</label>
             <select id="editDistrict"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="Tenkasi">Tenkasi</option>
-              <option value="Thoothukudi">Thoothukudi</option>
-              <option value="Tirunelveli">Tirunelveli</option>
-              <option value="Kanyakumari">Kanyakumari</option>
               <option value="Virudhunagar">Virudhunagar</option>
+              <option value="Tirunelveli">Tirunelveli</option>
+              <option value="Thoothukudi">Thoothukudi</option>
+              <option value="Tenkasi">Tenkasi</option>
+              <option value="Kanniyakumari">Kanniyakumari</option>
             </select>
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g.
-              NOR 2 • NPR 2)</label>
+              PSAR2 &bull; AP2)</label>
             <input id="editDisciplines" type="text" required
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
@@ -787,6 +825,14 @@
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
             <input id="editAmount" type="number" min="0" required
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunch">Lunch Preference</label>
+            <select id="editLunch"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+              <option value="no">No — Not Required</option>
+              <option value="yes">Yes — Required (Paid Separately)</option>
+            </select>
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if
@@ -946,7 +992,7 @@
     <div class="w-full px-gutter max-w-7xl mx-auto">
       <div
         class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
-        <div>© 2026 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
+        <div>© 2027 Mepco Schlenk Engineering College. All rights reserved. Precision Sports Management System.</div>
         <div class="flex items-center gap-space-md font-label-md text-label-md">
           <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
           <span class="text-outline-variant">•</span>
@@ -959,7 +1005,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261220"></script>
+  <script src="js/portal.js?v=20261221"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1098,9 +1144,9 @@
 
         addSectionTitle('1. Registration & Payment Summary');
         addRowPair('Registration UID', app.uid, 'Overall Status', String(app.status || 'pending').toUpperCase());
-        addRowPair('Receipt / Ack Ref No', `${app.receiptNo || 'N/A'} / ${app.orderRef || 'N/A'}`, 'Payment Amount & Mode', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'Bank Transfer'})`);
-        addRowPair('UTR / Payment Ref', (app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification', 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
-        addRowPair('Payment Timestamp', app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt || 'Recorded', 'Verified By', app.paymentVerifiedBy || 'Pending');
+        addRowPair('Fee Breakdown', `${app.optedCategoryCount || events.length || 1} events × ${MSECPortal.formatINR(app.perEventFee || (app.feeTier === 'late' ? 1500 : 500))} (${app.feeTier === 'late' ? 'Late' : 'Normal'})`, 'Total Paid / Due', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'PayU Online'})`);
+        addRowPair('UTR / PayU Ref', app.payuTxnid || ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'), 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
+        addRowPair('Lunch Preference', app.lunchRequired ? 'Required (Paid Separately in Advance)' : 'Not Required', 'Verified By', app.paymentVerifiedBy || 'Pending');
         addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
 
         addSectionTitle('2. Participant Personal & Identity Details');
@@ -1533,8 +1579,12 @@
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">Pay: Rejected</span>`
               : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
 
+          const feeTierLabel = app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500';
+          const evCount = (app.selectedEvents || []).length || app.optedCategoryCount || 1;
+          const lunchLabel = app.lunchRequired ? 'Lunch: Yes' : 'Lunch: No';
+
           return `
-            <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-uid="${escapeHtml(app.uid)}">
+            <tr class="hover:bg-surface-container-low/50 transition-colors align-top" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}">
               <td class="py-space-md px-space-md space-y-1">
                 <div class="flex items-center gap-2">
                   <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold">#${index + 1}</span>
@@ -1542,9 +1592,10 @@
                 </div>
                 <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
                 <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
-                <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong></div>
+                <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong> &bull; ${escapeHtml(app.gender || '')}</div>
                 <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
                 <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
+                <div class="text-[11px] font-semibold text-primary">${MSECPortal.formatINR(app.amount)} (${evCount} &times; ${feeTierLabel}) &bull; ${lunchLabel}</div>
               </td>
               <td class="py-space-md px-space-md">
                 <div class="space-y-1.5">
@@ -1665,8 +1716,13 @@
           ${statCardHtml('Total Participants', stats.totalParticipants, 'Distinct Aadhaar IDs across clubs', 'groups')}
         </div>`;
       } else if (activeStatView === 'fees') {
-        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-          ${statCardHtml('Fee Reconciled', '₹' + stats.totalFee.toLocaleString('en-IN'), 'Live total collected across all registrations', 'account_balance_wallet')}
+        const normalCount = apps.filter((a) => (a.feeTier || 'normal') !== 'late').length;
+        const lateCount = apps.filter((a) => a.feeTier === 'late').length;
+        const normalTotal = apps.filter((a) => (a.feeTier || 'normal') !== 'late').reduce((s, a) => s + Number(a.amount || 0), 0);
+        const lateTotal = apps.filter((a) => a.feeTier === 'late').reduce((s, a) => s + Number(a.amount || 0), 0);
+        cardsHtml = `<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          ${statCardHtml('Fee Reconciled', '₹' + stats.totalFee.toLocaleString('en-IN'), `Normal: ${normalCount} (₹${normalTotal.toLocaleString('en-IN')}) • Late: ${lateCount} (₹${lateTotal.toLocaleString('en-IN')})`, 'account_balance_wallet')}
+          ${statCardHtml('Pricing Breakdown', `${normalCount} Normal / ${lateCount} Late`, '₹500/event (Normal) • ₹1,500/event (Late)', 'payments')}
           ${statCardHtml('Scrutiny Summary', `${stats.approvedCount} Approved`, `${stats.pendingCount} Pending • ${stats.flaggedCount} Rejected`, 'verified')}
         </div>`;
       } else if (activeStatView === 'all') {
@@ -1972,32 +2028,63 @@
       filterQueue();
     }
 
+    function populateAdminEventFilterOptions() {
+      const sel = document.getElementById('eventFilter');
+      if (!sel || !MSECPortal.getAllCompetitionCategories) return;
+      const cats = MSECPortal.getAllCompetitionCategories();
+      const prev = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All 42 Match Events</option>' + cats.map((c) =>
+        `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`
+      ).join('');
+      if (Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
+    }
+
     function filterQueue() {
       const q = document.getElementById('adminSearch').value.toLowerCase();
       const status = document.getElementById('statusFilter').value;
       const reportKey = document.getElementById('reportFilter').value;
       const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
+      const distVal = (document.getElementById('districtFilter') && document.getElementById('districtFilter').value) || 'all';
+      const genderVal = (document.getElementById('genderFilter') && document.getElementById('genderFilter').value) || 'all';
+      const catVal = (document.getElementById('categoryFilter') && document.getElementById('categoryFilter').value) || 'all';
+      const eventVal = (document.getElementById('eventFilter') && document.getElementById('eventFilter').value) || 'all';
+      const payVal = (document.getElementById('paymentFilter') && document.getElementById('paymentFilter').value) || 'all';
 
       const apps = MSECPortal.getApplications();
+      const appByUid = {};
+      apps.forEach((a) => { appByUid[a.uid] = a; });
       const matchedMap = new Set(
         apps.filter((a) => MSECPortal.appMatchesReportFilter(a, reportKey, clubVal)).map((a) => a.uid)
       );
 
+      let visibleCount = 0;
       const rows = document.querySelectorAll('#scrutinyTable tbody tr[data-uid]');
       rows.forEach((row) => {
         const uid = row.getAttribute('data-uid');
+        const app = appByUid[uid] || {};
         const text = row.textContent.toLowerCase();
         const rowStatus = row.getAttribute('data-status');
+        const rowPay = row.getAttribute('data-pay');
         const matchesQuery = text.includes(q);
         const matchesStatus = status === 'all' || rowStatus === status;
         const matchesReport = matchedMap.has(uid);
-        row.style.display = matchesQuery && matchesStatus && matchesReport ? '' : 'none';
+        const normDist = app.district === 'Kanyakumari' ? 'Kanniyakumari' : (app.district || '');
+        const matchesDistrict = distVal === 'all' || normDist === distVal || app.district === distVal;
+        const matchesGender = genderVal === 'all' || String(app.gender || '').toLowerCase() === genderVal.toLowerCase();
+        const catBlob = `${app.category || ''} ${app.categoryFull || ''}`.toLowerCase();
+        const matchesCat = catVal === 'all' || catBlob.includes(catVal.toLowerCase());
+        const evCodes = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
+        const matchesEvent = eventVal === 'all' || evCodes.toUpperCase().includes(eventVal.toUpperCase());
+        const matchesPay = payVal === 'all' || rowPay === payVal;
+
+        const show = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesEvent && matchesPay;
+        if (show) visibleCount += 1;
+        row.style.display = show ? '' : 'none';
       });
 
-      const report = MSECPortal.getFilteredParticipantsForReport(reportKey, clubVal);
       const countEl = document.getElementById('reportMatchCount');
       if (countEl) {
-        countEl.textContent = `${report.participants.length} Participant${report.participants.length === 1 ? '' : 's'}`;
+        countEl.textContent = `${visibleCount} Record${visibleCount === 1 ? '' : 's'} Shown`;
       }
       if (reportKey === 'club_wise') {
         populateClubFilterOptions();
@@ -2109,8 +2196,8 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
           <div><span class="text-outline text-label-sm uppercase font-bold block">Categories Opted (${(app.selectedEvents || []).length || app.optedCategoryCount || 0})</span><strong class="text-primary">${escapeHtml(app.disciplines)}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee &amp; Transaction / UTR Ref</span><strong>${MSECPortal.formatINR(app.amount)} • ${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Bay &amp; Status</span><strong class="uppercase">${escapeHtml(app.status)} (${escapeHtml(app.bay || 'Pending')})</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'}/event)</span><strong>${MSECPortal.formatINR(app.amount)} &bull; ${escapeHtml(app.payuTxnid || ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'))}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Lunch &amp; Approval</span><strong class="uppercase">${app.lunchRequired ? 'Lunch: Yes' : 'Lunch: No'} &bull; ${escapeHtml(app.status)}</strong></div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2184,6 +2271,8 @@
       }
       document.getElementById('editDisciplines').value = app.disciplines || '';
       document.getElementById('editAmount').value = app.amount || 0;
+      const lunchSel = document.getElementById('editLunch');
+      if (lunchSel) lunchSel.value = app.lunchRequired ? 'yes' : 'no';
       document.getElementById('editUtr').value = app.utr || '';
       document.getElementById('editStatus').value = app.status || 'pending';
       document.getElementById('editBay').value = app.bay || '';
@@ -2236,6 +2325,7 @@
         district: document.getElementById('editDistrict').value,
         disciplines: document.getElementById('editDisciplines').value.trim(),
         amount: Number(document.getElementById('editAmount').value || 0),
+        lunchRequired: (document.getElementById('editLunch') && document.getElementById('editLunch').value === 'yes') || false,
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
         bay: document.getElementById('editBay').value.trim() || 'Pending',
@@ -2601,6 +2691,7 @@
         MSECPortal.showToast(`Supabase load note: ${appsRes.error}`, 'warning');
       }
       populateResultCategoryOptions();
+      populateAdminEventFilterOptions();
       renderAdminResultsSection();
       renderAdminRegGateControl();
       renderQueue();
