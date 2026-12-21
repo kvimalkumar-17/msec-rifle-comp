@@ -4,7 +4,7 @@
 (function () {
   const STORAGE_KEY = 'msec_rifle_portal_v5';
   const SESSION_KEY = 'msec_rifle_session_v5';
-  const MEET_CUTOFF_DATE = '2026-12-31';
+  const MEET_CUTOFF_DATE = '2027-01-20';
 
   const COMPETITION_CONFIG = {
     title: 'Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle & Pistol Shooting Championship Competition – 2027',
@@ -36,7 +36,7 @@
       { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy', mobile: '' }
     ],
     getGoogleMapsUrl() {
-      return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
+      return 'https://maps.app.goo.gl/bXa4pUEQGt6HipxV6';
     },
     getStreetViewUrl() {
       return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${this.lat},${this.lng}`;
@@ -227,7 +227,7 @@
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
-  // 7 Statutory NRAI Rule 11 Age Brackets (Existing reference cutoff preserved: Dec 31, 2026)
+  // 7 Statutory NRAI Rule 11 Age Brackets (Age reference date: 20 January 2027)
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below 16 years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
     { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below 18 years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
