@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { ELIGIBLE_DISTRICTS, calculateServerAmount } = require('./_pricing');
+const { ELIGIBLE_DISTRICTS, calculateServerAmount } = require('../lib/pricing');
 
 function sha512(str) {
   return crypto.createHash('sha512').update(String(str), 'utf8').digest('hex');

@@ -1,4 +1,4 @@
-const { getIstEntryPricing } = require('./_pricing');
+const { getIstEntryPricing } = require('../lib/pricing');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
