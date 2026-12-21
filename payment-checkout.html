@@ -1134,7 +1134,18 @@
         lunchRequired: Boolean(st.athlete.lunchRequired),
         feeTier: totals.feeTier,
         perEventFee: totals.perEventFee,
-        docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
+        docs: (() => {
+          const clonedDocs = JSON.parse(JSON.stringify(st.athlete.docs || {}));
+          if (targetStatus !== 'approved') {
+            ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+              if (clonedDocs[dk] && (clonedDocs[dk].size || (clonedDocs[dk].name && clonedDocs[dk].name !== 'Not uploaded yet'))) {
+                clonedDocs[dk].reviewStatus = 'pending';
+                clonedDocs[dk].status = 'Pending Review';
+              }
+            });
+          }
+          return clonedDocs;
+        })(),
         selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),
         optedCategoryCount: mergedEvents.length,
         disciplines: mergedEvents.map((e) => e.code).join(' • ') || 'Pending',
@@ -1146,9 +1157,9 @@
         paymentProofSize: st.payment.proofSize || (existingApp && existingApp.paymentProofSize) || '',
         paymentProofMimeType: st.payment.proofMimeType || (existingApp && existingApp.paymentProofMimeType) || '',
         paymentProofUploadedAt: st.payment.proofUploadedAt || (existingApp && existingApp.paymentProofUploadedAt) || '',
-        paymentStatus: st.payment.paymentStatus || 'pending_verification',
-        paymentVerifiedAt: st.payment.verifiedAt || '',
-        paymentVerifiedBy: st.payment.verifiedBy || '',
+        paymentStatus: targetStatus === 'approved' ? (st.payment.paymentStatus || 'verified') : (st.payment.paymentStatus === 'verified' ? 'verified' : 'pending_verification'),
+        paymentVerifiedAt: targetStatus === 'approved' ? (st.payment.verifiedAt || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedAt || '') : ''),
+        paymentVerifiedBy: targetStatus === 'approved' ? (st.payment.verifiedBy || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedBy || '') : ''),
         paymentRejectionReason: st.payment.rejectionReason || '',
         receiptNo: combinedReceiptNo,
         orderRef: st.payment.orderRef,

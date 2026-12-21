@@ -1270,7 +1270,12 @@
           ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
             const hasLocalUpload = pendingDriveFiles[dk] || (s.athlete.docs[dk] && s.athlete.docs[dk].size);
             if (!hasLocalUpload && existingApp.docs[dk] && existingApp.docs[dk].size) {
-              s.athlete.docs[dk] = JSON.parse(JSON.stringify(existingApp.docs[dk]));
+              const copiedDoc = JSON.parse(JSON.stringify(existingApp.docs[dk]));
+              if (existingApp.registrationCompleted && !s.payment.submitted) {
+                copiedDoc.reviewStatus = 'pending';
+                copiedDoc.status = 'Pending Review';
+              }
+              s.athlete.docs[dk] = copiedDoc;
             }
           });
         }
@@ -1542,6 +1547,7 @@
           amount: priorRef ? Number(priorRef.amount || 0) : totals.grandTotal
         };
         if (idx >= 0) {
+          const resetDraftStatus = Boolean(priorRef && events.length > 0 && !st.payment.submitted);
           st.applications[idx] = Object.assign({}, st.applications[idx], baseRec, priorRef ? {
             utr: priorRef.utr || st.applications[idx].utr || 'Pending',
             receiptNo: priorRef.receiptNo || st.applications[idx].receiptNo || st.payment.receiptNo,
@@ -1549,7 +1555,8 @@
             paymentMode: priorRef.paymentMode || st.applications[idx].paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
             paymentTimestamp: priorRef.paymentTimestamp || st.applications[idx].paymentTimestamp || '',
             registrationCompleted: true,
-            status: priorRef.status || st.applications[idx].status || 'pending'
+            status: resetDraftStatus ? 'pending' : (priorRef.status || st.applications[idx].status || 'pending'),
+            paymentStatus: resetDraftStatus ? 'pending_verification' : (priorRef.paymentStatus || st.applications[idx].paymentStatus || 'pending_verification')
           } : {});
         } else {
           const nextOrder = st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
@@ -1560,7 +1567,7 @@
             paymentMode: priorRef ? (priorRef.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)') : 'Bank Transfer (UPI / IMPS / NEFT)',
             paymentTimestamp: priorRef ? (priorRef.paymentTimestamp || '') : '',
             registrationCompleted: Boolean(priorRef && priorRef.registrationCompleted),
-            status: priorRef ? (priorRef.status || 'pending') : 'pending',
+            status: (priorRef && events.length > 0 && !st.payment.submitted) ? 'pending' : (priorRef ? (priorRef.status || 'pending') : 'pending'),
             bay: priorRef ? (priorRef.bay || 'Pending') : 'Pending',
             relayWindow: priorRef ? (priorRef.relayWindow || 'Tentative') : 'Tentative',
             registrationOrder: nextOrder,
