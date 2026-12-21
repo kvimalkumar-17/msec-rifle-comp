@@ -381,6 +381,7 @@
                   <span class="font-label-sm uppercase tracking-wider font-bold text-secondary">Selected Categories Cart (<span id="wizardCartCount">0</span> Opted &bull; <span id="wizardPerEventRate">₹500</span>/event incl. GST)</span>
                   <span class="font-label-md font-bold text-primary">Total Payable: <span id="wizardCartTotal">₹0.00</span></span>
                 </div>
+                <div id="wizardExistingCartNotice" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-body-sm text-emerald-950 font-medium"></div>
                 <div id="wizardEventCart" class="space-y-1.5 text-body-sm text-secondary">
                   Select Gender &amp; DOB above, pick any eligible category (10M Air Rifle NR / 10M Air Pistol NR / 10M Open Sight), and click <strong>Add Category</strong>. You can add multiple events under your single UID.
                 </div>
@@ -788,14 +789,28 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261221"></script>
+  <script src="js/portal.js?v=20261224"></script>
   <script>
     let eligibleEventMap = {};
+    const pendingDriveFiles = {};
+    let activeAadhaarLookupPromise = null;
+    let lastLookedUpAadhaar = '';
+
+    function readFileAsDataUrlAsync(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+    }
 
     function syncCategorySelectRestrictions(forceShowNotice) {
       const st = MSECPortal.getState();
       const events = st.selectedEvents || [];
-      const check = MSECPortal.validateSightCombination(events);
+      const prior = (st._returningBaseApp && st._returningBaseApp.uid === st.uid) ? st._returningBaseApp : null;
+      const combinedEvents = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, events) : events;
+      const check = MSECPortal.validateSightCombination(combinedEvents);
       const catSelect = document.getElementById('categorySelect');
       const noticeBox = document.getElementById('sightRestrictionNotice');
       const noticeText = document.getElementById('sightRestrictionText');
@@ -883,6 +898,18 @@
       const totals = MSECPortal.calculateTotals(Object.assign({}, st, { selectedEvents: events }));
       document.getElementById('wizardCartCount').textContent = events.length;
       document.getElementById('wizardCartTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
+      const existingNoticeEl = document.getElementById('wizardExistingCartNotice');
+      const prior = (st._returningBaseApp && st._returningBaseApp.uid === st.uid) ? st._returningBaseApp : null;
+      if (existingNoticeEl) {
+        if (prior && Array.isArray(prior.selectedEvents) && prior.selectedEvents.length > 0) {
+          const priorCodes = prior.selectedEvents.map((ev) => ev.code).join(', ');
+          existingNoticeEl.textContent = `Permanent UID ${st.uid} matched • Previously registered: ${priorCodes} (automatically preserved). Any new category you add below uses the same UID.`;
+          existingNoticeEl.classList.remove('hidden');
+        } else {
+          existingNoticeEl.textContent = '';
+          existingNoticeEl.classList.add('hidden');
+        }
+      }
       const wrap = document.getElementById('wizardEventCart');
       if (events.length === 0) {
         wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (10M Air Rifle NR / 10M Air Pistol NR / 10M Open Sight), and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
@@ -913,12 +940,21 @@
         if (!silentIfEmpty) MSECPortal.showToast('Please select Gender, DOB, and an eligible category first.', 'warning');
         return false;
       }
-      const currentEvents = (MSECPortal.getState().selectedEvents || []).slice();
+      const stBefore = MSECPortal.getState();
+      const prior = (stBefore._returningBaseApp && stBefore._returningBaseApp.uid === stBefore.uid) ? stBefore._returningBaseApp : null;
+      if (prior && Array.isArray(prior.selectedEvents) && prior.selectedEvents.some((x) => x.code === ev.code)) {
+        if (!silentIfEmpty) {
+          MSECPortal.showToast(`${ev.code} (${ev.shortTitle}) is already registered under your permanent UID ${stBefore.uid}. Please choose a different category.`, 'info');
+        }
+        return false;
+      }
+      const currentEvents = (stBefore.selectedEvents || []).slice();
       if (currentEvents.some((x) => x.code === ev.code)) {
         if (!silentIfEmpty) MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
         return true;
       }
-      const sightCheck = MSECPortal.validateSightCombination([...currentEvents, ev]);
+      const combinedWithPrior = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, [...currentEvents, ev]) : [...currentEvents, ev];
+      const sightCheck = MSECPortal.validateSightCombination(combinedWithPrior);
       if (!sightCheck.ok) {
         syncCategorySelectRestrictions(true);
         if (!silentIfEmpty) MSECPortal.showToast(sightCheck.message, 'error');
@@ -1096,7 +1132,16 @@
           MSECPortal.showToast('Aadhaar Card must be JPG, PNG, or PDF format and max 1 MB.', 'error');
           return;
         }
+      } else if (docKey === 'birthCert') {
+        const isValidCert = /\.(jpe?g|png|pdf)$/i.test(lowerName) || ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
+        if (!isValidCert || file.size > 1024 * 1024) {
+          input.value = '';
+          MSECPortal.showToast('Optional Certificate must be JPG, PNG, or PDF format and max 1 MB.', 'error');
+          return;
+        }
       }
+
+      pendingDriveFiles[docKey] = { file, dataUrl: '' };
 
       const sizeKb = Math.max(1, Math.round(file.size / 1024));
       const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
@@ -1123,10 +1168,18 @@
         st.athlete.docs[docKey].reviewStatus = 'pending';
       });
 
+      const currentUidNow = (MSECPortal.getState() && MSECPortal.getState().uid) || 'DRAFT';
+      MSECPortal.saveRegistrationDocBlobLocally(currentUidNow, docKey, file, {
+        name: file.name,
+        size: sizeLabel,
+        mimeType: file.type || ''
+      });
+
       const reader = new FileReader();
       reader.onload = () => {
         const resultUrl = typeof reader.result === 'string' ? reader.result : '';
         if (!resultUrl) return;
+        if (pendingDriveFiles[docKey]) pendingDriveFiles[docKey].dataUrl = resultUrl;
         try {
           MSECPortal.updateState((st) => {
             if (st.athlete && st.athlete.docs && st.athlete.docs[docKey]) {
@@ -1151,21 +1204,173 @@
       const dist = document.getElementById('resDistrict').value || 'Virudhunagar';
       const aadhaar = document.getElementById('aadhaarNumber').value.replace(/\D/g, '').slice(0, 12);
       const st = MSECPortal.getState();
-      const uid = MSECPortal.generateDistrictAadhaarUid(dist, aadhaar, st.applications);
+      const matched = aadhaar.length === 12 ? MSECPortal.findExistingParticipantByAadhaar(aadhaar, st.applications) : null;
+      const uid = MSECPortal.generateDistrictAadhaarUid(dist, aadhaar, st.applications, st.uid);
       MSECPortal.updateState((s) => {
         s.uid = uid;
         s.athlete.district = dist;
         s.athlete.aadhaarNumber = aadhaar;
         s.payment.receiptNo = `RCPT-MSEC-2027-${uid.slice(-3)}`;
         s.payment.orderRef = `#MSEC-2027-REG-${uid.slice(-3)}`;
+        if (matched && matched.registrationCompleted && String(matched.uid || '').toUpperCase() === uid) {
+          s._returningBaseApp = JSON.parse(JSON.stringify(matched));
+          if (!s.payment.submitted) {
+            s.payment.status = 'pending';
+            s.payment.paymentStatus = 'pending_verification';
+            s.payment.utr = '';
+            s.payment.timestamp = '';
+            s.payment.proofName = '';
+            s.payment.proofSize = '';
+            s.payment.proofPath = '';
+            s.payment.proofUploadedAt = '';
+            s.payment.verifiedAt = '';
+            s.payment.verifiedBy = '';
+            s.payment.rejectionReason = '';
+          }
+        } else if (!matched || aadhaar.length < 12) {
+          s._returningBaseApp = null;
+        }
       });
       document.getElementById('wizardUidDisplay').textContent = uid;
+      renderWizardCart();
       return uid;
+    }
+
+    function applyExistingAadhaarMatch(existingApp, notifyUser) {
+      if (!existingApp || !existingApp.uid) return;
+      const canonicalUid = String(existingApp.uid).trim().toUpperCase();
+      const currentSt = MSECPortal.getState();
+      const prevUid = String(currentSt.uid || '').trim().toUpperCase();
+
+      MSECPortal.updateState((s) => {
+        s.uid = canonicalUid;
+        s.payment.receiptNo = `RCPT-MSEC-2027-${canonicalUid.slice(-3)}`;
+        s.payment.orderRef = `#MSEC-2027-REG-${canonicalUid.slice(-3)}`;
+        if (existingApp.registrationCompleted) {
+          s._returningBaseApp = JSON.parse(JSON.stringify(existingApp));
+          if (!s.payment.submitted) {
+            s.payment.status = 'pending';
+            s.payment.paymentStatus = 'pending_verification';
+            s.payment.utr = '';
+            s.payment.timestamp = '';
+            s.payment.proofName = '';
+            s.payment.proofSize = '';
+            s.payment.proofPath = '';
+            s.payment.proofUploadedAt = '';
+            s.payment.verifiedAt = '';
+            s.payment.verifiedBy = '';
+            s.payment.rejectionReason = '';
+          }
+          const priorCodes = new Set((existingApp.selectedEvents || []).map((ev) => String(ev.code || '').toUpperCase()));
+          if (priorCodes.size > 0 && Array.isArray(s.selectedEvents)) {
+            s.selectedEvents = s.selectedEvents.filter((ev) => !priorCodes.has(String(ev.code || '').toUpperCase()));
+          }
+        }
+        if (existingApp.docs) {
+          ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+            const hasLocalUpload = pendingDriveFiles[dk] || (s.athlete.docs[dk] && s.athlete.docs[dk].size);
+            if (!hasLocalUpload && existingApp.docs[dk] && existingApp.docs[dk].size) {
+              s.athlete.docs[dk] = JSON.parse(JSON.stringify(existingApp.docs[dk]));
+            }
+          });
+        }
+      });
+
+      document.getElementById('wizardUidDisplay').textContent = canonicalUid;
+
+      const setIfEmpty = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && !String(el.value || '').trim() && val) el.value = val;
+      };
+      setIfEmpty('participantName', existingApp.name);
+      if (!document.getElementById('genderSelect').value && existingApp.gender) {
+        document.getElementById('genderSelect').value = existingApp.gender;
+      }
+      if (!document.getElementById('dobInput').value && existingApp.dobIso) {
+        document.getElementById('dobInput').value = existingApp.dobIso;
+      }
+      if (document.getElementById('genderSelect').value && document.getElementById('dobInput').value) {
+        calculateShooterCategory();
+      }
+      setIfEmpty('participantEmail', existingApp.email);
+      setIfEmpty('phoneNumber', existingApp.phone);
+      setIfEmpty('whatsappNumber', existingApp.whatsapp);
+      setIfEmpty('motherName', existingApp.motherName);
+      setIfEmpty('fatherName', existingApp.fatherName);
+      if (existingApp.maritalStatus && document.getElementById('maritalStatus').value !== 'Married') {
+        document.getElementById('maritalStatus').value = existingApp.maritalStatus;
+        handleMaritalChange(existingApp.maritalStatus);
+      }
+      setIfEmpty('spouseName', existingApp.spouseName);
+      setIfEmpty('placeOfBirth', existingApp.placeOfBirth);
+      setIfEmpty('nraiId', existingApp.nraiId);
+      setIfEmpty('resCity', existingApp.city);
+      setIfEmpty('resAddress', existingApp.address);
+      setIfEmpty('resPincode', existingApp.pincode);
+      setIfEmpty('coachName', existingApp.coachName);
+      if (existingApp.district && MSECPortal.ELIGIBLE_DISTRICTS.includes(existingApp.district)) {
+        const distEl = document.getElementById('resDistrict');
+        if (distEl && !distEl.dataset.userChanged) {
+          distEl.value = existingApp.district;
+          populateClubsForDistrict(existingApp.district, existingApp.club || '');
+        }
+      }
+      if (!document.getElementById('clubSelect').value && existingApp.club) {
+        populateClubsForDistrict(document.getElementById('resDistrict').value, existingApp.club);
+      }
+      setIfEmpty('assocName', existingApp.assocName);
+
+      const postSt = MSECPortal.getState();
+      const pDocs = (postSt.athlete && postSt.athlete.docs) || {};
+      if (!pendingDriveFiles.photo && pDocs.photo && pDocs.photo.size) {
+        document.getElementById('docPhotoName').textContent = pDocs.photo.name;
+        document.getElementById('docPhotoSize').textContent = `Previously Uploaded (${pDocs.photo.size})`;
+        document.getElementById('docPhotoBadge').textContent = '✓ Previously Uploaded';
+      }
+      if (!pendingDriveFiles.aadhar && pDocs.aadhar && pDocs.aadhar.size) {
+        document.getElementById('docAadharName').textContent = pDocs.aadhar.name;
+        document.getElementById('docAadharSize').textContent = `Previously Uploaded (${pDocs.aadhar.size})`;
+        document.getElementById('docAadharBadge').textContent = '✓ Previously Uploaded';
+      }
+      if (!pendingDriveFiles.birthCert && pDocs.birthCert && pDocs.birthCert.size) {
+        document.getElementById('docBirthName').textContent = pDocs.birthCert.name;
+        document.getElementById('docBirthSize').textContent = `Previously Uploaded (${pDocs.birthCert.size})`;
+        document.getElementById('docBirthBadge').textContent = '✓ Previously Uploaded';
+      }
+
+      renderWizardCart();
+      if (notifyUser && prevUid !== canonicalUid) {
+        MSECPortal.showToast(`Same Aadhaar matched! Reusing your permanent UID ${canonicalUid}.`, 'success');
+      }
     }
 
     function handleAadhaarCheck(aadhaar) {
       syncPersonalExtraField('aadhaarNumber', aadhaar);
       updateLiveDistrictAadhaarUid();
+      const clean = MSECPortal.normalizeAadhaar(aadhaar);
+      if (clean.length < 12) {
+        lastLookedUpAadhaar = '';
+        return;
+      }
+
+      const localMatch = MSECPortal.findExistingParticipantByAadhaar(clean);
+      if (localMatch && localMatch.uid) {
+        applyExistingAadhaarMatch(localMatch, true);
+      }
+
+      if (clean !== lastLookedUpAadhaar) {
+        activeAadhaarLookupPromise = MSECPortal.lookupApplicationsByAadhaarAsync(clean).then((res) => {
+          const currentInputClean = MSECPortal.normalizeAadhaar(document.getElementById('aadhaarNumber').value);
+          if (currentInputClean !== clean) return res;
+          lastLookedUpAadhaar = clean;
+          if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
+            applyExistingAadhaarMatch(res.applications[0], true);
+          } else {
+            updateLiveDistrictAadhaarUid();
+          }
+          return res;
+        }).catch(() => null);
+      }
     }
 
     function populateClubsForDistrict(district, selectedVal) {
@@ -1199,6 +1404,8 @@
     }
 
     function handleDistrictChange(district) {
+      const distEl = document.getElementById('resDistrict');
+      if (distEl) distEl.dataset.userChanged = '1';
       updateLiveDistrictAadhaarUid();
       const prevClub = document.getElementById('clubSelect').value === '__OTHER__'
         ? document.getElementById('clubName').value
@@ -1282,7 +1489,15 @@
         st.athlete.coachName = document.getElementById("coachName").value.trim();
 
         const totals = MSECPortal.calculateTotals(st);
+        const priorCompleted = (st._returningBaseApp && st._returningBaseApp.uid === st.uid && st._returningBaseApp.registrationCompleted)
+          ? st._returningBaseApp
+          : null;
+        const mergedEvents = priorCompleted
+          ? MSECPortal.mergeUniqueEvents(priorCompleted.selectedEvents, events)
+          : events;
         const idx = st.applications.findIndex((a) => a.uid === st.uid);
+        const existingAppAtIdx = idx >= 0 ? st.applications[idx] : null;
+        const priorRef = priorCompleted || (existingAppAtIdx && existingAppAtIdx.registrationCompleted ? existingAppAtIdx : null);
         const baseRec = {
           uid: st.uid,
           name: st.athlete.name,
@@ -1320,23 +1535,38 @@
           feeTier: totals.feeTier,
           perEventFee: totals.perEventFee,
           docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
-          selectedEvents: JSON.parse(JSON.stringify(events)),
-          optedCategoryCount: events.length,
-          disciplines: events.map((e) => e.code).join(' • ') || 'Pending',
-          disciplineDesc: events.map((e) => e.shortTitle).join(', ') || 'Pending',
-          amount: totals.grandTotal
+          selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),
+          optedCategoryCount: mergedEvents.length,
+          disciplines: mergedEvents.map((e) => e.code).join(' • ') || 'Pending',
+          disciplineDesc: mergedEvents.map((e) => e.shortTitle).join(', ') || 'Pending',
+          amount: priorRef ? Number(priorRef.amount || 0) : totals.grandTotal
         };
         if (idx >= 0) {
-          st.applications[idx] = Object.assign({}, st.applications[idx], baseRec);
+          st.applications[idx] = Object.assign({}, st.applications[idx], baseRec, priorRef ? {
+            utr: priorRef.utr || st.applications[idx].utr || 'Pending',
+            razorpayPaymentId: priorRef.razorpayPaymentId || st.applications[idx].razorpayPaymentId || '',
+            receiptNo: priorRef.receiptNo || st.applications[idx].receiptNo || st.payment.receiptNo,
+            orderRef: priorRef.orderRef || st.applications[idx].orderRef || st.payment.orderRef,
+            paymentMode: priorRef.paymentMode || st.applications[idx].paymentMode || 'UPI QR Transfer',
+            paymentTimestamp: priorRef.paymentTimestamp || st.applications[idx].paymentTimestamp || '',
+            registrationCompleted: true,
+            status: priorRef.status || st.applications[idx].status || 'pending'
+          } : {});
         } else {
           const nextOrder = st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
           st.applications.push(Object.assign({
-            utr: 'Pending',
-            status: 'pending',
-            bay: 'Pending',
-            relayWindow: 'Tentative',
+            utr: priorRef ? (priorRef.utr || 'Pending') : 'Pending',
+            razorpayPaymentId: priorRef ? (priorRef.razorpayPaymentId || '') : '',
+            receiptNo: priorRef ? (priorRef.receiptNo || st.payment.receiptNo) : st.payment.receiptNo,
+            orderRef: priorRef ? (priorRef.orderRef || st.payment.orderRef) : st.payment.orderRef,
+            paymentMode: priorRef ? (priorRef.paymentMode || 'UPI QR Transfer') : 'UPI QR Transfer',
+            paymentTimestamp: priorRef ? (priorRef.paymentTimestamp || '') : '',
+            registrationCompleted: Boolean(priorRef && priorRef.registrationCompleted),
+            status: priorRef ? (priorRef.status || 'pending') : 'pending',
+            bay: priorRef ? (priorRef.bay || 'Pending') : 'Pending',
+            relayWindow: priorRef ? (priorRef.relayWindow || 'Tentative') : 'Tentative',
             registrationOrder: nextOrder,
-            createdAt: new Date().toISOString()
+            createdAt: (priorRef && priorRef.createdAt) || new Date().toISOString()
           }, baseRec));
         }
       });
@@ -1357,6 +1587,21 @@
         MSECPortal.showToast("ISSF-qualified shooters must apply via paper application and cannot use online registration.", "error");
         return;
       }
+      const cleanAadhaarNow = MSECPortal.normalizeAadhaar(document.getElementById("aadhaarNumber").value);
+      if (cleanAadhaarNow.length === 12) {
+        if (activeAadhaarLookupPromise) {
+          try { await activeAadhaarLookupPromise; } catch (e) {}
+        }
+        if (cleanAadhaarNow !== lastLookedUpAadhaar) {
+          try {
+            const res = await MSECPortal.lookupApplicationsByAadhaarAsync(cleanAadhaarNow);
+            lastLookedUpAadhaar = cleanAadhaarNow;
+            if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
+              applyExistingAadhaarMatch(res.applications[0], true);
+            }
+          } catch (e) {}
+        }
+      }
 
       const form = document.getElementById("registrationForm");
       if (!form.checkValidity()) {
@@ -1371,11 +1616,21 @@
       }
       if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
         scrollToStep("sec-personal");
-        MSECPortal.showToast("Please select Gender, DOB, and add at least one eligible category to your cart.", "error");
+        const isReturning = currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid;
+        MSECPortal.showToast(
+          isReturning
+            ? `UID ${currentSt.uid} already has its prior categories saved. Please add at least one new category to register.`
+            : "Please select Gender, DOB, and add at least one eligible category to your cart.",
+          "error"
+        );
         return;
       }
 
-      const sightCheck = MSECPortal.validateSightCombination(currentSt.selectedEvents);
+      const priorEvents = (currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid && Array.isArray(currentSt._returningBaseApp.selectedEvents))
+        ? currentSt._returningBaseApp.selectedEvents
+        : [];
+      const mergedSightEvents = MSECPortal.mergeUniqueEvents(priorEvents, currentSt.selectedEvents);
+      const sightCheck = MSECPortal.validateSightCombination(mergedSightEvents);
       if (!sightCheck.ok) {
         syncCategorySelectRestrictions(true);
         scrollToStep("sec-personal");
@@ -1405,11 +1660,29 @@
       }
 
       const savedSt = persistFormToState();
-      const savedApp = (savedSt.applications || []).find((a) => a.uid === savedSt.uid);
-      if (savedApp) {
-        const syncRes = await MSECPortal.syncRegistrationToSupabase(savedApp);
-        if (!syncRes.ok) {
-          MSECPortal.showToast(`Saved locally; Supabase sync note: ${syncRes.error}`, 'warning');
+
+      // Save attached documents locally (IndexedDB) under the final resolved UID;
+      // Google Drive folder upload and database sync run only when payment proof is submitted in checkout,
+      // preventing duplicate or abandoned Drive uploads when a participant pays later.
+      const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
+      for (const dk of docKeysToStage) {
+        const docMeta = (savedSt.athlete && savedSt.athlete.docs && savedSt.athlete.docs[dk]) || {};
+        const pendingItem = pendingDriveFiles[dk];
+        if (pendingItem && pendingItem.file) {
+          await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, pendingItem.file, {
+            name: docMeta.name || pendingItem.file.name,
+            size: docMeta.size || '',
+            mimeType: docMeta.mimeType || pendingItem.file.type || ''
+          });
+        } else if (docMeta.dataUrl) {
+          try {
+            const resBlob = await fetch(docMeta.dataUrl).then((r) => r.blob());
+            await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, resBlob, {
+              name: docMeta.name || dk,
+              size: docMeta.size || '',
+              mimeType: docMeta.mimeType || resBlob.type || ''
+            });
+          } catch (e) {}
         }
       }
       window.location.href = 'payment-checkout.html';
@@ -1492,6 +1765,9 @@
       MSECPortal.fetchTakenUidsFromSupabase().then(() => {
         updateLiveDistrictAadhaarUid();
       });
+      if (a.aadhaarNumber && MSECPortal.normalizeAadhaar(a.aadhaarNumber).length === 12) {
+        handleAadhaarCheck(a.aadhaarNumber);
+      }
     });
   </script>
 </body>

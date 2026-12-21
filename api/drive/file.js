@@ -1,0 +1,120 @@
+const {
+  buildParticipantFolderName,
+  findParticipantFolder,
+  findDocumentInFolder,
+  fetchDriveFileBytes,
+  verifyAdminWithSupabase,
+  verifyApprovedCardPhotoAccess,
+  normalizeAadhaar
+} = require('../../lib/drive-client');
+
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? JSON.parse(raw) : {};
+}
+
+function safeDownloadFilename(name, fallback) {
+  return String(name || fallback || 'document')
+    .replace(/["\\\r\n/]+/g, '_')
+    .trim() || 'document';
+}
+
+module.exports = async (req, res) => {
+  try {
+    if (req.method === 'GET') {
+      const url = new URL(req.url, 'http://localhost');
+      const mode = url.searchParams.get('mode') || '';
+      const uid = String(url.searchParams.get('uid') || '').trim().toUpperCase();
+      const aadhaar = normalizeAadhaar(url.searchParams.get('aadhaar') || '');
+
+      if (mode !== 'card_photo') {
+        return res.status(403).json({ ok: false, error: 'Direct public document download is not permitted.' });
+      }
+
+      const verified = await verifyApprovedCardPhotoAccess(uid, aadhaar);
+      if (!verified) {
+        return res.status(403).json({ ok: false, error: 'Competitor card photo is not approved or not found.' });
+      }
+
+      const folderName = buildParticipantFolderName(verified.name, verified.aadhaar, verified.uid);
+      const { folder } = await findParticipantFolder({
+        aadhaar: verified.aadhaar,
+        uid: verified.uid,
+        folderName,
+        allowAadhaarFallback: true
+      });
+      if (!folder) {
+        return res.status(404).json({ ok: false, error: 'Participant Drive folder not found.' });
+      }
+
+      const fileMeta = await findDocumentInFolder(folder.id, 'photo');
+      if (!fileMeta) {
+        return res.status(404).json({ ok: false, error: 'Approved photo not found in Google Drive.' });
+      }
+
+      const bytes = await fetchDriveFileBytes(fileMeta.id);
+      res.setHeader('Content-Type', fileMeta.mimeType || 'image/jpeg');
+      res.setHeader('Content-Disposition', `inline; filename="${safeDownloadFilename(fileMeta.name, 'Passport_Photo.jpg')}"`);
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.status(200).send(bytes);
+    }
+
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'GET, POST');
+      return res.status(405).json({ ok: false, error: 'Method not allowed' });
+    }
+
+    const body = await readJsonBody(req);
+    const adminId = String(body.adminId || '').trim();
+    const adminPassword = String(body.adminPassword || '');
+    const uid = String(body.uid || '').trim().toUpperCase();
+    const name = String(body.name || '').trim();
+    const aadhaar = normalizeAadhaar(body.aadhaar);
+    const docKey = String(body.docKey || '').trim();
+    const download = Boolean(body.download);
+    const proofIndex = typeof body.proofIndex === 'number' ? body.proofIndex : undefined;
+
+    if (!['photo', 'aadhar', 'birthCert', 'details', 'paymentProof', 'receipt'].includes(docKey)) {
+      return res.status(400).json({ ok: false, error: 'Invalid document key.' });
+    }
+
+    const isAdmin = await verifyAdminWithSupabase(adminId, adminPassword);
+    if (!isAdmin) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Admin session.' });
+    }
+
+    const folderName = buildParticipantFolderName(name, aadhaar, uid);
+    const { folder } = await findParticipantFolder({ aadhaar, uid, folderName, allowAadhaarFallback: true });
+    if (!folder) {
+      return res.status(404).json({ ok: false, error: 'No Google Drive folder found for this participant.' });
+    }
+
+    const fileMeta = await findDocumentInFolder(folder.id, docKey, proofIndex);
+    if (!fileMeta) {
+      return res.status(404).json({ ok: false, error: 'Document not uploaded to Google Drive yet.' });
+    }
+
+    const bytes = await fetchDriveFileBytes(fileMeta.id);
+    const safeName = safeDownloadFilename(fileMeta.name, `${uid}-${docKey}`);
+    res.setHeader('Content-Type', fileMeta.mimeType || 'application/octet-stream');
+    res.setHeader('X-Drive-File-Name', safeName);
+    if (typeof fileMeta.proofCount === 'number') {
+      res.setHeader('X-Drive-Proof-Count', String(fileMeta.proofCount));
+      res.setHeader('X-Drive-Proof-Index', String(fileMeta.proofIndex || 0));
+    }
+    res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${safeName}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).send(bytes);
+  } catch (err) {
+    return res.status(err.status === 404 ? 404 : 500).json({
+      ok: false,
+      error: err && err.message ? err.message : 'Unable to fetch document from Google Drive.'
+    });
+  }
+};

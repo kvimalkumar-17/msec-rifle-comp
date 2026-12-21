@@ -574,18 +574,77 @@
     });
   }
 
-  function generateDistrictAadhaarUid(district, aadhaar, existingApps) {
+  function mergeUniqueEvents(listA, listB) {
+    const out = [];
+    const seen = new Set();
+    [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])].forEach((ev) => {
+      if (!ev || !ev.code) return;
+      const key = String(ev.code).trim().toUpperCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(ev);
+    });
+    return out;
+  }
+
+  function findExistingParticipantByAadhaar(aadhaar, existingApps) {
+    const clean = normalizeAadhaar(aadhaar);
+    if (clean.length !== 12) return null;
+    const st = getState();
+    const remoteMap = (st && st._remoteAadhaarApps) || {};
+    const remoteUidMap = (st && st._remoteAadhaarUidMap) || {};
+    const apps = existingApps || st.applications || [];
+    const localMatches = apps
+      .filter((a) => normalizeAadhaar(a.aadhaarNumber) === clean && a.uid)
+      .sort((a, b) => {
+        if (Boolean(a.registrationCompleted) !== Boolean(b.registrationCompleted)) {
+          return a.registrationCompleted ? -1 : 1;
+        }
+        return Number(a.registrationOrder || 999999) - Number(b.registrationOrder || 999999);
+      });
+
+    if (remoteMap[clean] && remoteMap[clean].uid) {
+      const rem = remoteMap[clean];
+      const localMatch = localMatches.find((a) => String(a.uid || '').toUpperCase() === String(rem.uid || '').toUpperCase());
+      return localMatch
+        ? Object.assign({}, rem, localMatch, { selectedEvents: mergeUniqueEvents(rem.selectedEvents, localMatch.selectedEvents) })
+        : rem;
+    }
+    if (localMatches.length > 0) return localMatches[0];
+    if (remoteUidMap[clean]) return { uid: remoteUidMap[clean], aadhaarNumber: clean };
+    return null;
+  }
+
+  function generateDistrictAadhaarUid(district, aadhaar, existingApps, currentDraftUid) {
     const distCode = DISTRICT_CODES[district] || LEGACY_DISTRICT_CODES[district] || 'VNR';
     const cleanAadhaar = normalizeAadhaar(aadhaar);
+    const existingMatch = cleanAadhaar.length === 12 ? findExistingParticipantByAadhaar(cleanAadhaar, existingApps) : null;
+    if (existingMatch && existingMatch.uid) {
+      return String(existingMatch.uid).trim().toUpperCase();
+    }
+
     const last3 = cleanAadhaar.length >= 3 ? cleanAadhaar.slice(-3) : '000';
     const baseUid = `MSEC-${distCode}-${last3}`;
 
-    const apps = existingApps || getApplications();
-    const remoteUids = Array.isArray(getState()._remoteTakenUids) ? getState()._remoteTakenUids : [];
-    const usedUids = new Set([
-      ...apps.map((a) => String(a.uid || '').toUpperCase()),
-      ...remoteUids.map((u) => String(u || '').toUpperCase())
-    ]);
+    const st = getState();
+    const currentUpper = String(currentDraftUid || st.uid || '').trim().toUpperCase();
+    const apps = existingApps || st.applications || [];
+    const remoteUids = Array.isArray(st._remoteTakenUids) ? st._remoteTakenUids : [];
+    const usedUids = new Set();
+
+    apps.forEach((a) => {
+      const u = String(a && a.uid ? a.uid : '').trim().toUpperCase();
+      if (!u) return;
+      if (currentUpper && u === currentUpper && !a.registrationCompleted) return;
+      usedUids.add(u);
+    });
+
+    remoteUids.forEach((uRaw) => {
+      const u = String(uRaw || '').trim().toUpperCase();
+      if (!u) return;
+      usedUids.add(u);
+    });
+
     if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
 
     let counter = 2;
@@ -621,6 +680,7 @@
       s.preferredGroup = '';
       s.athlete = deepClone(EMPTY_ATHLETE);
       s.selectedEvents = [];
+      s._returningBaseApp = null;
       s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
         receiptNo: 'RCPT-MSEC-2027-000',
         orderRef: '#MSEC-2027-REG-000'
@@ -1192,9 +1252,49 @@
     }
   }
 
+  function buildRegDocLocalKey(uid, docKey) {
+    const cleanUid = String(uid || 'DRAFT').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'DRAFT';
+    return `regdoc:${cleanUid}:${String(docKey || '').trim()}`;
+  }
+
+  function saveRegistrationDocBlobLocally(uid, docKey, fileOrBlob, meta) {
+    return savePaymentProofBlobLocally(buildRegDocLocalKey(uid, docKey), fileOrBlob, meta);
+  }
+
+  function getRegistrationDocBlobLocally(uid, docKey) {
+    return getPaymentProofBlobLocally(buildRegDocLocalKey(uid, docKey));
+  }
+
+  async function clearRegistrationDocBlobsLocally(uid) {
+    try {
+      const db = await openLocalFilesDb();
+      const tx = db.transaction('paymentProofs', 'readwrite');
+      const store = tx.objectStore('paymentProofs');
+      ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+        store.delete(buildRegDocLocalKey(uid, dk));
+      });
+    } catch (e) {}
+  }
+
+  function blobToDataUrlAsync(blob) {
+    return new Promise((resolve, reject) => {
+      if (!blob) {
+        resolve('');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(new Error('Failed to read file blob.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
   function sanitizeProofExt(file) {
     const ext = String((file && file.name && file.name.split('.').pop()) || '').toLowerCase();
-    if (ext === 'png' || (file && file.type === 'image/png')) return 'png';
+    const mime = String((file && file.type) || '').toLowerCase();
+    if (ext === 'png' || mime === 'image/png') return 'png';
+    if (ext === 'webp' || mime === 'image/webp') return 'webp';
+    if (ext === 'pdf' || mime === 'application/pdf') return 'pdf';
     return 'jpg';
   }
 
@@ -1211,12 +1311,12 @@
     if (!file) return { ok: false, error: 'Missing payment screenshot file.' };
     const ext = String((file.name || '').split('.').pop() || '').toLowerCase();
     const mime = String(file.type || '').toLowerCase();
-    const validImg = ['jpg', 'jpeg', 'png'].includes(ext) && (!mime || ['image/jpeg', 'image/png'].includes(mime));
-    if (!validImg) {
-      return { ok: false, error: 'Only JPG, JPEG, or PNG images are accepted.' };
+    const validProof = ['jpg', 'jpeg', 'png', 'webp', 'pdf'].includes(ext) && (!mime || ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(mime));
+    if (!validProof) {
+      return { ok: false, error: 'Only JPG, JPEG, PNG, WEBP images or PDF receipts are accepted.' };
     }
-    if (file.size > 1024 * 1024) {
-      return { ok: false, error: 'Payment proof exceeds 1 MB max upload limit.' };
+    if (file.size > 2 * 1024 * 1024) {
+      return { ok: false, error: 'Payment proof exceeds 2 MB max upload limit.' };
     }
     const objectPath = buildProofStoragePath(uid, file);
     if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
@@ -1308,33 +1408,174 @@
       return { ok: false, error: res.error || 'No database record found' };
     }
     const row = res.data[0];
-    return {
-      ok: true,
-      record: {
-        uid: row.uid,
-        paymentStatus: row.payment_status || 'pending_verification',
-        paymentMode: row.payment_mode || '',
-        feeTier: row.fee_tier || 'normal',
-        perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
-        amount: Number(row.amount || 0),
-        payuTxnid: row.payu_txnid || '',
-        payuMihpayid: row.payu_mihpayid || '',
-        payuStatus: row.payu_status || '',
-        utr: row.utr || '',
-        paymentTimestamp: row.payment_timestamp || '',
-        paymentVerifiedAt: row.payment_verified_at || '',
-        paymentVerifiedBy: row.payment_verified_by || '',
-        paymentRejectionReason: row.payment_rejection_reason || '',
-        status: row.status || 'pending',
-        registrationCompleted: Boolean(row.registration_completed),
-        lunchRequired: Boolean(row.lunch_required),
-        isIssfQualified: Boolean(row.is_issf_qualified),
-        disciplines: row.disciplines || '',
-        optedCategoryCount: Number(row.opted_category_count || 0),
-        receiptNo: row.receipt_no || '',
-        orderRef: row.order_ref || ''
-      }
+    const rec = {
+      uid: row.uid,
+      paymentStatus: row.payment_status || 'pending_verification',
+      paymentMode: row.payment_mode || '',
+      feeTier: row.fee_tier || 'normal',
+      perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
+      amount: Number(row.amount || 0),
+      payuTxnid: row.payu_txnid || '',
+      payuMihpayid: row.payu_mihpayid || '',
+      payuStatus: row.payu_status || '',
+      utr: row.utr || '',
+      paymentTimestamp: row.payment_timestamp || '',
+      paymentVerifiedAt: row.payment_verified_at || '',
+      paymentVerifiedBy: row.payment_verified_by || '',
+      paymentRejectionReason: row.payment_rejection_reason || '',
+      status: row.status || 'pending',
+      registrationCompleted: Boolean(row.registration_completed),
+      lunchRequired: Boolean(row.lunch_required),
+      isIssfQualified: Boolean(row.is_issf_qualified),
+      disciplines: row.disciplines || '',
+      optedCategoryCount: Number(row.opted_category_count || 0),
+      receiptNo: row.receipt_no || '',
+      orderRef: row.order_ref || ''
     };
+    return { ok: true, data: rec, record: rec };
+  }
+
+  async function uploadDocumentToDrive({ uid, name, aadhaar, docKey, fileName, mimeType, dataUrl }) {
+    if (!uid || !aadhaar || !docKey || !dataUrl || typeof fetch !== 'function') {
+      return { ok: false, error: 'Missing required upload fields.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    try {
+      const res = await fetch('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: String(uid || '').trim().toUpperCase(),
+          name: String(name || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(aadhaar),
+          docKey,
+          fileName: fileName || '',
+          mimeType: mimeType || '',
+          dataUrl
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: (data && data.error) || `Drive upload failed (${res.status})`
+        };
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document upload service.' };
+    }
+  }
+
+  async function fetchAdminDriveDocumentBlob({ uid, aadhaar, name, docKey, download, proofIndex }) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Admin session expired. Please sign in again.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, error: 'Document preview requires hosted deployment.' };
+    }
+    try {
+      const payload = {
+        adminId: admin.adminId || admin.username,
+        adminPassword: admin._authPass,
+        uid: String(uid || '').trim().toUpperCase(),
+        aadhaar: normalizeAadhaar(aadhaar),
+        name: String(name || '').trim().toUpperCase(),
+        docKey,
+        download: Boolean(download)
+      };
+      if (typeof proofIndex === 'number' && !Number.isNaN(proofIndex)) {
+        payload.proofIndex = proofIndex;
+      }
+      const res = await fetch('/api/drive/file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        return { ok: false, status: res.status, error: (errJson && errJson.error) || `Document fetch failed (${res.status})` };
+      }
+      const blob = await res.blob();
+      const fileName = res.headers.get('X-Drive-File-Name') || `${uid}-${docKey}`;
+      const proofCountHeader = Number(res.headers.get('X-Drive-Proof-Count') || 0);
+      const proofIndexHeader = Number(res.headers.get('X-Drive-Proof-Index') || 0);
+      return {
+        ok: true,
+        blob,
+        fileName,
+        mimeType: blob.type || '',
+        proofCount: proofCountHeader,
+        proofIndex: proofIndexHeader
+      };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document service.' };
+    }
+  }
+
+  function getApprovedCardPhotoUrl(app) {
+    if (!app || !app.uid) return '';
+    if (window.location && window.location.protocol === 'file:') return '';
+    const cleanAadhaar = normalizeAadhaar(app.aadhaarNumber || '');
+    if (cleanAadhaar.length !== 12) return '';
+    return `/api/drive/file?mode=card_photo&uid=${encodeURIComponent(String(app.uid).toUpperCase())}&aadhaar=${encodeURIComponent(cleanAadhaar)}`;
+  }
+
+  async function uploadGeneratedDocToDrive(appRecord, docKey, fallbackError) {
+    if (!appRecord || !appRecord.uid || !appRecord.aadhaarNumber || typeof fetch !== 'function') {
+      return { ok: false, error: 'Missing registration details for Drive upload.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    const cleanDocs = {};
+    const srcDocs = appRecord.docs || {};
+    for (const k of ['photo', 'aadhar', 'birthCert']) {
+      if (srcDocs[k]) {
+        cleanDocs[k] = {
+          name: srcDocs[k].name || '',
+          size: srcDocs[k].size || '',
+          status: srcDocs[k].status || ''
+        };
+      }
+    }
+    const sanitizedDetails = Object.assign({}, appRecord, { docs: cleanDocs });
+    try {
+      const res = await fetch('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: String(appRecord.uid || '').trim().toUpperCase(),
+          name: String(appRecord.name || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(appRecord.aadhaarNumber),
+          docKey,
+          details: sanitizedDetails
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: (data && data.error) || `${fallbackError} (${res.status})`
+        };
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach document upload service.' };
+    }
+  }
+
+  function uploadRegistrationDetailsToDrive(appRecord) {
+    return uploadGeneratedDocToDrive(appRecord, 'details', 'Details PDF upload failed');
+  }
+
+  function uploadPaymentReceiptToDrive(appRecord) {
+    return uploadGeneratedDocToDrive(appRecord, 'receipt', 'Payment receipt PDF upload failed');
   }
 
   async function fetchTakenUidsFromSupabase() {
@@ -1359,6 +1600,15 @@
         const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
         return mapSupabaseRowToApp(row, localMatch);
       });
+      if (mapped[0] && mapped[0].uid) {
+        const canonicalUid = String(mapped[0].uid).trim().toUpperCase();
+        updateState((s) => {
+          s._remoteAadhaarUidMap = s._remoteAadhaarUidMap || {};
+          s._remoteAadhaarApps = s._remoteAadhaarApps || {};
+          s._remoteAadhaarUidMap[clean] = canonicalUid;
+          s._remoteAadhaarApps[clean] = deepClone(mapped[0]);
+        });
+      }
       return { ok: true, aadhaar: clean, applications: mapped };
     }
     return lookupApplicationsByAadhaar(clean);
@@ -1414,12 +1664,13 @@
   async function updateAdminApplicationAsync(uid, patch) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
-    updateApplication(uid, patch);
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    const existingLocal = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm) || null;
     const dbPatch = Object.assign({}, patch || {});
     if (patch && patch.docs) {
       if (patch.docs.photo) dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
       if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
-      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'pending'));
+      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
     }
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
     if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
@@ -1433,10 +1684,22 @@
     const res = await supabaseRpc('admin_update_registration', {
       p_admin_id: admin.adminId || admin.username,
       p_password: admin._authPass,
-      p_uid: uid,
+      p_uid: uidNorm,
       p_patch: dbPatch
     });
-    return res;
+
+    if (res.ok && res.data && res.data.uid) {
+      const syncedApp = mapSupabaseRowToApp(res.data, existingLocal);
+      updateApplication(syncedApp.uid, syncedApp);
+      return { ok: true, data: syncedApp };
+    }
+
+    if (existingLocal && existingLocal.isDemoLocalhost) {
+      updateApplication(existingLocal.uid, patch);
+      return { ok: true, data: Object.assign({}, existingLocal, patch), localOnly: true };
+    }
+
+    return { ok: false, error: (res && res.error) || 'Failed to save approval status to database.' };
   }
 
   async function deleteAdminApplicationAsync(uid) {
@@ -1669,15 +1932,16 @@
   }
 
   function updateApplication(uid, patch) {
+    const uidNorm = String(uid || '').trim().toUpperCase();
     return updateState((s) => {
-      const idx = s.applications.findIndex((a) => a.uid === uid);
+      const idx = s.applications.findIndex((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
       if (idx >= 0) {
         s.applications[idx] = Object.assign({}, s.applications[idx], patch);
       } else {
         const nextOrder = s.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
-        s.applications.push(Object.assign({ uid, registrationOrder: nextOrder }, patch));
+        s.applications.push(Object.assign({ uid: uidNorm || uid, registrationOrder: nextOrder }, patch));
       }
-      if (s.uid === uid) {
+      if (String(s.uid || '').trim().toUpperCase() === uidNorm) {
         if (patch.name) s.athlete.name = patch.name;
         if (patch.gender) s.athlete.gender = patch.gender;
         if (patch.phone) s.athlete.phone = patch.phone;
@@ -2148,7 +2412,9 @@
   }
 
   function getDocReviewState(doc, isOptional) {
-    const isUploaded = Boolean(doc && doc.size);
+    const hasName = Boolean(doc && doc.name && doc.name !== 'Not uploaded yet');
+    const hasExplicitDecision = Boolean(doc && (doc.reviewStatus === 'approved' || doc.reviewStatus === 'rejected'));
+    const isUploaded = Boolean(doc && (doc.size || hasName || hasExplicitDecision));
     if (!isUploaded) {
       return {
         isUploaded: false,
@@ -2157,7 +2423,7 @@
       };
     }
     let rs = doc.reviewStatus;
-    if (!rs) {
+    if (!rs || rs === 'missing' || (isOptional && rs === 'not_uploaded_optional')) {
       if (doc.status === 'Approved') rs = 'approved';
       else if (doc.status === 'Rejected') rs = 'rejected';
       else rs = 'pending';
@@ -3074,6 +3340,8 @@
     classifyEventWeaponType,
     validateSightCombination,
     validateEligibleDistrict,
+    mergeUniqueEvents,
+    findExistingParticipantByAadhaar,
     generateDistrictAadhaarUid,
     generateRandomUid,
     ensureRegistrationDraft,
@@ -3083,6 +3351,10 @@
     sendPaymentReceiptEmail,
     savePaymentProofBlobLocally,
     getPaymentProofBlobLocally,
+    saveRegistrationDocBlobLocally,
+    getRegistrationDocBlobLocally,
+    clearRegistrationDocBlobsLocally,
+    blobToDataUrlAsync,
     uploadPaymentProofToSupabase,
     fetchPaymentProofBlobAsync,
     getPaymentStatusInfo,
@@ -3112,6 +3384,11 @@
     lookupApplicationsByAadhaarAsync,
     syncRegistrationToSupabase,
     fetchPaymentStatusByUidAsync,
+    uploadDocumentToDrive,
+    uploadRegistrationDetailsToDrive,
+    uploadPaymentReceiptToDrive,
+    fetchAdminDriveDocumentBlob,
+    getApprovedCardPhotoUrl,
     fetchTakenUidsFromSupabase,
     fetchAdminApplicationsAsync,
     updateAdminApplicationAsync,
