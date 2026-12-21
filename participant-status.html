@@ -552,7 +552,7 @@
             : `
             <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
               <span class="material-symbols-outlined text-body-sm">lock</span>
-              <span>Official Receipt unlocks after verified PayU online payment</span>
+              <span>Upload payment screenshot in Checkout to unlock Acknowledgement</span>
             </span>
           `;
 
@@ -663,7 +663,7 @@
               <div class="p-space-md rounded-xl border border-outline-variant/40 bg-surface-container-low/50 space-y-space-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-space-sm text-body-sm">
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">Fee Amount</span><strong class="text-primary">${escapeHtml(MSECPortal.formatINR(app.amount))} (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'})</strong></div>
-                  <div><span class="text-secondary block text-label-sm uppercase font-bold">Transaction / PayU Ref</span><strong class="font-mono">${escapeHtml(app.payuTxnid || (app.utr && app.utr !== 'Pending' ? app.utr : 'Pending Verification'))}</strong></div>
+                  <div><span class="text-secondary block text-label-sm uppercase font-bold">UTR / Transaction Ref</span><strong class="font-mono">${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">Lunch Preference</span><strong>${app.lunchRequired ? 'Required (Paid Separately)' : 'Not Required'}</strong></div>
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">Approval Status</span><strong>${escapeHtml((app.status || 'pending').toUpperCase())}</strong></div>
                 </div>

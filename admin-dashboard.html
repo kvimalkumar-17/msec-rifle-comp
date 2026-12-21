@@ -853,7 +853,7 @@
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editBay">Firing Bay &amp;
               Lane</label>
-            <input id="editBay" type="text" placeholder="e.g. Bay Alpha-3 • Lane 07"
+            <input id="editBay" type="text" placeholder="e.g. Lane 07 • Range A"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
@@ -1145,8 +1145,8 @@
 
         addSectionTitle('1. Registration & Payment Summary');
         addRowPair('Registration UID', app.uid, 'Overall Status', String(app.status || 'pending').toUpperCase());
-        addRowPair('Fee Breakdown', `${app.optedCategoryCount || events.length || 1} events × ${MSECPortal.formatINR(app.perEventFee || (app.feeTier === 'late' ? 1500 : 500))} (${app.feeTier === 'late' ? 'Late' : 'Normal'})`, 'Total Paid / Due', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'PayU Online'})`);
-        addRowPair('UTR / PayU Ref', app.payuTxnid || ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'), 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
+        addRowPair('Fee Breakdown', `${app.optedCategoryCount || events.length || 1} events × ${MSECPortal.formatINR(app.perEventFee || (app.feeTier === 'late' ? 1500 : 500))} (${app.feeTier === 'late' ? 'Late' : 'Normal'})`, 'Total Paid / Due', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'Bank Transfer'})`);
+        addRowPair('UTR / Transaction Ref', ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'), 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
         addRowPair('Lunch Preference', app.lunchRequired ? 'Required (Paid Separately in Advance)' : 'Not Required', 'Verified By', app.paymentVerifiedBy || 'Pending');
         addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
 
@@ -2433,7 +2433,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
           <div><span class="text-outline text-label-sm uppercase font-bold block">Categories Opted (${(app.selectedEvents || []).length || app.optedCategoryCount || 0})</span><strong class="text-primary">${escapeHtml(app.disciplines)}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'}/event)</span><strong>${MSECPortal.formatINR(app.amount)} &bull; ${escapeHtml(app.payuTxnid || ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'))}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Fee (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'}/event)</span><strong>${MSECPortal.formatINR(app.amount)} &bull; ${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Lunch &amp; Approval</span><strong class="uppercase">${app.lunchRequired ? 'Lunch: Yes' : 'Lunch: No'} &bull; ${escapeHtml(app.status)}</strong></div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-3">

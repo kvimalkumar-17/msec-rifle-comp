@@ -173,7 +173,7 @@
   const WEAPON_GROUPS = [
     { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle (NR)', shortPrefix: '10M Air Rifle NR (Peep Sight)', fullPrefix: '10M Air Rifle (NR) [Peep Sight]', bayPrefix: 'Bay Bravo' },
     { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol (NR)', bayPrefix: 'Bay Charlie' },
-    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight', bayPrefix: 'Bay Alpha' }
+    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight', bayPrefix: 'Range A' }
   ];
 
   function getEligibleWeaponEvents(dobIso, gender, nowMs) {
@@ -388,10 +388,7 @@
       receiptNo: '',
       orderRef: '',
       utr: '',
-      payuTxnid: '',
-      payuMihpayid: '',
-      payuStatus: '',
-      mode: 'PayU Online Gateway (Test Mode)',
+      mode: 'Bank Transfer (UPI / IMPS / NEFT)',
       timestamp: '',
       submitted: false,
       status: 'pending',
@@ -408,7 +405,7 @@
     allotment: {
       bay: 'Pending Clearance',
       relayWindow: '23 Jan 2027 • Tentative',
-      confirmedBay: 'Bay Alpha-3 • Lane 07',
+      confirmedBay: 'Range A • Lane 07',
       confirmedRelay: '23 Jan 2027 • 08:30 AM'
     },
     notifications: [],
@@ -539,12 +536,9 @@
           receiptNo: app.receiptNo || `RCPT-MSEC-2027-${user.uid.slice(-4)}`,
           orderRef: app.orderRef || `#MSEC-2027-REG-${user.uid.slice(-4)}`,
           utr: app.utr && app.utr !== 'Pending' ? app.utr : '',
-          payuTxnid: app.payuTxnid || '',
-          payuMihpayid: app.payuMihpayid || '',
-          payuStatus: app.payuStatus || '',
-          mode: app.paymentMode || 'PayU Online Gateway (Test Mode)',
+          mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
           timestamp: app.paymentTimestamp || '',
-          submitted: Boolean(app.registrationCompleted && (app.paymentStatus === 'verified' || app.payuTxnid || app.paymentProofName || app.paymentProofPath)),
+          submitted: Boolean(app.registrationCompleted && (app.paymentStatus === 'verified' || app.paymentProofName || app.paymentProofPath)),
           status: app.status === 'flagged' ? 'action' : (app.status || 'pending'),
           paymentStatus: app.paymentStatus || (app.status === 'approved' ? 'verified' : 'pending_verification'),
           proofPath: app.paymentProofPath || '',
@@ -1017,14 +1011,10 @@
       per_event_fee: Number(app.perEventFee || getPricingTier().perEventFee),
       is_issf_qualified: Boolean(app.isIssfQualified),
       lunch_required: Boolean(app.lunchRequired),
-      payu_txnid: app.payuTxnid || '',
-      payu_mihpayid: app.payuMihpayid || '',
-      payu_status: app.payuStatus || '',
       utr: app.utr || '',
-      razorpay_payment_id: '',
       receipt_no: app.receiptNo || '',
       order_ref: app.orderRef || '',
-      payment_mode: app.paymentMode || 'PayU Online Gateway (Test Mode)',
+      payment_mode: app.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
       payment_timestamp: app.paymentTimestamp || '',
       payment_status: app.paymentStatus || 'pending_verification',
       payment_proof_path: app.paymentProofPath || '',
@@ -1105,15 +1095,7 @@
       perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
       isIssfQualified: Boolean(row.is_issf_qualified),
       lunchRequired: Boolean(row.lunch_required),
-      payuTxnid: row.payu_txnid || '',
-      payuMihpayid: row.payu_mihpayid || '',
-      payuStatus: row.payu_status || '',
-      payuVerifiedAmount: row.payu_verified_amount !== null && row.payu_verified_amount !== undefined ? Number(row.payu_verified_amount) : null,
-      utr: row.utr || '',
-      razorpayPaymentId: row.razorpay_payment_id || '',
-      receiptNo: row.receipt_no || '',
-      orderRef: row.order_ref || '',
-      paymentMode: row.payment_mode || 'PayU Online Gateway (Test Mode)',
+      paymentMode: row.payment_mode || 'Bank Transfer (UPI / IMPS / NEFT)',
       paymentTimestamp: row.payment_timestamp || '',
       paymentStatus: row.payment_status || (row.status === 'approved' ? 'verified' : 'pending_verification'),
       paymentProofPath: row.payment_proof_path || '',
@@ -1377,7 +1359,7 @@
 
   function getPaymentStatusInfo(app) {
     const raw = String((app && app.paymentStatus) || '').toLowerCase();
-    const hasProof = Boolean(app && (app.payuTxnid || app.paymentProofPath || app.paymentProofName || (app.payment && (app.payment.payuTxnid || app.payment.submitted))));
+    const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || (app.payment && app.payment.submitted)));
     if (raw === 'verified') {
       return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
     }
@@ -1415,9 +1397,6 @@
       feeTier: row.fee_tier || 'normal',
       perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
       amount: Number(row.amount || 0),
-      payuTxnid: row.payu_txnid || '',
-      payuMihpayid: row.payu_mihpayid || '',
-      payuStatus: row.payu_status || '',
       utr: row.utr || '',
       paymentTimestamp: row.payment_timestamp || '',
       paymentVerifiedAt: row.payment_verified_at || '',
@@ -2628,7 +2607,7 @@
               code: 'OSAR2',
               title: '10M Open Sight — Youth - Men',
               shortTitle: '10M Open Sight Youth - Men',
-              subtitle: 'Below 18 years (Born 2009–2010) • Bay Alpha-2',
+              subtitle: 'Below 18 years (Born 2009–2010) • Range A-2',
               categoryLabel: 'Youth Men',
               dates: '23 & 24 Jan 2027',
               fee: 500,
@@ -2655,21 +2634,20 @@
           isIssfQualified: false,
           lunchRequired: true,
           utr: 'DEMOTXN20271001',
-          payuTxnid: 'MSEC2027DEMO1001',
-          payuStatus: 'success',
-          paymentProofName: '',
-          paymentProofSize: '',
+          utr: 'TMB419283746501',
+          paymentProofName: 'demo-payment-1001.jpg',
+          paymentProofSize: '184 KB',
           paymentStatus: 'verified',
           paymentVerifiedAt: '21 Dec 2026, 10:00 AM IST',
-          paymentVerifiedBy: 'PayU Test Mode Server Verification',
+          paymentVerifiedBy: 'MSEC Scrutiny Admin',
           receiptNo: 'RCPT-MSEC-2027-1001',
           orderRef: '#MSEC-2027-REG-1001',
-          paymentMode: 'PayU Online Gateway (Test Mode)',
+          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
           paymentTimestamp: '21 Dec 2026, 09:58 AM IST',
           registrationCompleted: true,
           registrationOrder: 1,
           status: 'approved',
-          bay: 'Bay Alpha-3 • Lane 07',
+          bay: 'Range A • Lane 07',
           relayWindow: '23 Jan 2027 • 08:30 AM',
           isDemoLocalhost: true,
           demoSeedVersion: 5
@@ -2766,14 +2744,12 @@
           isIssfQualified: false,
           lunchRequired: false,
           utr: 'Pending',
-          payuTxnid: '',
-          payuStatus: 'pending',
           paymentProofName: '',
           paymentProofSize: '',
           paymentStatus: 'pending_verification',
           receiptNo: 'RCPT-MSEC-2027-1002',
           orderRef: '#MSEC-2027-REG-1002',
-          paymentMode: 'PayU Online Gateway (Test Mode)',
+          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
           paymentTimestamp: '21 Dec 2026, 09:15 AM IST',
           registrationCompleted: true,
           registrationOrder: 2,
@@ -3213,11 +3189,11 @@
       drawRow('Fee Tier & Rate', feeTierLabel);
       drawRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
       drawRow('Lunch Preference', (app && app.lunchRequired) ? 'Required (Payable separately in advance)' : 'Not Required');
-      drawRow('Payment Mode', (app && app.paymentMode) || 'PayU Online Gateway (Test Mode)');
-      drawRow('Txn / Gateway Ref', (app && (app.payuTxnid || (app.utr && app.utr !== 'Pending' ? app.utr : ''))) || 'Pending Verification');
+      drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
+      drawRow('UTR / Transaction Ref', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification');
       drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
       if (isOfficialReceipt) {
-        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Server / Admin Verified');
+        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Admin Verified');
         drawRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
       }
 
@@ -3227,7 +3203,7 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
       doc.setTextColor(0, 63, 138);
-      doc.text('OFFICIAL CLUB BANK INFORMATION (REFERENCE ONLY — USE WEBSITE ONLINE PAYMENT)', 18, y + 6);
+      doc.text('OFFICIAL CLUB BANK ACCOUNT DETAILS (TAMILNAD MERCANTILE BANK)', 18, y + 6);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(51, 65, 85);
@@ -3240,7 +3216,7 @@
       doc.setTextColor(100, 116, 139);
       const footNote = isOfficialReceipt
         ? 'Verified Official Receipt — under the auspices of Tamil Nadu Shooting Association. Cash/DD/Cheques not accepted.'
-        : 'NOTICE: Unverified Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after server/Admin payment verification.';
+        : 'NOTICE: Unverified Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after Admin payment verification.';
       doc.text(doc.splitTextToSize(footNote, 180), 14, y);
 
       return {
@@ -3260,8 +3236,8 @@
       `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
       `Events: ${categoriesText}`,
       `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
-      `Lunch: ${(app && app.lunchRequired) ? 'Required (Advance Payment)' : 'Not Required'} | Txn: ${(app && (app.payuTxnid || app.utr)) || 'Pending'}`,
-      `Ref Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
+      `Lunch: ${(app && app.lunchRequired) ? 'Required (Advance Payment)' : 'Not Required'} | UTR: ${(app && app.utr && app.utr !== 'Pending') ? app.utr : 'Submitted with Proof'}`,
+      `Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
     ];
     const esc = (t) => String(t || '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     let stream = '';

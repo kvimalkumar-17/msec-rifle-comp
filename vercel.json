@@ -2,15 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "functions": {
-    "api/payu-initiate.js": {
-      "maxDuration": 30
-    },
-    "api/payu-callback.js": {
-      "maxDuration": 30
-    },
-    "api/payu-status.js": {
-      "maxDuration": 30
-    },
     "api/drive/*.js": {
       "maxDuration": 30
     }

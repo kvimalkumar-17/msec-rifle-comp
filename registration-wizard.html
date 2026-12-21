@@ -1544,10 +1544,9 @@
         if (idx >= 0) {
           st.applications[idx] = Object.assign({}, st.applications[idx], baseRec, priorRef ? {
             utr: priorRef.utr || st.applications[idx].utr || 'Pending',
-            razorpayPaymentId: priorRef.razorpayPaymentId || st.applications[idx].razorpayPaymentId || '',
             receiptNo: priorRef.receiptNo || st.applications[idx].receiptNo || st.payment.receiptNo,
             orderRef: priorRef.orderRef || st.applications[idx].orderRef || st.payment.orderRef,
-            paymentMode: priorRef.paymentMode || st.applications[idx].paymentMode || 'UPI QR Transfer',
+            paymentMode: priorRef.paymentMode || st.applications[idx].paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
             paymentTimestamp: priorRef.paymentTimestamp || st.applications[idx].paymentTimestamp || '',
             registrationCompleted: true,
             status: priorRef.status || st.applications[idx].status || 'pending'
@@ -1556,10 +1555,9 @@
           const nextOrder = st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
           st.applications.push(Object.assign({
             utr: priorRef ? (priorRef.utr || 'Pending') : 'Pending',
-            razorpayPaymentId: priorRef ? (priorRef.razorpayPaymentId || '') : '',
             receiptNo: priorRef ? (priorRef.receiptNo || st.payment.receiptNo) : st.payment.receiptNo,
             orderRef: priorRef ? (priorRef.orderRef || st.payment.orderRef) : st.payment.orderRef,
-            paymentMode: priorRef ? (priorRef.paymentMode || 'UPI QR Transfer') : 'UPI QR Transfer',
+            paymentMode: priorRef ? (priorRef.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)') : 'Bank Transfer (UPI / IMPS / NEFT)',
             paymentTimestamp: priorRef ? (priorRef.paymentTimestamp || '') : '',
             registrationCompleted: Boolean(priorRef && priorRef.registrationCompleted),
             status: priorRef ? (priorRef.status || 'pending') : 'pending',

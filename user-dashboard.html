@@ -474,7 +474,7 @@
         admitBtn.classList.remove('hidden');
         admitBtn.href = `participant-status.html`;
         approvedMeta.classList.remove('hidden');
-        document.getElementById('dashBayText').textContent = `Bay: ${bay || 'Bay Alpha-3 • Lane 07'}`;
+        document.getElementById('dashBayText').textContent = `Bay: ${bay || 'Range Lane Allotted'}`;
       } else if (status === 'flagged' || status === 'action') {
         badge.className = 'px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md font-bold';
         badge.textContent = 'Action Required';
