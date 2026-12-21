@@ -681,9 +681,9 @@
                   class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary"
                   id="statusFilter" onchange="filterQueue()">
                   <option value="all">All Approvals</option>
-                  <option value="pending">Pending Review</option>
-                  <option value="approved">Approved</option>
-                  <option value="flagged">Rejected / Action Required</option>
+                  <option value="pending">Not Approved (Pending)</option>
+                  <option value="approved">Approved (Card Generated)</option>
+                  <option value="flagged">Not Approved (Rejected)</option>
                 </select>
               </div>
             </div>
@@ -1498,15 +1498,22 @@
           paymentRejectionReason: rejectionReason
         };
 
+      let approvedUnlockToast = false;
       if (decision === 'verified') {
-        const docEvalNow = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, { status: 'approved' }));
+        const docEvalNow = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
+          status: 'approved',
+          paymentStatus: 'verified'
+        }));
         if (docEvalNow.allSubmittedDocsApproved) {
           patch.status = 'approved';
+          approvedUnlockToast = true;
           if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
           if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
             patch.relayWindow = '23 Jan 2027 • 08:30 AM';
           }
         }
+      } else {
+        patch.status = 'flagged';
       }
 
       const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
@@ -1517,9 +1524,15 @@
         return;
       }
       if (decision === 'verified') {
-        MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
+        if (approvedUnlockToast) {
+          MSECPortal.dispatchStatusNotification(uid, 'approved');
+          MSECPortal.showToast(`${uid} Approved! Payment & documents verified — Competitor Card is now generated.`, 'success');
+        } else {
+          MSECPortal.showToast(`Payment verified for ${uid}. Approve all uploaded documents to approve this person & generate Competitor Card.`, 'info');
+        }
       } else {
-        MSECPortal.showToast(`Payment rejected for ${uid}. Official Receipt remains locked.`, 'warning');
+        MSECPortal.dispatchStatusNotification(uid, 'flagged');
+        MSECPortal.showToast(`Payment rejected for ${uid}. Competitor Card & Official Receipt remain locked.`, 'warning');
       }
     }
 
@@ -1580,11 +1593,12 @@
         docs: nextDocs,
         status: decision === 'rejected' ? 'flagged' : 'approved'
       }));
+      const pInfoNow = MSECPortal.getPaymentStatusInfo(app);
 
       let nextStatus = 'pending';
       if (evalAfter.hasRejected) {
         nextStatus = 'flagged';
-      } else if (evalAfter.allSubmittedDocsApproved) {
+      } else if (evalAfter.allSubmittedDocsApproved && pInfoNow.isVerified) {
         nextStatus = 'approved';
       }
 
@@ -1608,8 +1622,10 @@
       } else if (nextStatus === 'approved') {
         MSECPortal.dispatchStatusNotification(app.uid, 'approved');
         MSECPortal.showToast(`${app.uid} Approved! Competitor Card is now unlocked on Participant Status.`, 'success');
+      } else if (evalAfter.allSubmittedDocsApproved && !pInfoNow.isVerified) {
+        MSECPortal.showToast(`${app.uid}: All uploaded docs approved. Verify Payment too to Approve person & unlock Competitor Card.`, 'info');
       } else {
-        MSECPortal.showToast(`${app.uid}: Document saved. Approve remaining uploaded docs to unlock Competitor Card.`, 'info');
+        MSECPortal.showToast(`${app.uid}: Document saved. Approve remaining uploaded docs & Payment to unlock Competitor Card.`, 'info');
       }
     }
 
@@ -1651,11 +1667,12 @@
         docs: nextDocs,
         status: 'approved'
       }));
+      const pInfoNow = MSECPortal.getPaymentStatusInfo(app);
 
       let nextStatus = 'pending';
       if (evalAfter.hasRejected) {
         nextStatus = 'flagged';
-      } else if (evalAfter.allSubmittedDocsApproved) {
+      } else if (evalAfter.allSubmittedDocsApproved && pInfoNow.isVerified) {
         nextStatus = 'approved';
       }
 
@@ -1680,9 +1697,81 @@
       } else if (nextStatus === 'approved') {
         MSECPortal.dispatchStatusNotification(app.uid, 'approved');
         MSECPortal.showToast(`${app.uid} updated & Approved! Competitor card unlocked on Participant Status.`, 'success');
+      } else if (evalAfter.allSubmittedDocsApproved && !pInfoNow.isVerified) {
+        MSECPortal.showToast(`${app.uid} docs saved (${evalAfter.approvedCount}/${evalAfter.uploadedCount}). Verify Payment to Approve person & unlock Competitor Card.`, 'info');
       } else {
-        MSECPortal.showToast(`${app.uid} updated (${evalAfter.approvedCount}/${evalAfter.uploadedCount} docs approved).`, 'info');
+        MSECPortal.showToast(`${app.uid} updated (${evalAfter.approvedCount}/${evalAfter.uploadedCount} docs approved). Not approved yet.`, 'info');
       }
+    }
+
+    async function approveParticipantRegistration(uid, fromModal) {
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
+      if (!app) return;
+      const docEval = MSECPortal.evaluateDocumentVerification(app);
+      if (docEval.missingCompulsory) {
+        MSECPortal.showToast(`${app.uid} cannot be approved: compulsory Passport Photo and Aadhaar Card must be uploaded.`, 'error');
+        return;
+      }
+      const pInfo = MSECPortal.getPaymentStatusInfo(app);
+      const hasPayProof = Boolean(pInfo.hasProof || app.paymentProofPath || app.payuTxnid || (app.utr && app.utr !== 'Pending'));
+      if (!hasPayProof && !pInfo.isVerified) {
+        const proceed = window.confirm(`Payment is not completed/attached yet for ${app.name} (${app.uid}). Approve anyway and unlock Competitor Card?`);
+        if (!proceed) return;
+      }
+
+      const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
+      ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+        const isOpt = dk === 'birthCert';
+        const dState = dk === 'photo' ? docEval.photo : (dk === 'aadhar' ? docEval.aadhar : docEval.optionalCert);
+        if (dState.isUploaded) {
+          if (!nextDocs[dk]) nextDocs[dk] = { name: 'Uploaded', size: 'Verified' };
+          nextDocs[dk].reviewStatus = 'approved';
+          nextDocs[dk].status = 'Approved';
+        } else if (isOpt && nextDocs[dk]) {
+          nextDocs[dk].reviewStatus = 'not_uploaded_optional';
+        }
+      });
+
+      const admin = MSECPortal.requireAdminAuth();
+      const nowTs = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+      }) + ' IST';
+
+      const patch = {
+        docs: nextDocs,
+        status: 'approved',
+        paymentStatus: 'verified',
+        paymentVerifiedAt: app.paymentVerifiedAt || nowTs,
+        paymentVerifiedBy: app.paymentVerifiedBy || ((admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin'),
+        paymentRejectionReason: ''
+      };
+      if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
+      if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
+        patch.relayWindow = '23 Jan 2027 • 08:30 AM';
+      }
+
+      const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
+      renderQueue();
+      if (fromModal) openViewUser(app.uid);
+      if (!res.ok) {
+        MSECPortal.showToast(res.error || 'Could not approve registration in database. Please sign in again.', 'error');
+        return;
+      }
+      MSECPortal.dispatchStatusNotification(app.uid, 'approved');
+      MSECPortal.showToast(`${app.name} (${app.uid}) APPROVED! Competitor Card is now unlocked.`, 'success');
+    }
+
+    async function revokeParticipantApproval(uid, fromModal) {
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
+      if (!app) return;
+      const res = await MSECPortal.updateAdminApplicationAsync(app.uid, { status: 'pending' });
+      renderQueue();
+      if (fromModal) openViewUser(app.uid);
+      if (!res.ok) {
+        MSECPortal.showToast(res.error || 'Could not update approval status.', 'error');
+        return;
+      }
+      MSECPortal.showToast(`${app.name} (${app.uid}) marked NOT APPROVED (Pending). Competitor Card locked.`, 'info');
     }
 
     function renderPaymentScreenshotCellHtml(app, pInfo) {
@@ -1764,12 +1853,15 @@
             const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
 
             const pillHtml = isApproved
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">verified</span> Approved</span>`
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">verified</span> APPROVED • Card Ready</span>`
               : isFlagged
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">warning</span> Rejected</span>`
-                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> Pending</span>`;
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container border border-error/30 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">cancel</span> NOT APPROVED (Rejected)</span>`
+                : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> NOT APPROVED YET</span>`;
 
             const pInfo = MSECPortal.getPaymentStatusInfo(app);
+            const approvalHint = isApproved
+              ? ''
+              : `<div class="text-[10px] font-semibold text-secondary pt-0.5">Docs: ${docEval.approvedCount}/${docEval.uploadedCount} Approved &bull; ${pInfo.isVerified ? 'Pay: Verified' : 'Pay: Pending'} &bull; Card Locked</div>`;
             const payPillHtml = pInfo.isVerified
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
               : pInfo.code === 'rejected'
@@ -1807,6 +1899,7 @@
                   <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong> &bull; ${escapeHtml(app.gender || '')}</div>
                   <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
                   <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
+                  ${approvalHint}
                   <div class="text-[11px] font-semibold text-primary">${MSECPortal.formatINR(app.amount)} (${evCount} &times; ${feeTierLabel}) &bull; ${lunchLabel}</div>
                 </td>
                 <td class="py-space-md px-space-md">
@@ -1828,11 +1921,24 @@
                 <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
                 <td class="py-space-md px-space-md text-right whitespace-nowrap">
                   <div class="flex flex-col items-end gap-1.5">
-                    <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
-                      <span class="material-symbols-outlined text-[15px]">check_circle</span>
-                      <span>Update</span>
+                    ${isApproved
+                      ? `<button type="button" onclick="revokeParticipantApproval('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-amber-50 text-emerald-900 hover:text-amber-900 border border-emerald-300 font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all" title="Click to mark Not Approved and lock Competitor Card">
+                          <span class="material-symbols-outlined text-[15px]">verified</span>
+                          <span>Approved ✓ (Revoke)</span>
+                        </button>`
+                      : `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
+                          <span class="material-symbols-outlined text-[15px]">task_alt</span>
+                          <span>Approve</span>
+                        </button>`
+                    }
+                    <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all">
+                      <span class="material-symbols-outlined text-[14px]">save</span>
+                      <span>Save Docs</span>
                     </button>
                     <div class="inline-flex items-center gap-1">
+                      <button onclick="openViewUser('${escapeHtml(app.uid)}')" type="button" title="View Details &amp; Approval Status" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">visibility</span>View
+                      </button>
                       <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
                         <span class="material-symbols-outlined text-[14px]">edit</span>Edit
                       </button>
@@ -2369,11 +2475,12 @@
         docs: nextDocs,
         status: decision === 'rejected' ? 'flagged' : 'approved'
       }));
+      const pInfoNow = MSECPortal.getPaymentStatusInfo(app);
 
       let nextStatus = 'pending';
       if (decision === 'rejected' || evalAfter.hasRejected) {
         nextStatus = 'flagged';
-      } else if (evalAfter.allSubmittedDocsApproved) {
+      } else if (evalAfter.allSubmittedDocsApproved && pInfoNow.isVerified) {
         nextStatus = 'approved';
       }
 
@@ -2399,9 +2506,11 @@
         MSECPortal.showToast(`Document rejected for ${uid}. Competitor cards remain locked.`, 'warning');
       } else if (nextStatus === 'approved') {
         MSECPortal.dispatchStatusNotification(uid, 'approved');
-        MSECPortal.showToast(`All submitted documents approved for ${uid}. Competitor cards unlocked!`, 'success');
+        MSECPortal.showToast(`All submitted documents & payment verified for ${uid}. Competitor cards unlocked!`, 'success');
+      } else if (evalAfter.allSubmittedDocsApproved && !pInfoNow.isVerified) {
+        MSECPortal.showToast(`Documents approved for ${uid}. Verify Payment too to Approve person & unlock Competitor Card.`, 'info');
       } else {
-        MSECPortal.showToast(`Document approved. Remaining submitted documents still require approval.`, 'info');
+        MSECPortal.showToast(`Document approved. Remaining submitted documents & Payment still require approval.`, 'info');
       }
     }
 
@@ -2414,9 +2523,38 @@
       const payBadgeCls = pInfo.isVerified
         ? 'bg-emerald-100 text-emerald-900'
         : (pInfo.code === 'rejected' ? 'bg-error-container text-on-error-container' : 'bg-amber-100 text-amber-900');
+      const isPersonApproved = Boolean(app.status === 'approved' && docEval.canGenerateCards);
+      const approvalBannerHtml = isPersonApproved
+        ? `
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-title-md font-extrabold text-emerald-900 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-emerald-700">verified</span>
+                <span>APPROVED — Competitor Card Generated</span>
+              </div>
+              <p class="text-xs text-emerald-800 mt-0.5">All documents (${docEval.approvedCount}/${docEval.uploadedCount}) and Payment are verified. Participant can download their Competitor Card.</p>
+            </div>
+            <button type="button" onclick="revokeParticipantApproval('${escapeHtml(app.uid)}', true)" class="px-3 py-1.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-50 text-amber-900 font-label-sm font-bold">Mark Not Approved</button>
+          </div>
+        `
+        : `
+          <div class="p-4 rounded-xl ${docEval.hasRejected ? 'bg-error-container/50 border border-error/40' : 'bg-amber-50 border border-amber-300'} flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-title-md font-extrabold ${docEval.hasRejected ? 'text-error' : 'text-amber-900'} flex items-center gap-1.5">
+                <span class="material-symbols-outlined">${docEval.hasRejected ? 'cancel' : 'hourglass_top'}</span>
+                <span>NOT APPROVED YET — Competitor Card Locked</span>
+              </div>
+              <p class="text-xs ${docEval.hasRejected ? 'text-on-error-container' : 'text-amber-800'} mt-0.5">Docs: ${docEval.approvedCount}/${docEval.uploadedCount} Approved &bull; Payment: ${pInfo.isVerified ? 'Verified' : 'Pending Verification'}. Card generates ONLY after Admin approval.</p>
+            </div>
+            <button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', true)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-sm font-bold shadow-sm inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">task_alt</span><span>Approve Person &amp; Unlock Card</span>
+            </button>
+          </div>
+        `;
 
       document.getElementById('viewModalTitle').textContent = `${app.name} (${app.uid})`;
       document.getElementById('viewModalBody').innerHTML = `
+        ${approvalBannerHtml}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
           <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${escapeHtml(app.email || 'N/A')}</strong></div>
