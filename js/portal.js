@@ -1540,12 +1540,13 @@
   async function updateAdminApplicationAsync(uid, patch) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
-    updateApplication(uid, patch);
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    const existingLocal = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm) || null;
     const dbPatch = Object.assign({}, patch || {});
     if (patch && patch.docs) {
       if (patch.docs.photo) dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
       if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
-      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'pending'));
+      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
     }
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
     if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
@@ -1556,10 +1557,22 @@
     const res = await supabaseRpc('admin_update_registration', {
       p_admin_id: admin.adminId || admin.username,
       p_password: admin._authPass,
-      p_uid: uid,
+      p_uid: uidNorm,
       p_patch: dbPatch
     });
-    return res;
+
+    if (res.ok && res.data && res.data.uid) {
+      const syncedApp = mapSupabaseRowToApp(res.data, existingLocal);
+      updateApplication(syncedApp.uid, syncedApp);
+      return { ok: true, data: syncedApp };
+    }
+
+    if (existingLocal && existingLocal.isDemoLocalhost) {
+      updateApplication(existingLocal.uid, patch);
+      return { ok: true, data: Object.assign({}, existingLocal, patch), localOnly: true };
+    }
+
+    return { ok: false, error: (res && res.error) || 'Failed to save approval status to database.' };
   }
 
   async function deleteAdminApplicationAsync(uid) {
@@ -1792,15 +1805,16 @@
   }
 
   function updateApplication(uid, patch) {
+    const uidNorm = String(uid || '').trim().toUpperCase();
     return updateState((s) => {
-      const idx = s.applications.findIndex((a) => a.uid === uid);
+      const idx = s.applications.findIndex((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
       if (idx >= 0) {
         s.applications[idx] = Object.assign({}, s.applications[idx], patch);
       } else {
         const nextOrder = s.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
-        s.applications.push(Object.assign({ uid, registrationOrder: nextOrder }, patch));
+        s.applications.push(Object.assign({ uid: uidNorm || uid, registrationOrder: nextOrder }, patch));
       }
-      if (s.uid === uid) {
+      if (String(s.uid || '').trim().toUpperCase() === uidNorm) {
         if (patch.name) s.athlete.name = patch.name;
         if (patch.gender) s.athlete.gender = patch.gender;
         if (patch.phone) s.athlete.phone = patch.phone;
@@ -2269,7 +2283,9 @@
   }
 
   function getDocReviewState(doc, isOptional) {
-    const isUploaded = Boolean(doc && doc.size);
+    const hasName = Boolean(doc && doc.name && doc.name !== 'Not uploaded yet');
+    const hasExplicitDecision = Boolean(doc && (doc.reviewStatus === 'approved' || doc.reviewStatus === 'rejected'));
+    const isUploaded = Boolean(doc && (doc.size || hasName || hasExplicitDecision));
     if (!isUploaded) {
       return {
         isUploaded: false,
@@ -2278,7 +2294,7 @@
       };
     }
     let rs = doc.reviewStatus;
-    if (!rs) {
+    if (!rs || rs === 'missing' || (isOptional && rs === 'not_uploaded_optional')) {
       if (doc.status === 'Approved') rs = 'approved';
       else if (doc.status === 'Rejected') rs = 'rejected';
       else rs = 'pending';

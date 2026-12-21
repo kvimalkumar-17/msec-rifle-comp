@@ -960,7 +960,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261223"></script>
+  <script src="js/portal.js?v=20261224"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1452,11 +1452,23 @@
           paymentRejectionReason: rejectionReason
         };
 
+      if (decision === 'verified') {
+        const docEvalNow = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, { status: 'approved' }));
+        if (docEvalNow.allSubmittedDocsApproved) {
+          patch.status = 'approved';
+          if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
+          if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
+            patch.relayWindow = '23 Jan 2027 • 08:30 AM';
+          }
+        }
+      }
+
       const res = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
       if (!skipModal) openViewUser(uid);
       if (!res.ok) {
-        MSECPortal.showToast(`Updated locally; server sync notice: ${res.error}`, 'warning');
+        MSECPortal.showToast(res.error || 'Failed to save payment verification to database. Please sign in again and retry.', 'error');
+        return;
       }
       if (decision === 'verified') {
         MSECPortal.showToast(`Payment verified for ${uid}. Official Payment Receipt is now unlocked!`, 'success');
@@ -1480,6 +1492,8 @@
           ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">Pending</span>`;
 
+      const uidEsc = escapeHtml(uid);
+      const docEsc = escapeHtml(docKey);
       return `
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-1">
@@ -1487,20 +1501,20 @@
             ${statusBadge}
           </div>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="handleUploadedDocAction('${uid}', '${docKey}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
               <span class="material-symbols-outlined text-[14px]">visibility</span>View
             </button>
-            <button type="button" onclick="handleUploadedDocAction('${uid}', '${docKey}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
               <span class="material-symbols-outlined text-[14px]">download</span>Save
             </button>
           </div>
           <div class="flex items-center gap-2.5 pt-0.5 text-xs">
             <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-primary">
-              <input type="radio" name="${radioName}" value="approved" ${isApp ? 'checked' : ''} class="accent-primary">
+              <input type="radio" name="${radioName}" value="approved" ${isApp ? 'checked' : ''} onchange="saveInlineDocDecision('${uidEsc}', '${docEsc}', 'approved')" class="accent-primary">
               <span>Approved</span>
             </label>
             <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-error">
-              <input type="radio" name="${radioName}" value="rejected" ${isRej ? 'checked' : ''} class="accent-error">
+              <input type="radio" name="${radioName}" value="rejected" ${isRej ? 'checked' : ''} onchange="saveInlineDocDecision('${uidEsc}', '${docEsc}', 'rejected')" class="accent-error">
               <span>Rejected</span>
             </label>
           </div>
@@ -1508,11 +1522,56 @@
       `;
     }
 
+    async function saveInlineDocDecision(uid, docKey, decision) {
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
+      if (!app) return;
+      const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
+      if (!nextDocs[docKey]) nextDocs[docKey] = { name: 'Uploaded', size: 'Verified', status: 'Pending Upload' };
+      nextDocs[docKey].reviewStatus = decision;
+      nextDocs[docKey].status = decision === 'approved' ? 'Approved' : 'Rejected';
+
+      const evalAfter = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
+        docs: nextDocs,
+        status: decision === 'rejected' ? 'flagged' : 'approved'
+      }));
+
+      let nextStatus = 'pending';
+      if (evalAfter.hasRejected) {
+        nextStatus = 'flagged';
+      } else if (evalAfter.allSubmittedDocsApproved) {
+        nextStatus = 'approved';
+      }
+
+      const patch = { docs: nextDocs, status: nextStatus };
+      if (nextStatus === 'approved') {
+        if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
+        if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
+          patch.relayWindow = '23 Jan 2027 • 08:30 AM';
+        }
+      }
+
+      const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
+      renderQueue();
+      if (!res.ok) {
+        MSECPortal.showToast(res.error || 'Could not save document approval to database. Please sign in again.', 'error');
+        return;
+      }
+      if (nextStatus === 'flagged') {
+        MSECPortal.dispatchStatusNotification(app.uid, 'flagged');
+        MSECPortal.showToast(`${app.uid}: Document rejected and saved.`, 'warning');
+      } else if (nextStatus === 'approved') {
+        MSECPortal.dispatchStatusNotification(app.uid, 'approved');
+        MSECPortal.showToast(`${app.uid} Approved! Competitor Card is now unlocked on Participant Status.`, 'success');
+      } else {
+        MSECPortal.showToast(`${app.uid}: Document saved. Approve remaining uploaded docs to unlock Competitor Card.`, 'info');
+      }
+    }
+
     async function updateRowDecisions(uid) {
-      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
       if (!app) return;
 
-      const safeUid = uid.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeUid = app.uid.replace(/[^a-zA-Z0-9_-]/g, '_');
       const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
       const docEvalBefore = MSECPortal.evaluateDocumentVerification(app);
 
@@ -1526,15 +1585,18 @@
       const aadharDec = readDecision('aadhar', docEvalBefore.aadhar.isUploaded);
       const optDec = readDecision('birthCert', docEvalBefore.optionalCert.isUploaded);
 
-      if (photoDec && nextDocs.photo) {
+      if (photoDec) {
+        if (!nextDocs.photo) nextDocs.photo = { name: 'Uploaded', size: 'Verified' };
         nextDocs.photo.reviewStatus = photoDec;
         nextDocs.photo.status = photoDec === 'approved' ? 'Approved' : 'Rejected';
       }
-      if (aadharDec && nextDocs.aadhar) {
+      if (aadharDec) {
+        if (!nextDocs.aadhar) nextDocs.aadhar = { name: 'Uploaded', size: 'Verified' };
         nextDocs.aadhar.reviewStatus = aadharDec;
         nextDocs.aadhar.status = aadharDec === 'approved' ? 'Approved' : 'Rejected';
       }
-      if (optDec && nextDocs.birthCert) {
+      if (optDec) {
+        if (!nextDocs.birthCert) nextDocs.birthCert = { name: 'Uploaded', size: 'Verified' };
         nextDocs.birthCert.reviewStatus = optDec;
         nextDocs.birthCert.status = optDec === 'approved' ? 'Approved' : 'Rejected';
       }
@@ -1559,20 +1621,21 @@
         }
       }
 
-      const updRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
+      const updRes = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
       renderQueue();
       if (!updRes.ok) {
-        MSECPortal.showToast(`Updated locally; server sync notice: ${updRes.error}`, 'warning');
+        MSECPortal.showToast(updRes.error || 'Failed to save changes to database. Please sign in again.', 'error');
+        return;
       }
 
       if (nextStatus === 'flagged') {
-        MSECPortal.dispatchStatusNotification(uid, 'flagged');
-        MSECPortal.showToast(`${uid} updated: Rejected document marked. Competitor card remains locked.`, 'warning');
+        MSECPortal.dispatchStatusNotification(app.uid, 'flagged');
+        MSECPortal.showToast(`${app.uid} updated: Rejected document marked. Competitor card remains locked.`, 'warning');
       } else if (nextStatus === 'approved') {
-        MSECPortal.dispatchStatusNotification(uid, 'approved');
-        MSECPortal.showToast(`${uid} updated & Approved! Competitor card unlocked on Participant Status.`, 'success');
+        MSECPortal.dispatchStatusNotification(app.uid, 'approved');
+        MSECPortal.showToast(`${app.uid} updated & Approved! Competitor card unlocked on Participant Status.`, 'success');
       } else {
-        MSECPortal.showToast(`${uid} document status updated (Pending remaining approvals).`, 'info');
+        MSECPortal.showToast(`${app.uid} updated (${evalAfter.approvedCount}/${evalAfter.uploadedCount} docs approved).`, 'info');
       }
     }
 
@@ -2237,8 +2300,13 @@
         }
       }
 
-      await MSECPortal.updateAdminApplicationAsync(uid, patch);
+      const updRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       renderQueue();
+      if (!updRes.ok) {
+        MSECPortal.showToast(updRes.error || 'Could not save document decision to database.', 'error');
+        openViewUser(uid);
+        return;
+      }
       openViewUser(uid);
 
       if (decision === 'rejected') {
@@ -2414,9 +2482,13 @@
         address: document.getElementById('editAddress').value.trim()
       };
 
-      await MSECPortal.updateAdminApplicationAsync(uid, patch);
+      const saveRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       closeModal('editUserModal');
       renderQueue();
+      if (!saveRes.ok) {
+        MSECPortal.showToast(saveRes.error || 'Could not save edited record to database.', 'error');
+        return;
+      }
       MSECPortal.showToast(`Database record updated for ${patch.name} (${uid}).`, 'success');
 
       if (!prevApp || prevApp.status !== nextStatus) {
@@ -2463,12 +2535,16 @@
         openViewUser(uid);
         return;
       }
-      await MSECPortal.updateAdminApplicationAsync(uid, {
+      const appRes = await MSECPortal.updateAdminApplicationAsync(uid, {
         status: 'approved',
         bay: app.bay && app.bay !== 'Pending' ? app.bay : 'Bay A-07',
         relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '23 Jan 2027 • 08:30 AM'
       });
       renderQueue();
+      if (!appRes.ok) {
+        MSECPortal.showToast(appRes.error || 'Could not approve registration in database.', 'error');
+        return;
+      }
       const notif = MSECPortal.dispatchStatusNotification(uid, 'approved');
       MSECPortal.showToast(`${uid} approved & Competitor Card notification sent!`, 'success');
       showNotificationModal(notif);
