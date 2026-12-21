@@ -1124,6 +1124,19 @@
         s.payment.orderRef = `#MSEC-2027-REG-${uid.slice(-3)}`;
         if (matched && matched.registrationCompleted && String(matched.uid || '').toUpperCase() === uid) {
           s._returningBaseApp = JSON.parse(JSON.stringify(matched));
+          if (!s.payment.submitted) {
+            s.payment.status = 'pending';
+            s.payment.paymentStatus = 'pending_verification';
+            s.payment.utr = '';
+            s.payment.timestamp = '';
+            s.payment.proofName = '';
+            s.payment.proofSize = '';
+            s.payment.proofPath = '';
+            s.payment.proofUploadedAt = '';
+            s.payment.verifiedAt = '';
+            s.payment.verifiedBy = '';
+            s.payment.rejectionReason = '';
+          }
         } else if (!matched || aadhaar.length < 12) {
           s._returningBaseApp = null;
         }
@@ -1145,6 +1158,19 @@
         s.payment.orderRef = `#MSEC-2027-REG-${canonicalUid.slice(-3)}`;
         if (existingApp.registrationCompleted) {
           s._returningBaseApp = JSON.parse(JSON.stringify(existingApp));
+          if (!s.payment.submitted) {
+            s.payment.status = 'pending';
+            s.payment.paymentStatus = 'pending_verification';
+            s.payment.utr = '';
+            s.payment.timestamp = '';
+            s.payment.proofName = '';
+            s.payment.proofSize = '';
+            s.payment.proofPath = '';
+            s.payment.proofUploadedAt = '';
+            s.payment.verifiedAt = '';
+            s.payment.verifiedBy = '';
+            s.payment.rejectionReason = '';
+          }
           const priorCodes = new Set((existingApp.selectedEvents || []).map((ev) => String(ev.code || '').toUpperCase()));
           if (priorCodes.size > 0 && Array.isArray(s.selectedEvents)) {
             s.selectedEvents = s.selectedEvents.filter((ev) => !priorCodes.has(String(ev.code || '').toUpperCase()));

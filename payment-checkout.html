@@ -992,8 +992,36 @@
       }
     }
 
+    function getCheckoutAppRecord(st) {
+      const rawApp = (st && st.applications || []).find((a) => a.uid === st.uid) || null;
+      if (!rawApp) return null;
+      const isReturningNewCategoryCheckout = Boolean(
+        st &&
+        !(st.payment && st.payment.submitted) &&
+        (
+          (st._returningBaseApp && String(st._returningBaseApp.uid || '').toUpperCase() === String(st.uid || '').toUpperCase()) ||
+          (rawApp.registrationCompleted && Array.isArray(st.selectedEvents) && st.selectedEvents.length > 0 && (() => {
+            const existingCodes = new Set((rawApp.selectedEvents || []).map((ev) => String(ev.code || '').toUpperCase()));
+            return st.selectedEvents.some((ev) => !existingCodes.has(String(ev.code || '').toUpperCase()));
+          })())
+        )
+      );
+      return isReturningNewCategoryCheckout ? null : rawApp;
+    }
+
+    function getSessionPaymentFallback(st) {
+      const submitted = Boolean(st && st.payment && st.payment.submitted);
+      return {
+        paymentStatus: submitted ? ((st.payment && st.payment.paymentStatus) || 'pending_verification') : 'pending_verification',
+        paymentProofPath: submitted ? ((st.payment && st.payment.proofPath) || '') : '',
+        paymentProofName: submitted ? ((st.payment && st.payment.proofName) || '') : ''
+      };
+    }
+
     function updateConfirmationPanelState(st, appRecord) {
-      const targetApp = appRecord || (st && st.applications && st.applications.find((a) => a.uid === st.uid)) || {
+      const resolvedApp = appRecord !== undefined ? appRecord : getCheckoutAppRecord(st);
+      const fallbackPayment = getSessionPaymentFallback(st);
+      const targetApp = resolvedApp || {
         uid: st && st.uid,
         name: st && st.athlete && st.athlete.name,
         district: st && st.athlete && st.athlete.district,
@@ -1004,9 +1032,9 @@
         receiptNo: st && st.payment && st.payment.receiptNo,
         paymentMode: PAYMENT_MODE_LABEL,
         paymentTimestamp: st && st.payment && st.payment.timestamp,
-        paymentStatus: (st && st.payment && st.payment.paymentStatus) || 'pending_verification',
-        paymentProofPath: st && st.payment && st.payment.proofPath,
-        paymentProofName: st && st.payment && st.payment.proofName,
+        paymentStatus: fallbackPayment.paymentStatus,
+        paymentProofPath: fallbackPayment.paymentProofPath,
+        paymentProofName: fallbackPayment.paymentProofName,
         paymentProofUploadedAt: st && st.payment && st.payment.proofUploadedAt,
         paymentVerifiedAt: st && st.payment && st.payment.verifiedAt,
         paymentVerifiedBy: st && st.payment && st.payment.verifiedBy,
@@ -1117,7 +1145,8 @@
         if (printBtn) printBtn.disabled = true;
         if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
         if (lockNote) lockNote.innerHTML = 'Upload your payment screenshot and submit to download your <strong>Payment Submission Acknowledgement</strong>. Official Payment Receipt becomes available only after Admin verifies your payment.';
-        if (submitBtn) submitBtn.disabled = false;
+        const sightValid = MSECPortal.validateSightCombination((st && st.selectedEvents) || []).ok;
+        if (submitBtn) submitBtn.disabled = !sightValid;
       }
     }
 
@@ -1359,8 +1388,8 @@
         return;
       }
       const st = MSECPortal.getState();
-      const existingApp = (st.applications || []).find((a) => a.uid === st.uid);
-      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
+      const existingApp = getCheckoutAppRecord(st);
+      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || getSessionPaymentFallback(st));
       if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
         MSECPortal.showToast('Payment proof has already been submitted for this registration.', 'info');
         return;
@@ -1449,7 +1478,7 @@
 
     function downloadReceiptPdf() {
       const st = MSECPortal.getState();
-      const appRecord = (st.applications || []).find((a) => a.uid === st.uid) || {
+      const appRecord = getCheckoutAppRecord(st) || {
         uid: st.uid,
         name: st.athlete.name,
         district: st.athlete.district,
@@ -1460,9 +1489,9 @@
         receiptNo: st.payment.receiptNo,
         paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
         paymentTimestamp: st.payment.timestamp,
-        paymentStatus: st.payment.paymentStatus || 'pending_verification',
-        paymentProofPath: st.payment.proofPath,
-        paymentProofName: st.payment.proofName,
+        paymentStatus: getSessionPaymentFallback(st).paymentStatus,
+        paymentProofPath: getSessionPaymentFallback(st).paymentProofPath,
+        paymentProofName: getSessionPaymentFallback(st).paymentProofName,
         paymentProofUploadedAt: st.payment.proofUploadedAt,
         paymentVerifiedAt: st.payment.verifiedAt,
         paymentVerifiedBy: st.payment.verifiedBy,
@@ -1535,10 +1564,15 @@
       document.getElementById('receiptDisciplines').textContent = events.map((e) => e.code).join(' • ') || 'None';
       document.getElementById('receiptGrandTotal').textContent = MSECPortal.formatINR(totals.grandTotal);
 
-      const appRecord = (st.applications || []).find((a) => a.uid === st.uid);
+      const appRecord = getCheckoutAppRecord(st);
       updateConfirmationPanelState(st, appRecord);
 
-      const pInfo = MSECPortal.getPaymentStatusInfo(appRecord || { paymentStatus: st.payment.paymentStatus, paymentProofPath: st.payment.proofPath, paymentProofName: st.payment.proofName });
+      if (!appRecord && !(st.payment && st.payment.submitted)) {
+        document.getElementById('receiptTimestampDisplay').textContent = 'Pending Submission';
+        document.getElementById('receiptUtrDisplay').textContent = st.payment.utr || 'Pending Verification';
+      }
+
+      const pInfo = MSECPortal.getPaymentStatusInfo(appRecord || getSessionPaymentFallback(st));
       if ((st.payment.submitted || pInfo.isVerified) && pInfo.code !== 'rejected') {
         document.getElementById('paymentProofInput').disabled = true;
         const replaceBtn = document.getElementById('replacePaymentProofBtn');
