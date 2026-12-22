@@ -29,11 +29,11 @@
     lng: 77.855389,
     dmsLabel: '9°31\'28.8"N 77°51\'19.4"E',
     contacts: [
-      { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038' },
-      { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674' },
       { role: 'President, MSEC Air Rifle Club', name: 'Dr. S. Arivazhagan', org: 'MSEC Air Rifle Club', mobile: '' },
       { role: 'Director of Competition', name: 'Mr. S. Velshankar', org: 'Hon. Secretary, The Madurai Rifle Club', mobile: '' },
-      { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy', mobile: '' }
+      { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy, Sivakasi', mobile: '' },
+      { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038' },
+      { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674' }
     ],
     getGoogleMapsUrl() {
       return 'https://maps.app.goo.gl/bXa4pUEQGt6HipxV6';
@@ -265,15 +265,30 @@
 
   function computeAgeAndCategories(dobIso, gender) {
     if (!dobIso) return null;
-    const dob = new Date(dobIso + 'T00:00:00');
-    const meet = new Date(MEET_CUTOFF_DATE + 'T00:00:00');
-    if (isNaN(dob.getTime()) || dob > meet) {
-      return { error: 'Date of birth cannot be in the future.' };
+    const matchIso = String(dobIso).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!matchIso) return { error: 'Please enter a valid Date of Birth.' };
+    const dobY = parseInt(matchIso[1], 10);
+    const dobM = parseInt(matchIso[2], 10);
+    const dobD = parseInt(matchIso[3], 10);
+    const dobCheck = new Date(Date.UTC(dobY, dobM - 1, dobD));
+    if (
+      isNaN(dobCheck.getTime()) ||
+      dobCheck.getUTCFullYear() !== dobY ||
+      dobCheck.getUTCMonth() + 1 !== dobM ||
+      dobCheck.getUTCDate() !== dobD
+    ) {
+      return { error: 'Please enter a valid calendar Date of Birth.' };
     }
-    let years = meet.getFullYear() - dob.getFullYear();
-    const dayDiff = meet.getDate() - dob.getDate();
-    let months = meet.getMonth() - dob.getMonth();
-    if (dayDiff < 0) months--;
+
+    const cutParts = MEET_CUTOFF_DATE.split('-').map((n) => parseInt(n, 10));
+    const cutY = cutParts[0], cutM = cutParts[1], cutD = cutParts[2];
+    if (dobY > cutY || (dobY === cutY && (dobM > cutM || (dobM === cutM && dobD > cutD)))) {
+      return { error: 'Date of birth cannot be after 20 January 2027.' };
+    }
+
+    let years = cutY - dobY;
+    let months = cutM - dobM;
+    if (cutD < dobD) months--;
     if (months < 0) {
       years--;
       months += 12;
@@ -281,9 +296,9 @@
 
     let matchedSlug = 'super-master';
     if (years < 10) matchedSlug = 'under-10';
-    else if (years >= 10 && years < 16) matchedSlug = 'sub-youth';
-    else if (years >= 16 && years < 18) matchedSlug = 'youth';
-    else if (years >= 18 && years < 21) matchedSlug = 'junior';
+    else if (years < 16) matchedSlug = 'sub-youth';
+    else if (years < 18) matchedSlug = 'youth';
+    else if (years < 21) matchedSlug = 'junior';
     else if (years >= 21 && years <= 44) matchedSlug = 'senior';
     else if (years >= 45 && years <= 59) matchedSlug = 'master';
     else if (years >= 60 && years <= 69) matchedSlug = 'senior-master';
@@ -291,10 +306,7 @@
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
     const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-10 (Scrutiny Required)`;
-    const baseEligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
-    const eligibleSlugs = (years === 16 && !baseEligibleSlugs.includes('sub-youth'))
-      ? ['sub-youth', ...baseEligibleSlugs]
-      : baseEligibleSlugs;
+    const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
       const isMatched = cat.slug === matchedSlug;
@@ -914,13 +926,27 @@
     saveSession(sess);
   }
 
-  // ---- Supabase REST & RPC Client ----
+  // ---- Supabase REST & RPC Client (with Timeout & Abort Support) ----
+  async function fetchWithTimeout(url, options, timeoutMs) {
+    const ms = typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 20000;
+    if (typeof AbortController !== 'function') {
+      return fetch(url, options);
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, Object.assign({}, options || {}, { signal: ctrl.signal }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function supabaseRpc(fnName, params) {
     if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
       return { ok: false, error: 'Supabase not configured', data: null };
     }
     try {
-      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/${fnName}`, {
+      const res = await fetchWithTimeout(`${SUPABASE_CONFIG.url}/rest/v1/rpc/${fnName}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -928,7 +954,7 @@
           Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
         },
         body: JSON.stringify(params || {})
-      });
+      }, 20000);
       const text = await res.text();
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
@@ -937,7 +963,12 @@
       }
       return { ok: true, data };
     } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : 'Network error', data: null };
+      const isAbort = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        error: isAbort ? 'Database request timed out. Please check your internet connection and retry.' : (err && err.message ? err.message : 'Network error'),
+        data: null
+      };
     }
   }
 
@@ -946,20 +977,25 @@
       return { ok: false, error: 'Supabase not configured', data: null };
     }
     try {
-      const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${tableAndQuery}`, {
+      const res = await fetchWithTimeout(`${SUPABASE_CONFIG.url}/rest/v1/${tableAndQuery}`, {
         method: 'GET',
         headers: {
           apikey: SUPABASE_CONFIG.publishableKey,
           Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
         }
-      });
+      }, 15000);
       const data = await res.json();
       if (!res.ok) {
         return { ok: false, status: res.status, error: (data && data.message) || `Supabase HTTP ${res.status}`, data: null };
       }
       return { ok: true, data };
     } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : 'Network error', data: null };
+      const isAbort = err && err.name === 'AbortError';
+      return {
+        ok: false,
+        error: isAbort ? 'Database query timed out.' : (err && err.message ? err.message : 'Network error'),
+        data: null
+      };
     }
   }
 
@@ -971,11 +1007,11 @@
     const photoState = getDocReviewState(photo, false);
     const aadharState = getDocReviewState(aadhar, false);
     const optState = getDocReviewState(opt, true);
-    const calcAge = app.ageYears !== undefined && app.ageYears !== null && app.ageYears !== ''
-      ? Number(app.ageYears)
-      : (toIsoDateString(app.dobIso || app.dob)
-        ? (computeAgeAndCategories(toIsoDateString(app.dobIso || app.dob), app.gender || '') || {}).years
-        : null);
+    const dobIsoClean = toIsoDateString(app.dobIso || app.dob);
+    const dobCalc = dobIsoClean ? computeAgeAndCategories(dobIsoClean, app.gender || '') : null;
+    const calcAge = (dobCalc && !dobCalc.error && typeof dobCalc.years === 'number')
+      ? dobCalc.years
+      : (app.ageYears !== undefined && app.ageYears !== null && app.ageYears !== '' ? Number(app.ageYears) : null);
 
     // Explicitly exclude photo/aadhar/optional file binaries (dataUrl) — only store form details & doc statuses
     return {
@@ -3373,10 +3409,10 @@
       : { crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo };
 
     if (resolvedLogos.crestLogo) {
-      try { doc.addImage(resolvedLogos.crestLogo, 'PNG', 14, topY + 1, 21, 21); } catch (e) {}
+      try { doc.addImage(resolvedLogos.crestLogo, 'PNG', 14, topY + 1, 21, 21); } catch (e) { }
     }
     if (resolvedLogos.clubLogo) {
-      try { doc.addImage(resolvedLogos.clubLogo, 'PNG', 175, topY + 1, 21, 21); } catch (e) {}
+      try { doc.addImage(resolvedLogos.clubLogo, 'PNG', 175, topY + 1, 21, 21); } catch (e) { }
     }
 
     doc.setFont('helvetica', 'bold');

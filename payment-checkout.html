@@ -1100,56 +1100,48 @@
           proofMimeType = selectedProofFile.type || 'image/jpeg';
           proofUploadedAt = nowLabel;
 
-          const uploadRes = await MSECPortal.uploadPaymentProofToSupabase(st.uid, selectedProofFile);
-          proofPath = (uploadRes && uploadRes.ok && uploadRes.path)
-            ? uploadRes.path
-            : '';
+          // Run Supabase payment proof upload, Drive payment proof upload & IndexedDB caching in parallel
+          const driveProofPromise = (MSECPortal.uploadDocumentToDrive && MSECPortal.blobToDataUrlAsync)
+            ? MSECPortal.blobToDataUrlAsync(selectedProofFile)
+                .then((proofDataUrl) => {
+                  if (!proofDataUrl) return null;
+                  return MSECPortal.uploadDocumentToDrive({
+                    uid: st.uid,
+                    name: (st.athlete && st.athlete.name) || 'SHOOTER',
+                    aadhaar: (st.athlete && st.athlete.aadhaarNumber) || '',
+                    docKey: 'paymentProof',
+                    fileName: proofName,
+                    mimeType: proofMimeType,
+                    dataUrl: proofDataUrl
+                  });
+                })
+                .catch((e) => ({ ok: false, error: (e && e.message) || 'Upload failed' }))
+            : Promise.resolve(null);
 
-          // Upload payment screenshot to Google Drive BEFORE Supabase DB sync so proofPath/proofName are guaranteed
-          if (MSECPortal.uploadDocumentToDrive && MSECPortal.blobToDataUrlAsync) {
-            try {
-              const proofDataUrl = await MSECPortal.blobToDataUrlAsync(selectedProofFile).catch(() => '');
-              if (proofDataUrl) {
-                proofDriveResult = await MSECPortal.uploadDocumentToDrive({
-                  uid: st.uid,
-                  name: (st.athlete && st.athlete.name) || 'SHOOTER',
-                  aadhaar: (st.athlete && st.athlete.aadhaarNumber) || '',
-                  docKey: 'paymentProof',
-                  fileName: proofName,
-                  mimeType: proofMimeType,
-                  dataUrl: proofDataUrl
-                });
-                if (!proofDriveResult || !proofDriveResult.ok) {
-                  if (proofDriveResult && (proofDriveResult.skippedLocal || proofDriveResult.status === 404 || proofDriveResult.status === 503)) {
-                    driveAvailableForProof = false;
-                  } else {
-                    driveProofError = (proofDriveResult && proofDriveResult.error) || 'Upload failed';
-                  }
-                } else if (!proofPath) {
-                  proofPath = `drive:${st.uid}:paymentProof:${proofDriveResult.fileName || proofName}`;
-                }
-              }
-            } catch (e) {
-              driveProofError = (e && e.message) || 'Upload failed';
+          const supabaseProofPromise = MSECPortal.uploadPaymentProofToSupabase(st.uid, selectedProofFile)
+            .catch(() => ({ ok: false, path: '' }));
+
+          const [uploadRes, driveRes] = await Promise.all([supabaseProofPromise, driveProofPromise]);
+          proofDriveResult = driveRes;
+          if (driveRes && !driveRes.ok) {
+            if (driveRes.skippedLocal || driveRes.status === 404 || driveRes.status === 503) {
+              driveAvailableForProof = false;
+            } else {
+              driveProofError = driveRes.error || 'Upload failed';
             }
           }
 
-          if (!proofPath) {
-            proofPath = `local/${st.uid}/${Date.now()}-${proofName}`;
-          }
+          proofPath = (uploadRes && uploadRes.ok && uploadRes.path)
+            ? uploadRes.path
+            : (proofDriveResult && proofDriveResult.ok ? `drive:${st.uid}:paymentProof:${proofDriveResult.fileName || proofName}` : `local/${st.uid}/${Date.now()}-${proofName}`);
 
-          await MSECPortal.savePaymentProofBlobLocally(proofPath, selectedProofFile, {
-            name: proofName,
-            size: proofSize,
-            mimeType: proofMimeType
-          });
-          await MSECPortal.savePaymentProofBlobLocally(`uid:${String(st.uid).toUpperCase()}`, selectedProofFile, {
-            name: proofName,
-            size: proofSize,
-            mimeType: proofMimeType
-          });
+          await Promise.all([
+            MSECPortal.savePaymentProofBlobLocally(proofPath, selectedProofFile, { name: proofName, size: proofSize, mimeType: proofMimeType }),
+            MSECPortal.savePaymentProofBlobLocally(`uid:${String(st.uid).toUpperCase()}`, selectedProofFile, { name: proofName, size: proofSize, mimeType: proofMimeType })
+          ]);
         }
 
+        const prevPaymentSnapshot = JSON.parse(JSON.stringify(st.payment || {}));
         let updatedRecord = null;
         MSECPortal.updateState((s) => {
           s.payment.mode = PAYMENT_MODE_LABEL;
@@ -1173,57 +1165,74 @@
         const finalRecord = updatedRecord || getCheckoutAppRecord(latestState);
         let driveSavedOk = Boolean(proofDriveResult && proofDriveResult.ok);
         let driveErrors = driveProofError ? [`Payment screenshot: ${driveProofError}`] : [];
+        let dbConfirmed = false;
+
         if (finalRecord) {
-          const syncRes = await MSECPortal.syncRegistrationToSupabase(finalRecord);
-          if (!syncRes || !syncRes.ok) {
-            MSECPortal.showToast((syncRes && syncRes.error) || 'Saved locally, pending cloud sync.', 'warning');
+          // Run primary DB registration sync in parallel with staged Google Drive doc archival
+          const driveDocsPromise = (async () => {
+            if (!driveAvailableForProof || !MSECPortal.uploadDocumentToDrive) return;
+            await Promise.all(['photo', 'aadhar', 'birthCert'].map(async (dk) => {
+              try {
+                const docMeta = (finalRecord.docs && finalRecord.docs[dk]) || {};
+                let docDataUrl = docMeta.dataUrl || '';
+                if (!docDataUrl && MSECPortal.getRegistrationDocBlobLocally) {
+                  const storedDoc = await MSECPortal.getRegistrationDocBlobLocally(finalRecord.uid, dk).catch(() => null);
+                  if (storedDoc && storedDoc.blob && MSECPortal.blobToDataUrlAsync) {
+                    docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob).catch(() => '');
+                  }
+                }
+                if (!docDataUrl) return;
+                const up = await MSECPortal.uploadDocumentToDrive({
+                  uid: finalRecord.uid,
+                  name: finalRecord.name,
+                  aadhaar: finalRecord.aadhaarNumber,
+                  docKey: dk,
+                  fileName: docMeta.name || '',
+                  mimeType: docMeta.mimeType || '',
+                  dataUrl: docDataUrl
+                });
+                if (!up || !up.ok) {
+                  if (!(up && (up.skippedLocal || up.status === 404 || up.status === 503))) {
+                    driveErrors.push(`${dk}: ${(up && up.error) || 'Upload failed'}`);
+                  }
+                } else {
+                  driveSavedOk = true;
+                }
+              } catch (driveErr) {
+                driveErrors.push(`${dk}: ${(driveErr && driveErr.message) || 'Google Drive upload error'}`);
+              }
+            }));
+          })();
+
+          const [syncRes] = await Promise.all([
+            MSECPortal.syncRegistrationToSupabase(finalRecord),
+            driveDocsPromise
+          ]);
+
+          dbConfirmed = Boolean(syncRes && syncRes.ok);
+          if (!dbConfirmed) {
+            // Roll back submitted lock cleanly so the user retains all data and can retry
+            MSECPortal.updateState((s) => {
+              s.payment = prevPaymentSnapshot;
+            });
+            MSECPortal.showToast((syncRes && syncRes.error) || 'Could not confirm registration in database. Your data is preserved — please retry.', 'error');
+            btn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified_user</span><span>Submit Payment Proof &amp; Complete Registration</span>`;
+            btn.disabled = false;
+            return;
           }
 
-          // Google Drive archival of remaining staged docs & PDFs
-          try {
-            let driveAvailable = driveAvailableForProof;
-            for (const dk of ['photo', 'aadhar', 'birthCert']) {
-              if (!driveAvailable) break;
-              const docMeta = (finalRecord.docs && finalRecord.docs[dk]) || {};
-              let docDataUrl = docMeta.dataUrl || '';
-              if (!docDataUrl && MSECPortal.getRegistrationDocBlobLocally) {
-                const storedDoc = await MSECPortal.getRegistrationDocBlobLocally(finalRecord.uid, dk).catch(() => null);
-                if (storedDoc && storedDoc.blob && MSECPortal.blobToDataUrlAsync) {
-                  docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob).catch(() => '');
-                }
-              }
-              if (!docDataUrl || !MSECPortal.uploadDocumentToDrive) continue;
-              const up = await MSECPortal.uploadDocumentToDrive({
-                uid: finalRecord.uid,
-                name: finalRecord.name,
-                aadhaar: finalRecord.aadhaarNumber,
-                docKey: dk,
-                fileName: docMeta.name || '',
-                mimeType: docMeta.mimeType || '',
-                dataUrl: docDataUrl
-              });
-              if (!up || !up.ok) {
-                if (up && (up.skippedLocal || up.status === 404 || up.status === 503)) driveAvailable = false;
-                else driveErrors.push(`${dk}: ${(up && up.error) || 'Upload failed'}`);
-              } else {
-                driveSavedOk = true;
-              }
-            }
-            if (driveAvailable && driveErrors.length === 0 && MSECPortal.clearRegistrationDocBlobsLocally) {
-              MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
-            }
-          } catch (driveErr) {
-            driveErrors.push((driveErr && driveErr.message) || 'Google Drive upload error');
+          if (driveAvailableForProof && driveErrors.length === 0 && MSECPortal.clearRegistrationDocBlobsLocally) {
+            MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
           }
         }
 
-        updateConfirmationPanelState(latestState, finalRecord);
+        updateConfirmationPanelState(MSECPortal.getState(), finalRecord);
         if (driveErrors.length > 0) {
-          MSECPortal.showToast(`Registration submitted, Drive warning: ${driveErrors[0]}`, 'warning');
+          MSECPortal.showToast(`Registration confirmed in database, Drive warning: ${driveErrors[0]}`, 'warning');
         } else if (driveSavedOk) {
-          MSECPortal.showToast('Payment proof submitted & saved! Payment verification is now Pending Admin approval.', 'success');
+          MSECPortal.showToast('Registration confirmed & payment proof saved! Status is now Pending Admin verification.', 'success');
         } else {
-          MSECPortal.showToast('Payment proof submitted! Payment verification is now Pending Admin approval.', 'success');
+          MSECPortal.showToast('Registration confirmed & payment proof submitted! Status is now Pending Admin verification.', 'success');
         }
       } catch (err) {
         MSECPortal.showToast('Could not complete submission. Please try again.', 'error');

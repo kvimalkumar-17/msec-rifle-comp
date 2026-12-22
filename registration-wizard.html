@@ -312,7 +312,6 @@
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
                   Date of Birth <span class="text-error font-bold">*</span>
-                  <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(as on Jan 20, 2027)</span>
                 </label>
                 <div class="relative">
                   <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2027-01-20" onchange="calculateShooterCategory()" required type="date">
@@ -374,7 +373,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="participantEmail">
-                  Email ID (For Payment Receipt) <span class="text-error font-bold">*</span>
+                  Email ID <span class="text-error font-bold">*</span>
                 </label>
                 <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="participantEmail" placeholder="shooter@example.com" required type="email">
               </div>
@@ -611,7 +610,7 @@
               </div>
             </div>
 
-            <!-- Lunch Preference & Weapons & Ammunition -->
+            <!-- Lunch Preference -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-2 border-t border-outline-variant/30">
               <div class="md:col-span-5 flex flex-col gap-space-sm">
                 <div class="flex flex-col gap-space-xs">
@@ -629,10 +628,6 @@
                   </label>
                   <input id="lunchCountInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter whole number (e.g. 1, 2)" oninput="handleLunchCountInput()" class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
                 </div>
-              </div>
-              <div class="md:col-span-7 p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs text-on-surface-variant space-y-1">
-                <div class="font-label-lg text-label-lg font-bold text-on-surface">Weapons &amp; Ammunition</div>
-                <p>Organisers will not supply arms or ammunition. Participants/units must bring their own. Inform the Range Officers in advance if sharing weapons.</p>
               </div>
             </div>
           </section>
@@ -1170,21 +1165,12 @@
         mimeType: file.type || ''
       });
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const resultUrl = typeof reader.result === 'string' ? reader.result : '';
-        if (!resultUrl) return;
-        if (pendingDriveFiles[docKey]) pendingDriveFiles[docKey].dataUrl = resultUrl;
-        try {
-          MSECPortal.updateState((st) => {
-            if (st.athlete && st.athlete.docs && st.athlete.docs[docKey]) {
-              st.athlete.docs[docKey].dataUrl = resultUrl;
-              st.athlete.docs[docKey].mimeType = file.type || st.athlete.docs[docKey].mimeType || '';
-            }
-          });
-        } catch (err) {}
-      };
-      reader.readAsDataURL(file);
+      // Keep localStorage state free of large base64 dataURLs so JSON serialization remains instant.
+      MSECPortal.updateState((st) => {
+        if (st.athlete && st.athlete.docs && st.athlete.docs[docKey] && st.athlete.docs[docKey].dataUrl) {
+          delete st.athlete.docs[docKey].dataUrl;
+        }
+      });
 
       MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
     }
@@ -1596,128 +1582,152 @@
       MSECPortal.showToast(`Draft saved under UID ${st.uid}.`, 'success');
     }
 
+    let isAdvancingToCheckout = false;
+
     async function validateAndAdvance() {
+      if (isAdvancingToCheckout) return;
       if (MSECPortal.isRegistrationLocked()) {
         MSECPortal.showToast(`Online registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
         return;
       }
-      const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
-      const lunchCountEl = document.getElementById("lunchCountInput");
-      if (wantsLunch) {
-        const rawLc = String((lunchCountEl && lunchCountEl.value) || '').trim();
-        if (!/^[1-9]\d*$/.test(rawLc)) {
-          scrollToStep("sec-documents");
-          if (lunchCountEl) lunchCountEl.focus();
-          MSECPortal.showToast("Please enter a valid positive whole number for Number of Lunches Required.", "error");
+      const proceedBtn = document.getElementById('proceedToCheckoutBtn');
+      const prevBtnHtml = proceedBtn ? proceedBtn.innerHTML : '';
+      const setBtnBusy = (busy) => {
+        isAdvancingToCheckout = busy;
+        if (!proceedBtn) return;
+        proceedBtn.disabled = busy;
+        proceedBtn.innerHTML = busy
+          ? `<span class="material-symbols-outlined text-body-lg animate-spin">refresh</span><span>Saving &amp; Proceeding...</span>`
+          : prevBtnHtml;
+      };
+
+      setBtnBusy(true);
+      try {
+        const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
+        const lunchCountEl = document.getElementById("lunchCountInput");
+        if (wantsLunch) {
+          const rawLc = String((lunchCountEl && lunchCountEl.value) || '').trim();
+          if (!/^[1-9]\d*$/.test(rawLc)) {
+            scrollToStep("sec-documents");
+            if (lunchCountEl) lunchCountEl.focus();
+            MSECPortal.showToast("Please enter a valid positive whole number for Number of Lunches Required.", "error");
+            setBtnBusy(false);
+            return;
+          }
+        }
+        const cleanAadhaarNow = MSECPortal.normalizeAadhaar(document.getElementById("aadhaarNumber").value);
+        if (cleanAadhaarNow.length === 12) {
+          if (activeAadhaarLookupPromise) {
+            try { await activeAadhaarLookupPromise; } catch (e) {}
+          }
+          if (cleanAadhaarNow !== lastLookedUpAadhaar) {
+            try {
+              const res = await MSECPortal.lookupApplicationsByAadhaarAsync(cleanAadhaarNow);
+              lastLookedUpAadhaar = cleanAadhaarNow;
+              if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
+                applyExistingAadhaarMatch(res.applications[0], true);
+              }
+            } catch (e) {}
+          }
+        }
+
+        const form = document.getElementById("registrationForm");
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          setBtnBusy(false);
           return;
         }
-      }
-      const cleanAadhaarNow = MSECPortal.normalizeAadhaar(document.getElementById("aadhaarNumber").value);
-      if (cleanAadhaarNow.length === 12) {
-        if (activeAadhaarLookupPromise) {
-          try { await activeAadhaarLookupPromise; } catch (e) {}
+
+        let currentSt = MSECPortal.getState();
+        if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
+          addSelectedEventToCart(true);
+          currentSt = MSECPortal.getState();
         }
-        if (cleanAadhaarNow !== lastLookedUpAadhaar) {
-          try {
-            const res = await MSECPortal.lookupApplicationsByAadhaarAsync(cleanAadhaarNow);
-            lastLookedUpAadhaar = cleanAadhaarNow;
-            if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
-              applyExistingAadhaarMatch(res.applications[0], true);
-            }
-          } catch (e) {}
+        if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
+          scrollToStep("sec-personal");
+          const isReturning = currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid;
+          MSECPortal.showToast(
+            isReturning
+              ? `UID ${currentSt.uid} already has its prior categories saved. Please add at least one new category to register.`
+              : "Please select Gender, DOB, and add at least one eligible category to your cart.",
+            "error"
+          );
+          setBtnBusy(false);
+          return;
         }
-      }
 
-      const form = document.getElementById("registrationForm");
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
+        const priorEvents = (currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid && Array.isArray(currentSt._returningBaseApp.selectedEvents))
+          ? currentSt._returningBaseApp.selectedEvents
+          : [];
+        const mergedSightEvents = MSECPortal.mergeUniqueEvents(priorEvents, currentSt.selectedEvents);
+        const sightCheck = MSECPortal.validateSightCombination(mergedSightEvents);
+        if (!sightCheck.ok) {
+          syncCategorySelectRestrictions(true);
+          scrollToStep("sec-personal");
+          MSECPortal.showToast(sightCheck.message, "error");
+          setBtnBusy(false);
+          return;
+        }
 
-      let currentSt = MSECPortal.getState();
-      if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
-        addSelectedEventToCart(true);
-        currentSt = MSECPortal.getState();
-      }
-      if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
-        scrollToStep("sec-personal");
-        const isReturning = currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid;
-        MSECPortal.showToast(
-          isReturning
-            ? `UID ${currentSt.uid} already has its prior categories saved. Please add at least one new category to register.`
-            : "Please select Gender, DOB, and add at least one eligible category to your cart.",
-          "error"
-        );
-        return;
-      }
+        const resDistVal = String((document.getElementById("resDistrict") && document.getElementById("resDistrict").value) || '').trim();
+        if (!resDistVal) {
+          scrollToStep("sec-residential");
+          document.getElementById("resDistrict").focus();
+          MSECPortal.showToast("Please enter your Residential District.", "error");
+          setBtnBusy(false);
+          return;
+        }
 
-      const priorEvents = (currentSt._returningBaseApp && currentSt._returningBaseApp.uid === currentSt.uid && Array.isArray(currentSt._returningBaseApp.selectedEvents))
-        ? currentSt._returningBaseApp.selectedEvents
-        : [];
-      const mergedSightEvents = MSECPortal.mergeUniqueEvents(priorEvents, currentSt.selectedEvents);
-      const sightCheck = MSECPortal.validateSightCombination(mergedSightEvents);
-      if (!sightCheck.ok) {
-        syncCategorySelectRestrictions(true);
-        scrollToStep("sec-personal");
-        MSECPortal.showToast(sightCheck.message, "error");
-        return;
-      }
+        const compDistVal = document.getElementById("compDistrict").value;
+        const distCheck = MSECPortal.validateEligibleDistrict(compDistVal, false);
+        if (!distCheck.ok) {
+          scrollToStep("sec-club");
+          document.getElementById("compDistrict").focus();
+          MSECPortal.showToast("Please select a valid Competition District.", "error");
+          setBtnBusy(false);
+          return;
+        }
 
-      const resDistVal = String((document.getElementById("resDistrict") && document.getElementById("resDistrict").value) || '').trim();
-      if (!resDistVal) {
-        scrollToStep("sec-residential");
-        document.getElementById("resDistrict").focus();
-        MSECPortal.showToast("Please enter your Residential District.", "error");
-        return;
-      }
+        const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
+        const hasPhoto = Boolean(docs.photo && docs.photo.size);
+        const hasAadhar = Boolean(docs.aadhar && docs.aadhar.size);
+        if (!hasPhoto || !hasAadhar) {
+          const missing = [];
+          if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
+          if (!hasAadhar) missing.push("Aadhar Card (JPG/PNG/PDF, max 1 MB)");
+          scrollToStep("sec-documents");
+          MSECPortal.showToast(`Please upload compulsory document(s): ${missing.join(" and ")}.`, "error");
+          setBtnBusy(false);
+          return;
+        }
 
-      const compDistVal = document.getElementById("compDistrict").value;
-      const distCheck = MSECPortal.validateEligibleDistrict(compDistVal, false);
-      if (!distCheck.ok) {
-        scrollToStep("sec-club");
-        document.getElementById("compDistrict").focus();
-        MSECPortal.showToast("Please select a valid Competition District.", "error");
-        return;
-      }
+        const savedSt = persistFormToState();
 
-      const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
-      const hasPhoto = Boolean(docs.photo && docs.photo.size);
-      const hasAadhar = Boolean(docs.aadhar && docs.aadhar.size);
-      if (!hasPhoto || !hasAadhar) {
-        const missing = [];
-        if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
-        if (!hasAadhar) missing.push("Aadhar Card (JPG/PNG/PDF, max 1 MB)");
-        scrollToStep("sec-documents");
-        MSECPortal.showToast(`Please upload compulsory document(s): ${missing.join(" and ")}.`, "error");
-        return;
-      }
-
-      const savedSt = persistFormToState();
-
-      // Save attached documents locally (IndexedDB) under the final resolved UID;
-      // Google Drive folder upload and database sync run only when payment proof is submitted in checkout,
-      // preventing duplicate or abandoned Drive uploads when a participant pays later.
-      const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
-      const candidateBlobUids = Array.from(new Set([savedSt.uid, currentSt.uid, 'DRAFT'].filter(Boolean)));
-      for (const dk of docKeysToStage) {
-        const docMeta = (savedSt.athlete && savedSt.athlete.docs && savedSt.athlete.docs[dk]) || {};
-        const pendingItem = pendingDriveFiles[dk];
-        if (pendingItem && pendingItem.file) {
-          await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, pendingItem.file, {
-            name: docMeta.name || pendingItem.file.name,
-            size: docMeta.size || '',
-            mimeType: docMeta.mimeType || pendingItem.file.type || ''
-          });
-        } else if (docMeta.dataUrl) {
-          try {
-            const resBlob = await fetch(docMeta.dataUrl).then((r) => r.blob());
-            await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, resBlob, {
-              name: docMeta.name || dk,
+        // Stage attached documents in IndexedDB in parallel under final resolved UID
+        const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
+        const candidateBlobUids = Array.from(new Set([savedSt.uid, currentSt.uid, 'DRAFT'].filter(Boolean)));
+        await Promise.all(docKeysToStage.map(async (dk) => {
+          const docMeta = (savedSt.athlete && savedSt.athlete.docs && savedSt.athlete.docs[dk]) || {};
+          const pendingItem = pendingDriveFiles[dk];
+          if (pendingItem && pendingItem.file) {
+            await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, pendingItem.file, {
+              name: docMeta.name || pendingItem.file.name,
               size: docMeta.size || '',
-              mimeType: docMeta.mimeType || resBlob.type || ''
+              mimeType: docMeta.mimeType || pendingItem.file.type || ''
             });
-          } catch (e) {}
-        } else {
+            return;
+          }
+          if (docMeta.dataUrl) {
+            try {
+              const resBlob = await fetch(docMeta.dataUrl).then((r) => r.blob());
+              await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, resBlob, {
+                name: docMeta.name || dk,
+                size: docMeta.size || '',
+                mimeType: docMeta.mimeType || resBlob.type || ''
+              });
+              return;
+            } catch (e) {}
+          }
           for (const candUid of candidateBlobUids) {
             const existingStored = await MSECPortal.getRegistrationDocBlobLocally(candUid, dk).catch(() => null);
             if (existingStored && existingStored.blob) {
@@ -1731,9 +1741,12 @@
               break;
             }
           }
-        }
+        }));
+        window.location.href = 'payment-checkout.html';
+      } catch (err) {
+        MSECPortal.showToast((err && err.message) || 'Could not validate registration details. Please try again.', 'error');
+        setBtnBusy(false);
       }
-      window.location.href = 'payment-checkout.html';
     }
 
     function resetForNewShooter() {

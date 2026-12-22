@@ -89,6 +89,9 @@ create index if not exists idx_registrations_aadhaar on public.registrations (aa
 create index if not exists idx_registrations_order on public.registrations (registration_order, id);
 create index if not exists idx_registrations_status on public.registrations (status);
 create index if not exists idx_registrations_payment_status on public.registrations (payment_status);
+create index if not exists idx_registrations_comp_district on public.registrations (competition_district);
+create index if not exists idx_registrations_uid_upper on public.registrations ((upper(uid)));
+create index if not exists idx_registrations_utr_upper on public.registrations ((upper(trim(utr)))) where trim(utr) <> '';
 
 -- Safe column migrations for existing databases
 alter table public.registrations add column if not exists payment_status text not null default 'pending_verification';
