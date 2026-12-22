@@ -605,7 +605,7 @@
                     <h2 class="font-title-md text-title-md font-bold text-on-surface uppercase">${escapeHtml(app.name || 'Participant')}</h2>
                     ${applications.length > 1 ? `<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm font-bold">Registration #${regIdx + 1}</span>` : ''}
                   </div>
-                  <p class="font-body-sm text-body-sm text-secondary">UID: <strong class="font-mono text-primary">${escapeHtml(app.uid)}</strong> • Aadhaar: <strong class="font-mono">${escapeHtml(MSECPortal.maskAadhaar(app.aadhaarNumber) || 'N/A')}</strong> • District: <strong>${escapeHtml(app.district || 'N/A')}</strong> • ${escapeHtml(app.club || 'MSEC Air Rifle Club')}</p>
+                  <p class="font-body-sm text-body-sm text-secondary">UID: <strong class="font-mono text-primary">${escapeHtml(app.uid)}</strong> • Aadhaar: <strong class="font-mono">${escapeHtml(MSECPortal.maskAadhaar(app.aadhaarNumber) || 'N/A')}</strong> • Competition District: <strong>${escapeHtml(app.competitionDistrict || app.district || 'N/A')}</strong> • ${escapeHtml(app.club || 'MSEC Air Rifle Club')}</p>
                 </div>
               </div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-md text-label-md font-bold self-start md:self-auto ${badgeCls}">${badgeHtml}</span>

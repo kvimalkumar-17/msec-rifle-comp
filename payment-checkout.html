@@ -979,6 +979,7 @@
         address: st.athlete.address || '',
         state: st.athlete.state || '',
         district: st.athlete.district || '',
+        competitionDistrict: st.athlete.competitionDistrict || '',
         city: st.athlete.city || '',
         pincode: st.athlete.pincode || '',
         isIssfQualified: false,
@@ -1046,7 +1047,7 @@
         MSECPortal.showToast(sightCheck.message, 'error');
         return;
       }
-      const distCheck = MSECPortal.validateEligibleDistrict(st.athlete && st.athlete.district, false);
+      const distCheck = MSECPortal.validateEligibleDistrict(st.athlete && (st.athlete.competitionDistrict || st.athlete.district), false);
       if (!distCheck.ok) {
         MSECPortal.showToast(distCheck.error, 'error');
         return;

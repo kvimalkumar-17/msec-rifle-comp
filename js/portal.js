@@ -358,7 +358,8 @@
     lunchCount: 0,
     nationality: 'INDIAN',
     state: 'Tamil Nadu',
-    district: 'Virudhunagar',
+    district: '',
+    competitionDistrict: 'Virudhunagar',
     city: '',
     address: '',
     pincode: '',
@@ -525,7 +526,8 @@
           lunchRequired: Boolean(app.lunchRequired),
           lunchCount: Boolean(app.lunchRequired) ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : 0,
           state: app.state || 'Tamil Nadu',
-          district: app.district || 'Virudhunagar',
+          district: app.district || '',
+          competitionDistrict: app.competitionDistrict || app.district || 'Virudhunagar',
           city: app.city || '',
           address: app.address || '',
           pincode: app.pincode || '',
@@ -658,7 +660,7 @@
   function ensureRegistrationDraft() {
     let st = getState();
     if (!st.uid) {
-      const dist = (st.athlete && st.athlete.district) || 'Virudhunagar';
+      const dist = (st.athlete && (st.athlete.competitionDistrict || st.athlete.district)) || 'Virudhunagar';
       const aadh = (st.athlete && st.athlete.aadhaarNumber) || '';
       const genUid = aadh.length >= 3 ? generateDistrictAadhaarUid(dist, aadh, st.applications) : `MSEC-${DISTRICT_CODES[dist] || LEGACY_DISTRICT_CODES[dist] || 'VNR'}-000`;
       st = updateState((s) => {
@@ -1000,6 +1002,7 @@
       address: app.address || '',
       city: app.city || '',
       district: app.district || '',
+      competition_district: app.competitionDistrict || app.district || '',
       state: app.state || 'Tamil Nadu',
       pincode: app.pincode || '',
       club: app.club || '',
@@ -1085,6 +1088,7 @@
       address: row.address || '',
       city: row.city || '',
       district: row.district || '',
+      competitionDistrict: row.competition_district || row.district || '',
       state: row.state || 'Tamil Nadu',
       pincode: row.pincode || '',
       club: row.club || '',
@@ -1384,7 +1388,7 @@
     }
     const sightCheck = validateSightCombination(appRecord.selectedEvents || []);
     if (!sightCheck.ok) return { ok: false, error: sightCheck.message };
-    const distCheck = validateEligibleDistrict(appRecord.district, true);
+    const distCheck = validateEligibleDistrict(appRecord.competitionDistrict || appRecord.district, true);
     if (!distCheck.ok) return { ok: false, error: distCheck.error };
     const payload = mapAppToSupabasePayload(appRecord);
     return supabaseRpc('upsert_registration', { p_payload: payload });
@@ -1665,6 +1669,7 @@
     if (patch && patch.paymentVerifiedAt !== undefined) dbPatch.payment_verified_at = patch.paymentVerifiedAt;
     if (patch && patch.paymentVerifiedBy !== undefined) dbPatch.payment_verified_by = patch.paymentVerifiedBy;
     if (patch && patch.paymentRejectionReason !== undefined) dbPatch.payment_rejection_reason = patch.paymentRejectionReason;
+    if (patch && patch.competitionDistrict !== undefined) dbPatch.competition_district = patch.competitionDistrict;
     if (patch && patch.lunchRequired !== undefined) dbPatch.lunch_required = Boolean(patch.lunchRequired);
     if (patch && patch.lunchCount !== undefined) dbPatch.lunch_count = (patch.lunchRequired === false) ? 0 : Math.max(0, parseInt(patch.lunchCount, 10) || 0);
     if (patch && patch.feeTier !== undefined) dbPatch.fee_tier = patch.feeTier;
@@ -1716,23 +1721,26 @@
     }
     const entriesRes = await supabaseSelect('result_entries?select=*&order=category_code.asc,position.asc');
     const localApps = getApplications();
-    const mappedEntries = (entriesRes.ok && Array.isArray(entriesRes.data) ? entriesRes.data : []).map((r) => {
-      const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
-      return {
-        id: r.id,
-        categoryCode: r.category_code,
-        categoryLabel: r.category_label,
-        weaponLabel: r.weapon_label,
-        uid: r.uid,
-        name: r.name,
-        club: r.club,
-        photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
-        position: Number(r.position || 1),
-        points: Number(r.points || 0),
-        score: r.score || '',
-        updatedAt: r.updated_at || ''
-      };
-    });
+    const mappedEntries = (entriesRes.ok && Array.isArray(entriesRes.data) ? entriesRes.data : [])
+      .filter((r) => [1, 2, 3].includes(Number(r.position)))
+      .map((r) => {
+        const pos = Number(r.position);
+        const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
+        return {
+          id: r.id,
+          categoryCode: r.category_code,
+          categoryLabel: r.category_label,
+          weaponLabel: r.weapon_label,
+          uid: r.uid,
+          name: r.name,
+          club: (app && app.club) || r.club || 'Unspecified Club',
+          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+          position: pos,
+          points: PRIZE_POINTS[pos],
+          score: r.score || '',
+          updatedAt: r.updated_at || ''
+        };
+      });
     updateState((s) => {
       s.resultsPublication = {
         released: true,
@@ -1755,23 +1763,27 @@
     }
     const row = res.data[0];
     const localApps = getApplications();
-    const entries = (Array.isArray(row.entries) ? row.entries : []).map((r) => {
-      const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
-      return {
-        id: r.id,
-        categoryCode: r.category_code,
-        categoryLabel: r.category_label,
-        weaponLabel: r.weapon_label,
-        uid: r.uid,
-        name: r.name,
-        club: r.club,
-        photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
-        position: Number(r.position || 1),
-        points: Number(r.points || 0),
-        score: r.score || '',
-        updatedAt: r.updated_at || ''
-      };
-    });
+    const entries = (Array.isArray(row.entries) ? row.entries : [])
+      .filter((r) => [1, 2, 3].includes(Number(r.position)))
+      .map((r) => {
+        const pos = Number(r.position);
+        const app = localApps.find((a) => String(a.uid || '').toUpperCase() === String(r.uid || '').toUpperCase());
+        return {
+          id: r.id,
+          category_code: r.category_code,
+          categoryCode: r.category_code,
+          categoryLabel: r.category_label,
+          weaponLabel: r.weapon_label,
+          uid: r.uid,
+          name: r.name,
+          club: (app && app.club) || r.club || 'Unspecified Club',
+          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+          position: pos,
+          points: PRIZE_POINTS[pos],
+          score: r.score || '',
+          updatedAt: r.updated_at || ''
+        };
+      });
     updateState((s) => {
       s.resultsPublication = {
         released: Boolean(row.released),
@@ -1949,7 +1961,8 @@
         if (patch.isIssfQualified !== undefined) s.athlete.isIssfQualified = Boolean(patch.isIssfQualified);
         if (patch.address) s.athlete.address = patch.address;
         if (patch.city) s.athlete.city = patch.city;
-        if (patch.district) s.athlete.district = patch.district;
+        if (patch.district !== undefined) s.athlete.district = patch.district;
+        if (patch.competitionDistrict !== undefined) s.athlete.competitionDistrict = patch.competitionDistrict;
         if (patch.state) s.athlete.state = patch.state;
         if (patch.pincode) s.athlete.pincode = patch.pincode;
         if (patch.categorySlug) s.athlete.categorySlug = patch.categorySlug;
@@ -2181,6 +2194,19 @@
   }
 
   // ---- Result Publication & Overall Club Leaderboard (Admin Controlled) ----
+  const PRIZE_POINTS = { 1: 10, 2: 7, 3: 4 };
+
+  function getPrizePoints(position) {
+    return PRIZE_POINTS[Number(position)] || 0;
+  }
+
+  function getPrizeLabel(position) {
+    const pos = Number(position);
+    if (pos === 1) return '1st Prize';
+    if (pos === 2) return '2nd Prize';
+    if (pos === 3) return '3rd Prize';
+    return `${pos}th Prize`;
+  }
   function getAllCompetitionCategories() {
     const list = [];
     WEAPON_GROUPS.forEach((wg) => {
@@ -2245,8 +2271,7 @@
     const catLabel = String(p.categoryLabel || '').trim();
     const weaponLabel = String(p.weaponLabel || '').trim();
     const uidNorm = String(p.uid || '').trim().toUpperCase();
-    const position = Math.max(1, parseInt(p.position || '1', 10) || 1);
-    const points = Number(p.points);
+    const position = parseInt(p.position || '0', 10);
     const score = String(p.score || '').trim();
 
     if (!catCode || !catLabel) {
@@ -2255,13 +2280,27 @@
     if (!uidNorm) {
       return { ok: false, error: 'Please enter a valid participant UID.' };
     }
-    if (!Number.isFinite(points) || points < 0) {
-      return { ok: false, error: 'Please enter valid points (0 or higher).' };
+    if (![1, 2, 3].includes(position)) {
+      return { ok: false, error: 'Invalid prize position. Please select 1st Prize, 2nd Prize, or 3rd Prize.' };
     }
 
+    const points = PRIZE_POINTS[position];
     const participant = lookupParticipantByUid(uidNorm);
     if (!participant) {
       return { ok: false, error: `No registered participant found with UID "${uidNorm}".` };
+    }
+
+    const st = getState();
+    const existingList = (st.resultsPublication && Array.isArray(st.resultsPublication.entries))
+      ? st.resultsPublication.entries
+      : [];
+    const duplicateEntry = existingList.find((e) =>
+      String(e.categoryCode || '').trim().toUpperCase() === catCode.toUpperCase() &&
+      String(e.uid || '').trim().toUpperCase() === uidNorm &&
+      (!p.id || e.id !== p.id)
+    );
+    if (duplicateEntry) {
+      return { ok: false, error: `Participant ${uidNorm} already has ${getPrizeLabel(duplicateEntry.position)} assigned in ${catCode}.` };
     }
 
     const nowLabel = new Date().toLocaleString('en-IN', {
@@ -2272,9 +2311,7 @@
     updateState((s) => {
       if (!s.resultsPublication) s.resultsPublication = { released: false, releasedAt: '', entries: [] };
       const list = Array.isArray(s.resultsPublication.entries) ? s.resultsPublication.entries : [];
-      const existingIdx = p.id
-        ? list.findIndex((e) => e.id === p.id)
-        : list.findIndex((e) => String(e.categoryCode).toUpperCase() === catCode.toUpperCase() && String(e.uid).toUpperCase() === uidNorm);
+      const existingIdx = p.id ? list.findIndex((e) => e.id === p.id) : -1;
 
       savedEntry = {
         id: existingIdx >= 0 ? list[existingIdx].id : ('res-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
@@ -2326,17 +2363,38 @@
     return { ok: true, released: releasedFlag, releasedAt: ts };
   }
 
+  function resolvePrizeEntryDetails(e, appsMap) {
+    const pos = Number(e && e.position);
+    if (![1, 2, 3].includes(pos)) return null;
+    const uidNorm = String((e && e.uid) || '').trim().toUpperCase();
+    const matchedApp = appsMap.get(uidNorm);
+    const clubName = String((matchedApp && matchedApp.club) || (e && e.club) || '').trim();
+    if (!clubName || clubName === 'Pending') return null;
+    return Object.assign({}, e, {
+      uid: uidNorm,
+      name: (matchedApp && matchedApp.name) || (e && e.name) || 'Participant',
+      club: clubName,
+      position: pos,
+      prizeLabel: getPrizeLabel(pos),
+      points: PRIZE_POINTS[pos]
+    });
+  }
+
   function getClubLeaderboard(entries) {
     const list = Array.isArray(entries) ? entries : getResultsState(false).entries;
+    const appsMap = new Map();
+    getApplications().forEach((a) => {
+      if (a && a.uid) appsMap.set(String(a.uid).trim().toUpperCase(), a);
+    });
     const map = new Map();
 
-    list.forEach((e) => {
-      if (!e) return;
-      const clubName = String(e.club || 'Unspecified Club').trim() || 'Unspecified Club';
-      const key = clubName.toLowerCase();
+    list.forEach((raw) => {
+      const e = resolvePrizeEntryDetails(raw, appsMap);
+      if (!e || e.points <= 0) return;
+      const key = e.club.toLowerCase();
       if (!map.has(key)) {
         map.set(key, {
-          club: clubName,
+          club: e.club,
           totalPoints: 0,
           entryCount: 0,
           firstCount: 0,
@@ -2346,20 +2404,32 @@
         });
       }
       const row = map.get(key);
-      row.totalPoints += Number(e.points || 0);
+      row.totalPoints += e.points;
       row.entryCount += 1;
-      if (Number(e.position) === 1) row.firstCount += 1;
-      else if (Number(e.position) === 2) row.secondCount += 1;
-      else if (Number(e.position) === 3) row.thirdCount += 1;
+      if (e.position === 1) row.firstCount += 1;
+      else if (e.position === 2) row.secondCount += 1;
+      else if (e.position === 3) row.thirdCount += 1;
       row.winners.push(e);
     });
 
-    const sorted = Array.from(map.values()).sort((a, b) => {
-      if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
-      if (b.firstCount !== a.firstCount) return b.firstCount - a.firstCount;
-      if (b.secondCount !== a.secondCount) return b.secondCount - a.secondCount;
-      if (b.thirdCount !== a.thirdCount) return b.thirdCount - a.thirdCount;
-      return a.club.localeCompare(b.club);
+    const sorted = Array.from(map.values())
+      .filter((c) => c.totalPoints > 0 && c.winners.length > 0)
+      .sort((a, b) => {
+        if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+        if (b.firstCount !== a.firstCount) return b.firstCount - a.firstCount;
+        if (b.secondCount !== a.secondCount) return b.secondCount - a.secondCount;
+        if (b.thirdCount !== a.thirdCount) return b.thirdCount - a.thirdCount;
+        return a.club.localeCompare(b.club);
+      });
+
+    let lastPoints = null;
+    let currentRank = 0;
+    sorted.forEach((clubRow, idx) => {
+      if (lastPoints === null || clubRow.totalPoints !== lastPoints) {
+        currentRank = idx + 1;
+        lastPoints = clubRow.totalPoints;
+      }
+      clubRow.rank = currentRank;
     });
 
     return {
@@ -2368,11 +2438,26 @@
     };
   }
 
+  function getClubPrizeBreakdown(entries) {
+    const lb = getClubLeaderboard(entries);
+    return lb.allClubs.map((c) => ({
+      rank: c.rank,
+      club: c.club,
+      totalPoints: c.totalPoints,
+      entries: c.winners.slice().sort((a, b) => a.position - b.position || String(a.categoryCode || '').localeCompare(String(b.categoryCode || '')))
+    }));
+  }
+
   function getCategoryWinnersGrouped(entries) {
     const list = Array.isArray(entries) ? entries : getResultsState(false).entries;
+    const appsMap = new Map();
+    getApplications().forEach((a) => {
+      if (a && a.uid) appsMap.set(String(a.uid).trim().toUpperCase(), a);
+    });
     const catMap = new Map();
 
-    list.forEach((e) => {
+    list.forEach((raw) => {
+      const e = resolvePrizeEntryDetails(raw, appsMap);
       if (!e) return;
       const key = String(e.categoryCode || e.categoryLabel || 'CATEGORY').toUpperCase();
       if (!catMap.has(key)) {
@@ -3308,7 +3393,7 @@
       drawRow(docNoLabel, (app && app.receiptNo) || (app && app.uid) || 'N/A');
       drawRow('Participant UID', (app && app.uid) || 'N/A');
       drawRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
-      drawRow('District & Club', `${(app && app.district) || 'N/A'} • ${(app && app.club) || 'N/A'}`);
+      drawRow('District & Club', `${(app && (app.competitionDistrict || app.district)) || 'N/A'} • ${(app && app.club) || 'N/A'}`);
       drawRow('Venue & Dates', `${COMPETITION_CONFIG.venueName}, Sivakasi • ${COMPETITION_CONFIG.matchDatesLabel}`);
       drawRow('Selected Events', categoriesText);
       drawRow('Fee Tier & Rate', feeTierLabel);
@@ -3508,11 +3593,15 @@
     getClubWiseParticipantsBreakdown,
     getAllCompetitionCategories,
     lookupParticipantByUid,
+    PRIZE_POINTS,
+    getPrizePoints,
+    getPrizeLabel,
     getResultsState,
     saveResultEntry,
     deleteResultEntry,
     setResultsReleased,
     getClubLeaderboard,
+    getClubPrizeBreakdown,
     getCategoryWinnersGrouped,
     normalizeAadhaar,
     maskAadhaar,

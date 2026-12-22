@@ -318,7 +318,7 @@
                 <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
               </span>
               <h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
-                Championship Scrutiny &amp; Participant DB Console
+                Admin Dashboard
               </h1>
             </div>
             <div class="flex flex-wrap items-center gap-space-sm shrink-0">
@@ -541,21 +541,19 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
                 <div class="space-y-1">
-                  <label class="font-label-md font-bold text-on-surface block" for="resPositionSelect">Prize / Rank
+                  <label class="font-label-md font-bold text-on-surface block" for="resPositionSelect">Prize
                     <span class="text-error">*</span></label>
-                  <select id="resPositionSelect" required
+                  <select id="resPositionSelect" required onchange="syncResultPointsPreview()"
                     class="w-full h-10 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
                     <option value="1">1st Prize</option>
                     <option value="2">2nd Prize</option>
                     <option value="3">3rd Prize</option>
-                    <option value="4">4th / Merit</option>
                   </select>
                 </div>
                 <div class="space-y-1">
-                  <label class="font-label-md font-bold text-on-surface block" for="resPointsInput">Club Points <span
-                      class="text-error">*</span></label>
-                  <input id="resPointsInput" type="number" min="0" step="0.5" required placeholder="e.g. 10"
-                    class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                  <label class="font-label-md font-bold text-on-surface block" for="resPointsInput">Auto Points</label>
+                  <input id="resPointsInput" type="number" readonly value="10"
+                    class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container text-body-sm font-bold text-primary focus:outline-none">
                 </div>
                 <div class="space-y-1">
                   <label class="font-label-md font-bold text-on-surface block" for="resScoreInput">Score (Opt.)</label>
@@ -571,36 +569,35 @@
               </button>
             </form>
 
-            <!-- Right: Live Calculated Overall Club Leaderboard + Published Entries -->
+            <!-- Right: Live Calculated Club Leaderboard + Club-wise Prize Winners -->
             <div class="lg:col-span-7 space-y-space-md">
-              <!-- Overall Club Standings (Top 3 Highlighted + All) -->
+              <!-- Club Leaderboard (Rank | Club Name | Total Points) -->
               <div
                 class="bg-surface-container-low/50 border border-outline-variant/50 rounded-xl p-space-md space-y-space-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-title-md font-bold text-on-surface flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-primary text-title-md">leaderboard</span>
-                    <span>Overall Club Points Leaderboard (Auto-Calculated)</span>
+                    <span>Club Leaderboard (Auto-Calculated)</span>
                   </h3>
                   <span id="resClubCountBadge"
                     class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold">0
                     Clubs</span>
                 </div>
-                <div id="adminClubLeaderboardList" class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm"></div>
+                <div id="adminClubLeaderboardList" class="overflow-x-auto rounded-lg border border-outline-variant/40 bg-surface-container-lowest"></div>
               </div>
 
-              <!-- Saved Category Winners List -->
+              <!-- Club-Wise Prize Winners -->
               <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden">
                 <div
                   class="px-space-md py-space-sm bg-surface-container-low/60 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-label-md font-bold text-on-surface uppercase tracking-wider">Entered Category
-                    Winners (<span id="resEntriesCount">0</span>)</span>
+                  <span class="font-label-md font-bold text-on-surface uppercase tracking-wider">Club-Wise Prize Winners (<span id="resEntriesCount">0</span>)</span>
                   <select id="resFilterCategory" onchange="renderAdminResultsSection()"
                     class="h-8 px-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-xs font-semibold text-secondary">
                     <option value="all">All Categories</option>
                   </select>
                 </div>
                 <div id="adminResultsTableWrap"
-                  class="max-h-[340px] overflow-y-auto divide-y divide-outline-variant/30"></div>
+                  class="max-h-[380px] overflow-y-auto divide-y divide-outline-variant/30"></div>
               </div>
             </div>
           </div>
@@ -837,8 +834,13 @@
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">District</label>
-            <select id="editDistrict"
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">Residential District</label>
+            <input id="editDistrict" type="text"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCompDistrict">Competition District</label>
+            <select id="editCompDistrict"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
               <option value="Virudhunagar">Virudhunagar</option>
               <option value="Tirunelveli">Tirunelveli</option>
@@ -1194,8 +1196,9 @@
 
         addSectionTitle('3. Club, Association & Residential Address');
         addRowPair('Club / Institution', app.club || 'N/A', 'District Rifle Association', app.assocName || 'N/A');
-        addRowPair('Coach / Mentor Name', app.coachName || 'N/A', 'District & State', `${app.district || 'N/A'}, ${app.state || 'Tamil Nadu'}`);
-        addRowPair('Full Postal Address', fullAddr, 'Pincode & City', `${app.pincode || 'N/A'} • ${app.city || 'N/A'}`);
+        addRowPair('Coach / Mentor Name', app.coachName || 'N/A', 'Competition District', app.competitionDistrict || app.district || 'N/A');
+        addRowPair('Residential District & State', `${app.district || 'N/A'}, ${app.state || 'Tamil Nadu'}`, 'Pincode & City', `${app.pincode || 'N/A'} • ${app.city || 'N/A'}`);
+        addRowPair('Full Postal Address', fullAddr, '', '');
 
         addSectionTitle(`4. Opted Competition Categories (${events.length})`);
         if (events.length === 0) {
@@ -1882,7 +1885,7 @@
                   </div>
                   <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
                   <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
-                  <div class="text-xs text-secondary">District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong> &bull; ${escapeHtml(app.gender || '')}</div>
+                  <div class="text-xs text-secondary">Res. District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong> &bull; Comp. District: <strong class="text-primary">${escapeHtml(app.competitionDistrict || app.district || 'Not set')}</strong> &bull; ${escapeHtml(app.gender || '')}</div>
                   <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
                   <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
                   ${approvalHint}
@@ -2386,8 +2389,8 @@
         const matchesQuery = text.includes(q);
         const matchesStatus = status === 'all' || rowStatus === status;
         const matchesReport = matchedMap.has(uid);
-        const normDist = app.district === 'Kanyakumari' ? 'Kanniyakumari' : (app.district || '');
-        const matchesDistrict = distVal === 'all' || normDist === distVal || app.district === distVal;
+        const normDist = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || '');
+        const matchesDistrict = distVal === 'all' || normDist === distVal || app.competitionDistrict === distVal || app.district === distVal;
         const matchesGender = genderVal === 'all' || String(app.gender || '').toLowerCase() === genderVal.toLowerCase();
         const catBlob = `${app.category || ''} ${app.categoryFull || ''}`.toLowerCase();
         const matchesCat = catVal === 'all' || catBlob.includes(catVal.toLowerCase());
@@ -2547,7 +2550,8 @@
           <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${escapeHtml(app.email || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${escapeHtml(app.dob)} • ${escapeHtml(app.category)}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">District</span><strong>${escapeHtml(app.district || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Residential District</span><strong>${escapeHtml(app.district || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Competition District</span><strong>${escapeHtml(app.competitionDistrict || app.district || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Place of Birth</span><strong>${escapeHtml(app.placeOfBirth || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">NRAI ID</span><strong>${escapeHtml(app.nraiId || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Aadhaar Number</span><strong class="font-mono">${escapeHtml(app.aadhaarNumber || 'N/A')}</strong></div>
@@ -2621,16 +2625,12 @@
       document.getElementById('editDob').value = app.dob || '';
       document.getElementById('editCategory').value = app.category || 'Youth Men';
       document.getElementById('editClub').value = app.club || '';
-      const distSel = document.getElementById('editDistrict');
-      if (distSel) {
-        const curDist = app.district || 'Virudhunagar';
-        if (!Array.from(distSel.options).some((o) => o.value === curDist)) {
-          const legOpt = document.createElement('option');
-          legOpt.value = curDist;
-          legOpt.textContent = `${curDist} (Legacy)`;
-          distSel.appendChild(legOpt);
-        }
-        distSel.value = curDist;
+      const distInput = document.getElementById('editDistrict');
+      if (distInput) distInput.value = app.district || '';
+      const compDistSel = document.getElementById('editCompDistrict');
+      if (compDistSel) {
+        const curComp = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || 'Virudhunagar');
+        compDistSel.value = Array.from(compDistSel.options).some((o) => o.value === curComp) ? curComp : 'Virudhunagar';
       }
       document.getElementById('editDisciplines').value = app.disciplines || '';
       document.getElementById('editAmount').value = app.amount || 0;
@@ -2711,7 +2711,8 @@
         dob: document.getElementById('editDob').value.trim(),
         category: document.getElementById('editCategory').value,
         club: document.getElementById('editClub').value.trim(),
-        district: document.getElementById('editDistrict').value,
+        district: document.getElementById('editDistrict').value.trim(),
+        competitionDistrict: document.getElementById('editCompDistrict').value,
         disciplines: document.getElementById('editDisciplines').value.trim(),
         amount: Number(document.getElementById('editAmount').value || 0),
         lunchRequired: editWantsLunch,
@@ -2856,12 +2857,20 @@
       clubEl.textContent = `${p.uid} • ${p.club}`;
     }
 
+    function syncResultPointsPreview() {
+      const posEl = document.getElementById('resPositionSelect');
+      const ptsEl = document.getElementById('resPointsInput');
+      if (posEl && ptsEl) {
+        ptsEl.value = String(MSECPortal.getPrizePoints(posEl.value));
+      }
+    }
+
     function resetResultForm() {
       document.getElementById('resEditEntryId').value = '';
       document.getElementById('resCategorySelect').value = '';
       document.getElementById('resUidInput').value = '';
       document.getElementById('resPositionSelect').value = '1';
-      document.getElementById('resPointsInput').value = '';
+      syncResultPointsPreview();
       document.getElementById('resScoreInput').value = '';
       document.getElementById('resSubmitBtnLabel').textContent = 'Save Category Result';
       handleResultUidInput('');
@@ -2871,14 +2880,15 @@
       e.preventDefault();
       const sel = document.getElementById('resCategorySelect');
       const opt = sel.options[sel.selectedIndex];
+      const posVal = parseInt(document.getElementById('resPositionSelect').value || '0', 10);
       const payload = {
         id: document.getElementById('resEditEntryId').value || undefined,
         categoryCode: sel.value,
         categoryLabel: (opt && opt.getAttribute('data-label')) || sel.value,
         weaponLabel: (opt && opt.getAttribute('data-weapon')) || '',
         uid: document.getElementById('resUidInput').value,
-        position: document.getElementById('resPositionSelect').value,
-        points: document.getElementById('resPointsInput').value,
+        position: posVal,
+        points: MSECPortal.getPrizePoints(posVal),
         score: document.getElementById('resScoreInput').value
       };
 
@@ -2889,7 +2899,7 @@
       }
       resetResultForm();
       renderAdminResultsSection();
-      MSECPortal.showToast(`Saved ${res.entry.categoryCode} result for ${res.entry.name} (${res.entry.points} pts).`, 'success');
+      MSECPortal.showToast(`Saved ${res.entry.categoryCode} ${MSECPortal.getPrizeLabel(res.entry.position)} for ${res.entry.name} (${res.entry.points} pts).`, 'success');
     }
 
     function editResultEntry(entryId) {
@@ -2900,7 +2910,7 @@
       document.getElementById('resCategorySelect').value = entry.categoryCode;
       document.getElementById('resUidInput').value = entry.uid;
       document.getElementById('resPositionSelect').value = String(entry.position || 1);
-      document.getElementById('resPointsInput').value = String(entry.points ?? '');
+      syncResultPointsPreview();
       document.getElementById('resScoreInput').value = entry.score || '';
       document.getElementById('resSubmitBtnLabel').textContent = 'Update Category Result';
       handleResultUidInput(entry.uid);
@@ -2959,72 +2969,83 @@
         }
       }
 
-      // Club Leaderboard Preview
+      // Auto-Calculated Club Leaderboard (Rank | Club Name | Total Points)
+      const filterCode = (document.getElementById('resFilterCategory') && document.getElementById('resFilterCategory').value) || 'all';
       const lb = MSECPortal.getClubLeaderboard(pub.entries);
       document.getElementById('resClubCountBadge').textContent = `${lb.allClubs.length} Club${lb.allClubs.length === 1 ? '' : 's'}`;
       const lbEl = document.getElementById('adminClubLeaderboardList');
-      if (lb.topThree.length === 0) {
-        lbEl.innerHTML = `<div class="sm:col-span-3 text-xs text-secondary py-3 text-center">No club points recorded yet. Add category winners on the left to calculate overall club standings.</div>`;
+      if (lb.allClubs.length === 0) {
+        lbEl.innerHTML = `<div class="p-4 text-xs text-secondary text-center">No club points recorded yet. Assign 1st, 2nd, or 3rd prize winners to calculate club standings automatically.</div>`;
       } else {
-        const rankStyles = [
-          { badge: '1st Overall', cls: 'border-tertiary-container/50 bg-tertiary-fixed/30' },
-          { badge: '2nd Overall', cls: 'border-primary-container/40 bg-surface-container-lowest' },
-          { badge: '3rd Overall', cls: 'border-outline-variant/60 bg-surface-container-lowest' }
-        ];
-        lbEl.innerHTML = lb.topThree.map((c, idx) => {
-          const st = rankStyles[idx] || rankStyles[2];
-          return `
-            <div class="p-3 rounded-xl border ${st.cls} flex flex-col justify-between gap-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm font-bold">${st.badge}</span>
-                <span class="font-title-md font-extrabold text-primary tabular-nums">${c.totalPoints} pts</span>
-              </div>
-              <div class="font-body-sm font-bold text-on-surface leading-snug pt-1">${escapeHtml(c.club)}</div>
-              <div class="text-[11px] text-secondary">${c.entryCount} Winner${c.entryCount === 1 ? '' : 's'}</div>
-            </div>
-          `;
-        }).join('');
+        lbEl.innerHTML = `
+          <table class="w-full text-left border-collapse text-body-sm">
+            <thead>
+              <tr class="bg-surface-container text-on-surface-variant text-xs uppercase border-b border-outline-variant/40">
+                <th class="py-2 px-3 font-bold w-16">Rank</th>
+                <th class="py-2 px-3 font-bold">Club Name</th>
+                <th class="py-2 px-3 font-bold text-right">Total Points</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/30">
+              ${lb.allClubs.map((c) => `
+                <tr>
+                  <td class="py-2 px-3 font-bold text-primary">${c.rank}</td>
+                  <td class="py-2 px-3 font-semibold text-on-surface">${escapeHtml(c.club)}</td>
+                  <td class="py-2 px-3 text-right font-extrabold text-primary tabular-nums">${c.totalPoints}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
       }
 
-      // Category Entries List
-      const filterCode = (document.getElementById('resFilterCategory') && document.getElementById('resFilterCategory').value) || 'all';
-      const filtered = filterCode === 'all'
-        ? pub.entries
-        : pub.entries.filter((e) => e.categoryCode === filterCode);
-      document.getElementById('resEntriesCount').textContent = pub.entries.length;
+      // Club-Wise Prize Winners List
+      const validFiltered = (pub.entries || []).filter((e) => {
+        if (![1, 2, 3].includes(Number(e.position))) return false;
+        return filterCode === 'all' || e.categoryCode === filterCode;
+      });
+      document.getElementById('resEntriesCount').textContent = (pub.entries || []).filter((e) => [1, 2, 3].includes(Number(e.position))).length;
 
+      const clubBreakdown = MSECPortal.getClubPrizeBreakdown(validFiltered);
       const wrap = document.getElementById('adminResultsTableWrap');
-      if (filtered.length === 0) {
-        wrap.innerHTML = `<div class="p-6 text-center text-xs text-secondary">No category results entered${filterCode === 'all' ? ' yet' : ' for this category'}.</div>`;
+      if (clubBreakdown.length === 0) {
+        wrap.innerHTML = `<div class="p-6 text-center text-xs text-secondary">No prize winners entered${filterCode === 'all' ? ' yet' : ' for this category'}.</div>`;
       } else {
-        const posLabel = (p) => (p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`);
-        wrap.innerHTML = filtered
-          .slice()
-          .sort((a, b) => (a.categoryCode || '').localeCompare(b.categoryCode || '') || Number(a.position) - Number(b.position))
-          .map((e) => `
-            <div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-surface-container-low/40">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-11 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
-                  ${e.photoDataUrl
-              ? `<img src="${e.photoDataUrl}" alt="${escapeHtml(e.name)}" class="w-full h-full object-cover">`
-              : `<span class="material-symbols-outlined text-body-md text-primary">person</span>`}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-label-sm font-bold">${posLabel(Number(e.position))}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-mono text-[11px] font-bold">${escapeHtml(e.categoryCode)}</span>
-                    <strong class="text-body-sm text-on-surface uppercase truncate">${escapeHtml(e.name)}</strong>
-                  </div>
-                  <div class="text-xs text-secondary truncate">${escapeHtml(e.uid)} • ${escapeHtml(e.club)}${e.score ? ' • Score: ' + escapeHtml(e.score) : ''}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-extrabold tabular-nums">${e.points} pts</span>
-                <button type="button" onclick="editResultEntry('${escapeHtml(e.id)}')" class="px-2 py-1 rounded border border-outline-variant text-primary text-xs font-bold hover:bg-surface-container">Edit</button>
-                <button type="button" onclick="removeResultEntry('${escapeHtml(e.id)}')" class="px-2 py-1 rounded border border-error/40 text-error text-xs font-bold hover:bg-error-container">Del</button>
-              </div>
+        wrap.innerHTML = clubBreakdown.map((cg) => `
+          <div class="p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-body-sm font-bold text-primary">${escapeHtml(cg.club)}</strong>
+              <span class="text-xs font-extrabold text-on-surface">Total: ${cg.totalPoints} pts</span>
             </div>
-          `).join('');
+            <div class="overflow-x-auto border border-outline-variant/40 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-surface-container-low text-secondary uppercase border-b border-outline-variant/30">
+                    <th class="py-1.5 px-2.5 font-semibold">Participant</th>
+                    <th class="py-1.5 px-2.5 font-semibold">Event</th>
+                    <th class="py-1.5 px-2.5 font-semibold">Prize</th>
+                    <th class="py-1.5 px-2.5 font-semibold text-right">Points</th>
+                    <th class="py-1.5 px-2.5 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/30">
+                  ${cg.entries.map((e) => `
+                    <tr>
+                      <td class="py-1.5 px-2.5 font-semibold text-on-surface uppercase">${escapeHtml(e.name)} <span class="font-mono text-secondary">(${escapeHtml(e.uid)})</span></td>
+                      <td class="py-1.5 px-2.5 text-secondary">${escapeHtml(e.weaponLabel || e.categoryLabel || e.categoryCode)} <span class="font-mono text-primary font-bold">(${escapeHtml(e.categoryCode)})</span></td>
+                      <td class="py-1.5 px-2.5 font-bold text-primary">${escapeHtml(e.prizeLabel)}</td>
+                      <td class="py-1.5 px-2.5 text-right font-extrabold text-primary tabular-nums">${e.points}</td>
+                      <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
+                        <button type="button" onclick="editResultEntry('${escapeHtml(e.id)}')" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">Edit</button>
+                        <button type="button" onclick="removeResultEntry('${escapeHtml(e.id)}')" class="px-1.5 py-0.5 rounded border border-error/40 text-error font-bold hover:bg-error-container">Del</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('');
       }
     }
 

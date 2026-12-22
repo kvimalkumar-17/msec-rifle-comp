@@ -33,6 +33,7 @@ create table if not exists public.registrations (
   address text not null default '',
   city text not null default '',
   district text not null default '',
+  competition_district text not null default '',
   state text not null default 'Tamil Nadu',
   pincode text not null default '',
   club text not null default '',
@@ -104,6 +105,7 @@ alter table public.registrations add column if not exists per_event_fee numeric(
 alter table public.registrations add column if not exists is_issf_qualified boolean not null default false;
 alter table public.registrations add column if not exists lunch_required boolean not null default false;
 alter table public.registrations add column if not exists lunch_count integer not null default 0;
+alter table public.registrations add column if not exists competition_district text not null default '';
 alter table public.registrations add column if not exists payu_txnid text not null default '';
 alter table public.registrations add column if not exists payu_mihpayid text not null default '';
 alter table public.registrations add column if not exists payu_status text not null default '';
@@ -273,6 +275,7 @@ as $$
 declare
   v_uid text := upper(trim(coalesce(p_payload->>'uid', '')));
   v_district text := trim(coalesce(p_payload->>'district', ''));
+  v_comp_district text := trim(coalesce(p_payload->>'competition_district', ''));
   v_utr text := trim(coalesce(p_payload->>'utr', ''));
   v_events jsonb := coalesce(p_payload->'selected_events', '[]'::jsonb);
   v_disciplines text := coalesce(p_payload->>'disciplines', '');
@@ -315,7 +318,13 @@ begin
     raise exception 'Online and late registration closed on 23 January 2027 at 9:30 PM IST.';
   end if;
 
-  if v_district <> '' and v_district not in ('Virudhunagar', 'Tirunelveli', 'Thoothukudi', 'Tenkasi', 'Kanniyakumari') then
+  if v_comp_district <> '' then
+    if v_comp_district not in ('Virudhunagar', 'Tirunelveli', 'Thoothukudi', 'Tenkasi', 'Kanniyakumari') then
+      if not (v_has_existing and coalesce(v_existing.competition_district, v_existing.district, '') = v_comp_district) then
+        raise exception 'Invalid competition district: only Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi, and Kanniyakumari are permitted.';
+      end if;
+    end if;
+  elsif v_district <> '' and v_district not in ('Virudhunagar', 'Tirunelveli', 'Thoothukudi', 'Tenkasi', 'Kanniyakumari') then
     if not (v_has_existing and coalesce(v_existing.district, '') = v_district) then
       raise exception 'Invalid district: only Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi, and Kanniyakumari are permitted.';
     end if;
@@ -351,7 +360,7 @@ begin
     uid, registration_order, name, gender, dob, dob_iso, age_years,
     category, category_slug, category_full, email, phone, whatsapp, same_phone,
     father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
-    nrai_id, aadhaar_number, address, city, district, state, pincode,
+    nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
     club, assoc_name, coach_name, selected_events, opted_category_count,
     disciplines, discipline_desc, amount, fee_tier, per_event_fee,
     is_issf_qualified, lunch_required, lunch_count, utr, razorpay_payment_id,
@@ -390,6 +399,7 @@ begin
     coalesce(p_payload->>'address', ''),
     coalesce(p_payload->>'city', ''),
     coalesce(p_payload->>'district', ''),
+    coalesce(nullif(v_comp_district, ''), coalesce(p_payload->>'district', '')),
     coalesce(p_payload->>'state', 'Tamil Nadu'),
     coalesce(p_payload->>'pincode', ''),
     coalesce(p_payload->>'club', ''),
@@ -458,6 +468,7 @@ begin
     address = excluded.address,
     city = excluded.city,
     district = excluded.district,
+    competition_district = excluded.competition_district,
     state = excluded.state,
     pincode = excluded.pincode,
     club = excluded.club,
@@ -686,6 +697,7 @@ begin
     category = coalesce(p_patch->>'category', category),
     club = coalesce(p_patch->>'club', club),
     district = coalesce(p_patch->>'district', district),
+    competition_district = coalesce(nullif(p_patch->>'competition_district', ''), competition_district),
     disciplines = coalesce(p_patch->>'disciplines', disciplines),
     amount = coalesce((p_patch->>'amount')::numeric, amount),
     fee_tier = coalesce(p_patch->>'fee_tier', fee_tier),
@@ -759,24 +771,48 @@ set search_path = public, extensions
 as $$
 declare
   v_row public.result_entries;
+  v_id text := coalesce(nullif(p_entry->>'id', ''), 'res-' || extract(epoch from now())::bigint::text);
+  v_cat text := upper(trim(coalesce(p_entry->>'category_code', '')));
+  v_uid text := upper(trim(coalesce(p_entry->>'uid', '')));
+  v_pos integer := coalesce((p_entry->>'position')::integer, 0);
+  v_pts numeric(10, 2);
 begin
   if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
     raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+
+  if v_pos not in (1, 2, 3) then
+    raise exception 'Only 1st Prize, 2nd Prize, or 3rd Prize are permitted.';
+  end if;
+
+  v_pts := case v_pos
+    when 1 then 10
+    when 2 then 7
+    else 4
+  end;
+
+  if exists (
+    select 1 from public.result_entries re
+    where upper(trim(re.category_code)) = v_cat
+      and upper(trim(re.uid)) = v_uid
+      and re.id <> v_id
+  ) then
+    raise exception 'Duplicate prize assignment: this participant already has a prize in this event.';
   end if;
 
   insert into public.result_entries (
     id, category_code, category_label, weapon_label, uid, name, club, position, points, score, updated_at
   )
   values (
-    coalesce(nullif(p_entry->>'id', ''), 'res-' || extract(epoch from now())::bigint::text),
+    v_id,
     coalesce(p_entry->>'category_code', ''),
     coalesce(p_entry->>'category_label', ''),
     coalesce(p_entry->>'weapon_label', ''),
-    upper(trim(coalesce(p_entry->>'uid', ''))),
+    v_uid,
     upper(trim(coalesce(p_entry->>'name', ''))),
     coalesce(p_entry->>'club', ''),
-    coalesce((p_entry->>'position')::integer, 1),
-    coalesce((p_entry->>'points')::numeric, 0),
+    v_pos,
+    v_pts,
     coalesce(p_entry->>'score', ''),
     coalesce(p_entry->>'updated_at', '')
   )

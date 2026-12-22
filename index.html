@@ -386,41 +386,33 @@
         </div>
       </section>
 
-      <!-- Official Published Results & Overall Club Leaderboard (Shown ONLY after Admin Release) -->
+      <!-- Approved Prize Winners & Club Leaderboard (Shown ONLY after Admin Release) -->
       <section id="publishedResultsSection" class="hidden w-full bg-surface-container-low py-space-xl px-gutter border-y border-outline-variant/40">
-        <div class="max-w-7xl mx-auto space-y-space-xl">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+        <div class="max-w-7xl mx-auto space-y-space-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-label-sm font-bold uppercase tracking-wider">
-                <span class="material-symbols-outlined text-body-sm">verified</span>
-                Official Championship Results Released
-              </span>
-              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">Results &amp; Overall Club Leaderboard</h2>
+              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Prize Winners &amp; Club Leaderboard</h2>
             </div>
             <span id="homeResultsReleasedAt" class="font-body-sm text-body-sm text-secondary font-semibold"></span>
           </div>
 
-          <!-- Top 3 Overall Club Champions -->
-          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-2xl p-space-lg shadow-sm space-y-space-md">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-space-sm">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-headline-sm text-tertiary-container">emoji_events</span>
-                <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Overall Club Championship Standings (Top 3)</h3>
-              </div>
-              <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Total Points Across All Categories</span>
+          <!-- Club-Wise Leaderboard (Rank, Club Name, Total Points) -->
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40">
+              <h3 class="font-title-md text-title-md font-bold text-on-surface">Club-Wise Leaderboard</h3>
             </div>
-            <div id="homeTopClubsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-stretch"></div>
+            <div id="homeClubLeaderboardWrap" class="overflow-x-auto"></div>
           </div>
 
-          <!-- Category-Wise Winners -->
-          <div class="space-y-space-md">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-              <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Category-Wise Winners</h3>
-              <select id="homeResultCategoryFilter" onchange="renderHomePublishedResults()" class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
-                <option value="all">All Published Categories</option>
+          <!-- Approved 1st, 2nd & 3rd Prize Winners -->
+          <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+              <h3 class="font-title-md text-title-md font-bold text-on-surface">Prize Winners</h3>
+              <select id="homeResultCategoryFilter" onchange="renderHomePublishedResults()" class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <option value="all">All Events</option>
               </select>
             </div>
-            <div id="homeCategoryWinnersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg"></div>
+            <div id="homePrizeWinnersWrap" class="overflow-x-auto"></div>
           </div>
         </div>
       </section>
@@ -549,6 +541,23 @@
               </div>
             </div>
           </div>
+
+          <!-- Short Championship Information Summary -->
+          <div class="mt-space-lg bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-md sm:p-space-lg space-y-space-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/30 pb-space-xs">
+              <h3 class="font-title-md text-title-md font-bold text-on-surface">Championship Highlights</h3>
+              <a href="competition-events.html" class="text-body-sm font-bold text-primary hover:underline">View Full Brochure &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-space-lg gap-y-2 text-body-sm text-on-surface-variant">
+              <div><strong class="text-on-surface">Championship:</strong> Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle &amp; Pistol Shooting Championship Competition – 2027</div>
+              <div><strong class="text-on-surface">Competition Dates:</strong> 23 &amp; 24 January 2027 (Saturday &amp; Sunday)</div>
+              <div><strong class="text-on-surface">Venue:</strong> MSEC Air Rifle Shooting Range, Mepco Schlenk Engineering College, Sivakasi</div>
+              <div><strong class="text-on-surface">Participating Districts:</strong> Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi, Kanniyakumari</div>
+              <div><strong class="text-on-surface">Events &amp; Disciplines:</strong> 42 events across 10M Air Rifle (NR) Peep Sight (PSAR1–14), 10M Air Pistol (NR) (AP1–14), and 10M Open Sight (OSAR1–14)</div>
+              <div><strong class="text-on-surface">Entry Fee &amp; Deadlines:</strong> ₹500/event (incl. GST) until 20 Jan 2027, 5:00 PM IST; Late entry ₹1,500/event until 23 Jan 2027, 9:30 PM IST</div>
+              <div class="md:col-span-2"><strong class="text-on-surface">Important Registration Information:</strong> Peep Sight and Open Sight rifle entries are mutually exclusive; age eligibility follows NRAI Match Book Rule 11 (reference date 20 January 2027); participants must bring their own NRAI-compliant arms, ammunition, valid Photo ID, and age proof.</div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -672,7 +681,8 @@
       if (!section || !window.MSECPortal) return;
 
       const pub = MSECPortal.getResultsState(true);
-      if (!pub.released || !pub.entries || pub.entries.length === 0) {
+      const validWinners = (pub.entries || []).filter((w) => [1, 2, 3].includes(Number(w && w.position)));
+      if (!pub.released || validWinners.length === 0) {
         section.classList.add('hidden');
         return;
       }
@@ -680,86 +690,69 @@
       section.classList.remove('hidden');
       document.getElementById('homeResultsReleasedAt').textContent = pub.releasedAt ? `Published: ${pub.releasedAt}` : 'Official Release';
 
-      // 1. Top 3 Overall Club Champions
-      const lb = MSECPortal.getClubLeaderboard(pub.entries);
-      const topEl = document.getElementById('homeTopClubsGrid');
-      const rankCards = [
-        { label: '1st Place • Overall Champion', icon: 'trophy', border: 'border-2 border-tertiary-container bg-tertiary-fixed/25', pill: 'bg-tertiary-container text-on-tertiary' },
-        { label: '2nd Place • Runner-Up', icon: 'military_tech', border: 'border-2 border-primary-container/60 bg-surface-container-low/50', pill: 'bg-primary text-on-primary' },
-        { label: '3rd Place • Second Runner-Up', icon: 'workspace_premium', border: 'border border-outline-variant bg-surface-container-lowest', pill: 'bg-secondary text-on-secondary' }
-      ];
+      // 1. Club-Wise Leaderboard (Rank | Club Name | Total Points)
+      const lb = MSECPortal.getClubLeaderboard(validWinners);
+      const lbWrap = document.getElementById('homeClubLeaderboardWrap');
+      lbWrap.innerHTML = lb.allClubs.length > 0
+        ? `
+          <table class="w-full text-left border-collapse text-body-sm">
+            <thead>
+              <tr class="bg-surface-container text-on-surface-variant text-xs uppercase border-b border-outline-variant/40">
+                <th class="py-2.5 px-4 font-semibold w-20">Rank</th>
+                <th class="py-2.5 px-4 font-semibold">Club Name</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Total Points</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/30">
+              ${lb.allClubs.map((club) => `
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-primary">${club.rank}</td>
+                  <td class="py-2.5 px-4 font-semibold text-on-surface">${escapeHomeHtml(club.club)}</td>
+                  <td class="py-2.5 px-4 text-right font-extrabold text-primary tabular-nums">${club.totalPoints}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `
+        : '<div class="p-4 text-body-sm text-secondary">No club standings available.</div>';
 
-      topEl.innerHTML = lb.topThree.map((club, idx) => {
-        const style = rankCards[idx] || rankCards[2];
-        return `
-          <div class="rounded-xl p-space-md ${style.border} flex flex-col justify-between gap-space-sm">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm font-bold ${style.pill}">
-                <span class="material-symbols-outlined text-[14px]">${style.icon}</span>
-                <span>${style.label}</span>
-              </span>
-              <span class="font-headline-md font-extrabold text-primary tabular-nums">${club.totalPoints} pts</span>
-            </div>
-            <div>
-              <div class="font-title-md font-extrabold text-on-surface leading-snug">${escapeHomeHtml(club.club)}</div>
-              <div class="text-body-sm text-secondary mt-1">${club.entryCount} Winner${club.entryCount === 1 ? '' : 's'} • ${club.firstCount} Gold • ${club.secondCount} Silver • ${club.thirdCount} Bronze</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 2. Category-Wise Winners
-      const grouped = MSECPortal.getCategoryWinnersGrouped(pub.entries);
+      // 2. Approved 1st, 2nd & 3rd Prize Winners (Participant Name, Club Name, Event, Prize Position)
+      const grouped = MSECPortal.getCategoryWinnersGrouped(validWinners);
       const filterEl = document.getElementById('homeResultCategoryFilter');
       const prevFilter = filterEl.value || 'all';
-      filterEl.innerHTML = `<option value="all">All Published Categories (${grouped.length})</option>` +
+      filterEl.innerHTML = `<option value="all">All Events (${validWinners.length})</option>` +
         grouped.map((g) => `<option value="${escapeHomeHtml(g.categoryCode)}">${escapeHomeHtml(g.categoryLabel)}</option>`).join('');
       filterEl.value = Array.from(filterEl.options).some((o) => o.value === prevFilter) ? prevFilter : 'all';
 
-      const visibleGroups = filterEl.value === 'all'
-        ? grouped
-        : grouped.filter((g) => g.categoryCode === filterEl.value);
+      const visibleWinners = grouped
+        .filter((g) => filterEl.value === 'all' || g.categoryCode === filterEl.value)
+        .flatMap((g) => g.winners);
 
-      const posMeta = (pos) => {
-        if (pos === 1) return { label: '1st Prize', cls: 'bg-tertiary-fixed text-on-tertiary-fixed' };
-        if (pos === 2) return { label: '2nd Prize', cls: 'bg-surface-container text-primary' };
-        if (pos === 3) return { label: '3rd Prize', cls: 'bg-secondary-container/50 text-on-secondary-fixed' };
-        return { label: `${pos}th Place`, cls: 'bg-surface-container-low text-secondary' };
-      };
-
-      document.getElementById('homeCategoryWinnersGrid').innerHTML = visibleGroups.map((cat) => `
-        <article class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden flex flex-col">
-          <div class="bg-primary text-on-primary px-space-md py-space-sm flex items-center justify-between gap-2">
-            <div class="font-title-md font-bold text-on-primary leading-snug">${escapeHomeHtml(cat.categoryLabel)}</div>
-            <span class="px-2 py-0.5 rounded bg-on-primary/15 font-mono text-label-sm font-bold shrink-0">${escapeHomeHtml(cat.categoryCode)}</span>
-          </div>
-          <div class="divide-y divide-outline-variant/30 p-space-sm">
-            ${cat.winners.map((w) => {
-              const pm = posMeta(Number(w.position));
-              return `
-                <div class="py-2.5 px-2 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-12 h-14 rounded-lg bg-surface-container border border-outline-variant/40 flex items-center justify-center overflow-hidden shrink-0">
-                      ${w.photoDataUrl
-                        ? `<img src="${w.photoDataUrl}" alt="${escapeHomeHtml(w.name)}" class="w-full h-full object-cover">`
-                        : `<span class="material-symbols-outlined text-title-md text-primary">person</span>`}
-                    </div>
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-full font-label-sm font-bold ${pm.cls}">${pm.label}</span>
-                        <strong class="font-title-md text-on-surface uppercase truncate">${escapeHomeHtml(w.name)}</strong>
-                      </div>
-                      <div class="text-xs text-secondary truncate mt-0.5"><span class="font-mono font-semibold text-primary">${escapeHomeHtml(w.uid)}</span> • ${escapeHomeHtml(w.club)}</div>
-                      ${w.score ? `<div class="text-[11px] font-semibold text-on-surface-variant">Score: ${escapeHomeHtml(w.score)}</div>` : ''}
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-md font-extrabold tabular-nums shrink-0">${w.points} pts</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </article>
-      `).join('');
+      const prizeLabel = (pos) => (Number(pos) === 1 ? '1st Prize' : (Number(pos) === 2 ? '2nd Prize' : '3rd Prize'));
+      document.getElementById('homePrizeWinnersWrap').innerHTML = visibleWinners.length > 0
+        ? `
+          <table class="w-full text-left border-collapse text-body-sm">
+            <thead>
+              <tr class="bg-surface-container text-on-surface-variant text-xs uppercase border-b border-outline-variant/40">
+                <th class="py-2.5 px-4 font-semibold">Participant Name</th>
+                <th class="py-2.5 px-4 font-semibold">Club Name</th>
+                <th class="py-2.5 px-4 font-semibold">Event</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Prize Position</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/30">
+              ${visibleWinners.map((w) => `
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-on-surface uppercase">${escapeHomeHtml(w.name)}</td>
+                  <td class="py-2.5 px-4 text-secondary">${escapeHomeHtml(w.club)}</td>
+                  <td class="py-2.5 px-4 text-on-surface">${escapeHomeHtml(w.categoryLabel || w.weaponLabel || w.categoryCode)}</td>
+                  <td class="py-2.5 px-4 text-right font-bold text-primary">${prizeLabel(w.position)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `
+        : '<div class="p-4 text-body-sm text-secondary">No prize winners available for this filter.</div>';
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
