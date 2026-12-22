@@ -1042,7 +1042,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261227"></script>
+  <script src="js/portal.js?v=20261228"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -1117,7 +1117,7 @@
         .replace(/\)/g, '\\)');
     }
 
-    function buildRegistrationDetailsPdfBlob(app) {
+    function buildRegistrationDetailsPdfBlob(app, logos) {
       const events = MSECPortal.getParticipantCategories(app);
       const docEval = MSECPortal.evaluateDocumentVerification(app);
       const ageLabel = MSECPortal.getParticipantAge(app);
@@ -1126,25 +1126,22 @@
       if (window.jspdf && window.jspdf.jsPDF) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        let y = 16;
+        let y = MSECPortal.drawOfficialPdfLetterhead(doc, logos, 10);
         const ensureSpace = (needed) => {
           if (y + needed > 280) {
             doc.addPage();
-            y = 16;
+            y = MSECPortal.drawOfficialPdfLetterhead(doc, logos, 10);
           }
         };
 
-        // Header
+        // Title Banner
         doc.setFillColor(0, 63, 138);
-        doc.rect(14, y, 182, 24, 'F');
-        doc.setTextColor(188, 208, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
-        doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE', 20, y + 8);
+        doc.rect(14, y, 182, 12, 'F');
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(14);
-        doc.text(`REGISTRATION DETAILS DOSSIER  —  ${app.uid || ''}`, 20, y + 17);
-        y += 30;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text(`REGISTRATION DETAILS DOSSIER  —  ${app.uid || ''}`, 20, y + 8);
+        y += 16;
 
         const addSectionTitle = (title) => {
           ensureSpace(14);
@@ -1251,10 +1248,11 @@
       return new Blob([pdf], { type: 'application/pdf' });
     }
 
-    function openRegistrationPdf(uid, downloadOnly) {
+    async function openRegistrationPdf(uid, downloadOnly) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
-      const blob = buildRegistrationDetailsPdfBlob(app);
+      const logos = await MSECPortal.loadOfficialPdfLogos();
+      const blob = buildRegistrationDetailsPdfBlob(app, logos);
       const filename = `Registration-Details-${app.uid}.pdf`;
       const url = URL.createObjectURL(blob);
 
@@ -2085,25 +2083,23 @@
       }
     });
 
-    function buildParticipantsNameAadhaarPdfBlob(reportTitle, participants) {
+    function buildParticipantsNameAadhaarPdfBlob(reportTitle, participants, logos) {
       const list = Array.isArray(participants) ? participants : [];
       if (window.jspdf && window.jspdf.jsPDF) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        let y = 16;
+        let y = 10;
 
         const drawHeader = (isContinuation) => {
+          y = MSECPortal.drawOfficialPdfLetterhead(doc, logos, 10);
           doc.setFillColor(0, 63, 138);
-          doc.rect(14, y, 182, 22, 'F');
-          doc.setTextColor(188, 208, 255);
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(8.5);
-          doc.text('MSEC 10M AIR RIFLE CLUB  •  MEPCO SCHLENK ENGINEERING COLLEGE', 19, y + 7.5);
+          doc.rect(14, y, 182, 11.5, 'F');
           doc.setTextColor(255, 255, 255);
-          doc.setFontSize(12.5);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11);
           const headTitle = `${String(reportTitle || 'PARTICIPANTS LIST').toUpperCase()}${isContinuation ? ' (CONT.)' : ''}`;
-          doc.text(doc.splitTextToSize(headTitle, 172)[0], 19, y + 15.5);
-          y += 26;
+          doc.text(doc.splitTextToSize(headTitle, 172)[0], 18, y + 7.8);
+          y += 16;
 
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(9.5);
@@ -2189,8 +2185,9 @@
       return new Blob([pdf], { type: 'application/pdf' });
     }
 
-    function openOrDownloadParticipantsPdf(reportTitle, participants, mode, customFilename) {
-      const blob = buildParticipantsNameAadhaarPdfBlob(reportTitle, participants);
+    async function openOrDownloadParticipantsPdf(reportTitle, participants, mode, customFilename) {
+      const logos = await MSECPortal.loadOfficialPdfLogos();
+      const blob = buildParticipantsNameAadhaarPdfBlob(reportTitle, participants, logos);
       const safeName = (customFilename || reportTitle || 'Participants-List')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .replace(/^-|-$/g, '')

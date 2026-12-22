@@ -3158,7 +3158,92 @@
     modal.classList.add('flex');
   }
 
-  function buildPaymentDocumentPdfBlob(app, kindOverride) {
+  const PDF_LOGO_CACHE = { crestLogo: '', clubLogo: '', promise: null };
+
+  function loadAssetAsPngDataUrl(src) {
+    return new Promise((resolve) => {
+      if (typeof Image === 'undefined' || typeof document === 'undefined') {
+        resolve('');
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 256;
+          canvas.height = img.naturalHeight || 256;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (e) {
+          resolve('');
+        }
+      };
+      img.onerror = () => resolve('');
+      img.src = src;
+    });
+  }
+
+  function loadOfficialPdfLogos() {
+    if (PDF_LOGO_CACHE.crestLogo && PDF_LOGO_CACHE.clubLogo) {
+      return Promise.resolve({ crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo });
+    }
+    if (!PDF_LOGO_CACHE.promise) {
+      PDF_LOGO_CACHE.promise = Promise.all([
+        loadAssetAsPngDataUrl('assets/msec-crest.png'),
+        loadAssetAsPngDataUrl('assets/club-shield.png')
+      ]).then(([crestLogo, clubLogo]) => {
+        PDF_LOGO_CACHE.crestLogo = crestLogo || '';
+        PDF_LOGO_CACHE.clubLogo = clubLogo || '';
+        return { crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo };
+      }).catch(() => ({ crestLogo: '', clubLogo: '' }));
+    }
+    return PDF_LOGO_CACHE.promise;
+  }
+
+  function drawOfficialPdfLetterhead(doc, logos, topY = 10) {
+    const resolvedLogos = logos && (logos.crestLogo || logos.clubLogo)
+      ? logos
+      : { crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo };
+
+    if (resolvedLogos.crestLogo) {
+      try { doc.addImage(resolvedLogos.crestLogo, 'PNG', 14, topY + 1, 21, 21); } catch (e) {}
+    }
+    if (resolvedLogos.clubLogo) {
+      try { doc.addImage(resolvedLogos.clubLogo, 'PNG', 175, topY + 1, 21, 21); } catch (e) {}
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13.5);
+    doc.setTextColor(22, 83, 152);
+    doc.text('MEPCO SCHLENK ENGINEERING COLLEGE', 105, topY + 5.5, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(65, 112, 166);
+    doc.text('(An Autonomous Institution), Sivakasi', 105, topY + 10.2, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('MSEC AIR RIFLE CLUB', 105, topY + 15.0, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    doc.setTextColor(65, 112, 166);
+    doc.text('In Association with Mepco Sports Academy', 105, topY + 19.6, { align: 'center' });
+
+    doc.setDrawColor(22, 83, 152);
+    doc.setLineWidth(0.55);
+    doc.line(14, topY + 24.5, 196, topY + 24.5);
+    doc.setLineWidth(0.35);
+    doc.line(14, topY + 25.6, 196, topY + 25.6);
+
+    return topY + 30;
+  }
+
+  function buildPaymentDocumentPdfBlob(app, kindOverride, logos) {
     const pInfo = getPaymentStatusInfo(app);
     const isOfficialReceipt = kindOverride === 'receipt' ? pInfo.isVerified : pInfo.isVerified;
     const docTitle = isOfficialReceipt ? 'OFFICIAL PAYMENT RECEIPT' : 'PAYMENT SUBMISSION ACKNOWLEDGEMENT';
@@ -3173,19 +3258,20 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-      // Header Band
+      // Official MSEC Institutional Letterhead
+      let curY = drawOfficialPdfLetterhead(doc, logos, 10);
+
+      // Document Title Banner
       doc.setFillColor(0, 63, 138);
-      doc.rect(14, 14, 182, 30, 'F');
-      doc.setTextColor(188, 208, 255);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.5);
-      doc.text('THE MEPCO SCHLENK ENGINEERING COLLEGE AIR RIFLE CLUB • ASSOC: MEPCO SPORTS ACADEMY', 18, 21);
+      doc.rect(14, curY, 182, 15, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(12);
-      doc.text(docTitle, 18, 28.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.text(docTitle, 18, curY + 6.5);
       doc.setFontSize(7.5);
       doc.setTextColor(219, 234, 254);
-      doc.text(doc.splitTextToSize(`${COMPETITION_CONFIG.title} | Dates: ${COMPETITION_CONFIG.matchDatesLabel}`, 174), 18, 35);
+      doc.text(doc.splitTextToSize(`${COMPETITION_CONFIG.title} | Dates: ${COMPETITION_CONFIG.matchDatesLabel}`, 174), 18, curY + 12);
+      curY += 18;
 
       // Status Banner
       if (isOfficialReceipt) {
@@ -3197,12 +3283,12 @@
         doc.setDrawColor(217, 119, 6);
         doc.setTextColor(120, 53, 15);
       }
-      doc.roundedRect(14, 48, 182, 11, 2, 2, 'FD');
+      doc.roundedRect(14, curY, 182, 10.5, 2, 2, 'FD');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
-      doc.text(`PAYMENT STATUS: ${statusStamp}`, 18, 55);
+      doc.text(`PAYMENT STATUS: ${statusStamp}`, 18, curY + 7);
 
-      let y = 66;
+      let y = curY + 17;
       const drawRow = (label, val) => {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8);
@@ -3302,7 +3388,7 @@
     };
   }
 
-  function downloadPaymentDocumentPdf(app, requestedType) {
+  async function downloadPaymentDocumentPdf(app, requestedType) {
     if (!app) {
       showToast('Registration record not found.', 'error');
       return { ok: false };
@@ -3316,7 +3402,8 @@
       showToast('Official Payment Receipt is only available after Admin verifies your payment.', 'warning');
       return { ok: false };
     }
-    const built = buildPaymentDocumentPdfBlob(app, requestedType);
+    const logos = await loadOfficialPdfLogos();
+    const built = buildPaymentDocumentPdfBlob(app, requestedType, logos);
     const url = URL.createObjectURL(built.blob);
     const a = document.createElement('a');
     a.href = url;
@@ -3374,6 +3461,8 @@
     fetchPaymentProofBlobAsync,
     getPaymentStatusInfo,
     downloadPaymentDocumentPdf,
+    loadOfficialPdfLogos,
+    drawOfficialPdfLetterhead,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,
@@ -3444,8 +3533,12 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wireGlobalNavigation);
+    document.addEventListener('DOMContentLoaded', () => {
+      wireGlobalNavigation();
+      loadOfficialPdfLogos();
+    });
   } else {
     wireGlobalNavigation();
+    loadOfficialPdfLogos();
   }
 })();
