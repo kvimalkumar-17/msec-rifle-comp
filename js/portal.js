@@ -4,7 +4,7 @@
 (function () {
   const STORAGE_KEY = 'msec_rifle_portal_v5';
   const SESSION_KEY = 'msec_rifle_session_v5';
-  const MEET_CUTOFF_DATE = '2026-12-31';
+  const MEET_CUTOFF_DATE = '2027-01-20';
 
   const COMPETITION_CONFIG = {
     title: 'Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle & Pistol Shooting Championship Competition – 2027',
@@ -36,7 +36,7 @@
       { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy', mobile: '' }
     ],
     getGoogleMapsUrl() {
-      return `https://www.google.com/maps/search/?api=1&query=${this.lat},${this.lng}`;
+      return 'https://maps.app.goo.gl/bXa4pUEQGt6HipxV6';
     },
     getStreetViewUrl() {
       return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${this.lat},${this.lng}`;
@@ -227,7 +227,7 @@
     'super-master': ['super-master', 'senior-master', 'master', 'senior']
   };
 
-  // 7 Statutory NRAI Rule 11 Age Brackets (Existing reference cutoff preserved: Dec 31, 2026)
+  // 7 Statutory NRAI Rule 11 Age Brackets (Age reference date: 20 January 2027)
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below 16 years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
     { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below 18 years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
@@ -3110,12 +3110,12 @@
               </div>
               <div class="p-4 space-y-3">
                 <div>
-                  <h4 class="font-title-md font-bold text-on-surface">Google Maps Pin • MSEC Rifle Club</h4>
-                  <p class="font-body-sm text-on-surface-variant mt-0.5">Coords: <strong>${COMPETITION_CONFIG.dmsLabel}</strong> (${COMPETITION_CONFIG.lat}° N, ${COMPETITION_CONFIG.lng}° E)</p>
+                  <h4 class="font-title-md font-bold text-on-surface">${COMPETITION_CONFIG.venueName}</h4>
+                  <p class="font-body-sm text-on-surface-variant mt-0.5">${COMPETITION_CONFIG.venueAddress}</p>
                 </div>
-                <a href="${COMPETITION_CONFIG.getGoogleMapsUrl()}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
-                  <span class="material-symbols-outlined text-body-md">directions</span>
-                  <span>Open in Google Maps App</span>
+                <a href="https://maps.app.goo.gl/bXa4pUEQGt6HipxV6" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+                  <span class="material-symbols-outlined text-body-md">pin_drop</span>
+                  <span>View Venue on Google Maps</span>
                 </a>
               </div>
             </div>
