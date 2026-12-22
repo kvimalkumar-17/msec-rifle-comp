@@ -788,7 +788,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261224"></script>
+  <script src="js/portal.js?v=20261226"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 2 * 1024 * 1024;
@@ -1055,15 +1055,19 @@
         if (lockNote) lockNote.innerHTML = 'Your payment proof has been submitted (<strong>PENDING VERIFICATION</strong>). Download your Payment Submission Acknowledgement below. Official Payment Receipt and Competitor Card unlock after Admin verification and approval.';
         if (statusTitle) statusTitle.textContent = 'Payment Proof Submitted • Pending Verification';
         if (statusDesc) statusDesc.innerHTML = 'Your screenshot and registration are recorded as <strong>PENDING VERIFICATION</strong>. Enter your <strong>12-digit Aadhaar Number</strong> on the <a href="participant-status.html" class="underline font-bold">Participant Status</a> page anytime to check approval &amp; download your Official Receipt.';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<span class="material-symbols-outlined text-title-md">lock_clock</span><span>Proof Submitted • Pending Verification</span>`;
+        }
       } else {
         if (dlBtn) dlBtn.disabled = true;
         if (printBtn) printBtn.disabled = true;
         if (dlLabel) dlLabel.textContent = 'Download Acknowledgement';
         if (lockNote) lockNote.innerHTML = 'Upload your bank transfer payment proof screenshot first. Official Payment Receipt and Competitor Card become available only after Admin payment verification and approval.';
+        const sightValid = MSECPortal.validateSightCombination((st && st.selectedEvents) || []).ok;
+        const isIssf = Boolean(st && st.athlete && st.athlete.isIssfQualified);
+        if (submitBtn) submitBtn.disabled = !sightValid || isIssf;
       }
-      const sightValid = MSECPortal.validateSightCombination((st && st.selectedEvents) || []).ok;
-      const isIssf = Boolean(st && st.athlete && st.athlete.isIssfQualified);
-      if (submitBtn) submitBtn.disabled = !sightValid || isIssf;
     }
 
     function syncApplicationRecord(st, totals, statusOverride) {
@@ -1083,9 +1087,15 @@
       const combinedAmount = priorCompletedApp
         ? Number(priorCompletedApp.amount || 0) + Number(totals.grandTotal || 0)
         : totals.grandTotal;
-      const combinedUtr = (priorCompletedApp && priorCompletedApp.utr && priorCompletedApp.utr !== 'Pending' && st.payment.utr && !String(priorCompletedApp.utr).includes(st.payment.utr))
-        ? `${priorCompletedApp.utr} | ${st.payment.utr}`
-        : (st.payment.utr || (priorCompletedApp && priorCompletedApp.utr) || '');
+      const priorUtr = (priorCompletedApp && priorCompletedApp.utr && priorCompletedApp.utr !== 'Pending' && priorCompletedApp.utr !== 'Submitted with Screenshot Proof')
+        ? String(priorCompletedApp.utr).trim()
+        : '';
+      const cleanSessionUtr = (st.payment.utr && st.payment.utr !== 'Pending' && st.payment.utr !== 'Submitted with Screenshot Proof')
+        ? String(st.payment.utr).trim()
+        : '';
+      const combinedUtr = (priorUtr && cleanSessionUtr && !priorUtr.includes(cleanSessionUtr))
+        ? `${priorUtr} | ${cleanSessionUtr}`
+        : (cleanSessionUtr || priorUtr || '');
       const combinedReceiptNo = (priorCompletedApp && priorCompletedApp.receiptNo && st.payment.receiptNo && !String(priorCompletedApp.receiptNo).includes(st.payment.receiptNo))
         ? `${priorCompletedApp.receiptNo}, ${st.payment.receiptNo}`
         : (st.payment.receiptNo || (priorCompletedApp && priorCompletedApp.receiptNo));
@@ -1214,7 +1224,9 @@
       const btn = document.getElementById('submitPaymentBtn');
       const utrInputEl = document.getElementById('utrInput');
       const utrVal = utrInputEl ? String(utrInputEl.value || '').trim() : '';
-      const nowLabel = MSECPortal.formatNowIst();
+      const nowLabel = (typeof MSECPortal.formatNowIst === 'function')
+        ? MSECPortal.formatNowIst()
+        : (new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST');
 
       isSubmittingPayment = true;
       btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Uploading Proof &amp; Saving Registration...</span>`;
@@ -1251,7 +1263,8 @@
         let updatedRecord = null;
         MSECPortal.updateState((s) => {
           s.payment.mode = PAYMENT_MODE_LABEL;
-          s.payment.utr = utrVal || (s.payment.utr && s.payment.utr !== 'Pending' ? s.payment.utr : 'Submitted with Screenshot Proof');
+          const prevCleanUtr = (s.payment.utr && s.payment.utr !== 'Pending' && s.payment.utr !== 'Submitted with Screenshot Proof') ? s.payment.utr : '';
+          s.payment.utr = utrVal || prevCleanUtr || '';
           s.payment.timestamp = nowLabel;
           s.payment.submitted = true;
           s.payment.status = 'pending';
@@ -1263,17 +1276,20 @@
           s.payment.proofUploadedAt = proofUploadedAt;
           s.payment.rejectionReason = '';
           updatedRecord = syncApplicationRecord(s, totals, 'pending');
+          s._returningBaseApp = null;
         });
 
         const latestState = MSECPortal.getState();
         const finalRecord = updatedRecord || getCheckoutAppRecord(latestState);
+        let driveSavedOk = false;
+        let driveErrors = [];
         if (finalRecord) {
           const syncRes = await MSECPortal.syncRegistrationToSupabase(finalRecord);
           if (!syncRes || !syncRes.ok) {
             MSECPortal.showToast((syncRes && syncRes.error) || 'Saved locally, pending cloud sync.', 'warning');
           }
 
-          // Non-blocking Google Drive archival of payment proof, staged docs & dossier
+          // Google Drive archival of payment proof, staged docs & PDFs
           try {
             let driveAvailable = true;
             if (selectedProofFile && MSECPortal.uploadDocumentToDrive && MSECPortal.blobToDataUrlAsync) {
@@ -1288,7 +1304,12 @@
                   mimeType: proofMimeType,
                   dataUrl: proofDataUrl
                 });
-                if (upProof && (upProof.skippedLocal || upProof.status === 404 || upProof.status === 503)) driveAvailable = false;
+                if (!upProof || !upProof.ok) {
+                  if (upProof && (upProof.skippedLocal || upProof.status === 404 || upProof.status === 503)) driveAvailable = false;
+                  else driveErrors.push(`Payment screenshot: ${(upProof && upProof.error) || 'Upload failed'}`);
+                } else {
+                  driveSavedOk = true;
+                }
               }
             }
             for (const dk of ['photo', 'aadhar', 'birthCert']) {
@@ -1311,20 +1332,43 @@
                 mimeType: docMeta.mimeType || '',
                 dataUrl: docDataUrl
               });
-              if (up && (up.skippedLocal || up.status === 404 || up.status === 503)) driveAvailable = false;
+              if (!up || !up.ok) {
+                if (up && (up.skippedLocal || up.status === 404 || up.status === 503)) driveAvailable = false;
+                else driveErrors.push(`${dk}: ${(up && up.error) || 'Upload failed'}`);
+              } else {
+                driveSavedOk = true;
+              }
             }
-            if (driveAvailable && MSECPortal.uploadRegistrationDetailsToDrive) {
-              await MSECPortal.uploadRegistrationDetailsToDrive(finalRecord);
+            if (driveAvailable) {
+              const pdfTasks = [];
+              if (MSECPortal.uploadRegistrationDetailsToDrive) pdfTasks.push(MSECPortal.uploadRegistrationDetailsToDrive(finalRecord));
+              if (MSECPortal.uploadPaymentReceiptToDrive) pdfTasks.push(MSECPortal.uploadPaymentReceiptToDrive(finalRecord));
+              const pdfResults = await Promise.all(pdfTasks);
+              pdfResults.forEach((pr, idx) => {
+                if (pr && pr.ok) driveSavedOk = true;
+                else if (pr && !pr.skippedLocal && pr.status !== 404 && pr.status !== 503) {
+                  driveErrors.push(`${idx === 0 ? 'Details PDF' : 'Receipt PDF'}: ${pr.error || 'Upload failed'}`);
+                }
+              });
+              if (driveErrors.length === 0 && MSECPortal.clearRegistrationDocBlobsLocally) {
+                MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
+              }
             }
-          } catch (driveErr) {}
+          } catch (driveErr) {
+            driveErrors.push((driveErr && driveErr.message) || 'Google Drive upload error');
+          }
         }
 
         document.getElementById('receiptTimestampDisplay').textContent = nowLabel;
-        document.getElementById('receiptUtrDisplay').textContent = latestState.payment.utr || 'Submitted with Screenshot Proof';
+        document.getElementById('receiptUtrDisplay').textContent = (latestState.payment.utr && latestState.payment.utr !== 'Pending') ? latestState.payment.utr : 'Submitted with Screenshot Proof';
         updateConfirmationPanelState(latestState, finalRecord);
-        btn.innerHTML = `<span class="material-symbols-outlined text-title-md">check_circle</span><span>Payment Proof Submitted (Pending Verification)</span>`;
-        btn.disabled = false;
-        MSECPortal.showToast('Payment proof uploaded! You can now download your Payment Submission Acknowledgement.', 'success');
+        if (driveErrors.length > 0) {
+          MSECPortal.showToast(`Registration submitted, Drive warning: ${driveErrors[0]}`, 'warning');
+        } else if (driveSavedOk) {
+          MSECPortal.showToast('Payment proof submitted & saved to Google Drive! You can download your Acknowledgement below.', 'success');
+        } else {
+          MSECPortal.showToast('Payment proof submitted! You can now download your Payment Submission Acknowledgement.', 'success');
+        }
       } catch (err) {
         MSECPortal.showToast('Could not complete submission. Please try again.', 'error');
         btn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified_user</span><span>Submit Payment Proof &amp; Complete Registration</span>`;
@@ -1431,17 +1475,20 @@
         utrInputEl.value = st.payment.utr;
       }
 
+      const localCheckoutApp = getCheckoutAppRecord(st);
+      const isReturningCheckoutDraft = Boolean(st && !(st.payment && st.payment.submitted) && !localCheckoutApp && (st._returningBaseApp || ((st.applications || []).some((a) => a.uid === st.uid && a.registrationCompleted))));
+
       const params = new URLSearchParams(window.location.search);
       const queryUid = params.get('uid') || st.uid;
       let dbRecord = null;
-      if (queryUid) {
+      if (queryUid && !isReturningCheckoutDraft) {
         const dbRes = await MSECPortal.fetchPaymentStatusByUidAsync(queryUid);
         if (dbRes && dbRes.ok && dbRes.data) {
           dbRecord = dbRes.data;
         }
       }
 
-      const appRecord = dbRecord || getCheckoutAppRecord(st);
+      const appRecord = isReturningCheckoutDraft ? null : (dbRecord || localCheckoutApp);
       const existingProofName = (appRecord && appRecord.paymentProofName) || (st.payment && st.payment.proofName) || '';
       const existingProofSize = (appRecord && appRecord.paymentProofSize) || (st.payment && st.payment.proofSize) || '';
       const existingProofMime = (appRecord && appRecord.paymentProofMimeType) || (st.payment && st.payment.proofMimeType) || '';

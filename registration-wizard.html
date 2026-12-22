@@ -787,7 +787,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261224"></script>
+  <script src="js/portal.js?v=20261226"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1668,6 +1668,7 @@
       // Google Drive folder upload and database sync run only when payment proof is submitted in checkout,
       // preventing duplicate or abandoned Drive uploads when a participant pays later.
       const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
+      const candidateBlobUids = Array.from(new Set([savedSt.uid, currentSt.uid, 'DRAFT'].filter(Boolean)));
       for (const dk of docKeysToStage) {
         const docMeta = (savedSt.athlete && savedSt.athlete.docs && savedSt.athlete.docs[dk]) || {};
         const pendingItem = pendingDriveFiles[dk];
@@ -1686,6 +1687,20 @@
               mimeType: docMeta.mimeType || resBlob.type || ''
             });
           } catch (e) {}
+        } else {
+          for (const candUid of candidateBlobUids) {
+            const existingStored = await MSECPortal.getRegistrationDocBlobLocally(candUid, dk).catch(() => null);
+            if (existingStored && existingStored.blob) {
+              if (candUid !== savedSt.uid) {
+                await MSECPortal.saveRegistrationDocBlobLocally(savedSt.uid, dk, existingStored.blob, {
+                  name: docMeta.name || existingStored.name || dk,
+                  size: docMeta.size || existingStored.size || '',
+                  mimeType: docMeta.mimeType || existingStored.mimeType || ''
+                });
+              }
+              break;
+            }
+          }
         }
       }
       window.location.href = 'payment-checkout.html';

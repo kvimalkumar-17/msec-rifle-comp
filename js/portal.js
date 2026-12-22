@@ -2831,6 +2831,18 @@
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
+  function formatNowIst() {
+    return new Date().toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Kolkata'
+    }) + ' IST';
+  }
+
   function calculateTotals(state, nowMs) {
     const events = (state && state.selectedEvents) || [];
     const tier = getPricingTier(nowMs);
@@ -3398,6 +3410,7 @@
     getUserNotifications,
     formatINR,
     formatDisplayDob,
+    formatNowIst,
     calculateTotals,
     showToast,
     openInfoModal
