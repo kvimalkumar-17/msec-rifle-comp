@@ -804,7 +804,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261226"></script>
+  <script src="js/portal.js?v=20261227"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 2 * 1024 * 1024;
@@ -1255,6 +1255,9 @@
         let proofMimeType = (st.payment && st.payment.proofMimeType) || (existingApp && existingApp.paymentProofMimeType) || '';
         let proofUploadedAt = (st.payment && st.payment.proofUploadedAt) || (existingApp && existingApp.paymentProofUploadedAt) || nowLabel;
 
+        let proofDriveResult = null;
+        let driveAvailableForProof = true;
+        let driveProofError = '';
         if (selectedProofFile) {
           proofName = selectedProofFile.name;
           proofSize = formatFileSizeLabel(selectedProofFile.size);
@@ -1262,7 +1265,42 @@
           proofUploadedAt = nowLabel;
 
           const uploadRes = await MSECPortal.uploadPaymentProofToSupabase(st.uid, selectedProofFile);
-          proofPath = (uploadRes && uploadRes.path) || `local/${st.uid}/${Date.now()}-${proofName}`;
+          proofPath = (uploadRes && uploadRes.ok && uploadRes.path)
+            ? uploadRes.path
+            : '';
+
+          // Upload payment screenshot to Google Drive BEFORE Supabase DB sync so proofPath/proofName are guaranteed
+          if (MSECPortal.uploadDocumentToDrive && MSECPortal.blobToDataUrlAsync) {
+            try {
+              const proofDataUrl = await MSECPortal.blobToDataUrlAsync(selectedProofFile).catch(() => '');
+              if (proofDataUrl) {
+                proofDriveResult = await MSECPortal.uploadDocumentToDrive({
+                  uid: st.uid,
+                  name: (st.athlete && st.athlete.name) || 'SHOOTER',
+                  aadhaar: (st.athlete && st.athlete.aadhaarNumber) || '',
+                  docKey: 'paymentProof',
+                  fileName: proofName,
+                  mimeType: proofMimeType,
+                  dataUrl: proofDataUrl
+                });
+                if (!proofDriveResult || !proofDriveResult.ok) {
+                  if (proofDriveResult && (proofDriveResult.skippedLocal || proofDriveResult.status === 404 || proofDriveResult.status === 503)) {
+                    driveAvailableForProof = false;
+                  } else {
+                    driveProofError = (proofDriveResult && proofDriveResult.error) || 'Upload failed';
+                  }
+                } else if (!proofPath) {
+                  proofPath = `drive:${st.uid}:paymentProof:${proofDriveResult.fileName || proofName}`;
+                }
+              }
+            } catch (e) {
+              driveProofError = (e && e.message) || 'Upload failed';
+            }
+          }
+
+          if (!proofPath) {
+            proofPath = `local/${st.uid}/${Date.now()}-${proofName}`;
+          }
 
           await MSECPortal.savePaymentProofBlobLocally(proofPath, selectedProofFile, {
             name: proofName,
@@ -1297,37 +1335,17 @@
 
         const latestState = MSECPortal.getState();
         const finalRecord = updatedRecord || getCheckoutAppRecord(latestState);
-        let driveSavedOk = false;
-        let driveErrors = [];
+        let driveSavedOk = Boolean(proofDriveResult && proofDriveResult.ok);
+        let driveErrors = driveProofError ? [`Payment screenshot: ${driveProofError}`] : [];
         if (finalRecord) {
           const syncRes = await MSECPortal.syncRegistrationToSupabase(finalRecord);
           if (!syncRes || !syncRes.ok) {
             MSECPortal.showToast((syncRes && syncRes.error) || 'Saved locally, pending cloud sync.', 'warning');
           }
 
-          // Google Drive archival of payment proof, staged docs & PDFs
+          // Google Drive archival of remaining staged docs & PDFs
           try {
-            let driveAvailable = true;
-            if (selectedProofFile && MSECPortal.uploadDocumentToDrive && MSECPortal.blobToDataUrlAsync) {
-              const proofDataUrl = await MSECPortal.blobToDataUrlAsync(selectedProofFile).catch(() => '');
-              if (proofDataUrl) {
-                const upProof = await MSECPortal.uploadDocumentToDrive({
-                  uid: finalRecord.uid,
-                  name: finalRecord.name,
-                  aadhaar: finalRecord.aadhaarNumber,
-                  docKey: 'paymentProof',
-                  fileName: proofName,
-                  mimeType: proofMimeType,
-                  dataUrl: proofDataUrl
-                });
-                if (!upProof || !upProof.ok) {
-                  if (upProof && (upProof.skippedLocal || upProof.status === 404 || upProof.status === 503)) driveAvailable = false;
-                  else driveErrors.push(`Payment screenshot: ${(upProof && upProof.error) || 'Upload failed'}`);
-                } else {
-                  driveSavedOk = true;
-                }
-              }
-            }
+            let driveAvailable = driveAvailableForProof;
             for (const dk of ['photo', 'aadhar', 'birthCert']) {
               if (!driveAvailable) break;
               const docMeta = (finalRecord.docs && finalRecord.docs[dk]) || {};
