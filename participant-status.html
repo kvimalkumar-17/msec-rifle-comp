@@ -149,26 +149,36 @@
 
 <body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
   <!-- Top Institutional Crest Header & Accreditation Banner -->
-  <div class="w-full bg-surface-container-lowest border-b border-outline-variant/40 py-space-md px-gutter">
-    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-[auto_1fr_auto] items-center gap-y-3 gap-x-4 md:gap-x-6">
+  <div class="w-full bg-gradient-to-b from-white via-[#fafcff] to-[#eff4ff] border-b border-[#003f8a]/15">
+    <div class="h-1 w-full bg-gradient-to-r from-[#003f8a] via-[#c6932b] to-[#003f8a]"></div>
+    <div class="max-w-7xl mx-auto py-4 sm:py-5 px-gutter grid grid-cols-2 md:grid-cols-[auto_1fr_auto] items-center gap-y-3 gap-x-4 md:gap-x-8">
       <a href="index.html"
-        class="order-1 justify-self-start md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        class="order-1 justify-self-start md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl p-1.5 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain"
           src="assets/msec-crest.png">
       </a>
-      <div class="order-3 md:order-2 col-span-2 md:col-span-1 flex flex-col items-center text-center gap-0.5 leading-snug">
-        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[18px] sm:text-[22px] md:text-[26px] leading-tight text-primary font-extrabold uppercase tracking-tight">MEPCO SCHLENK ENGINEERING COLLEGE, Sivakasi</span>
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] text-secondary font-medium">(An Autonomous Institution)</span>
-        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[17px] sm:text-[20px] md:text-[24px] leading-tight text-[#143058] font-black uppercase tracking-wide mt-1">MSEC AIR RIFLE CLUB</span>
-        <span class="text-[11px] sm:text-[12px] text-secondary font-semibold italic mt-1">In Association with</span>
-        <span class="text-[12px] sm:text-[13px] md:text-[14px] text-on-surface font-semibold">(Mepco Sports Academy)</span>
-        <span class="text-[10px] sm:text-[11px] uppercase tracking-widest text-tertiary-container font-bold mt-1">ORGANISED BY</span>
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] uppercase text-primary font-bold tracking-wide">THE MEPCO SCHLENK ENGINEERING COLLEGE AIR RIFLE CLUB</span>
-        <span class="text-[11px] sm:text-[12px] text-secondary font-semibold italic mt-1">Under the auspices of</span>
-        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[12px] sm:text-[13px] md:text-[14px] uppercase text-on-surface font-extrabold tracking-wider">TAMIL NADU SHOOTING ASSOCIATION</span>
+      <div class="order-3 md:order-2 col-span-2 md:col-span-1 flex flex-col items-center text-center leading-snug">
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[17px] sm:text-[22px] md:text-[27px] leading-tight text-[#0b2854] font-extrabold uppercase tracking-tight">MEPCO SCHLENK ENGINEERING COLLEGE, Sivakasi</span>
+        <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[11.5px] sm:text-[13px] md:text-[13.5px] text-secondary font-semibold tracking-wide mt-0.5">(An Autonomous Institution)</span>
+        <div class="w-24 h-[2px] bg-gradient-to-r from-transparent via-[#c6932b] to-transparent my-1.5"></div>
+        <span class="font-['Noto_Serif',Georgia,'Times_New_Roman',serif] text-[16px] sm:text-[20px] md:text-[23px] leading-tight text-primary font-black uppercase tracking-[0.07em]">MSEC AIR RIFLE CLUB</span>
+        <div class="mt-2 pt-2 border-t border-[#003f8a]/12 w-full max-w-3xl flex flex-col items-center gap-0.5">
+          <div class="flex flex-wrap items-baseline justify-center gap-x-1.5 text-[11px] sm:text-[12.5px]">
+            <span class="text-secondary italic font-medium">In Association with</span>
+            <span class="text-on-surface font-bold">(Mepco Sports Academy)</span>
+          </div>
+          <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-1.5 text-[11px] sm:text-[12px]">
+            <span class="text-[10px] uppercase tracking-[0.14em] text-[#8a6200] font-extrabold">ORGANISED BY</span>
+            <span class="font-['Plus_Jakarta_Sans',sans-serif] uppercase text-primary font-bold tracking-wide">THE MEPCO SCHLENK ENGINEERING COLLEGE AIR RIFLE CLUB</span>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-center gap-x-1.5 text-[11px] sm:text-[12.5px]">
+            <span class="text-secondary italic font-medium">Under the auspices of</span>
+            <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[#0b2854] font-extrabold uppercase tracking-wider">TAMIL NADU SHOOTING ASSOCIATION</span>
+          </div>
+        </div>
       </div>
       <a href="about-club.html"
-        class="order-2 md:order-3 justify-self-end md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-1 md:p-1.5 bg-surface-container-lowest border border-outline-variant/40 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+        class="order-2 md:order-3 justify-self-end md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl p-1.5 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
         <img alt="MSEC Air Rifle Club Logo" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
@@ -176,15 +186,21 @@
 
   <!-- Horizontal Navigation -->
   <header
-    class="sticky top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(23,54,93,0.06)] border-b border-outline-variant/40">
-    <div class="h-20 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
+    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(11,40,84,0.07)] border-b border-outline-variant/40">
+    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
       <div class="flex items-center gap-space-md">
         <div class="flex xl:hidden items-center gap-2">
           <span
             class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Participant
             Status</span>
         </div>
-        <div class="hidden xl:flex flex-col border-l border-outline-variant/60 pl-space-md"></div>
+        <a href="index.html" class="hidden xl:flex items-center gap-2.5 pr-space-sm shrink-0 group">
+          <img src="assets/club-shield.png" alt="MSEC Air Rifle Club" class="w-9 h-9 object-contain shrink-0">
+          <div class="flex flex-col leading-none">
+            <span class="font-['Noto_Serif',Georgia,serif] text-[13px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC AIR RIFLE CLUB</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-[#8a6200] mt-0.5">2027 Championship</span>
+          </div>
+        </a>
       </div>
 
       <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
