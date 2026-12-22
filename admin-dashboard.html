@@ -1473,7 +1473,8 @@
     }
 
     async function verifyPaymentDecision(uid, decision, skipModal) {
-      const app = MSECPortal.getApplications().find((a) => a.uid === uid);
+      const uidNorm = String(uid || '').trim().toUpperCase();
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
       if (!app) return;
       const admin = MSECPortal.requireAdminAuth();
       const nowTs = new Date().toLocaleString('en-IN', {
@@ -1722,19 +1723,6 @@
       MSECPortal.showToast(`${app.name} (${app.uid}) APPROVED! Competitor Card is now generated.`, 'success');
     }
 
-    async function revokeParticipantApproval(uid, fromModal) {
-      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
-      if (!app) return;
-      const res = await MSECPortal.updateAdminApplicationAsync(app.uid, { status: 'pending' });
-      renderQueue();
-      if (fromModal) openViewUser(app.uid);
-      if (!res.ok) {
-        MSECPortal.showToast(res.error || 'Could not update approval status.', 'error');
-        return;
-      }
-      MSECPortal.showToast(`${app.name} (${app.uid}) marked NOT APPROVED (Pending). Competitor Card locked.`, 'info');
-    }
-
     function renderPaymentScreenshotCellHtml(app, pInfo) {
       const hasAnyProof = Boolean(pInfo.hasProof || app.paymentProofPath || app.paymentProofName || (app.utr && app.utr !== 'Pending') || app.registrationCompleted);
       const statusBadge = pInfo.isVerified
@@ -1769,8 +1757,11 @@
             </button>
           </div>
           <div class="flex items-center gap-1 pt-0.5 text-[11px]">
-            <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'verified', true)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold">Verify</button>
-            <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'rejected', true)" class="px-2 py-0.5 rounded bg-error-container/50 hover:bg-error-container text-error border border-error/20 font-bold">Reject</button>
+            ${pInfo.isVerified
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">verified</span>Verified</span>`
+              : `<button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'verified', true)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold">Verify</button>
+                 <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'rejected', true)" class="px-2 py-0.5 rounded bg-error-container/50 hover:bg-error-container text-error border border-error/20 font-bold">Reject</button>`
+            }
           </div>
         </div>
       `;
@@ -1884,19 +1875,16 @@
                 <td class="py-space-md px-space-md text-right whitespace-nowrap">
                   <div class="flex flex-col items-end gap-1.5">
                     ${isApproved
-                      ? `<button type="button" onclick="revokeParticipantApproval('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-amber-50 text-emerald-900 hover:text-amber-900 border border-emerald-300 font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all" title="Click to mark Not Approved and lock Competitor Card">
+                      ? `<div class="w-full px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold inline-flex items-center justify-center gap-1">
                           <span class="material-symbols-outlined text-[15px]">verified</span>
-                          <span>Approved ✓ (Revoke)</span>
-                        </button>`
+                          <span>Approved</span>
+                        </div>`
                       : (docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected)
                         ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
                             <span class="material-symbols-outlined text-[15px]">task_alt</span>
                             <span>Approve</span>
                           </button>`
-                        : `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 font-label-sm font-bold inline-flex items-center justify-center gap-1 opacity-75" title="Verify Payment Screenshot &amp; all uploaded Documents first">
-                            <span class="material-symbols-outlined text-[15px]">lock</span>
-                            <span>Verify First</span>
-                          </button>`
+                        : ''
                     }
                     <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all">
                       <span class="material-symbols-outlined text-[14px]">save</span>
@@ -2492,7 +2480,7 @@
               </div>
               <p class="text-xs text-emerald-800 mt-0.5">All documents (${docEval.approvedCount}/${docEval.uploadedCount}) and Payment are verified. Participant can download their Competitor Card.</p>
             </div>
-            <button type="button" onclick="revokeParticipantApproval('${escapeHtml(app.uid)}', true)" class="px-3 py-1.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-50 text-amber-900 font-label-sm font-bold">Mark Not Approved</button>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold">One-Time Approved ✓</span>
           </div>
         `
         : `
@@ -2504,9 +2492,12 @@
               </div>
               <p class="text-xs ${docEval.hasRejected ? 'text-on-error-container' : 'text-amber-800'} mt-0.5">Docs: ${docEval.approvedCount}/${docEval.uploadedCount} Approved &bull; Payment: ${pInfo.isVerified ? 'Verified' : 'Pending Verification'}. Card generates ONLY after Admin approval.</p>
             </div>
-            <button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', true)" class="px-3.5 py-2 rounded-lg ${(docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected) ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm' : 'bg-surface-container text-secondary border border-outline-variant'} font-label-sm font-bold inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">${(docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected) ? 'task_alt' : 'lock'}</span><span>${(docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected) ? 'Approve Person &amp; Unlock Card' : 'Verify Docs &amp; Payment First'}</span>
-            </button>
+            ${(docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected)
+              ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', true)" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm font-label-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">task_alt</span><span>Approve Person &amp; Unlock Card</span>
+                </button>`
+              : ''
+            }
           </div>
         `;
 
