@@ -280,33 +280,7 @@
               </span>
             </div>
 
-            <!-- IST Entry Pricing & ISSF Qualification Check -->
-            <div id="wizardPricingBanner" class="p-3 rounded-xl bg-surface-container-low border border-primary-container/30 flex flex-wrap items-center justify-between gap-2 text-body-sm">
-              <div class="flex items-center gap-2 font-semibold text-on-surface">
-                <span class="material-symbols-outlined text-primary text-title-md">payments</span>
-                <span id="wizardPricingBannerText">Entry Fee: <strong>₹500 per event</strong> (inclusive of GST) until 20 Jan 2027, 5:00 PM IST &bull; Late Fee ₹1,500 until 23 Jan 2027, 9:30 PM IST.</span>
-              </div>
-              <span id="wizardPricingTierBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Normal Entry: ₹500/event</span>
-            </div>
-
-            <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <label class="font-label-lg text-label-lg font-bold text-on-surface block" for="issfQualifiedSelect">
-                    Are you already qualified in ISSF category matches? <span class="text-error font-bold">*</span>
-                  </label>
-                  <p class="font-body-sm text-body-sm text-on-surface-variant">ISSF-qualified shooters must register via paper application (non-medal/merit participation only).</p>
-                </div>
-                <select id="issfQualifiedSelect" onchange="handleIssfChange()" class="h-10 px-3 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md font-semibold md:w-64 shrink-0">
-                  <option value="no">No — Eligible for Online Entry</option>
-                  <option value="yes">Yes — ISSF Qualified Shooter</option>
-                </select>
-              </div>
-              <div id="issfPaperNotice" class="hidden p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2">
-                <span class="material-symbols-outlined text-body-md shrink-0">block</span>
-                <span><strong>Online Registration Not Permitted for ISSF-Qualified Shooters:</strong> Shooters already qualified in ISSF category matches may participate without medals/merit, and must register through <strong>paper application</strong> submitted to the Organising Secretary — not through online registration.</span>
-              </div>
-            </div>
+            <!-- Eligible Category Auto-Lookup Engine + 42 Events Cart -->
 
             <!-- Form Grid Row 1 -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
@@ -510,7 +484,6 @@
               <div class="md:col-span-6 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="aadhaarNumber">
                   12-Digit Aadhaar Number <span class="text-error font-bold">*</span>
-                  <span class="font-body-sm font-normal text-secondary">(Used for participant classification)</span>
                 </label>
                 <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="aadhaarNumber" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); handleAadhaarCheck(this.value)" placeholder="12-digit Aadhaar Number" required type="text">
               </div>
@@ -632,20 +605,28 @@
               </div>
             </div>
 
-            <!-- Lunch Preference & Weapons/ID Policy -->
+            <!-- Lunch Preference & Weapons & Ammunition -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-2 border-t border-outline-variant/30">
-              <div class="md:col-span-5 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchRequiredSelect">
-                  Lunch Facility Preference (Prior Request)
-                </label>
-                <select id="lunchRequiredSelect" onchange="handleLunchPrefChange()" class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
-                  <option value="no">No — Lunch Not Required</option>
-                  <option value="yes">Yes — Lunch Required (Paid Separately in Advance)</option>
-                </select>
+              <div class="md:col-span-5 flex flex-col gap-space-sm">
+                <div class="flex flex-col gap-space-xs">
+                  <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchRequiredSelect">
+                    Lunch Preference
+                  </label>
+                  <select id="lunchRequiredSelect" onchange="handleLunchPrefChange()" class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div id="lunchCountContainer" class="hidden flex flex-col gap-space-xs">
+                  <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchCountInput">
+                    Number of Lunches Required <span class="text-error font-bold">*</span>
+                  </label>
+                  <input id="lunchCountInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter whole number (e.g. 1, 2)" oninput="handleLunchCountInput()" class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
+                </div>
               </div>
-              <div class="md:col-span-7 p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs text-on-surface-variant space-y-1">
-                <p><strong>Lunch Facility Note:</strong> Lunch is provided on a payment basis on prior request and charges must be paid in advance. Lunch charges are separate from entry fees (exact amount not published in circular).</p>
-                <p><strong>Weapons &amp; Ammunition:</strong> Organisers will not supply arms/ammunition. Participants/units must bring their own; inform Range Officers in advance if sharing weapons.</p>
+              <div class="md:col-span-7 p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs text-on-surface-variant space-y-1">
+                <div class="font-label-lg text-label-lg font-bold text-on-surface">Weapons &amp; Ammunition</div>
+                <p>Organisers will not supply arms or ammunition. Participants/units must bring their own. Inform the Range Officers in advance if sharing weapons.</p>
               </div>
             </div>
           </section>
@@ -858,43 +839,43 @@
 
     function updateWizardPricingBanner() {
       const tier = MSECPortal.getPricingTier();
-      const bannerText = document.getElementById('wizardPricingBannerText');
-      const badgeEl = document.getElementById('wizardPricingTierBadge');
       const rateEl = document.getElementById('wizardPerEventRate');
       if (rateEl) rateEl.textContent = MSECPortal.formatINR(tier.perEventFee || 500);
-      if (tier.tier === 'late') {
-        if (bannerText) bannerText.innerHTML = '<strong>Late Entry Window Active:</strong> ₹1,500 per event (valid until 23 Jan 2027, 9:30 PM IST).';
-        if (badgeEl) {
-          badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold';
-          badgeEl.textContent = 'Late Entry: ₹1,500/event';
+    }
+
+    function handleLunchPrefChange(isInitialRestore) {
+      const wantsLunch = document.getElementById('lunchRequiredSelect').value === 'yes';
+      const countContainer = document.getElementById('lunchCountContainer');
+      const countInput = document.getElementById('lunchCountInput');
+      if (countContainer) countContainer.classList.toggle('hidden', !wantsLunch);
+      if (countInput) {
+        countInput.required = wantsLunch;
+        if (!wantsLunch) {
+          countInput.value = '';
         }
-      } else {
-        if (bannerText) bannerText.innerHTML = 'Entry Fee: <strong>₹500 per event</strong> (inclusive of GST) until 20 Jan 2027, 5:00 PM IST &bull; Late Fee ₹1,500 until 23 Jan 2027, 9:30 PM IST.';
-        if (badgeEl) {
-          badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold';
-          badgeEl.textContent = 'Normal Entry: ₹500/event';
-        }
+      }
+      if (!isInitialRestore) {
+        const parsedCount = wantsLunch ? Math.max(0, parseInt((countInput && countInput.value) || '0', 10) || 0) : 0;
+        MSECPortal.updateState((st) => {
+          if (st.athlete) {
+            st.athlete.lunchRequired = wantsLunch;
+            st.athlete.lunchCount = parsedCount;
+          }
+        });
       }
     }
 
-    function handleIssfChange() {
-      const isIssf = document.getElementById('issfQualifiedSelect').value === 'yes';
-      const notice = document.getElementById('issfPaperNotice');
-      const proceedBtn = document.getElementById('proceedToCheckoutBtn');
-      if (notice) notice.classList.toggle('hidden', !isIssf);
-      if (proceedBtn) proceedBtn.disabled = isIssf;
-      MSECPortal.updateState((st) => {
-        if (st.athlete) st.athlete.isIssfQualified = isIssf;
-      });
-      if (isIssf) {
-        MSECPortal.showToast('ISSF-qualified shooters must register through paper application.', 'warning');
-      }
-    }
-
-    function handleLunchPrefChange() {
+    function handleLunchCountInput() {
+      const countInput = document.getElementById('lunchCountInput');
+      if (!countInput) return;
+      const digitsOnly = String(countInput.value || '').replace(/\D/g, '');
+      if (countInput.value !== digitsOnly) countInput.value = digitsOnly;
+      const countVal = parseInt(digitsOnly || '0', 10) || 0;
       const wantsLunch = document.getElementById('lunchRequiredSelect').value === 'yes';
       MSECPortal.updateState((st) => {
-        if (st.athlete) st.athlete.lunchRequired = wantsLunch;
+        if (st.athlete) {
+          st.athlete.lunchCount = wantsLunch ? countVal : 0;
+        }
       });
     }
 
@@ -1464,8 +1445,9 @@
         ? document.getElementById("clubName").value.trim()
         : document.getElementById("clubSelect").value;
 
-      const isIssf = document.getElementById("issfQualifiedSelect").value === 'yes';
       const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
+      const rawLunchCount = String((document.getElementById("lunchCountInput") && document.getElementById("lunchCountInput").value) || '').trim();
+      const lunchCount = wantsLunch ? (parseInt(rawLunchCount, 10) || 0) : 0;
 
       return MSECPortal.updateState((st) => {
         st.uid = uid;
@@ -1473,8 +1455,9 @@
         st.athlete.email = emailVal;
         st.athlete.gender = genderVal;
         st.athlete.dob = dobVal;
-        st.athlete.isIssfQualified = isIssf;
+        st.athlete.isIssfQualified = false;
         st.athlete.lunchRequired = wantsLunch;
+        st.athlete.lunchCount = lunchCount;
         st.athlete.ageYears = calc.years;
         st.athlete.ageMonths = calc.months;
         st.athlete.category = finalCategoryFull;
@@ -1543,8 +1526,9 @@
           district: st.athlete.district || '',
           city: st.athlete.city || '',
           pincode: st.athlete.pincode || '',
-          isIssfQualified: isIssf,
+          isIssfQualified: false,
           lunchRequired: wantsLunch,
+          lunchCount: lunchCount,
           feeTier: totals.feeTier,
           perEventFee: totals.perEventFee,
           docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
@@ -1595,10 +1579,16 @@
         MSECPortal.showToast(`Online registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
         return;
       }
-      if (document.getElementById("issfQualifiedSelect").value === 'yes') {
-        scrollToStep("sec-personal");
-        MSECPortal.showToast("ISSF-qualified shooters must apply via paper application and cannot use online registration.", "error");
-        return;
+      const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
+      const lunchCountEl = document.getElementById("lunchCountInput");
+      if (wantsLunch) {
+        const rawLc = String((lunchCountEl && lunchCountEl.value) || '').trim();
+        if (!/^[1-9]\d*$/.test(rawLc)) {
+          scrollToStep("sec-documents");
+          if (lunchCountEl) lunchCountEl.focus();
+          MSECPortal.showToast("Please enter a valid positive whole number for Number of Lunches Required.", "error");
+          return;
+        }
       }
       const cleanAadhaarNow = MSECPortal.normalizeAadhaar(document.getElementById("aadhaarNumber").value);
       if (cleanAadhaarNow.length === 12) {
@@ -1736,9 +1726,11 @@
       const mappedDist = a.district === 'Kanyakumari' ? 'Kanniyakumari' : a.district;
       const activeDist = (mappedDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(mappedDist)) ? mappedDist : 'Virudhunagar';
       document.getElementById("resDistrict").value = activeDist;
-      document.getElementById("issfQualifiedSelect").value = a.isIssfQualified ? 'yes' : 'no';
       document.getElementById("lunchRequiredSelect").value = a.lunchRequired ? 'yes' : 'no';
-      handleIssfChange();
+      if (document.getElementById("lunchCountInput")) {
+        document.getElementById("lunchCountInput").value = (a.lunchRequired && Number(a.lunchCount) > 0) ? String(a.lunchCount) : '';
+      }
+      handleLunchPrefChange(true);
       updateWizardPricingBanner();
       populateClubsForDistrict(activeDist, a.clubName || '');
       if (a.name) document.getElementById("participantName").value = a.name;

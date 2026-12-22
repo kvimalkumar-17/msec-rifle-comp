@@ -399,6 +399,36 @@
 
       <!-- Main Dashboard Workspace -->
       <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+        <!-- Lunch Preference Summary -->
+        <section id="adminLunchSummary"
+          class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md">restaurant</span>
+            </span>
+            <div>
+              <h2 class="font-title-md font-bold text-on-surface">Lunch Preference Summary</h2>
+              <p class="font-body-sm text-secondary">Live lunch count calculated across all registered participants.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-space-sm text-center sm:text-left">
+            <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200">
+              <span class="block text-[11px] font-bold uppercase text-emerald-800">Yes</span>
+              <strong id="adminLunchYesCount" class="font-headline-sm font-extrabold text-emerald-900">0</strong>
+              <span class="text-xs text-emerald-800">participants</span>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40">
+              <span class="block text-[11px] font-bold uppercase text-secondary">No</span>
+              <strong id="adminLunchNoCount" class="font-headline-sm font-extrabold text-on-surface">0</strong>
+              <span class="text-xs text-secondary">participants</span>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-primary-fixed/40 border border-primary/30">
+              <span class="block text-[11px] font-bold uppercase text-primary">Total Lunches Required</span>
+              <strong id="adminLunchTotalQty" class="font-headline-sm font-extrabold text-primary">0</strong>
+            </div>
+          </div>
+        </section>
+
         <!-- Admin Registration Portal Gate Control (Open / Lock / Auto Cutoff) -->
         <section
           class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
@@ -830,11 +860,16 @@
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunch">Lunch Preference</label>
-            <select id="editLunch"
+            <select id="editLunch" onchange="toggleEditLunchCount()"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="no">No — Not Required</option>
-              <option value="yes">Yes — Required (Paid Separately)</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
             </select>
+          </div>
+          <div id="editLunchCountWrap" class="hidden">
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunchCount">Number of Lunches Required</label>
+            <input id="editLunchCount" type="number" min="1" step="1" inputmode="numeric"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if
@@ -1148,7 +1183,7 @@
         addRowPair('Registration UID', app.uid, 'Overall Status', String(app.status || 'pending').toUpperCase());
         addRowPair('Fee Breakdown', `${app.optedCategoryCount || events.length || 1} events × ${MSECPortal.formatINR(app.perEventFee || (app.feeTier === 'late' ? 1500 : 500))} (${app.feeTier === 'late' ? 'Late' : 'Normal'})`, 'Total Paid / Due', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'Bank Transfer'})`);
         addRowPair('UTR / Transaction Ref', ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'), 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
-        addRowPair('Lunch Preference', app.lunchRequired ? 'Required (Paid Separately in Advance)' : 'Not Required', 'Verified By', app.paymentVerifiedBy || 'Pending');
+        addRowPair('Lunch Preference', app.lunchRequired ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No', 'Verified By', app.paymentVerifiedBy || 'Pending');
         addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
 
         addSectionTitle('2. Participant Personal & Identity Details');
@@ -1828,7 +1863,7 @@
 
             const feeTierLabel = app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500';
             const evCount = eventsList.length || app.optedCategoryCount || 1;
-            const lunchLabel = app.lunchRequired ? 'Lunch: Yes' : 'Lunch: No';
+            const lunchLabel = app.lunchRequired ? `Lunch: Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'Lunch: No';
 
             const snoText = isMultiGroup && subIdx > 0
               ? `${participantCounter}.${subIdx + 1}`
@@ -1960,6 +1995,14 @@
     }
 
     function updateKpis(apps) {
+      const stats = MSECPortal.getAdminDashboardStats(apps);
+      const yesEl = document.getElementById('adminLunchYesCount');
+      const noEl = document.getElementById('adminLunchNoCount');
+      const totalLunchEl = document.getElementById('adminLunchTotalQty');
+      if (yesEl) yesEl.textContent = stats.lunchYesParticipants;
+      if (noEl) noEl.textContent = stats.lunchNoParticipants;
+      if (totalLunchEl) totalLunchEl.textContent = stats.totalLunchesRequired;
+
       const panel = document.getElementById('statsSelectedPanel');
       if (!panel) return;
       if (activeStatView === 'none') {
@@ -1968,7 +2011,6 @@
         return;
       }
 
-      const stats = MSECPortal.getAdminDashboardStats(apps);
       let cardsHtml = '';
 
       if (activeStatView === 'registrations') {
@@ -2521,7 +2563,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
           <div><span class="text-outline text-label-sm uppercase font-bold block">Categories Opted (${(app.selectedEvents || []).length || app.optedCategoryCount || 0})</span><strong class="text-primary">${escapeHtml(app.disciplines)}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Fee (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'}/event)</span><strong>${MSECPortal.formatINR(app.amount)} &bull; ${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Lunch &amp; Approval</span><strong class="uppercase">${app.lunchRequired ? 'Lunch: Yes' : 'Lunch: No'} &bull; ${escapeHtml(app.status)}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Lunch &amp; Approval</span><strong class="uppercase">${app.lunchRequired ? `Lunch: Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'Lunch: No'} &bull; ${escapeHtml(app.status)}</strong></div>
         </div>
         <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2597,6 +2639,9 @@
       document.getElementById('editAmount').value = app.amount || 0;
       const lunchSel = document.getElementById('editLunch');
       if (lunchSel) lunchSel.value = app.lunchRequired ? 'yes' : 'no';
+      const lunchCountInput = document.getElementById('editLunchCount');
+      if (lunchCountInput) lunchCountInput.value = app.lunchRequired ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : '';
+      toggleEditLunchCount();
       document.getElementById('editUtr').value = app.utr || '';
       document.getElementById('editStatus').value = app.status || 'pending';
       document.getElementById('editBay').value = app.bay || '';
@@ -2627,9 +2672,27 @@
       openModal('notifDispatchModal');
     }
 
+    function toggleEditLunchCount() {
+      const lunchSel = document.getElementById('editLunch');
+      const wrap = document.getElementById('editLunchCountWrap');
+      const inp = document.getElementById('editLunchCount');
+      const wants = lunchSel && lunchSel.value === 'yes';
+      if (wrap) wrap.classList.toggle('hidden', !wants);
+      if (inp) {
+        inp.required = wants;
+        if (!wants) inp.value = '';
+      }
+    }
+
     async function saveEditedUser(e) {
       e.preventDefault();
       const uid = document.getElementById('editUid').value;
+      const editWantsLunch = (document.getElementById('editLunch') && document.getElementById('editLunch').value === 'yes') || false;
+      const editRawCount = String((document.getElementById('editLunchCount') && document.getElementById('editLunchCount').value) || '').trim();
+      if (editWantsLunch && !/^[1-9]\d*$/.test(editRawCount)) {
+        MSECPortal.showToast('Please enter a valid positive whole number for Number of Lunches Required.', 'error');
+        return;
+      }
       const prevApp = MSECPortal.getApplications().find((a) => a.uid === uid);
       const nextStatus = document.getElementById('editStatus').value;
       if (nextStatus === 'approved') {
@@ -2654,7 +2717,8 @@
         district: document.getElementById('editDistrict').value,
         disciplines: document.getElementById('editDisciplines').value.trim(),
         amount: Number(document.getElementById('editAmount').value || 0),
-        lunchRequired: (document.getElementById('editLunch') && document.getElementById('editLunch').value === 'yes') || false,
+        lunchRequired: editWantsLunch,
+        lunchCount: editWantsLunch ? parseInt(editRawCount, 10) : 0,
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
         bay: document.getElementById('editBay').value.trim() || 'Pending',

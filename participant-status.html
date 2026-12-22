@@ -534,26 +534,20 @@
           ? `
             <button type="button" onclick="downloadParticipantPaymentDoc(${regIdx}, 'receipt')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md font-bold shadow-sm transition-colors">
               <span class="material-symbols-outlined text-body-md">receipt_long</span>
-              <span>Download Official Payment Receipt</span>
+              <span>Download Payment Receipt</span>
             </button>
           `
           : pInfo.hasProof
             ? `
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="downloadParticipantPaymentDoc(${regIdx}, 'acknowledgement')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-label-md font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">picture_as_pdf</span>
-                <span>Download Payment Submission Acknowledgement</span>
-              </button>
-              <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
-                <span class="material-symbols-outlined text-body-sm">lock</span>
-                <span>Official Receipt locked until Admin verifies payment</span>
-              </span>
-            </div>
+            <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
+              <span class="material-symbols-outlined text-body-sm">lock</span>
+              <span>Manual Payment submitted — Payment Receipt unlocks after Admin approval</span>
+            </span>
           `
             : `
             <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-secondary font-label-sm font-bold">
               <span class="material-symbols-outlined text-body-sm">lock</span>
-              <span>Upload payment screenshot in Checkout to unlock Acknowledgement</span>
+              <span>Upload payment screenshot in Checkout (Manual Payment)</span>
             </span>
           `;
 
@@ -593,6 +587,7 @@
               paymentStatusLabel: 'VERIFIED & PAID',
               approvalStatusLabel: 'APPROVED',
               lunchRequired: Boolean(app.lunchRequired),
+              lunchCount: Boolean(app.lunchRequired) ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : 0,
               photoDataUrl
             });
           });
@@ -665,7 +660,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-space-sm text-body-sm">
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">Fee Amount</span><strong class="text-primary">${escapeHtml(MSECPortal.formatINR(app.amount))} (${app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500'})</strong></div>
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">UTR / Transaction Ref</span><strong class="font-mono">${escapeHtml((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification')}</strong></div>
-                  <div><span class="text-secondary block text-label-sm uppercase font-bold">Lunch Preference</span><strong>${app.lunchRequired ? 'Required (Paid Separately)' : 'Not Required'}</strong></div>
+                  <div><span class="text-secondary block text-label-sm uppercase font-bold">Lunch Preference</span><strong>${app.lunchRequired ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No'}</strong></div>
                   <div><span class="text-secondary block text-label-sm uppercase font-bold">Approval Status</span><strong>${escapeHtml((app.status || 'pending').toUpperCase())}</strong></div>
                 </div>
                 ${pInfo.code === 'rejected' && app.paymentRejectionReason ? `<div class="p-2 rounded bg-error-container text-on-error-container text-body-sm font-semibold">Rejection Note: ${escapeHtml(app.paymentRejectionReason)}</div>` : ''}

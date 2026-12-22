@@ -171,9 +171,9 @@
   // Official 42 Events Structure (Circular dated 21.12.2026)
   // A: 10M Air Rifle (NR) [PSAR1-14] • B: 10M Air Pistol (NR) [AP1-14] • C: 10M Open Sight [OSAR1-14]
   const WEAPON_GROUPS = [
-    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle (NR)', shortPrefix: '10M Air Rifle NR (Peep Sight)', fullPrefix: '10M Air Rifle (NR) [Peep Sight]', bayPrefix: 'Bay Bravo' },
-    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol (NR)', bayPrefix: 'Bay Charlie' },
-    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight', bayPrefix: 'Range A' }
+    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle (NR)', shortPrefix: '10M Air Rifle NR (Peep Sight)', fullPrefix: '10M Air Rifle (NR) [Peep Sight]' },
+    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol (NR)' },
+    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight' }
   ];
 
   function getEligibleWeaponEvents(dobIso, gender, nowMs) {
@@ -200,7 +200,7 @@
           isMatched: Boolean(cat.isMatched),
           title: `${wg.label} — ${cat.circularName || cat.name}`,
           shortTitle: `${wg.shortPrefix} ${cat.circularName || cat.name}`,
-          subtitle: `${cat.ageLabel} (${cat.bornLabel}) • ${wg.bayPrefix}-${(codeNum % 6) + 1}`,
+          subtitle: `${cat.ageLabel} (${cat.bornLabel})`,
           dates: '23 & 24 Jan 2027',
           fee: tier.perEventFee,
           spotFee: COMPETITION_CONFIG.lateFee
@@ -355,6 +355,7 @@
     aadhaarNumber: '',
     isIssfQualified: false,
     lunchRequired: false,
+    lunchCount: 0,
     nationality: 'INDIAN',
     state: 'Tamil Nadu',
     district: 'Virudhunagar',
@@ -521,6 +522,8 @@
           placeOfBirth: app.placeOfBirth || '',
           nraiId: app.nraiId || '',
           aadhaarNumber: app.aadhaarNumber || '',
+          lunchRequired: Boolean(app.lunchRequired),
+          lunchCount: Boolean(app.lunchRequired) ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : 0,
           state: app.state || 'Tamil Nadu',
           district: app.district || 'Virudhunagar',
           city: app.city || '',
@@ -1011,6 +1014,7 @@
       per_event_fee: Number(app.perEventFee || getPricingTier().perEventFee),
       is_issf_qualified: Boolean(app.isIssfQualified),
       lunch_required: Boolean(app.lunchRequired),
+      lunch_count: Boolean(app.lunchRequired) ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : 0,
       utr: app.utr || '',
       receipt_no: app.receiptNo || '',
       order_ref: app.orderRef || '',
@@ -1095,6 +1099,7 @@
       perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
       isIssfQualified: Boolean(row.is_issf_qualified),
       lunchRequired: Boolean(row.lunch_required),
+      lunchCount: Boolean(row.lunch_required) ? (parseInt(row.lunch_count, 10) > 0 ? parseInt(row.lunch_count, 10) : 1) : 0,
       utr: row.utr || '',
       receiptNo: row.receipt_no || '',
       orderRef: row.order_ref || '',
@@ -1258,7 +1263,7 @@
       ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
         store.delete(buildRegDocLocalKey(uid, dk));
       });
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function blobToDataUrlAsync(blob) {
@@ -1278,8 +1283,6 @@
     const ext = String((file && file.name && file.name.split('.').pop()) || '').toLowerCase();
     const mime = String((file && file.type) || '').toLowerCase();
     if (ext === 'png' || mime === 'image/png') return 'png';
-    if (ext === 'webp' || mime === 'image/webp') return 'webp';
-    if (ext === 'pdf' || mime === 'application/pdf') return 'pdf';
     return 'jpg';
   }
 
@@ -1296,12 +1299,12 @@
     if (!file) return { ok: false, error: 'Missing payment screenshot file.' };
     const ext = String((file.name || '').split('.').pop() || '').toLowerCase();
     const mime = String(file.type || '').toLowerCase();
-    const validProof = ['jpg', 'jpeg', 'png', 'webp', 'pdf'].includes(ext) && (!mime || ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(mime));
+    const validProof = ['jpg', 'jpeg', 'png'].includes(ext) && (!mime || ['image/jpeg', 'image/png'].includes(mime));
     if (!validProof) {
-      return { ok: false, error: 'Only JPG, JPEG, PNG, WEBP images or PDF receipts are accepted.' };
+      return { ok: false, error: 'Only JPG, JPEG, or PNG image screenshots are accepted.' };
     }
-    if (file.size > 2 * 1024 * 1024) {
-      return { ok: false, error: 'Payment proof exceeds 2 MB max upload limit.' };
+    if (file.size > 1024 * 1024) {
+      return { ok: false, error: 'Payment proof exceeds 1 MB max upload limit.' };
     }
     const objectPath = buildProofStoragePath(uid, file);
     if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
@@ -1410,6 +1413,7 @@
       status: row.status || 'pending',
       registrationCompleted: Boolean(row.registration_completed),
       lunchRequired: Boolean(row.lunch_required),
+      lunchCount: Boolean(row.lunch_required) ? (parseInt(row.lunch_count, 10) > 0 ? parseInt(row.lunch_count, 10) : 1) : 0,
       isIssfQualified: Boolean(row.is_issf_qualified),
       disciplines: row.disciplines || '',
       optedCategoryCount: Number(row.opted_category_count || 0),
@@ -1662,6 +1666,7 @@
     if (patch && patch.paymentVerifiedBy !== undefined) dbPatch.payment_verified_by = patch.paymentVerifiedBy;
     if (patch && patch.paymentRejectionReason !== undefined) dbPatch.payment_rejection_reason = patch.paymentRejectionReason;
     if (patch && patch.lunchRequired !== undefined) dbPatch.lunch_required = Boolean(patch.lunchRequired);
+    if (patch && patch.lunchCount !== undefined) dbPatch.lunch_count = (patch.lunchRequired === false) ? 0 : Math.max(0, parseInt(patch.lunchCount, 10) || 0);
     if (patch && patch.feeTier !== undefined) dbPatch.fee_tier = patch.feeTier;
     if (patch && patch.perEventFee !== undefined) dbPatch.per_event_fee = Number(patch.perEventFee);
 
@@ -1940,6 +1945,7 @@
         if (patch.nraiId !== undefined) s.athlete.nraiId = patch.nraiId;
         if (patch.aadhaarNumber !== undefined) s.athlete.aadhaarNumber = patch.aadhaarNumber;
         if (patch.lunchRequired !== undefined) s.athlete.lunchRequired = Boolean(patch.lunchRequired);
+        if (patch.lunchCount !== undefined) s.athlete.lunchCount = s.athlete.lunchRequired ? Math.max(1, parseInt(patch.lunchCount, 10) || 1) : 0;
         if (patch.isIssfQualified !== undefined) s.athlete.isIssfQualified = Boolean(patch.isIssfQualified);
         if (patch.address) s.athlete.address = patch.address;
         if (patch.city) s.athlete.city = patch.city;
@@ -2006,12 +2012,23 @@
     let approvedCount = 0;
     let flaggedCount = 0;
     let totalFee = 0;
+    let lunchYesParticipants = 0;
+    let lunchNoParticipants = 0;
+    let totalLunchesRequired = 0;
 
     apps.forEach((app) => {
       if (!app) return;
       if (app.uid) uniqueUids.add(String(app.uid).trim().toUpperCase());
       const aadhaarKey = normalizeAadhaar(app.aadhaarNumber) || String(app.uid || '').trim().toUpperCase();
       if (aadhaarKey) distinctParticipants.add(aadhaarKey);
+
+      if (app.lunchRequired) {
+        lunchYesParticipants++;
+        const lc = parseInt(app.lunchCount, 10);
+        totalLunchesRequired += (lc > 0 ? lc : 1);
+      } else {
+        lunchNoParticipants++;
+      }
 
       const clubNorm = String(app.club || '').trim().toLowerCase();
       if (clubNorm && clubNorm !== 'pending' && clubNorm !== 'n/a') {
@@ -2047,7 +2064,10 @@
       pendingCount,
       approvedCount,
       flaggedCount,
-      totalFee
+      totalFee,
+      lunchYesParticipants,
+      lunchNoParticipants,
+      totalLunchesRequired
     };
   }
 
@@ -2623,7 +2643,7 @@
               code: 'AP2',
               title: '10M Air Pistol (NR) — Youth - Men',
               shortTitle: '10M Air Pistol NR Youth - Men',
-              subtitle: 'Below 18 years (Born 2009–2010) • Bay Charlie-2',
+              subtitle: 'Below 18 years (Born 2009–2010)',
               categoryLabel: 'Youth Men',
               dates: '23 & 24 Jan 2027',
               fee: 500,
@@ -2638,6 +2658,7 @@
           perEventFee: 500,
           isIssfQualified: false,
           lunchRequired: true,
+          lunchCount: 1,
           utr: 'DEMOTXN20271001',
           utr: 'TMB419283746501',
           paymentProofName: 'demo-payment-1001.jpg',
@@ -2733,7 +2754,7 @@
               code: 'PSAR11',
               title: '10M Air Rifle (NR) — Seniors - Women',
               shortTitle: '10M Air Rifle NR (Peep Sight) Seniors - Women',
-              subtitle: 'Above 21 years Step-Up • Bay Bravo-4',
+              subtitle: 'Above 21 years Step-Up',
               categoryLabel: 'Senior Women',
               dates: '23 & 24 Jan 2027',
               fee: 500,
@@ -2748,6 +2769,7 @@
           perEventFee: 500,
           isIssfQualified: false,
           lunchRequired: false,
+          lunchCount: 0,
           utr: 'Pending',
           paymentProofName: '',
           paymentProofSize: '',
@@ -3205,7 +3227,7 @@
       drawRow('Selected Events', categoriesText);
       drawRow('Fee Tier & Rate', feeTierLabel);
       drawRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
-      drawRow('Lunch Preference', (app && app.lunchRequired) ? 'Required (Payable separately in advance)' : 'Not Required');
+      drawRow('Lunch Preference', (app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No');
       drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
       drawRow('UTR / Transaction Ref', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification');
       drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
@@ -3253,7 +3275,7 @@
       `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
       `Events: ${categoriesText}`,
       `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
-      `Lunch: ${(app && app.lunchRequired) ? 'Required (Advance Payment)' : 'Not Required'} | UTR: ${(app && app.utr && app.utr !== 'Pending') ? app.utr : 'Submitted with Proof'}`,
+      `Lunch: ${(app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No'} | UTR: ${(app && app.utr && app.utr !== 'Pending') ? app.utr : 'Submitted with Proof'}`,
       `Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
     ];
     const esc = (t) => String(t || '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');

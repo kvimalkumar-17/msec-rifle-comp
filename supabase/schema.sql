@@ -47,6 +47,7 @@ create table if not exists public.registrations (
   per_event_fee numeric(10, 2) not null default 500,
   is_issf_qualified boolean not null default false,
   lunch_required boolean not null default false,
+  lunch_count integer not null default 0,
   payu_txnid text not null default '',
   payu_mihpayid text not null default '',
   payu_status text not null default '',
@@ -55,7 +56,7 @@ create table if not exists public.registrations (
   razorpay_payment_id text not null default '',
   receipt_no text not null default '',
   order_ref text not null default '',
-  payment_mode text not null default 'PayU Online Gateway (Test Mode)',
+  payment_mode text not null default 'Bank Transfer (UPI / IMPS / NEFT)',
   payment_timestamp text not null default '',
   payment_status text not null default 'pending_verification',
   payment_proof_path text not null default '',
@@ -102,6 +103,7 @@ alter table public.registrations add column if not exists fee_tier text not null
 alter table public.registrations add column if not exists per_event_fee numeric(10, 2) not null default 500;
 alter table public.registrations add column if not exists is_issf_qualified boolean not null default false;
 alter table public.registrations add column if not exists lunch_required boolean not null default false;
+alter table public.registrations add column if not exists lunch_count integer not null default 0;
 alter table public.registrations add column if not exists payu_txnid text not null default '';
 alter table public.registrations add column if not exists payu_mihpayid text not null default '';
 alter table public.registrations add column if not exists payu_status text not null default '';
@@ -276,6 +278,10 @@ declare
   v_disciplines text := coalesce(p_payload->>'disciplines', '');
   v_is_issf boolean := coalesce((p_payload->>'is_issf_qualified')::boolean, false);
   v_lunch boolean := coalesce((p_payload->>'lunch_required')::boolean, false);
+  v_lunch_count integer := case
+    when coalesce((p_payload->>'lunch_required')::boolean, false) then coalesce(nullif(trim(p_payload->>'lunch_count'), '')::integer, 1)
+    else 0
+  end;
   v_normal_cutoff timestamptz := '2027-01-20 17:00:00+05:30'::timestamptz;
   v_late_cutoff timestamptz := '2027-01-23 21:30:00+05:30'::timestamptz;
   v_event_count integer := 0;
@@ -293,6 +299,13 @@ begin
 
   if v_is_issf then
     raise exception 'ISSF-qualified shooters must register via paper application and cannot use online registration.';
+  end if;
+
+  if v_lunch and v_lunch_count < 1 then
+    raise exception 'Number of lunches required must be a positive whole number when Lunch Preference is Yes.';
+  end if;
+  if not v_lunch then
+    v_lunch_count := 0;
   end if;
 
   select * into v_existing from public.registrations where upper(uid) = v_uid limit 1;
@@ -341,7 +354,7 @@ begin
     nrai_id, aadhaar_number, address, city, district, state, pincode,
     club, assoc_name, coach_name, selected_events, opted_category_count,
     disciplines, discipline_desc, amount, fee_tier, per_event_fee,
-    is_issf_qualified, lunch_required, utr, razorpay_payment_id,
+    is_issf_qualified, lunch_required, lunch_count, utr, razorpay_payment_id,
     receipt_no, order_ref, payment_mode, payment_timestamp,
     payment_status, payment_proof_path, payment_proof_name, payment_proof_size,
     payment_proof_mime, payment_proof_uploaded_at, payment_verified_at,
@@ -391,11 +404,12 @@ begin
     v_per_event_fee,
     v_is_issf,
     v_lunch,
+    v_lunch_count,
     v_utr,
     '',
     coalesce(p_payload->>'receipt_no', ''),
     coalesce(p_payload->>'order_ref', ''),
-    coalesce(p_payload->>'payment_mode', 'PayU Online Gateway (Test Mode)'),
+    coalesce(p_payload->>'payment_mode', 'Bank Transfer (UPI / IMPS / NEFT)'),
     coalesce(p_payload->>'payment_timestamp', ''),
     'pending_verification',
     coalesce(p_payload->>'payment_proof_path', ''),
@@ -467,6 +481,7 @@ begin
     end,
     is_issf_qualified = excluded.is_issf_qualified,
     lunch_required = excluded.lunch_required,
+    lunch_count = excluded.lunch_count,
     utr = case
       when public.registrations.payment_status = 'verified' then public.registrations.utr
       else coalesce(nullif(excluded.utr, ''), public.registrations.utr)
@@ -541,6 +556,7 @@ begin
 end;
 $$;
 
+drop function if exists public.get_payment_status_by_uid(text);
 create or replace function public.get_payment_status_by_uid(p_uid text)
 returns table(
   uid text,
@@ -560,6 +576,7 @@ returns table(
   status text,
   registration_completed boolean,
   lunch_required boolean,
+  lunch_count integer,
   is_issf_qualified boolean,
   disciplines text,
   opted_category_count integer,
@@ -588,6 +605,7 @@ as $$
     r.status,
     r.registration_completed,
     r.lunch_required,
+    r.lunch_count,
     r.is_issf_qualified,
     r.disciplines,
     r.opted_category_count,
@@ -673,6 +691,11 @@ begin
     fee_tier = coalesce(p_patch->>'fee_tier', fee_tier),
     per_event_fee = coalesce((p_patch->>'per_event_fee')::numeric, per_event_fee),
     lunch_required = coalesce((p_patch->>'lunch_required')::boolean, lunch_required),
+    lunch_count = case
+      when coalesce((p_patch->>'lunch_required')::boolean, lunch_required) = false then 0
+      when (p_patch ? 'lunch_count') then greatest(coalesce(nullif(trim(p_patch->>'lunch_count'), '')::integer, 1), 1)
+      else greatest(lunch_count, 1)
+    end,
     utr = coalesce(p_patch->>'utr', utr),
     status = coalesce(p_patch->>'status', status),
     payment_status = coalesce(p_patch->>'payment_status', payment_status),
