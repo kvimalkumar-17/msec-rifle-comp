@@ -1095,6 +1095,9 @@
       perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
       isIssfQualified: Boolean(row.is_issf_qualified),
       lunchRequired: Boolean(row.lunch_required),
+      utr: row.utr || '',
+      receiptNo: row.receipt_no || '',
+      orderRef: row.order_ref || '',
       paymentMode: row.payment_mode || 'Bank Transfer (UPI / IMPS / NEFT)',
       paymentTimestamp: row.payment_timestamp || '',
       paymentStatus: row.payment_status || (row.status === 'approved' ? 'verified' : 'pending_verification'),
@@ -1359,7 +1362,9 @@
 
   function getPaymentStatusInfo(app) {
     const raw = String((app && app.paymentStatus) || '').toLowerCase();
-    const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || (app.payment && app.payment.submitted)));
+    const cleanUtr = String((app && app.utr) || '').trim();
+    const hasMeaningfulUtr = Boolean(cleanUtr && cleanUtr.toLowerCase() !== 'pending' && cleanUtr.toLowerCase() !== 'submitted with screenshot proof');
+    const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || hasMeaningfulUtr || (app.payment && app.payment.submitted)));
     if (raw === 'verified') {
       return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
     }
