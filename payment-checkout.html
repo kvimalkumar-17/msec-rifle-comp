@@ -1367,20 +1367,8 @@
                 driveSavedOk = true;
               }
             }
-            if (driveAvailable) {
-              const pdfTasks = [];
-              if (MSECPortal.uploadRegistrationDetailsToDrive) pdfTasks.push(MSECPortal.uploadRegistrationDetailsToDrive(finalRecord));
-              if (MSECPortal.uploadPaymentReceiptToDrive) pdfTasks.push(MSECPortal.uploadPaymentReceiptToDrive(finalRecord));
-              const pdfResults = await Promise.all(pdfTasks);
-              pdfResults.forEach((pr, idx) => {
-                if (pr && pr.ok) driveSavedOk = true;
-                else if (pr && !pr.skippedLocal && pr.status !== 404 && pr.status !== 503) {
-                  driveErrors.push(`${idx === 0 ? 'Details PDF' : 'Receipt PDF'}: ${pr.error || 'Upload failed'}`);
-                }
-              });
-              if (driveErrors.length === 0 && MSECPortal.clearRegistrationDocBlobsLocally) {
-                MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
-              }
+            if (driveAvailable && driveErrors.length === 0 && MSECPortal.clearRegistrationDocBlobsLocally) {
+              MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
             }
           } catch (driveErr) {
             driveErrors.push((driveErr && driveErr.message) || 'Google Drive upload error');
