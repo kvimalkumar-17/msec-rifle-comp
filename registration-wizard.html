@@ -310,13 +310,18 @@
               </div>
 
               <div class="md:col-span-4 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobDisplayInput">
                   Date of Birth <span class="text-error font-bold">*</span>
                 </label>
-                <div class="relative">
-                  <input class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobInput" max="2027-01-20" onchange="calculateShooterCategory()" required type="date">
-                  <span class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">calendar_month</span>
+                <div class="relative flex items-center">
+                  <input class="w-full h-10 pl-space-md pr-10 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" id="dobDisplayInput" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" autocomplete="bday" required>
+                  <input id="dobInput" type="hidden">
+                  <button type="button" id="dobPickerTrigger" aria-label="Open calendar date picker" title="Choose date from calendar" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded flex items-center justify-center text-secondary hover:text-primary hover:bg-surface-container transition-colors overflow-hidden">
+                    <span class="material-symbols-outlined text-title-md pointer-events-none">calendar_month</span>
+                    <input id="dobPickerInput" type="date" aria-label="Select Date of Birth from calendar" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" tabindex="-1">
+                  </button>
                 </div>
+                <p id="dobValidationError" class="hidden text-[11px] font-semibold text-error leading-tight"></p>
               </div>
             </div>
 
@@ -970,6 +975,113 @@
       renderWizardCart();
     }
 
+    function setDobInlineError(msg) {
+      const errEl = document.getElementById("dobValidationError");
+      const dispEl = document.getElementById("dobDisplayInput");
+      if (errEl) {
+        if (msg) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.textContent = "";
+          errEl.classList.add("hidden");
+        }
+      }
+      if (dispEl) {
+        dispEl.classList.toggle("border-error", Boolean(msg));
+        dispEl.classList.toggle("border-outline-variant/60", !msg);
+      }
+    }
+
+    function setWizardDobValue(rawVal, suppressCalc) {
+      const iso = MSECPortal.toIsoDateString(rawVal);
+      const hiddenEl = document.getElementById("dobInput");
+      const dispEl = document.getElementById("dobDisplayInput");
+      const pickerEl = document.getElementById("dobPickerInput");
+      const maxDobIso = MSECPortal.getMaxAllowedDobIso ? MSECPortal.getMaxAllowedDobIso() : MSECPortal.MEET_CUTOFF_DATE;
+      if (pickerEl) pickerEl.max = maxDobIso;
+      if (iso) {
+        if (hiddenEl) hiddenEl.value = iso;
+        if (dispEl) dispEl.value = MSECPortal.formatDisplayDob(iso);
+        if (pickerEl) pickerEl.value = iso;
+        setDobInlineError("");
+      } else {
+        if (hiddenEl) hiddenEl.value = "";
+        if (pickerEl) pickerEl.value = "";
+      }
+      if (!suppressCalc) calculateShooterCategory();
+    }
+
+    function syncAndValidateDobInput(opts) {
+      const options = opts || {};
+      const dispEl = document.getElementById("dobDisplayInput");
+      const hiddenEl = document.getElementById("dobInput");
+      const pickerEl = document.getElementById("dobPickerInput");
+      const raw = String((dispEl && dispEl.value) || '').trim();
+      if (!raw) {
+        if (hiddenEl) hiddenEl.value = "";
+        if (pickerEl) pickerEl.value = "";
+        if (options.requireNonEmpty) {
+          const msg = "Please enter your Date of Birth in DD/MM/YYYY format.";
+          setDobInlineError(msg);
+          return { ok: false, error: msg };
+        }
+        setDobInlineError("");
+        calculateShooterCategory();
+        return { ok: false, error: "" };
+      }
+
+      const isoDirect = /^\d{4}-\d{2}-\d{2}$/.test(raw);
+      const fullDmy = /^\d{2}\/\d{2}\/\d{4}$/.test(raw);
+      if (!isoDirect && !fullDmy) {
+        if (hiddenEl) hiddenEl.value = "";
+        if (pickerEl) pickerEl.value = "";
+        if (options.showErrorIfInvalid || options.requireNonEmpty) {
+          const msg = "Please enter a valid complete Date of Birth (DD/MM/YYYY).";
+          setDobInlineError(msg);
+          return { ok: false, error: msg };
+        }
+        setDobInlineError("");
+        calculateShooterCategory();
+        return { ok: false, error: "" };
+      }
+
+      const gender = (document.getElementById("genderSelect") && document.getElementById("genderSelect").value) || '';
+      const parsed = MSECPortal.parseAndValidateDob(raw, { gender });
+      if (!parsed.ok) {
+        if (hiddenEl) hiddenEl.value = "";
+        if (pickerEl) pickerEl.value = "";
+        setDobInlineError(parsed.error);
+        calculateShooterCategory();
+        return { ok: false, error: parsed.error };
+      }
+
+      if (hiddenEl) hiddenEl.value = parsed.dobIso;
+      if (dispEl) dispEl.value = parsed.dobDisplay;
+      if (pickerEl) pickerEl.value = parsed.dobIso;
+      setDobInlineError("");
+      calculateShooterCategory();
+      return parsed;
+    }
+
+    function formatDobTypingInput(el) {
+      const raw = String(el.value || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        el.value = MSECPortal.formatDisplayDob(raw);
+        return;
+      }
+      const digits = raw.replace(/\D/g, '').slice(0, 8);
+      let formatted = digits;
+      if (digits.length > 4) {
+        formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      }
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+    }
+
     function calculateShooterCategory() {
       const dobString = document.getElementById("dobInput").value;
       const gender = document.getElementById("genderSelect").value;
@@ -988,10 +1100,13 @@
       const res = MSECPortal.computeAgeAndCategories(dobString, gender);
       if (!res) return null;
       if (res.error) {
+        setDobInlineError(res.error);
         MSECPortal.showToast(res.error, "error");
         document.getElementById("dobInput").value = "";
         eligibleEventMap = {};
         catSelect.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
+        titleEl.textContent = "Select Gender and Date of Birth above to calculate your age & category list";
+        badgeEl.textContent = "Pending Gender / DOB";
         return null;
       }
 
@@ -1274,8 +1389,8 @@
       if (!document.getElementById('genderSelect').value && existingApp.gender) {
         document.getElementById('genderSelect').value = existingApp.gender;
       }
-      if (!document.getElementById('dobInput').value && existingApp.dobIso) {
-        document.getElementById('dobInput').value = existingApp.dobIso;
+      if (!document.getElementById('dobInput').value && (existingApp.dobIso || existingApp.dob)) {
+        setWizardDobValue(existingApp.dobIso || existingApp.dob, true);
       }
       if (document.getElementById('genderSelect').value && document.getElementById('dobInput').value) {
         calculateShooterCategory();
@@ -1631,6 +1746,16 @@
           }
         }
 
+        const dobCheck = syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: true });
+        if (!dobCheck.ok) {
+          scrollToStep("sec-personal");
+          const dispEl = document.getElementById("dobDisplayInput");
+          if (dispEl) dispEl.focus();
+          MSECPortal.showToast(dobCheck.error || "Please enter a valid Date of Birth.", "error");
+          setBtnBusy(false);
+          return;
+        }
+
         const form = document.getElementById("registrationForm");
         if (!form.checkValidity()) {
           form.reportValidity();
@@ -1777,12 +1902,43 @@
       handleLunchPrefChange(true);
       updateWizardPricingBanner();
       populateClubsForDistrict(activeDist, a.clubName || '');
+      const maxDobIso = MSECPortal.getMaxAllowedDobIso ? MSECPortal.getMaxAllowedDobIso() : MSECPortal.MEET_CUTOFF_DATE;
+      const dobDispEl = document.getElementById("dobDisplayInput");
+      const dobPickerEl = document.getElementById("dobPickerInput");
+      const dobTriggerEl = document.getElementById("dobPickerTrigger");
+      if (dobPickerEl) {
+        dobPickerEl.max = maxDobIso;
+        dobPickerEl.addEventListener("change", () => {
+          if (!dobPickerEl.value) return;
+          if (dobDispEl) dobDispEl.value = MSECPortal.formatDisplayDob(dobPickerEl.value);
+          const check = syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: true });
+          if (!check.ok) {
+            MSECPortal.showToast(check.error, "error");
+          }
+        });
+      }
+      if (dobTriggerEl && dobPickerEl) {
+        dobTriggerEl.addEventListener("click", (e) => {
+          if (e.target !== dobPickerEl && typeof dobPickerEl.showPicker === "function") {
+            try { dobPickerEl.showPicker(); } catch (err) {}
+          }
+        });
+      }
+      if (dobDispEl) {
+        dobDispEl.addEventListener("input", () => {
+          formatDobTypingInput(dobDispEl);
+          syncAndValidateDobInput({ showErrorIfInvalid: false });
+        });
+        dobDispEl.addEventListener("blur", () => {
+          syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: false });
+        });
+      }
+
       if (a.name) document.getElementById("participantName").value = a.name;
       if (a.email) document.getElementById("participantEmail").value = a.email;
       if (a.gender) document.getElementById("genderSelect").value = a.gender;
-      if (a.dob) {
-        document.getElementById("dobInput").value = a.dob;
-        calculateShooterCategory();
+      if (a.dobIso || a.dob) {
+        setWizardDobValue(a.dobIso || a.dob);
       }
       if (a.phone) document.getElementById("phoneNumber").value = a.phone;
       if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;

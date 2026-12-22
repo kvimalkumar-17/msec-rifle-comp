@@ -809,7 +809,7 @@
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth
               (DD/MM/YYYY)</label>
-            <input id="editDob" type="text" required
+            <input id="editDob" type="text" placeholder="DD/MM/YYYY" maxlength="10" required
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
@@ -2627,7 +2627,8 @@
       document.getElementById('editName').value = app.name || '';
       document.getElementById('editPhone').value = app.phone || '';
       document.getElementById('editEmail').value = app.email || '';
-      document.getElementById('editDob').value = app.dob || '';
+      const rawEditDob = MSECPortal.formatDisplayDob(app.dobIso || app.dob || '');
+      document.getElementById('editDob').value = rawEditDob === 'Not set' ? '' : rawEditDob;
       document.getElementById('editCategory').value = app.category || 'Youth Men';
       document.getElementById('editClub').value = app.club || '';
       const distInput = document.getElementById('editDistrict');
@@ -2709,11 +2710,20 @@
           return;
         }
       }
+      const dobCheck = MSECPortal.parseAndValidateDob(document.getElementById('editDob').value.trim(), {
+        gender: (prevApp && prevApp.gender) ? prevApp.gender : ''
+      });
+      if (!dobCheck.ok) {
+        MSECPortal.showToast(dobCheck.error || 'Please enter a valid Date of Birth in DD/MM/YYYY format.', 'error');
+        return;
+      }
       const patch = {
         name: document.getElementById('editName').value.trim().toUpperCase(),
         phone: document.getElementById('editPhone').value.trim(),
         email: document.getElementById('editEmail').value.trim(),
-        dob: document.getElementById('editDob').value.trim(),
+        dob: dobCheck.dobDisplay,
+        dobIso: dobCheck.dobIso,
+        ageYears: (dobCheck.calc && typeof dobCheck.calc.years === 'number') ? dobCheck.calc.years : undefined,
         category: document.getElementById('editCategory').value,
         club: document.getElementById('editClub').value.trim(),
         district: document.getElementById('editDistrict').value.trim(),

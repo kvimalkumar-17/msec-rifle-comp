@@ -263,22 +263,89 @@
     return list;
   }
 
+  function parseCalendarDateParts(dobStr) {
+    const raw = String(dobStr || '').trim();
+    if (!raw) return null;
+    let y, m, d;
+    let match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (match) {
+      y = parseInt(match[1], 10);
+      m = parseInt(match[2], 10);
+      d = parseInt(match[3], 10);
+    } else {
+      match = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!match) return null;
+      d = parseInt(match[1], 10);
+      m = parseInt(match[2], 10);
+      y = parseInt(match[3], 10);
+    }
+    if (!y || y < 1900 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const utcCheck = new Date(Date.UTC(y, m - 1, d));
+    if (
+      isNaN(utcCheck.getTime()) ||
+      utcCheck.getUTCFullYear() !== y ||
+      utcCheck.getUTCMonth() + 1 !== m ||
+      utcCheck.getUTCDate() !== d
+    ) {
+      return null;
+    }
+    return {
+      year: y,
+      month: m,
+      day: d,
+      iso: `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+      display: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${String(y).padStart(4, '0')}`
+    };
+  }
+
+  function getTodayIstIso() {
+    const istNow = new Date(Date.now() + 330 * 60000);
+    return `${String(istNow.getUTCFullYear()).padStart(4, '0')}-${String(istNow.getUTCMonth() + 1).padStart(2, '0')}-${String(istNow.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function getMaxAllowedDobIso() {
+    const todayIso = getTodayIstIso();
+    return todayIso < MEET_CUTOFF_DATE ? todayIso : MEET_CUTOFF_DATE;
+  }
+
+  function parseAndValidateDob(rawDob, opts) {
+    const options = opts || {};
+    const raw = String(rawDob || '').trim();
+    if (!raw) {
+      return { ok: false, error: 'Date of Birth is required (DD/MM/YYYY).' };
+    }
+    const parts = parseCalendarDateParts(raw);
+    if (!parts) {
+      return { ok: false, error: 'Invalid calendar Date of Birth. Please use DD/MM/YYYY (e.g., 15/08/2008).' };
+    }
+    if (parts.iso > MEET_CUTOFF_DATE) {
+      return { ok: false, error: 'Date of birth cannot be after 20 January 2027.' };
+    }
+    const todayIso = getTodayIstIso();
+    if (!options.allowUpToMeetDate && parts.iso > todayIso) {
+      return { ok: false, error: 'Date of birth cannot be a future date.' };
+    }
+    const calc = computeAgeAndCategories(parts.iso, options.gender || '');
+    if (calc && calc.error) {
+      return { ok: false, error: calc.error };
+    }
+    return {
+      ok: true,
+      dobIso: parts.iso,
+      dobDisplay: parts.display,
+      calc
+    };
+  }
+
   function computeAgeAndCategories(dobIso, gender) {
     if (!dobIso) return null;
-    const matchIso = String(dobIso).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!matchIso) return { error: 'Please enter a valid Date of Birth.' };
-    const dobY = parseInt(matchIso[1], 10);
-    const dobM = parseInt(matchIso[2], 10);
-    const dobD = parseInt(matchIso[3], 10);
-    const dobCheck = new Date(Date.UTC(dobY, dobM - 1, dobD));
-    if (
-      isNaN(dobCheck.getTime()) ||
-      dobCheck.getUTCFullYear() !== dobY ||
-      dobCheck.getUTCMonth() + 1 !== dobM ||
-      dobCheck.getUTCDate() !== dobD
-    ) {
-      return { error: 'Please enter a valid calendar Date of Birth.' };
+    const parts = parseCalendarDateParts(dobIso);
+    if (!parts) {
+      return { error: 'Invalid calendar Date of Birth. Please use DD/MM/YYYY.' };
     }
+    const dobY = parts.year;
+    const dobM = parts.month;
+    const dobD = parts.day;
 
     const cutParts = MEET_CUTOFF_DATE.split('-').map((n) => parseInt(n, 10));
     const cutY = cutParts[0], cutM = cutParts[1], cutD = cutParts[2];
@@ -1764,6 +1831,8 @@
       if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
       if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
     }
+    if (patch && patch.dobIso !== undefined) dbPatch.dob_iso = patch.dobIso;
+    if (patch && patch.ageYears !== undefined && patch.ageYears !== '') dbPatch.age_years = Number(patch.ageYears);
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
     if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
     if (patch && patch.paymentVerifiedAt !== undefined) dbPatch.payment_verified_at = patch.paymentVerifiedAt;
@@ -2691,12 +2760,8 @@
   }
 
   function toIsoDateString(dobStr) {
-    const raw = String(dobStr || '').trim();
-    if (!raw) return '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-    return '';
+    const parts = parseCalendarDateParts(dobStr);
+    return parts ? parts.iso : '';
   }
 
   function getParticipantAge(app) {
@@ -3053,10 +3118,11 @@
     });
   }
 
-  function formatDisplayDob(isoDate) {
-    if (!isoDate || !isoDate.includes('-')) return isoDate || 'Not set';
-    const parts = isoDate.split('-');
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  function formatDisplayDob(dateStr) {
+    const raw = String(dateStr || '').trim();
+    if (!raw) return 'Not set';
+    const parts = parseCalendarDateParts(raw);
+    return parts ? parts.display : raw;
   }
 
   function formatNowIst() {
@@ -3731,6 +3797,9 @@
     getUserNotifications,
     formatINR,
     formatDisplayDob,
+    parseAndValidateDob,
+    getMaxAllowedDobIso,
+    toIsoDateString,
     formatNowIst,
     calculateTotals,
     showToast,
