@@ -1025,6 +1025,10 @@
       };
       if (idx >= 0) st.applications[idx] = record;
       else st.applications.push(record);
+      if (Array.isArray(st._deletedUids)) {
+        const curUid = String(st.uid || '').trim().toUpperCase();
+        st._deletedUids = st._deletedUids.filter((u) => String(u || '').trim().toUpperCase() !== curUid);
+      }
       return record;
     }
 

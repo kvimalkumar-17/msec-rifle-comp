@@ -372,6 +372,11 @@
                 </div>
               </div>
 
+              <button type="button" id="adminRefreshBtn" onclick="refreshAdminData(false)"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">sync</span>
+                <span>Refresh</span>
+              </button>
               <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
                 class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">emoji_events</span>
@@ -3094,6 +3099,53 @@
       window.location.href = 'admin-login.html';
     }
 
+    let shownSchemaMigrationNotice = false;
+    let isRefreshingAdminData = false;
+
+    function maybeNotifySchemaMigration(res) {
+      if (res && res.schemaNeedsMigration && !shownSchemaMigrationNotice) {
+        shownSchemaMigrationNotice = true;
+        MSECPortal.showToast('Database SQL update pending: Run supabase/schema.sql in Supabase SQL Editor for cross-device Payment Proof & Lunch Count sync.', 'warning');
+      }
+    }
+
+    async function refreshAdminData(silent) {
+      if (isRefreshingAdminData) return;
+      const admin = MSECPortal.requireAdminAuth();
+      if (!admin || !admin._authPass) return;
+      isRefreshingAdminData = true;
+      const btn = document.getElementById('adminRefreshBtn');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn && !silent) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="material-symbols-outlined text-body-md animate-spin">sync</span><span>Syncing...</span>`;
+      }
+      try {
+        const [appsRes] = await Promise.all([
+          MSECPortal.fetchAdminApplicationsAsync(),
+          MSECPortal.fetchAdminResultsAsync()
+        ]);
+        if (!appsRes.ok && appsRes.error && !silent) {
+          MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
+        }
+        maybeNotifySchemaMigration(appsRes);
+        populateResultCategoryOptions();
+        populateAdminEventFilterOptions();
+        renderAdminResultsSection();
+        renderAdminRegGateControl();
+        renderQueue();
+        if (!silent && appsRes.ok) {
+          MSECPortal.showToast(`Synced ${appsRes.applications.length} registration record${appsRes.applications.length === 1 ? '' : 's'}.`, 'success');
+        }
+      } finally {
+        isRefreshingAdminData = false;
+        if (btn && !silent) {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml || `<span class="material-symbols-outlined text-body-md">sync</span><span>Refresh</span>`;
+        }
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       const admin = MSECPortal.requireAdminAuth();
       if (!admin || !admin._authPass) {
@@ -3102,18 +3154,19 @@
       }
       document.getElementById('adminAuthorizedContent').classList.remove('hidden');
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
-      const [appsRes] = await Promise.all([
-        MSECPortal.fetchAdminApplicationsAsync(),
-        MSECPortal.fetchAdminResultsAsync()
-      ]);
-      if (!appsRes.ok && appsRes.error) {
-        MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
-      }
-      populateResultCategoryOptions();
-      populateAdminEventFilterOptions();
-      renderAdminResultsSection();
-      renderAdminRegGateControl();
-      renderQueue();
+      await refreshAdminData(true);
+
+      // Keep Admin view automatically synced when another tab submits or Admin returns to this tab
+      window.addEventListener('storage', (ev) => {
+        if (ev && ev.key === 'msec_rifle_portal_v5') {
+          renderQueue();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          refreshAdminData(true);
+        }
+      });
     });
   </script>
 </body>

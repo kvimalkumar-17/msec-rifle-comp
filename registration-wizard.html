@@ -1584,6 +1584,10 @@
             createdAt: (priorRef && priorRef.createdAt) || new Date().toISOString()
           }, baseRec));
         }
+        if (Array.isArray(st._deletedUids)) {
+          const curUid = String(uid || '').trim().toUpperCase();
+          st._deletedUids = st._deletedUids.filter((u) => String(u || '').trim().toUpperCase() !== curUid);
+        }
       });
     }
 

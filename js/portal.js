@@ -412,6 +412,7 @@
     },
     notifications: [],
     applications: [],
+    _deletedUids: [],
     resultsPublication: {
       released: false,
       releasedAt: '',
@@ -433,6 +434,7 @@
         admins: deepClone(DEFAULT_STATE.admins),
         notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
         applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+        _deletedUids: Array.isArray(parsed._deletedUids) ? parsed._deletedUids : [],
         athlete: Object.assign(deepClone(EMPTY_ATHLETE), parsed.athlete || {}),
         fees: Object.assign(deepClone(DEFAULT_STATE.fees), parsed.fees || {}),
         payment: Object.assign(deepClone(DEFAULT_STATE.payment), parsed.payment || {}),
@@ -1049,98 +1051,120 @@
   }
 
   function mapSupabaseRowToApp(row, existingLocalApp) {
-    const localDocs = (existingLocalApp && existingLocalApp.docs) || {};
-    const statusLabel = (rs, isOpt) => {
+    const local = existingLocalApp || {};
+    const localDocs = local.docs || {};
+    const hasCol = (k) => Boolean(row && Object.prototype.hasOwnProperty.call(row, k) && row[k] !== undefined);
+    const hasVal = (k) => hasCol(k) && row[k] !== null && String(row[k]).trim() !== '';
+
+    const statusLabel = (rs, isOpt, optSize) => {
       if (rs === 'approved') return 'Approved';
       if (rs === 'rejected') return 'Rejected';
       if (rs === 'not_uploaded_optional' || rs === 'missing') return 'Pending Upload';
-      return isOpt && !row.optional_cert_size ? 'Pending Upload' : 'Pending Review';
+      return isOpt && !optSize ? 'Pending Upload' : 'Pending Review';
     };
 
-    const pStat = row.photo_status || 'pending';
-    const aStat = row.aadhar_status || 'pending';
-    const oStat = row.optional_cert_status || 'not_uploaded_optional';
+    const pStat = hasVal('photo_status') ? row.photo_status : ((localDocs.photo && localDocs.photo.reviewStatus) || 'pending');
+    const aStat = hasVal('aadhar_status') ? row.aadhar_status : ((localDocs.aadhar && localDocs.aadhar.reviewStatus) || 'pending');
+    const oStat = hasVal('optional_cert_status') ? row.optional_cert_status : ((localDocs.birthCert && localDocs.birthCert.reviewStatus) || 'not_uploaded_optional');
+
+    const lunchReq = hasCol('lunch_required') ? Boolean(row.lunch_required) : Boolean(local.lunchRequired);
+    const parsedDbLunchCount = parseInt(row.lunch_count, 10);
+    const parsedLocalLunchCount = parseInt(local.lunchCount, 10);
+    const lunchCnt = lunchReq
+      ? (hasCol('lunch_count') && parsedDbLunchCount > 0
+        ? parsedDbLunchCount
+        : (parsedLocalLunchCount > 0 ? parsedLocalLunchCount : 1))
+      : 0;
+
+    const dbEvents = Array.isArray(row.selected_events) ? row.selected_events : [];
+    const localEvents = Array.isArray(local.selectedEvents) ? local.selectedEvents : [];
+    const resolvedEvents = dbEvents.length > 0 ? dbEvents : localEvents;
+    const resolvedStatus = hasVal('status') ? row.status : (local.status || 'pending');
+    const resolvedPayStatus = hasVal('payment_status')
+      ? row.payment_status
+      : (local.paymentStatus || (resolvedStatus === 'approved' ? 'verified' : 'pending_verification'));
+    const resolvedOptSize = hasVal('optional_cert_size') ? row.optional_cert_size : ((localDocs.birthCert && localDocs.birthCert.size) || '');
 
     return {
-      uid: row.uid,
-      registrationOrder: row.registration_order || row.id || 1,
-      createdAt: row.created_at || '',
-      name: row.name || '',
-      gender: row.gender || '',
-      dob: row.dob || '',
-      dobIso: row.dob_iso || '',
-      ageYears: row.age_years,
-      category: row.category || 'Pending',
-      categorySlug: row.category_slug || '',
-      categoryFull: row.category_full || row.category || '',
-      email: row.email || '',
-      phone: row.phone || '',
-      whatsapp: row.whatsapp || '',
-      samePhone: typeof row.same_phone === 'boolean' ? row.same_phone : true,
-      fatherName: row.father_name || '',
-      motherName: row.mother_name || '',
-      maritalStatus: row.marital_status || 'Unmarried',
-      spouseName: row.spouse_name || '',
-      nationality: row.nationality || 'Indian',
-      placeOfBirth: row.place_of_birth || '',
-      nraiId: row.nrai_id || '',
-      aadhaarNumber: row.aadhaar_number || '',
-      address: row.address || '',
-      city: row.city || '',
-      district: row.district || '',
-      competitionDistrict: row.competition_district || row.district || '',
-      state: row.state || 'Tamil Nadu',
-      pincode: row.pincode || '',
-      club: row.club || '',
-      assocName: row.assoc_name || '',
-      coachName: row.coach_name || '',
-      selectedEvents: Array.isArray(row.selected_events) ? row.selected_events : [],
-      optedCategoryCount: Number(row.opted_category_count || 0),
-      disciplines: row.disciplines || '',
-      disciplineDesc: row.discipline_desc || '',
-      amount: Number(row.amount || 0),
-      feeTier: row.fee_tier || 'normal',
-      perEventFee: Number(row.per_event_fee || COMPETITION_CONFIG.normalFee),
-      isIssfQualified: Boolean(row.is_issf_qualified),
-      lunchRequired: Boolean(row.lunch_required),
-      lunchCount: Boolean(row.lunch_required) ? (parseInt(row.lunch_count, 10) > 0 ? parseInt(row.lunch_count, 10) : 1) : 0,
-      utr: row.utr || '',
-      receiptNo: row.receipt_no || '',
-      orderRef: row.order_ref || '',
-      paymentMode: row.payment_mode || 'Bank Transfer (UPI / IMPS / NEFT)',
-      paymentTimestamp: row.payment_timestamp || '',
-      paymentStatus: row.payment_status || (row.status === 'approved' ? 'verified' : 'pending_verification'),
-      paymentProofPath: row.payment_proof_path || '',
-      paymentProofName: row.payment_proof_name || '',
-      paymentProofSize: row.payment_proof_size || '',
-      paymentProofMimeType: row.payment_proof_mime || '',
-      paymentProofUploadedAt: row.payment_proof_uploaded_at || '',
-      paymentVerifiedAt: row.payment_verified_at || '',
-      paymentVerifiedBy: row.payment_verified_by || '',
-      paymentRejectionReason: row.payment_rejection_reason || '',
-      registrationCompleted: Boolean(row.registration_completed),
-      status: row.status || 'pending',
-      bay: row.bay || 'Pending',
-      relayWindow: row.relay_window || 'Tentative',
+      uid: row.uid || local.uid,
+      registrationOrder: row.registration_order || local.registrationOrder || row.id || 1,
+      createdAt: row.created_at || local.createdAt || '',
+      name: row.name || local.name || '',
+      gender: row.gender || local.gender || '',
+      dob: row.dob || local.dob || '',
+      dobIso: row.dob_iso || local.dobIso || '',
+      ageYears: hasCol('age_years') && row.age_years !== null ? row.age_years : local.ageYears,
+      category: row.category || local.category || 'Pending',
+      categorySlug: row.category_slug || local.categorySlug || '',
+      categoryFull: row.category_full || row.category || local.categoryFull || '',
+      email: row.email || local.email || '',
+      phone: row.phone || local.phone || '',
+      whatsapp: row.whatsapp || local.whatsapp || '',
+      samePhone: hasCol('same_phone') && typeof row.same_phone === 'boolean' ? row.same_phone : (typeof local.samePhone === 'boolean' ? local.samePhone : true),
+      fatherName: row.father_name || local.fatherName || '',
+      motherName: row.mother_name || local.motherName || '',
+      maritalStatus: row.marital_status || local.maritalStatus || 'Unmarried',
+      spouseName: row.spouse_name || local.spouseName || '',
+      nationality: row.nationality || local.nationality || 'Indian',
+      placeOfBirth: row.place_of_birth || local.placeOfBirth || '',
+      nraiId: row.nrai_id || local.nraiId || '',
+      aadhaarNumber: row.aadhaar_number || local.aadhaarNumber || '',
+      address: row.address || local.address || '',
+      city: row.city || local.city || '',
+      district: row.district || local.district || '',
+      competitionDistrict: hasVal('competition_district') ? row.competition_district : (local.competitionDistrict || row.district || local.district || ''),
+      state: row.state || local.state || 'Tamil Nadu',
+      pincode: row.pincode || local.pincode || '',
+      club: row.club || local.club || '',
+      assocName: row.assoc_name || local.assocName || '',
+      coachName: row.coach_name || local.coachName || '',
+      selectedEvents: resolvedEvents,
+      optedCategoryCount: Number(row.opted_category_count || local.optedCategoryCount || resolvedEvents.length || 0),
+      disciplines: row.disciplines || local.disciplines || '',
+      disciplineDesc: row.discipline_desc || local.disciplineDesc || '',
+      amount: Number(hasCol('amount') && row.amount !== null ? row.amount : (local.amount || 0)),
+      feeTier: hasVal('fee_tier') ? row.fee_tier : (local.feeTier || 'normal'),
+      perEventFee: Number((hasCol('per_event_fee') && row.per_event_fee) ? row.per_event_fee : (local.perEventFee || COMPETITION_CONFIG.normalFee)),
+      isIssfQualified: hasCol('is_issf_qualified') ? Boolean(row.is_issf_qualified) : Boolean(local.isIssfQualified),
+      lunchRequired: lunchReq,
+      lunchCount: lunchCnt,
+      utr: hasVal('utr') ? row.utr : (local.utr || ''),
+      receiptNo: row.receipt_no || local.receiptNo || '',
+      orderRef: row.order_ref || local.orderRef || '',
+      paymentMode: row.payment_mode || local.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
+      paymentTimestamp: row.payment_timestamp || local.paymentTimestamp || '',
+      paymentStatus: resolvedPayStatus,
+      paymentProofPath: hasVal('payment_proof_path') ? row.payment_proof_path : (local.paymentProofPath || ''),
+      paymentProofName: hasVal('payment_proof_name') ? row.payment_proof_name : (local.paymentProofName || ''),
+      paymentProofSize: hasVal('payment_proof_size') ? row.payment_proof_size : (local.paymentProofSize || ''),
+      paymentProofMimeType: hasVal('payment_proof_mime') ? row.payment_proof_mime : (local.paymentProofMimeType || ''),
+      paymentProofUploadedAt: hasVal('payment_proof_uploaded_at') ? row.payment_proof_uploaded_at : (local.paymentProofUploadedAt || ''),
+      paymentVerifiedAt: hasVal('payment_verified_at') ? row.payment_verified_at : (local.paymentVerifiedAt || ''),
+      paymentVerifiedBy: hasVal('payment_verified_by') ? row.payment_verified_by : (local.paymentVerifiedBy || ''),
+      paymentRejectionReason: hasVal('payment_rejection_reason') ? row.payment_rejection_reason : (local.paymentRejectionReason || ''),
+      registrationCompleted: hasCol('registration_completed') ? (Boolean(row.registration_completed) || Boolean(local.registrationCompleted)) : Boolean(local.registrationCompleted),
+      status: resolvedStatus,
+      bay: hasVal('bay') ? row.bay : (local.bay || 'Pending'),
+      relayWindow: hasVal('relay_window') ? row.relay_window : (local.relayWindow || 'Tentative'),
       docs: {
         photo: {
-          name: row.photo_name || (localDocs.photo && localDocs.photo.name) || 'Not uploaded yet',
-          size: row.photo_size || (localDocs.photo && localDocs.photo.size) || '',
-          status: statusLabel(pStat, false),
+          name: (hasVal('photo_name') ? row.photo_name : '') || (localDocs.photo && localDocs.photo.name) || 'Not uploaded yet',
+          size: (hasVal('photo_size') ? row.photo_size : '') || (localDocs.photo && localDocs.photo.size) || '',
+          status: statusLabel(pStat, false, ''),
           reviewStatus: pStat,
           dataUrl: (localDocs.photo && localDocs.photo.dataUrl) || ''
         },
         aadhar: {
-          name: row.aadhar_name || (localDocs.aadhar && localDocs.aadhar.name) || 'Not uploaded yet',
-          size: row.aadhar_size || (localDocs.aadhar && localDocs.aadhar.size) || '',
-          status: statusLabel(aStat, false),
+          name: (hasVal('aadhar_name') ? row.aadhar_name : '') || (localDocs.aadhar && localDocs.aadhar.name) || 'Not uploaded yet',
+          size: (hasVal('aadhar_size') ? row.aadhar_size : '') || (localDocs.aadhar && localDocs.aadhar.size) || '',
+          status: statusLabel(aStat, false, ''),
           reviewStatus: aStat,
           dataUrl: (localDocs.aadhar && localDocs.aadhar.dataUrl) || ''
         },
         birthCert: {
-          name: row.optional_cert_name || (localDocs.birthCert && localDocs.birthCert.name) || 'Not uploaded yet',
-          size: row.optional_cert_size || (localDocs.birthCert && localDocs.birthCert.size) || '',
-          status: statusLabel(oStat, true),
+          name: (hasVal('optional_cert_name') ? row.optional_cert_name : '') || (localDocs.birthCert && localDocs.birthCert.name) || 'Not uploaded yet',
+          size: resolvedOptSize,
+          status: statusLabel(oStat, true, resolvedOptSize),
           reviewStatus: oStat,
           dataUrl: (localDocs.birthCert && localDocs.birthCert.dataUrl) || ''
         }
@@ -1642,15 +1666,43 @@
     if (!res.ok) {
       return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: getApplications() };
     }
-    const localApps = getApplications();
-    const mapped = (Array.isArray(res.data) ? res.data : []).map((row) => {
-      const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
+    const stNow = getState();
+    const localApps = Array.isArray(stNow.applications) ? stNow.applications : [];
+    const deletedSet = new Set((stNow._deletedUids || []).map((u) => String(u || '').trim().toUpperCase()));
+    const remoteRows = Array.isArray(res.data) ? res.data : [];
+    const schemaNeedsMigration = remoteRows.some((r) => r && (
+      !Object.prototype.hasOwnProperty.call(r, 'payment_status') ||
+      !Object.prototype.hasOwnProperty.call(r, 'lunch_count')
+    ));
+    const remoteUidSet = new Set();
+    const mapped = remoteRows.map((row) => {
+      const uNorm = String(row.uid || '').trim().toUpperCase();
+      if (uNorm) remoteUidSet.add(uNorm);
+      const localMatch = localApps.find((a) => String(a.uid || '').trim().toUpperCase() === uNorm);
       return mapSupabaseRowToApp(row, localMatch);
     });
-    updateState((s) => {
-      s.applications = mapped;
+
+    // Preserve unsynced local registrations (e.g. pending checkout or offline submit) instead of wiping them
+    const unsyncedCompleted = [];
+    const preservedLocalApps = localApps.filter((a) => {
+      const uNorm = String((a && a.uid) || '').trim().toUpperCase();
+      if (!uNorm || remoteUidSet.has(uNorm) || deletedSet.has(uNorm)) return false;
+      const hasSubmittedContent = Boolean(a.registrationCompleted || (Array.isArray(a.selectedEvents) && a.selectedEvents.length > 0 && a.name && a.name !== 'Shooter'));
+      if (hasSubmittedContent && a.registrationCompleted) unsyncedCompleted.push(a);
+      return hasSubmittedContent;
     });
-    return { ok: true, applications: mapped };
+
+    const merged = mapped.concat(preservedLocalApps).sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
+    updateState((s) => {
+      s.applications = merged;
+    });
+
+    // Best-effort background sync for any completed local records not yet in Supabase
+    if (unsyncedCompleted.length > 0) {
+      Promise.allSettled(unsyncedCompleted.map((app) => syncRegistrationToSupabase(app))).catch(() => {});
+    }
+
+    return { ok: true, applications: merged, schemaNeedsMigration, localPreservedCount: preservedLocalApps.length };
   }
 
   async function updateAdminApplicationAsync(uid, patch) {
@@ -1658,6 +1710,18 @@
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
     const uidNorm = String(uid || '').trim().toUpperCase();
     const existingLocal = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm) || null;
+    const mergedDocs = Object.assign(
+      {},
+      (existingLocal && existingLocal.docs) || {},
+      (patch && patch.docs) || {}
+    );
+    const patchedLocal = Object.assign(
+      {},
+      existingLocal || { uid: uidNorm },
+      patch || {},
+      (patch && patch.docs) ? { docs: mergedDocs } : {}
+    );
+
     const dbPatch = Object.assign({}, patch || {});
     if (patch && patch.docs) {
       if (patch.docs.photo) dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
@@ -1683,14 +1747,20 @@
     });
 
     if (res.ok && res.data && res.data.uid) {
-      const syncedApp = mapSupabaseRowToApp(res.data, existingLocal);
+      const schemaNeedsMigration = !Object.prototype.hasOwnProperty.call(res.data, 'payment_status') ||
+        !Object.prototype.hasOwnProperty.call(res.data, 'lunch_count');
+      const syncedApp = mapSupabaseRowToApp(res.data, patchedLocal);
       updateApplication(syncedApp.uid, syncedApp);
-      return { ok: true, data: syncedApp };
+      return { ok: true, data: syncedApp, schemaNeedsMigration };
     }
 
-    if (existingLocal && existingLocal.isDemoLocalhost) {
-      updateApplication(existingLocal.uid, patch);
-      return { ok: true, data: Object.assign({}, existingLocal, patch), localOnly: true };
+    // If the record only exists locally (not yet synced to Supabase), apply the admin update locally and attempt sync
+    if (existingLocal && (existingLocal.isDemoLocalhost || (res && res.ok && !res.data))) {
+      updateApplication(existingLocal.uid, patchedLocal);
+      if (!existingLocal.isDemoLocalhost && existingLocal.registrationCompleted) {
+        syncRegistrationToSupabase(patchedLocal).catch(() => {});
+      }
+      return { ok: true, data: patchedLocal, localOnly: true };
     }
 
     return { ok: false, error: (res && res.error) || 'Failed to save approval status to database.' };
@@ -1699,11 +1769,12 @@
   async function deleteAdminApplicationAsync(uid) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
-    deleteApplication(uid);
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    deleteApplication(uidNorm);
     return supabaseRpc('admin_delete_registration', {
       p_admin_id: admin.adminId || admin.username,
       p_password: admin._authPass,
-      p_uid: uid
+      p_uid: uidNorm
     });
   }
 
@@ -1935,6 +2006,9 @@
   function updateApplication(uid, patch) {
     const uidNorm = String(uid || '').trim().toUpperCase();
     return updateState((s) => {
+      if (Array.isArray(s._deletedUids)) {
+        s._deletedUids = s._deletedUids.filter((u) => String(u || '').trim().toUpperCase() !== uidNorm);
+      }
       const idx = s.applications.findIndex((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
       if (idx >= 0) {
         s.applications[idx] = Object.assign({}, s.applications[idx], patch);
@@ -2918,11 +2992,17 @@
   }
 
   function deleteApplication(uid) {
+    const uidNorm = String(uid || '').trim().toUpperCase();
     return updateState((s) => {
-      s.applications = s.applications.filter((a) => a.uid !== uid);
-      s.users = s.users.filter((u) => u.uid !== uid);
-      s.notifications = (s.notifications || []).filter((n) => n.uid !== uid);
-      if (s.uid === uid) {
+      s.applications = s.applications.filter((a) => String(a.uid || '').trim().toUpperCase() !== uidNorm);
+      s.users = s.users.filter((u) => String(u.uid || '').trim().toUpperCase() !== uidNorm);
+      s.notifications = (s.notifications || []).filter((n) => String(n.uid || '').trim().toUpperCase() !== uidNorm);
+      if (uidNorm) {
+        const prevDeleted = Array.isArray(s._deletedUids) ? s._deletedUids : [];
+        if (!prevDeleted.includes(uidNorm)) prevDeleted.push(uidNorm);
+        s._deletedUids = prevDeleted.slice(-100);
+      }
+      if (String(s.uid || '').trim().toUpperCase() === uidNorm) {
         s.payment.submitted = false;
         s.payment.status = 'pending';
       }
