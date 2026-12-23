@@ -956,7 +956,7 @@
         uid: st.uid,
         registrationOrder: nextOrder,
         createdAt: (priorCompletedApp && priorCompletedApp.createdAt) || (existingApp && existingApp.createdAt) || new Date().toISOString(),
-        name: st.athlete.name || 'Shooter',
+        name: (priorCompletedApp && priorCompletedApp.name) ? String(priorCompletedApp.name).trim().toUpperCase() : (st.athlete.name || 'Shooter'),
         gender: st.athlete.gender || '',
         email: st.athlete.email || '',
         club: st.athlete.clubName || 'Mepco Schlenk Engineering College',

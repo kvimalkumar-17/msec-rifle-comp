@@ -380,11 +380,12 @@
                 </label>
                 <div class="relative">
                   <input
-                    class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                    class="w-full h-10 px-space-md pr-10 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
                     id="participantName" placeholder="e.g. S. RAJESHWARI" required type="text">
-                  <span
+                  <span id="participantNameIcon"
                     class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md">badge</span>
                 </div>
+                <span id="participantNameLockHint" class="hidden text-[11px] font-semibold text-primary"></span>
               </div>
 
               <div class="md:col-span-3 flex flex-col gap-space-xs">
@@ -1516,16 +1517,146 @@
       return uid;
     }
 
+    function setParticipantNameLock(locked, canonicalUid) {
+      const nameEl = document.getElementById('participantName');
+      const iconEl = document.getElementById('participantNameIcon');
+      const hintEl = document.getElementById('participantNameLockHint');
+      if (!nameEl) return;
+      nameEl.readOnly = Boolean(locked);
+      if (locked) {
+        nameEl.classList.add('bg-surface-container', 'font-bold');
+        nameEl.classList.remove('bg-surface');
+        if (iconEl) {
+          iconEl.textContent = 'lock';
+          iconEl.classList.add('text-primary');
+          iconEl.classList.remove('text-secondary');
+        }
+        if (hintEl) {
+          hintEl.textContent = `Name locked from 1st registration${canonicalUid ? ' (' + canonicalUid + ')' : ''}.`;
+          hintEl.classList.remove('hidden');
+        }
+      } else {
+        nameEl.classList.remove('bg-surface-container', 'font-bold');
+        nameEl.classList.add('bg-surface');
+        if (iconEl) {
+          iconEl.textContent = 'badge';
+          iconEl.classList.remove('text-primary');
+          iconEl.classList.add('text-secondary');
+        }
+        if (hintEl) {
+          hintEl.textContent = '';
+          hintEl.classList.add('hidden');
+        }
+      }
+    }
+
     function applyExistingAadhaarMatch(existingApp, notifyUser) {
       if (!existingApp || !existingApp.uid) return;
       const canonicalUid = String(existingApp.uid).trim().toUpperCase();
+      const canonicalName = String(existingApp.name || '').trim().toUpperCase();
       const currentSt = MSECPortal.getState();
       const prevUid = String(currentSt.uid || '').trim().toUpperCase();
+
+      const priorCompDist = existingApp.competitionDistrict || existingApp.district || '';
+      const resolvedCompDist = (priorCompDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(priorCompDist)) ? priorCompDist : '';
+
+      const setVal = (id, val, force) => {
+        const el = document.getElementById(id);
+        if (!el || val === undefined || val === null) return;
+        const sVal = String(val).trim();
+        if (!sVal) return;
+        if (force || !String(el.value || '').trim()) {
+          el.value = sVal;
+        }
+      };
+
+      if (canonicalName) {
+        const nameEl = document.getElementById('participantName');
+        if (nameEl) nameEl.value = canonicalName;
+        setParticipantNameLock(true, canonicalUid);
+      }
+      if (existingApp.gender) {
+        const gEl = document.getElementById('genderSelect');
+        if (gEl) gEl.value = existingApp.gender;
+      }
+      if (existingApp.dobIso || existingApp.dob) {
+        setWizardDobValue(existingApp.dobIso || existingApp.dob, true);
+      }
+      if (document.getElementById('genderSelect').value && document.getElementById('dobInput').value) {
+        calculateShooterCategory();
+      }
+      setVal('participantEmail', existingApp.email, true);
+      setVal('phoneNumber', existingApp.phone, true);
+      setVal('whatsappNumber', existingApp.whatsapp || existingApp.phone, true);
+      const samePhoneEl = document.getElementById('samePhoneCheck');
+      if (samePhoneEl && typeof existingApp.samePhone === 'boolean') {
+        samePhoneEl.checked = existingApp.samePhone;
+      } else if (samePhoneEl && existingApp.phone && existingApp.whatsapp && existingApp.phone === existingApp.whatsapp) {
+        samePhoneEl.checked = true;
+      }
+      setVal('motherName', existingApp.motherName, true);
+      setVal('fatherName', existingApp.fatherName, true);
+      if (existingApp.maritalStatus) {
+        const mEl = document.getElementById('maritalStatus');
+        if (mEl) {
+          mEl.value = existingApp.maritalStatus;
+          handleMaritalChange(existingApp.maritalStatus);
+        }
+      }
+      setVal('spouseName', existingApp.spouseName, true);
+      setVal('placeOfBirth', existingApp.placeOfBirth, true);
+      setVal('nraiId', existingApp.nraiId, true);
+      setVal('resDistrict', existingApp.district, true);
+      setVal('resCity', existingApp.city, true);
+      setVal('resAddress', existingApp.address, true);
+      setVal('resPincode', existingApp.pincode, true);
+      setVal('coachName', existingApp.coachName, true);
+      setVal('assocName', existingApp.assocName, true);
+      if (resolvedCompDist) {
+        const compDistEl = document.getElementById('compDistrict');
+        if (compDistEl) {
+          compDistEl.value = resolvedCompDist;
+          populateClubsForDistrict(resolvedCompDist, existingApp.club || '');
+        }
+      } else if (existingApp.club) {
+        populateClubsForDistrict(document.getElementById('compDistrict').value, existingApp.club);
+      }
+      if (typeof existingApp.lunchRequired === 'boolean') {
+        const lSel = document.getElementById('lunchRequiredSelect');
+        if (lSel) lSel.value = existingApp.lunchRequired ? 'yes' : 'no';
+        const lInp = document.getElementById('lunchCountInput');
+        if (lInp) lInp.value = (existingApp.lunchRequired && Number(existingApp.lunchCount) > 0) ? String(existingApp.lunchCount) : '';
+        handleLunchPrefChange(true);
+      }
 
       MSECPortal.updateState((s) => {
         s.uid = canonicalUid;
         s.payment.receiptNo = `RCPT-MSEC-2027-${canonicalUid.slice(-3)}`;
         s.payment.orderRef = `#MSEC-2027-REG-${canonicalUid.slice(-3)}`;
+        if (canonicalName) s.athlete.name = canonicalName;
+        if (existingApp.gender) s.athlete.gender = existingApp.gender;
+        if (existingApp.dobIso) s.athlete.dob = existingApp.dobIso;
+        if (existingApp.email) s.athlete.email = existingApp.email;
+        if (existingApp.phone) s.athlete.phone = existingApp.phone;
+        if (existingApp.whatsapp || existingApp.phone) s.athlete.whatsapp = existingApp.whatsapp || existingApp.phone;
+        if (existingApp.motherName) s.athlete.motherName = existingApp.motherName;
+        if (existingApp.fatherName) s.athlete.fatherName = existingApp.fatherName;
+        if (existingApp.maritalStatus) s.athlete.maritalStatus = existingApp.maritalStatus;
+        if (existingApp.spouseName) s.athlete.spouseName = existingApp.spouseName;
+        if (existingApp.placeOfBirth) s.athlete.placeOfBirth = existingApp.placeOfBirth;
+        if (existingApp.nraiId) s.athlete.nraiId = existingApp.nraiId;
+        if (existingApp.district) s.athlete.district = existingApp.district;
+        if (resolvedCompDist) s.athlete.competitionDistrict = resolvedCompDist;
+        if (existingApp.city) s.athlete.city = existingApp.city;
+        if (existingApp.address) s.athlete.address = existingApp.address;
+        if (existingApp.pincode) s.athlete.pincode = existingApp.pincode;
+        if (existingApp.club) s.athlete.clubName = existingApp.club;
+        if (existingApp.assocName) s.athlete.assocName = existingApp.assocName;
+        if (existingApp.coachName) s.athlete.coachName = existingApp.coachName;
+        if (typeof existingApp.lunchRequired === 'boolean') {
+          s.athlete.lunchRequired = existingApp.lunchRequired;
+          s.athlete.lunchCount = existingApp.lunchRequired ? Math.max(1, parseInt(existingApp.lunchCount, 10) || 1) : 0;
+        }
         if (existingApp.registrationCompleted) {
           s._returningBaseApp = JSON.parse(JSON.stringify(existingApp));
           if (!s.payment.submitted) {
@@ -1563,50 +1694,6 @@
 
       document.getElementById('wizardUidDisplay').textContent = canonicalUid;
 
-      const setIfEmpty = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && !String(el.value || '').trim() && val) el.value = val;
-      };
-      setIfEmpty('participantName', existingApp.name);
-      if (!document.getElementById('genderSelect').value && existingApp.gender) {
-        document.getElementById('genderSelect').value = existingApp.gender;
-      }
-      if (!document.getElementById('dobInput').value && (existingApp.dobIso || existingApp.dob)) {
-        setWizardDobValue(existingApp.dobIso || existingApp.dob, true);
-      }
-      if (document.getElementById('genderSelect').value && document.getElementById('dobInput').value) {
-        calculateShooterCategory();
-      }
-      setIfEmpty('participantEmail', existingApp.email);
-      setIfEmpty('phoneNumber', existingApp.phone);
-      setIfEmpty('whatsappNumber', existingApp.whatsapp);
-      setIfEmpty('motherName', existingApp.motherName);
-      setIfEmpty('fatherName', existingApp.fatherName);
-      if (existingApp.maritalStatus && document.getElementById('maritalStatus').value !== 'Married') {
-        document.getElementById('maritalStatus').value = existingApp.maritalStatus;
-        handleMaritalChange(existingApp.maritalStatus);
-      }
-      setIfEmpty('spouseName', existingApp.spouseName);
-      setIfEmpty('placeOfBirth', existingApp.placeOfBirth);
-      setIfEmpty('nraiId', existingApp.nraiId);
-      setIfEmpty('resDistrict', existingApp.district);
-      setIfEmpty('resCity', existingApp.city);
-      setIfEmpty('resAddress', existingApp.address);
-      setIfEmpty('resPincode', existingApp.pincode);
-      setIfEmpty('coachName', existingApp.coachName);
-      const priorCompDist = existingApp.competitionDistrict || existingApp.district;
-      if (priorCompDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(priorCompDist)) {
-        const compDistEl = document.getElementById('compDistrict');
-        if (compDistEl && !compDistEl.dataset.userChanged) {
-          compDistEl.value = priorCompDist;
-          populateClubsForDistrict(priorCompDist, existingApp.club || '');
-        }
-      }
-      if (!document.getElementById('clubSelect').value && existingApp.club) {
-        populateClubsForDistrict(document.getElementById('compDistrict').value, existingApp.club);
-      }
-      setIfEmpty('assocName', existingApp.assocName);
-
       const postSt = MSECPortal.getState();
       const pDocs = (postSt.athlete && postSt.athlete.docs) || {};
       if (!pendingDriveFiles.photo && pDocs.photo && pDocs.photo.size) {
@@ -1627,7 +1714,7 @@
 
       renderWizardCart();
       if (notifyUser && prevUid !== canonicalUid) {
-        MSECPortal.showToast(`Same Aadhaar matched! Reusing your permanent UID ${canonicalUid}.`, 'success');
+        MSECPortal.showToast(`Same Aadhaar matched! Details loaded & name locked from 1st registration (UID: ${canonicalUid}).`, 'success');
       }
     }
 
@@ -1637,6 +1724,7 @@
       const clean = MSECPortal.normalizeAadhaar(aadhaar);
       if (clean.length < 12) {
         lastLookedUpAadhaar = '';
+        setParticipantNameLock(false, '');
         return;
       }
 
@@ -1652,7 +1740,8 @@
           lastLookedUpAadhaar = clean;
           if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
             applyExistingAadhaarMatch(res.applications[0], true);
-          } else {
+          } else if (!localMatch) {
+            setParticipantNameLock(false, '');
             updateLiveDistrictAadhaarUid();
           }
           return res;
@@ -1750,7 +1839,10 @@
 
       return MSECPortal.updateState((st) => {
         st.uid = uid;
-        st.athlete.name = document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name;
+        const lockedFirstRegName = (st._returningBaseApp && st._returningBaseApp.uid === uid && st._returningBaseApp.name)
+          ? String(st._returningBaseApp.name).trim().toUpperCase()
+          : '';
+        st.athlete.name = lockedFirstRegName || document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name;
         st.athlete.email = emailVal;
         st.athlete.gender = genderVal;
         st.athlete.dob = dobVal;
@@ -2052,6 +2144,12 @@
             }
           }
         }));
+        // Sync registration metadata to Supabase immediately so the participant appears in Admin Dashboard even before payment proof upload.
+        // Google Drive upload remains strictly in payment-checkout.html upon payment screenshot submission to avoid duplicates.
+        const draftAppRecord = (savedSt.applications || []).find((a) => String(a.uid || '').toUpperCase() === String(savedSt.uid || '').toUpperCase());
+        if (draftAppRecord && MSECPortal.syncRegistrationToSupabase) {
+          await MSECPortal.syncRegistrationToSupabase(draftAppRecord).catch(() => null);
+        }
         if (MSECPortal.perf) {
           MSECPortal.perf.mark(wizTrace, 'stageDocsLocal');
           MSECPortal.perf.end(wizTrace, { ok: true });
