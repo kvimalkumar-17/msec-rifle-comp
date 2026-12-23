@@ -1030,7 +1030,9 @@
               priorCompletedApp &&
               priorDoc &&
               priorDoc.reviewStatus === 'approved' &&
-              priorDoc.name === clonedDocs[dk].name
+              !clonedDocs[dk].replacedAt &&
+              priorDoc.name === clonedDocs[dk].name &&
+              priorDoc.size === clonedDocs[dk].size
             );
             if (keepPriorApproved) {
               clonedDocs[dk].reviewStatus = 'approved';
@@ -1580,10 +1582,6 @@
       }
 
       updateConfirmationPanelState(st, appRecord);
-      const alreadySubmitted = Boolean((st && st.payment && st.payment.submitted) || (appRecord && appRecord.paymentProofPath));
-      if (!alreadySubmitted) {
-        startBackgroundPreUploadRegDocs(st);
-      }
     });
   </script>
 </body>

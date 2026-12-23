@@ -1422,15 +1422,6 @@
     }
 
     function handleDocReplace(docKey, input) {
-      if (isReturningDetailsLocked) {
-        const curSt = MSECPortal.getState();
-        const priorDoc = curSt._returningBaseApp && curSt._returningBaseApp.docs && curSt._returningBaseApp.docs[docKey];
-        if (priorDoc && priorDoc.size) {
-          if (input) input.value = '';
-          MSECPortal.showToast('1st registration documents are locked and cannot be replaced on a 2nd registration.', 'warning');
-          return;
-        }
-      }
       const file = input.files && input.files[0];
       if (!file) return;
       const lowerName = (file.name || '').toLowerCase();
@@ -1481,6 +1472,8 @@
         st.athlete.docs[docKey].name = file.name;
         st.athlete.docs[docKey].size = sizeLabel;
         st.athlete.docs[docKey].mimeType = file.type || '';
+        st.athlete.docs[docKey].dataUrl = '';
+        st.athlete.docs[docKey].replacedAt = Date.now();
         st.athlete.docs[docKey].status = 'Pending Review';
         st.athlete.docs[docKey].reviewStatus = 'pending';
       });
@@ -1582,15 +1575,13 @@
         el.classList.toggle('cursor-not-allowed', isReturningDetailsLocked);
       });
 
-      // Lock Choose File controls for 1st-registration documents so returning participants cannot replace past docs
+      // Returning participants may still edit or replace their uploaded documents if needed
       ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
         const inputEl = document.querySelector(`input[type="file"][onchange*="'${dk}'"]`);
         const labelEl = inputEl ? inputEl.closest('label') : null;
         if (!labelEl || !inputEl) return;
-        const hasPriorFile = Boolean(lockedDocs && lockedDocs[dk] && lockedDocs[dk].size);
-        const shouldLockDoc = isReturningDetailsLocked && hasPriorFile;
-        inputEl.disabled = shouldLockDoc;
-        labelEl.classList.toggle('hidden', shouldLockDoc);
+        inputEl.disabled = false;
+        labelEl.classList.remove('hidden');
       });
 
       if (nameEl) {
@@ -1601,7 +1592,7 @@
             iconEl.classList.remove('text-secondary');
           }
           if (hintEl) {
-            hintEl.textContent = `1st registration details & docs locked${canonicalUid ? ' (' + canonicalUid + ')' : ''}. Select your new category/events & upload payment screenshot in checkout.`;
+            hintEl.textContent = `1st registration details locked${canonicalUid ? ' (' + canonicalUid + ')' : ''}. You can still edit uploaded documents below if needed, select new categories, & upload payment screenshot in checkout.`;
             hintEl.classList.remove('hidden');
           }
         } else {
@@ -1755,10 +1746,6 @@
             const hasLocalUpload = pendingDriveFiles[dk] || (s.athlete.docs[dk] && s.athlete.docs[dk].size);
             if (!hasLocalUpload && existingApp.docs[dk] && existingApp.docs[dk].size) {
               const copiedDoc = JSON.parse(JSON.stringify(existingApp.docs[dk]));
-              if (existingApp.registrationCompleted && !s.payment.submitted) {
-                copiedDoc.reviewStatus = 'pending';
-                copiedDoc.status = 'Pending Review';
-              }
               s.athlete.docs[dk] = copiedDoc;
             }
           });
@@ -1951,89 +1938,7 @@
         st.athlete.assocName = (base && base.assocName !== undefined && base.assocName !== '') ? base.assocName : document.getElementById("assocName").value.trim();
         st.athlete.coachName = (base && base.coachName !== undefined && base.coachName !== '') ? base.coachName : document.getElementById("coachName").value.trim();
 
-        const totals = MSECPortal.calculateTotals(st);
-        const priorCompleted = (st._returningBaseApp && st._returningBaseApp.uid === st.uid && st._returningBaseApp.registrationCompleted)
-          ? st._returningBaseApp
-          : null;
-        const mergedEvents = priorCompleted
-          ? MSECPortal.mergeUniqueEvents(priorCompleted.selectedEvents, events)
-          : events;
-        const idx = st.applications.findIndex((a) => a.uid === st.uid);
-        const existingAppAtIdx = idx >= 0 ? st.applications[idx] : null;
-        const priorRef = priorCompleted || (existingAppAtIdx && existingAppAtIdx.registrationCompleted ? existingAppAtIdx : null);
-        const baseRec = {
-          uid: st.uid,
-          name: st.athlete.name,
-          gender: genderVal,
-          email: emailVal,
-          club: st.athlete.clubName || 'Pending',
-          assocName: st.athlete.assocName || '',
-          coachName: st.athlete.coachName || '',
-          category: finalBadge,
-          categorySlug: finalSlug,
-          matchedSlug: calc.matchedSlug || finalSlug,
-          eligibleSlugs: st.athlete.eligibleSlugs,
-          categoryFull: finalCategoryFull,
-          dob: st.athlete.dob ? MSECPortal.formatDisplayDob(st.athlete.dob) : 'Not set',
-          dobIso: st.athlete.dob || '',
-          ageYears: calc.years,
-          phone: st.athlete.phone || '',
-          whatsapp: st.athlete.whatsapp || '',
-          samePhone: st.athlete.samePhone,
-          motherName: st.athlete.motherName || '',
-          fatherName: st.athlete.fatherName || '',
-          maritalStatus: st.athlete.maritalStatus || 'Unmarried',
-          spouseName: st.athlete.spouseName || '',
-          nationality: 'Indian',
-          placeOfBirth: st.athlete.placeOfBirth || '',
-          nraiId: st.athlete.nraiId || '',
-          aadhaarNumber: st.athlete.aadhaarNumber || '',
-          address: st.athlete.address || '',
-          state: 'Tamil Nadu',
-          district: st.athlete.district || '',
-          competitionDistrict: st.athlete.competitionDistrict || '',
-          city: st.athlete.city || '',
-          pincode: st.athlete.pincode || '',
-          isIssfQualified: false,
-          lunchRequired: wantsLunch,
-          lunchCount: lunchCount,
-          feeTier: totals.feeTier,
-          perEventFee: totals.perEventFee,
-          docs: JSON.parse(JSON.stringify(st.athlete.docs || {})),
-          selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),
-          optedCategoryCount: mergedEvents.length,
-          disciplines: mergedEvents.map((e) => e.code).join(' • ') || 'Pending',
-          disciplineDesc: mergedEvents.map((e) => e.shortTitle).join(', ') || 'Pending',
-          amount: priorRef ? Number(priorRef.amount || 0) : totals.grandTotal
-        };
-        if (idx >= 0) {
-          const resetDraftStatus = Boolean(priorRef && events.length > 0 && !st.payment.submitted);
-          st.applications[idx] = Object.assign({}, st.applications[idx], baseRec, priorRef ? {
-            utr: priorRef.utr || st.applications[idx].utr || 'Pending',
-            receiptNo: priorRef.receiptNo || st.applications[idx].receiptNo || st.payment.receiptNo,
-            orderRef: priorRef.orderRef || st.applications[idx].orderRef || st.payment.orderRef,
-            paymentMode: priorRef.paymentMode || st.applications[idx].paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)',
-            paymentTimestamp: priorRef.paymentTimestamp || st.applications[idx].paymentTimestamp || '',
-            registrationCompleted: true,
-            status: resetDraftStatus ? 'pending' : (priorRef.status || st.applications[idx].status || 'pending'),
-            paymentStatus: resetDraftStatus ? 'pending_verification' : (priorRef.paymentStatus || st.applications[idx].paymentStatus || 'pending_verification')
-          } : {});
-        } else {
-          const nextOrder = st.applications.reduce((mx, a) => Math.max(mx, Number(a.registrationOrder || 0)), 0) + 1;
-          st.applications.push(Object.assign({
-            utr: priorRef ? (priorRef.utr || 'Pending') : 'Pending',
-            receiptNo: priorRef ? (priorRef.receiptNo || st.payment.receiptNo) : st.payment.receiptNo,
-            orderRef: priorRef ? (priorRef.orderRef || st.payment.orderRef) : st.payment.orderRef,
-            paymentMode: priorRef ? (priorRef.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)') : 'Bank Transfer (UPI / IMPS / NEFT)',
-            paymentTimestamp: priorRef ? (priorRef.paymentTimestamp || '') : '',
-            registrationCompleted: Boolean(priorRef && priorRef.registrationCompleted),
-            status: (priorRef && events.length > 0 && !st.payment.submitted) ? 'pending' : (priorRef ? (priorRef.status || 'pending') : 'pending'),
-            bay: priorRef ? (priorRef.bay || 'Pending') : 'Pending',
-            relayWindow: priorRef ? (priorRef.relayWindow || 'Tentative') : 'Tentative',
-            registrationOrder: nextOrder,
-            createdAt: (priorRef && priorRef.createdAt) || new Date().toISOString()
-          }, baseRec));
-        }
+        // Keep draft only in st.uid / st.athlete / st.selectedEvents until payment proof is uploaded & full submit is clicked.
         if (Array.isArray(st._deletedUids)) {
           const curUid = String(uid || '').trim().toUpperCase();
           st._deletedUids = st._deletedUids.filter((u) => String(u || '').trim().toUpperCase() !== curUid);
@@ -2219,14 +2124,7 @@
             }
           }
         }));
-        // Sync NEW (1st-time) registration metadata to Supabase immediately so Admin sees it before payment proof upload.
-        // For returning 2nd-time participants, defer DB sync until they submit their NEW payment screenshot in payment-checkout.html
-        // so new events NEVER unlock a Competitor Card before payment proof upload & Admin approval!
-        const isReturningDraft = Boolean(savedSt._returningBaseApp && String(savedSt._returningBaseApp.uid || '').toUpperCase() === String(savedSt.uid || '').toUpperCase());
-        const draftAppRecord = (savedSt.applications || []).find((a) => String(a.uid || '').toUpperCase() === String(savedSt.uid || '').toUpperCase());
-        if (!isReturningDraft && draftAppRecord && MSECPortal.syncRegistrationToSupabase) {
-          await MSECPortal.syncRegistrationToSupabase(draftAppRecord).catch(() => null);
-        }
+        // Data is NOT saved to database until payment proof screenshot is uploaded and full submit is clicked in payment-checkout.html.
         if (MSECPortal.perf) {
           MSECPortal.perf.mark(wizTrace, 'stageDocsLocal');
           MSECPortal.perf.end(wizTrace, { ok: true });
