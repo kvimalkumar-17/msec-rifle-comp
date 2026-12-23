@@ -3821,12 +3821,20 @@
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         try {
+          const maxDim = 180;
+          const nw = img.naturalWidth || 180;
+          const nh = img.naturalHeight || 180;
+          const scale = Math.min(1, maxDim / Math.max(nw, nh));
+          const w = Math.max(1, Math.round(nw * scale));
+          const h = Math.max(1, Math.round(nh * scale));
           const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || 256;
-          canvas.height = img.naturalHeight || 256;
+          canvas.width = w;
+          canvas.height = h;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          resolve(canvas.toDataURL('image/png'));
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
         } catch (e) {
           resolve('');
         }
@@ -3853,45 +3861,41 @@
     return PDF_LOGO_CACHE.promise;
   }
 
+  function addPdfImageAuto(doc, dataUrl, x, y, w, h) {
+    if (!dataUrl) return;
+    const fmt = String(dataUrl).startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+    try { doc.addImage(dataUrl, fmt, x, y, w, h); } catch (e) { }
+  }
+
   function drawOfficialPdfLetterhead(doc, logos, topY = 10) {
     const resolvedLogos = logos && (logos.crestLogo || logos.clubLogo)
       ? logos
       : { crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo };
 
-    if (resolvedLogos.crestLogo) {
-      try { doc.addImage(resolvedLogos.crestLogo, 'PNG', 14, topY + 1, 21, 21); } catch (e) { }
-    }
-    if (resolvedLogos.clubLogo) {
-      try { doc.addImage(resolvedLogos.clubLogo, 'PNG', 175, topY + 1, 21, 21); } catch (e) { }
-    }
+    addPdfImageAuto(doc, resolvedLogos.crestLogo, 14, topY + 1, 20, 20);
+    addPdfImageAuto(doc, resolvedLogos.clubLogo, 176, topY + 1, 20, 20);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13.5);
-    doc.setTextColor(22, 83, 152);
-    doc.text('MEPCO SCHLENK ENGINEERING COLLEGE', 105, topY + 5.5, { align: 'center' });
+    doc.setFontSize(13);
+    doc.setTextColor(0, 63, 138);
+    doc.text('MEPCO SCHLENK ENGINEERING COLLEGE, SIVAKASI', 105, topY + 5.5, { align: 'center' });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(65, 112, 166);
-    doc.text('(An Autonomous Institution), Sivakasi', 105, topY + 10.2, { align: 'center' });
+    doc.text('(An Autonomous Institution)', 105, topY + 10.0, { align: 'center' });
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(15, 23, 42);
-    doc.text('MSEC AIR RIFLE CLUB', 105, topY + 15.0, { align: 'center' });
+    doc.text('MSEC AIR RIFLE CLUB', 105, topY + 14.8, { align: 'center' });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8);
     doc.setTextColor(65, 112, 166);
-    doc.text('In Association with Mepco Sports Academy', 105, topY + 19.6, { align: 'center' });
+    doc.text('In Association with Mepco Sports Academy  •  Under the auspices of Tamil Nadu Shooting Association', 105, topY + 19.3, { align: 'center' });
 
-    doc.setDrawColor(22, 83, 152);
-    doc.setLineWidth(0.55);
-    doc.line(14, topY + 24.5, 196, topY + 24.5);
-    doc.setLineWidth(0.35);
-    doc.line(14, topY + 25.6, 196, topY + 25.6);
-
-    return topY + 30;
+    return topY + 25;
   }
 
   function buildPaymentDocumentPdfBlob(app, kindOverride, logos) {
@@ -3900,102 +3904,116 @@
     const isReceiptDownload = kindOverride === 'receipt' || isVerifiedReceipt;
     const docTitle = isVerifiedReceipt
       ? 'OFFICIAL PAYMENT RECEIPT'
-      : (isReceiptDownload ? 'PAYMENT RECEIPT' : 'PAYMENT SUBMISSION ACKNOWLEDGEMENT');
-    const statusStamp = isVerifiedReceipt
+      : (isReceiptDownload ? 'PAYMENT RECEIPT' : 'PAYMENT ACKNOWLEDGEMENT');
+    const statusLabel = isVerifiedReceipt
       ? 'VERIFIED & PAID'
-      : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'PENDING ADMIN VERIFICATION');
+      : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'SUBMITTED (PENDING ADMIN VERIFICATION)');
     const docNoLabel = isReceiptDownload ? 'Receipt No' : 'Acknowledgement Ref No';
-    const feeLabel = isVerifiedReceipt ? 'Total Amount Paid' : 'Registration Fee Submitted';
+    const feeLabel = isVerifiedReceipt ? 'Total Amount Paid' : 'Registration Fee Paid';
     const categoriesText = (app && app.disciplines) || getParticipantCategories(app).map((c) => c.code || c.category).join(' • ') || 'N/A';
+    const cleanUtr = (app && app.utr && !/^pending/i.test(String(app.utr).trim())) ? String(app.utr).trim() : '';
 
     if (window.jspdf && window.jspdf.jsPDF) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-      // Official MSEC Institutional Letterhead
-      let curY = drawOfficialPdfLetterhead(doc, logos, 10);
+      // Single clean institutional letterhead (logos appear once only, compressed <= 15KB each)
+      let curY = drawOfficialPdfLetterhead(doc, logos, 12);
 
-      // Document Title Banner
+      // Navy Header Band with dynamic height so title never overflows or overlaps
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      const subtitleLines = doc.splitTextToSize(`${COMPETITION_CONFIG.title}  •  ${COMPETITION_CONFIG.matchDatesLabel}`, 172);
+      const bannerH = 12 + subtitleLines.length * 4.2;
       doc.setFillColor(0, 63, 138);
-      doc.rect(14, curY, 182, 15, 'F');
+      doc.roundedRect(14, curY, 182, bannerH, 2, 2, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11.5);
-      doc.text(docTitle, 18, curY + 6.5);
-      doc.setFontSize(7.5);
+      doc.setFontSize(12);
+      doc.text(docTitle, 19, curY + 7.2);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
       doc.setTextColor(219, 234, 254);
-      doc.text(doc.splitTextToSize(`${COMPETITION_CONFIG.title} | Dates: ${COMPETITION_CONFIG.matchDatesLabel}`, 174), 18, curY + 12);
-      curY += 18;
+      doc.text(subtitleLines, 19, curY + 12.2);
+      curY += bannerH + 5;
 
-      // Status Banner
+      // Clean Status Banner (no border clutter)
       if (isVerifiedReceipt) {
         doc.setFillColor(220, 252, 231);
-        doc.setDrawColor(22, 163, 74);
         doc.setTextColor(20, 83, 45);
       } else {
-        doc.setFillColor(254, 243, 199);
-        doc.setDrawColor(217, 119, 6);
-        doc.setTextColor(120, 53, 15);
+        doc.setFillColor(239, 244, 255);
+        doc.setTextColor(0, 63, 138);
       }
-      doc.roundedRect(14, curY, 182, 10.5, 2, 2, 'FD');
+      doc.roundedRect(14, curY, 182, 10, 2, 2, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
-      doc.text(`PAYMENT STATUS: ${statusStamp}`, 18, curY + 7);
+      doc.text(`STATUS: ${statusLabel}`, 19, curY + 6.5);
 
-      let y = curY + 17;
-      const drawRow = (label, val) => {
+      let y = curY + 15;
+      let rowIndex = 0;
+
+      // Borderless alternating shaded rows (zero divider lines, zero overlapping text)
+      const drawCleanRow = (label, val) => {
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8);
-        doc.setTextColor(100, 116, 139);
-        doc.text(String(label).toUpperCase(), 18, y);
+        doc.setFontSize(8.2);
+        const labelLines = doc.splitTextToSize(String(label).toUpperCase(), 50);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        const valLines = doc.splitTextToSize(String(val || 'N/A'), 114);
+
+        const rowLines = Math.max(labelLines.length, valLines.length);
+        const rowH = Math.max(8.5, rowLines * 4.8 + 4.2);
+
+        if (rowIndex % 2 === 0) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(14, y, 182, rowH, 'F');
+        }
+
+        const textTop = y + 5.6;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        doc.setTextColor(71, 85, 105);
+        doc.text(labelLines, 19, textTop);
+
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.setTextColor(11, 28, 48);
-        const lines = doc.splitTextToSize(String(val || 'N/A'), 112);
-        doc.text(lines, 78, y);
-        y += Math.max(7.2, lines.length * 4.8 + 2.8);
-        doc.setDrawColor(226, 232, 240);
-        doc.line(14, y - 2, 196, y - 2);
+        doc.text(valLines, 74, textTop);
+
+        y += rowH;
+        rowIndex += 1;
       };
 
-      const feeTierLabel = (app && app.feeTier === 'late') ? 'Late Entry (Rs. 1,500/event)' : 'Normal Entry (Rs. 500/event incl. GST)';
-      drawRow(docNoLabel, (app && app.receiptNo) || (app && app.uid) || 'N/A');
-      drawRow('Participant UID', (app && app.uid) || 'N/A');
-      drawRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
-      drawRow('District & Club', `${(app && (app.competitionDistrict || app.district)) || 'N/A'} • ${(app && app.club) || 'N/A'}`);
-      drawRow('Venue & Dates', `${COMPETITION_CONFIG.venueName}, Sivakasi • ${COMPETITION_CONFIG.matchDatesLabel}`);
-      drawRow('Selected Events', categoriesText);
-      drawRow('Fee Tier & Rate', feeTierLabel);
-      drawRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
-      drawRow('Lunch Preference', (app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No');
-      drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
-      drawRow('UTR / Transaction Ref', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification');
-      drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
+      const feeTierLabel = (app && app.feeTier === 'late') ? 'Late Entry (Rs. 1,500 / event)' : 'Normal Entry (Rs. 500 / event incl. GST)';
+      drawCleanRow(docNoLabel, (app && app.receiptNo) || (app && app.uid) || 'N/A');
+      drawCleanRow('Participant UID', (app && app.uid) || 'N/A');
+      drawCleanRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
+      drawCleanRow('District & Club', `${(app && (app.competitionDistrict || app.district)) || 'N/A'}  •  ${(app && app.club) || 'N/A'}`);
+      drawCleanRow('Venue & Dates', `${COMPETITION_CONFIG.venueName}, Sivakasi  •  ${COMPETITION_CONFIG.matchDatesLabel}`);
+      drawCleanRow('Selected Events', categoriesText);
+      drawCleanRow('Fee Tier & Rate', feeTierLabel);
+      drawCleanRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
+      drawCleanRow('Lunch Preference', (app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No');
+      drawCleanRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
+      if (cleanUtr) {
+        drawCleanRow('UTR / Transaction Ref', cleanUtr);
+      }
+      drawCleanRow('Status', statusLabel);
+      drawCleanRow('Submitted At', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
       if (isVerifiedReceipt) {
-        drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Admin Verified');
-        drawRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
+        drawCleanRow('Verified At', (app && app.paymentVerifiedAt) || 'Admin Verified');
+        drawCleanRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
       }
 
-      y += 3;
-      doc.setFillColor(239, 244, 255);
-      doc.roundedRect(14, y, 182, 22, 2, 2, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(0, 63, 138);
-      doc.text('OFFICIAL CLUB BANK ACCOUNT DETAILS (TAMILNAD MERCANTILE BANK)', 18, y + 6);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(51, 65, 85);
-      doc.text(`${BANK_CONFIG.accountName}  |  ${BANK_CONFIG.bankName}`, 18, y + 12);
-      doc.text(`A/C No: ${BANK_CONFIG.accountNumber}  |  IFSC: ${BANK_CONFIG.ifscCode}`, 18, y + 17.5);
-
-      y += 28;
+      y += 8;
       doc.setFont('helvetica', 'italic');
-      doc.setFontSize(8);
+      doc.setFontSize(8.2);
       doc.setTextColor(100, 116, 139);
       const footNote = isVerifiedReceipt
-        ? 'Verified Official Receipt — under the auspices of Tamil Nadu Shooting Association. Cash/DD/Cheques not accepted.'
-        : 'Payment Receipt generated from uploaded transaction screenshot (subject to Admin verification). Cash/DD/Cheques not accepted.';
+        ? 'Verified Official Payment Receipt — MSEC Air Rifle Club, Sivakasi (under the auspices of Tamil Nadu Shooting Association).'
+        : 'System-generated Payment Receipt upon registration & payment screenshot submission. Subject to Admin verification.';
       doc.text(doc.splitTextToSize(footNote, 180), 14, y);
 
       return {
@@ -4010,13 +4028,13 @@
       `MSEC AIR RIFLE CLUB - ${docTitle}`,
       `${COMPETITION_CONFIG.title}`,
       `Dates: ${COMPETITION_CONFIG.matchDatesLabel} | Venue: ${COMPETITION_CONFIG.venueName}`,
-      `Status: ${statusStamp}`,
+      `Status: ${statusLabel}`,
       `${docNoLabel}: ${(app && app.receiptNo) || 'N/A'}`,
       `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
       `Events: ${categoriesText}`,
       `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
-      `Lunch: ${(app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No'} | UTR: ${(app && app.utr && app.utr !== 'Pending') ? app.utr : 'Submitted with Proof'}`,
-      `Bank: ${BANK_CONFIG.accountName} | A/C ${BANK_CONFIG.accountNumber} | IFSC ${BANK_CONFIG.ifscCode}`
+      `Lunch: ${(app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No'} | Status: ${statusLabel}`,
+      cleanUtr ? `UTR / Ref: ${cleanUtr}` : 'Payment Mode: Bank Transfer (UPI / IMPS / NEFT)'
     ];
     const esc = (t) => String(t || '').replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     let stream = '';

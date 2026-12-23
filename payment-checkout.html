@@ -666,8 +666,9 @@
                 <div id="statusTitle" class="font-title-md text-title-md font-bold">Upload Payment Screenshot to Submit
                 </div>
                 <p id="statusDesc" class="font-body-sm text-body-sm text-amber-900/90 mt-0.5">
-                  Complete the bank transfer (Manual Payment) and upload your transaction screenshot to download your
-                  Payment Receipt and submit your entry. Your Competitor Card unlocks after Admin verification and approval.
+                  Complete the bank transfer (Manual Payment), upload your transaction screenshot, and click Submit below to
+                  save your registration and unlock your Payment Receipt. Your Competitor Card unlocks after Admin
+                  verification and approval.
                 </p>
               </div>
             </div>
@@ -823,8 +824,7 @@
         size: formatFileSizeLabel(file.size),
         mimeType: mime || (ext === 'png' ? 'image/png' : 'image/jpeg')
       }, selectedProofPreviewUrl);
-      MSECPortal.showToast('Payment screenshot uploaded. You can download your Payment Receipt below and submit your registration.', 'success');
-      updateConfirmationPanelState(MSECPortal.getState());
+      MSECPortal.showToast('Payment screenshot selected. Click "Submit Payment Proof & Complete Registration" to lock your registration and unlock your Payment Receipt.', 'success');
     }
 
     function getCheckoutAppRecord(st) {
@@ -880,9 +880,8 @@
       };
 
       const pInfo = MSECPortal.getPaymentStatusInfo(targetApp);
-      const hasUploadedScreenshot = Boolean(selectedProofFile);
       const isSubmitted = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified);
-      const canDownloadReceiptNow = Boolean(hasUploadedScreenshot || isSubmitted);
+      const canDownloadReceiptNow = Boolean(isSubmitted);
 
       const dlBtn = document.getElementById('downloadReceiptBtn');
       const receiptCard = document.getElementById('paymentReceiptCard');
@@ -1464,8 +1463,9 @@
           payment: st.payment
         };
       const pInfo = MSECPortal.getPaymentStatusInfo(appRecord);
-      if (!selectedProofFile && !pInfo.hasProof && !pInfo.isVerified) {
-        MSECPortal.showToast('Please upload your payment screenshot first to download the Payment Receipt.', 'warning');
+      const isSubmittedNow = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified);
+      if (!isSubmittedNow) {
+        MSECPortal.showToast('Please submit your payment proof and complete registration first to download your Payment Receipt.', 'warning');
         return;
       }
       MSECPortal.downloadPaymentDocumentPdf(appRecord, 'receipt');
