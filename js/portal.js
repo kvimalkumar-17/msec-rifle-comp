@@ -1618,7 +1618,7 @@
           savePaymentProofBlobLocally(proofPath, blob, {
             name: resolvedName,
             mimeType: blob.type || app.paymentProofMimeType || 'image/jpeg'
-          }).catch(() => {});
+          }).catch(() => { });
           return { ok: true, blob, name: resolvedName, source: 'supabase', fetchMs, blobMs };
         })();
         inFlightProofDownloads.set(inflightKey, downloadPromise);
@@ -2009,7 +2009,7 @@
 
     // Best-effort background sync for any completed local records not yet in Supabase
     if (unsyncedCompleted.length > 0) {
-      Promise.allSettled(unsyncedCompleted.map((app) => syncRegistrationToSupabase(app))).catch(() => {});
+      Promise.allSettled(unsyncedCompleted.map((app) => syncRegistrationToSupabase(app))).catch(() => { });
     }
 
     return { ok: true, applications: merged, schemaNeedsMigration, localPreservedCount: preservedLocalApps.length };
@@ -2070,7 +2070,7 @@
     if (existingLocal && (existingLocal.isDemoLocalhost || (res && res.ok && !res.data))) {
       updateApplication(existingLocal.uid, patchedLocal);
       if (!existingLocal.isDemoLocalhost && existingLocal.registrationCompleted) {
-        syncRegistrationToSupabase(patchedLocal).catch(() => {});
+        syncRegistrationToSupabase(patchedLocal).catch(() => { });
       }
       return { ok: true, data: patchedLocal, localOnly: true };
     }
