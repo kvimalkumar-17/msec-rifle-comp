@@ -2058,32 +2058,32 @@
           groupMap.get(groupKey).push(app);
         });
 
-        const isAppFullyApproved = (a) => {
-          const ev = MSECPortal.evaluateDocumentVerification(a);
-          return Boolean(a && a.status === 'approved' && ev.canGenerateCards);
+        const isAppApprovedBucket = (a) => {
+          return Boolean(a && String(a.status || '').toLowerCase() === 'approved');
         };
 
-        // Keep NOT APPROVED (Pending / Rejected) rows at the TOP, move APPROVED rows to the BOTTOM
-        const orderedGroups = Array.from(groupMap.entries()).map(([groupKey, groupApps]) => {
-          groupApps.sort((a, b) => {
-            const aDone = isAppFullyApproved(a) ? 1 : 0;
-            const bDone = isAppFullyApproved(b) ? 1 : 0;
-            if (aDone !== bDone) return aDone - bDone;
-            return Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0);
-          });
-          const allGroupApproved = groupApps.every(isAppFullyApproved);
-          const minOrder = Math.min(...groupApps.map((a) => Number(a.registrationOrder || 0)));
-          return { groupKey, groupApps, allGroupApproved, minOrder };
-        }).sort((a, b) => {
-          if (a.allGroupApproved !== b.allGroupApproved) return a.allGroupApproved ? 1 : -1;
-          return a.minOrder - b.minOrder;
+        // Strictly show ALL NOT APPROVED registrations at the TOP, and ALL APPROVED registrations at the BOTTOM
+        const unapprovedApps = [];
+        const approvedApps = [];
+        apps.forEach((app) => {
+          if (isAppApprovedBucket(app)) approvedApps.push(app);
+          else unapprovedApps.push(app);
         });
+        const sortByOrder = (a, b) => Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0);
+        unapprovedApps.sort(sortByOrder);
+        approvedApps.sort(sortByOrder);
+        const strictlyOrderedApps = unapprovedApps.concat(approvedApps);
 
         let participantCounter = 0;
         const rowsHtml = [];
+        const orderedGroups = strictlyOrderedApps.map((app) => {
+          const cleanAadhaar = MSECPortal.normalizeAadhaar(app.aadhaarNumber || '');
+          const groupKey = cleanAadhaar.length === 12 ? `A_${cleanAadhaar}` : `U_${String(app.uid || '').toUpperCase()}`;
+          return { groupKey, groupApps: [app] };
+        });
         orderedGroups.forEach(({ groupKey, groupApps }) => {
           participantCounter++;
-          const isMultiGroup = groupApps.length > 1;
+          const isMultiGroup = false;
           const groupBg = participantCounter % 2 === 0 ? 'bg-surface-container-low/45' : 'bg-surface-container-lowest';
 
           if (participantCounter > 1) {
