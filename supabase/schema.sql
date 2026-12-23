@@ -85,15 +85,7 @@ create table if not exists public.registrations (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_registrations_aadhaar on public.registrations (aadhaar_number);
-create index if not exists idx_registrations_order on public.registrations (registration_order, id);
-create index if not exists idx_registrations_status on public.registrations (status);
-create index if not exists idx_registrations_payment_status on public.registrations (payment_status);
-create index if not exists idx_registrations_comp_district on public.registrations (competition_district);
-create index if not exists idx_registrations_uid_upper on public.registrations ((upper(uid)));
-create index if not exists idx_registrations_utr_upper on public.registrations ((upper(trim(utr)))) where trim(utr) <> '';
-
--- Safe column migrations for existing databases
+-- Safe column migrations for existing databases (must run BEFORE creating indexes on new columns)
 alter table public.registrations add column if not exists payment_status text not null default 'pending_verification';
 alter table public.registrations add column if not exists payment_proof_path text not null default '';
 alter table public.registrations add column if not exists payment_proof_name text not null default '';
@@ -113,6 +105,14 @@ alter table public.registrations add column if not exists payu_txnid text not nu
 alter table public.registrations add column if not exists payu_mihpayid text not null default '';
 alter table public.registrations add column if not exists payu_status text not null default '';
 alter table public.registrations add column if not exists payu_verified_amount numeric(10, 2);
+
+create index if not exists idx_registrations_aadhaar on public.registrations (aadhaar_number);
+create index if not exists idx_registrations_order on public.registrations (registration_order, id);
+create index if not exists idx_registrations_status on public.registrations (status);
+create index if not exists idx_registrations_payment_status on public.registrations (payment_status);
+create index if not exists idx_registrations_comp_district on public.registrations (competition_district);
+create index if not exists idx_registrations_uid_upper on public.registrations ((upper(uid)));
+create index if not exists idx_registrations_utr_upper on public.registrations ((upper(trim(utr)))) where trim(utr) <> '';
 
 -- Private Storage Bucket for Payment Proof Screenshots (JPG/JPEG/PNG only, Max 1 MB)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
