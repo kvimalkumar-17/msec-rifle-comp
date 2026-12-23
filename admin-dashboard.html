@@ -1648,7 +1648,14 @@
         };
 
       if (decision === 'verified') {
-        if (app.status !== 'approved') patch.status = 'pending';
+        const docEvalCheck = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
+          status: app.status === 'flagged' ? 'pending' : (app.status || 'pending'),
+          paymentStatus: 'verified'
+        }));
+        const anyDocRejected = docEvalCheck.photo.reviewStatus === 'rejected' ||
+          docEvalCheck.aadhar.reviewStatus === 'rejected' ||
+          (docEvalCheck.optionalCert.isUploaded && docEvalCheck.optionalCert.reviewStatus === 'rejected');
+        if (app.status !== 'approved') patch.status = anyDocRejected ? 'flagged' : 'pending';
       } else {
         patch.status = 'flagged';
       }
@@ -1724,26 +1731,36 @@
     }
 
     async function saveInlineDocDecision(uid, docKey, decision) {
-      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
+      const uidNorm = String(uid || '').trim().toUpperCase();
+      const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === uidNorm);
       if (!app) return;
-      const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
-      if (!nextDocs[docKey]) nextDocs[docKey] = { name: 'Uploaded', size: 'Verified', status: 'Pending Upload' };
-      nextDocs[docKey].reviewStatus = decision;
-      nextDocs[docKey].status = decision === 'approved' ? 'Approved' : 'Rejected';
+      const singleDocPatch = {};
+      const existingDoc = (app.docs && app.docs[docKey]) ? JSON.parse(JSON.stringify(app.docs[docKey])) : { name: 'Uploaded', size: 'Verified', status: 'Pending Upload' };
+      existingDoc.reviewStatus = decision;
+      existingDoc.status = decision === 'approved' ? 'Approved' : 'Rejected';
+      singleDocPatch[docKey] = existingDoc;
 
+      const nextDocs = Object.assign({}, app.docs || {}, singleDocPatch);
+      // Persist immediately in local state so rapid clicks on Photo & Aadhaar never overwrite each other
       const evalAfter = MSECPortal.evaluateDocumentVerification(Object.assign({}, app, {
         docs: nextDocs,
         status: decision === 'rejected' ? 'flagged' : 'pending'
       }));
       const pInfoNow = MSECPortal.getPaymentStatusInfo(app);
+      const anyDocRejected = evalAfter.photo.reviewStatus === 'rejected' ||
+        evalAfter.aadhar.reviewStatus === 'rejected' ||
+        (evalAfter.optionalCert.isUploaded && evalAfter.optionalCert.reviewStatus === 'rejected');
 
       let nextStatus = 'pending';
-      if (evalAfter.hasRejected) {
+      if (anyDocRejected || pInfoNow.code === 'rejected') {
         nextStatus = 'flagged';
       }
 
-      const patch = { docs: nextDocs, status: nextStatus };
+      MSECPortal.updateApplication(app.uid, { docs: nextDocs, status: nextStatus });
+      renderQueue();
 
+      // Send ONLY the changed docKey to Supabase to avoid overwriting concurrent decisions
+      const patch = { docs: singleDocPatch, status: nextStatus };
       const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
       renderQueue();
       if (!res.ok) {
@@ -2031,7 +2048,17 @@
                             <span class="material-symbols-outlined text-[15px]">task_alt</span>
                             <span>Approve</span>
                           </button>`
-                        : ''
+                        : `<button type="button" disabled title="Approve unlocks after all uploaded documents are Approved and Payment is Verified" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 font-label-sm font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed">
+                            <span class="material-symbols-outlined text-[14px]">lock</span>
+                            <span>${docEval.missingCompulsory
+                              ? 'Missing Doc'
+                              : (!docEval.allSubmittedDocsApproved && !pInfo.isVerified)
+                                ? 'Verify Docs &amp; Pay'
+                                : !pInfo.isVerified
+                                  ? 'Verify Payment'
+                                  : `Docs ${docEval.approvedCount}/${docEval.uploadedCount}`
+                            }</span>
+                          </button>`
                     }
                     <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all">
                       <span class="material-symbols-outlined text-[14px]">save</span>

@@ -3067,11 +3067,11 @@
     const optionalCert = getDocReviewState(docs.birthCert, true);
 
     const missingCompulsory = !photo.isUploaded || !aadhar.isUploaded;
-    const hasRejected =
+    const hasDocRejected =
       photo.reviewStatus === 'rejected' ||
       aadhar.reviewStatus === 'rejected' ||
-      (optionalCert.isUploaded && optionalCert.reviewStatus === 'rejected') ||
-      Boolean(app && app.status === 'flagged');
+      (optionalCert.isUploaded && optionalCert.reviewStatus === 'rejected');
+    const hasRejected = hasDocRejected || Boolean(app && app.status === 'flagged');
     const hasPending =
       photo.reviewStatus === 'pending' ||
       aadhar.reviewStatus === 'pending' ||
@@ -3079,7 +3079,7 @@
 
     const allSubmittedDocsApproved =
       !missingCompulsory &&
-      !hasRejected &&
+      !hasDocRejected &&
       !hasPending &&
       photo.reviewStatus === 'approved' &&
       aadhar.reviewStatus === 'approved' &&
