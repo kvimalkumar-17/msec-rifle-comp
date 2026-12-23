@@ -1221,7 +1221,7 @@
     const resolvedStatus = hasVal('status') ? row.status : (local.status || 'pending');
     const resolvedPayStatus = hasVal('payment_status')
       ? row.payment_status
-      : (local.paymentStatus || (resolvedStatus === 'approved' ? 'verified' : 'pending_verification'));
+      : (resolvedStatus === 'approved' ? 'verified' : (local.paymentStatus || 'pending_verification'));
     const resolvedOptSize = hasVal('optional_cert_size') ? row.optional_cert_size : ((localDocs.birthCert && localDocs.birthCert.size) || '');
 
     return {
@@ -1910,6 +1910,14 @@
             s._remoteAadhaarApps = s._remoteAadhaarApps || {};
             s._remoteAadhaarUidMap[clean] = canonicalUid;
             s._remoteAadhaarApps[clean] = deepClone(mapped[0]);
+            if (Array.isArray(s.applications)) {
+              mapped.forEach((mApp) => {
+                const mUid = String(mApp.uid || '').trim().toUpperCase();
+                const idx = s.applications.findIndex((a) => String((a && a.uid) || '').trim().toUpperCase() === mUid);
+                if (idx >= 0) s.applications[idx] = Object.assign({}, s.applications[idx], deepClone(mApp));
+                else s.applications.push(deepClone(mApp));
+              });
+            }
           });
         }
         return { ok: true, aadhaar: clean, applications: mapped };
