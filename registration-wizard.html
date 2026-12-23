@@ -2213,10 +2213,12 @@
             }
           }
         }));
-        // Sync registration metadata to Supabase immediately so the participant appears in Admin Dashboard even before payment proof upload.
-        // Google Drive upload remains strictly in payment-checkout.html upon payment screenshot submission to avoid duplicates.
+        // Sync NEW (1st-time) registration metadata to Supabase immediately so Admin sees it before payment proof upload.
+        // For returning 2nd-time participants, defer DB sync until they submit their NEW payment screenshot in payment-checkout.html
+        // so new events NEVER unlock a Competitor Card before payment proof upload & Admin approval!
+        const isReturningDraft = Boolean(savedSt._returningBaseApp && String(savedSt._returningBaseApp.uid || '').toUpperCase() === String(savedSt.uid || '').toUpperCase());
         const draftAppRecord = (savedSt.applications || []).find((a) => String(a.uid || '').toUpperCase() === String(savedSt.uid || '').toUpperCase());
-        if (draftAppRecord && MSECPortal.syncRegistrationToSupabase) {
+        if (!isReturningDraft && draftAppRecord && MSECPortal.syncRegistrationToSupabase) {
           await MSECPortal.syncRegistrationToSupabase(draftAppRecord).catch(() => null);
         }
         if (MSECPortal.perf) {
