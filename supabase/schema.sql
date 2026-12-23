@@ -158,7 +158,7 @@ create table if not exists public.admin_users (
 
 create index if not exists idx_admin_users_lower_id on public.admin_users ((lower(admin_id))) where is_active = true;
 
--- Seed/update Admin account (replace SET_ADMIN_PASSWORD before running in SQL Editor)
+-- Seed Admin account only if absent (never overwrite existing admin password)
 insert into public.admin_users (admin_id, password_hash, full_name, is_active)
 values (
   'admin001',
@@ -166,10 +166,7 @@ values (
   'Dr. S. Rajkumaran (Match Secretary)',
   true
 )
-on conflict (admin_id) do update
-set password_hash = excluded.password_hash,
-    full_name = excluded.full_name,
-    is_active = true;
+on conflict (admin_id) do nothing;
 
 -- 4. Results Publication & Leaderboard tables
 create table if not exists public.results_settings (
@@ -743,8 +740,34 @@ begin
   if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
     raise exception 'Unauthorized: Invalid Admin ID or Password';
   end if;
+  delete from public.result_entries where upper(trim(uid)) = upper(trim(p_uid));
   delete from public.registrations where upper(uid) = upper(trim(p_uid));
   return true;
+end;
+$$;
+
+create or replace function public.admin_delete_all_registrations(p_admin_id text, p_password text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_deleted_reg integer := 0;
+  v_deleted_res integer := 0;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  delete from public.result_entries where true;
+  get diagnostics v_deleted_res = row_count;
+  delete from public.registrations where true;
+  get diagnostics v_deleted_reg = row_count;
+  return jsonb_build_object(
+    'ok', true,
+    'deleted_registrations', v_deleted_reg,
+    'deleted_results', v_deleted_res
+  );
 end;
 $$;
 
@@ -883,6 +906,7 @@ grant execute on function public.verify_admin_credentials(text, text) to anon, a
 grant execute on function public.admin_list_registrations(text, text) to anon, authenticated;
 grant execute on function public.admin_update_registration(text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_registration(text, text, text) to anon, authenticated;
+grant execute on function public.admin_delete_all_registrations(text, text) to anon, authenticated;
 grant execute on function public.admin_list_results(text, text) to anon, authenticated;
 grant execute on function public.admin_save_result(text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_result(text, text, text) to anon, authenticated;

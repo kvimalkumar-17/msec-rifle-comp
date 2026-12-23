@@ -672,7 +672,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261229"></script>
+  <script src="js/portal.js?v=20261230"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1032,6 +1032,94 @@
       return record;
     }
 
+    let preUploadDocsPromise = null;
+    let preUploadedDocsState = { uid: '', uploadedKeys: new Set(), driveUnavailable: false };
+
+    async function encodeStoredDocForDrive(uid, dk, docMeta) {
+      let docDataUrl = (docMeta && docMeta.dataUrl) || '';
+      if (!docDataUrl && MSECPortal.getRegistrationDocBlobLocally) {
+        const storedDoc = await MSECPortal.getRegistrationDocBlobLocally(uid, dk).catch(() => null);
+        if (storedDoc && storedDoc.blob && MSECPortal.blobToDataUrlAsync) {
+          docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob).catch(() => '');
+        }
+      }
+      return docDataUrl
+        ? { docKey: dk, fileName: (docMeta && docMeta.name) || '', mimeType: (docMeta && docMeta.mimeType) || '', dataUrl: docDataUrl }
+        : null;
+    }
+
+    async function uploadDriveDocsChunked({ uid, name, aadhaar, items }) {
+      const validItems = Array.isArray(items) ? items.filter((d) => d && d.dataUrl) : [];
+      if (validItems.length === 0) return { ok: true, skippedEmpty: true, files: [] };
+      if (!MSECPortal.uploadDocumentBatchToDrive) return { ok: false, skippedLocal: true };
+
+      // Keep each serverless JSON request safely below Vercel's 4.5 MB body limit
+      const MAX_CHUNK_CHARS = 3200000;
+      const chunks = [];
+      let current = [];
+      let currentSize = 0;
+      for (const item of validItems) {
+        const itemSize = String(item.dataUrl || '').length + 512;
+        if (current.length > 0 && currentSize + itemSize > MAX_CHUNK_CHARS) {
+          chunks.push(current);
+          current = [item];
+          currentSize = itemSize;
+        } else {
+          current.push(item);
+          currentSize += itemSize;
+        }
+      }
+      if (current.length > 0) chunks.push(current);
+
+      const results = await Promise.all(chunks.map((chunk) => MSECPortal.uploadDocumentBatchToDrive({
+        uid,
+        name,
+        aadhaar,
+        documents: chunk
+      })));
+      const unavailable = results.every((r) => r && (r.skippedLocal || r.status === 404 || r.status === 503));
+      if (unavailable) return { ok: false, skippedLocal: true, status: results[0] && results[0].status };
+      const firstErr = results.find((r) => !r || !r.ok);
+      if (firstErr) {
+        return { ok: false, status: firstErr.status, error: firstErr.error || 'Google Drive upload failed.' };
+      }
+      const files = [];
+      results.forEach((r) => {
+        if (r && Array.isArray(r.files)) files.push(...r.files);
+      });
+      return { ok: true, files };
+    }
+
+    function startBackgroundPreUploadRegDocs(st) {
+      if (!st || !st.uid || !st.athlete || !st.athlete.aadhaarNumber) return null;
+      if (MSECPortal.normalizeAadhaar(st.athlete.aadhaarNumber).length !== 12) return null;
+      if (window.location && window.location.protocol === 'file:') return null;
+      if (preUploadDocsPromise && preUploadedDocsState.uid === st.uid) return preUploadDocsPromise;
+
+      const docs = (st.athlete && st.athlete.docs) || {};
+      const targetUid = String(st.uid).trim().toUpperCase();
+      preUploadedDocsState = { uid: targetUid, uploadedKeys: new Set(), driveUnavailable: false };
+      preUploadDocsPromise = (async () => {
+        const items = (await Promise.all(['photo', 'aadhar', 'birthCert'].map((dk) => encodeStoredDocForDrive(targetUid, dk, docs[dk]))))
+          .filter(Boolean);
+        if (items.length === 0) return { ok: true, skippedEmpty: true, files: [] };
+        const res = await uploadDriveDocsChunked({
+          uid: targetUid,
+          name: st.athlete.name || 'SHOOTER',
+          aadhaar: st.athlete.aadhaarNumber,
+          items
+        });
+        if (res && res.ok) {
+          items.forEach((it) => preUploadedDocsState.uploadedKeys.add(it.docKey));
+        } else if (res && (res.skippedLocal || res.status === 404 || res.status === 503)) {
+          preUploadedDocsState.driveUnavailable = true;
+        }
+        return res;
+      })().catch(() => ({ ok: false }));
+
+      return preUploadDocsPromise;
+    }
+
     async function triggerPaymentSubmission() {
       if (isSubmittingPayment) return;
       if (MSECPortal.isRegistrationLocked()) {
@@ -1145,51 +1233,75 @@
           ? MSECPortal.syncRegistrationToSupabase(finalRecord)
           : Promise.resolve({ ok: false, error: 'Missing registration record.' });
 
-        // Task C: Single batched Google Drive archival for paymentProof + photo + aadhar + birthCert
+        // Task C: Pre-uploaded docs await + payment proof upload (chunked <= 3.2 MB JSON to avoid Vercel 413)
         const driveBatchPromise = (async () => {
           if (!finalRecord || !MSECPortal.uploadDocumentBatchToDrive || !MSECPortal.blobToDataUrlAsync) {
             return { ok: false, skippedLocal: true };
           }
-          const docsPayload = [];
-          const prepareOneDoc = async (dk) => {
-            try {
-              if (dk === 'paymentProof') {
-                if (!selectedProofFile) return null;
-                const dUrl = await MSECPortal.blobToDataUrlAsync(selectedProofFile).catch(() => '');
-                return dUrl ? { docKey: 'paymentProof', fileName: proofName, mimeType: proofMimeType, dataUrl: dUrl } : null;
-              }
-              const docMeta = (finalRecord.docs && finalRecord.docs[dk]) || {};
-              let docDataUrl = docMeta.dataUrl || '';
-              if (!docDataUrl && MSECPortal.getRegistrationDocBlobLocally) {
-                const storedDoc = await MSECPortal.getRegistrationDocBlobLocally(finalRecord.uid, dk).catch(() => null);
-                if (storedDoc && storedDoc.blob) {
-                  docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob).catch(() => '');
-                }
-              }
-              return docDataUrl
-                ? { docKey: dk, fileName: docMeta.name || '', mimeType: docMeta.mimeType || '', dataUrl: docDataUrl }
-                : null;
-            } catch (e) {
-              return null;
+          const preRes = preUploadDocsPromise
+            ? await preUploadDocsPromise.catch(() => ({ ok: false }))
+            : null;
+          if (preUploadedDocsState.driveUnavailable) {
+            return { ok: false, skippedLocal: true };
+          }
+          const docsToUpload = [];
+          if (selectedProofFile) {
+            const proofDataUrl = await MSECPortal.blobToDataUrlAsync(selectedProofFile).catch(() => '');
+            if (proofDataUrl) {
+              docsToUpload.push({ docKey: 'paymentProof', fileName: proofName, mimeType: proofMimeType, dataUrl: proofDataUrl });
             }
-          };
-          const encodedDocs = await Promise.all(['paymentProof', 'photo', 'aadhar', 'birthCert'].map(prepareOneDoc));
-          encodedDocs.forEach((item) => { if (item) docsPayload.push(item); });
-          if (docsPayload.length === 0) return { ok: true, skippedEmpty: true, files: [] };
-          return MSECPortal.uploadDocumentBatchToDrive({
+          }
+          const missingKeys = ['photo', 'aadhar', 'birthCert'].filter((dk) => !preUploadedDocsState.uploadedKeys.has(dk));
+          if (missingKeys.length > 0) {
+            const extraItems = (await Promise.all(missingKeys.map((dk) => encodeStoredDocForDrive(finalRecord.uid, dk, (finalRecord.docs && finalRecord.docs[dk]) || {}))))
+              .filter(Boolean);
+            docsToUpload.push(...extraItems);
+          }
+          if (docsToUpload.length === 0) {
+            return preRes || { ok: true, skippedEmpty: true, files: [] };
+          }
+          const upRes = await uploadDriveDocsChunked({
             uid: finalRecord.uid,
             name: finalRecord.name,
             aadhaar: finalRecord.aadhaarNumber,
-            documents: docsPayload
+            items: docsToUpload
           });
+          if (!upRes.ok && preRes && preRes.ok) {
+            return upRes;
+          }
+          return upRes;
         })();
 
-        const [uploadRes, syncRes, driveBatchRes] = await Promise.all([
+        // Await primary Supabase Storage & DB confirmation first; bound Drive wait to <= 6s when Supabase already succeeded
+        let driveBatchSettled = false;
+        let driveBatchResultVal = null;
+        driveBatchPromise.then((r) => {
+          driveBatchSettled = true;
+          driveBatchResultVal = r;
+        }).catch((e) => {
+          driveBatchSettled = true;
+          driveBatchResultVal = { ok: false, error: (e && e.message) || 'Drive upload failed' };
+        });
+
+        const [uploadRes, syncRes] = await Promise.all([
           supabaseProofPromise,
           dbSyncPromise,
-          driveBatchPromise,
           localCachePromise
         ]);
+
+        let driveBatchRes = driveBatchResultVal;
+        if (!driveBatchSettled) {
+          const storageOkNow = Boolean(!selectedProofFile || (uploadRes && uploadRes.ok));
+          const dbOkNow = Boolean(syncRes && syncRes.ok);
+          if (storageOkNow && dbOkNow) {
+            driveBatchRes = await Promise.race([
+              driveBatchPromise,
+              new Promise((resolve) => setTimeout(() => resolve({ ok: true, backgroundContinuing: true, files: [] }), 6000))
+            ]);
+          } else {
+            driveBatchRes = await driveBatchPromise;
+          }
+        }
         if (MSECPortal.perf) {
           MSECPortal.perf.mark(trace, 'parallelSubmitWave', {
             storageOk: Boolean(uploadRes && uploadRes.ok),
@@ -1236,8 +1348,14 @@
           await MSECPortal.syncRegistrationToSupabase(finalRecord).catch(() => {});
         }
 
-        if (finalRecord && (driveSavedOk || driveUnavailable) && MSECPortal.clearRegistrationDocBlobsLocally) {
+        if (finalRecord && ((driveSavedOk && !driveBatchRes.backgroundContinuing) || driveUnavailable) && MSECPortal.clearRegistrationDocBlobsLocally) {
           MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
+        } else if (finalRecord && driveBatchRes && driveBatchRes.backgroundContinuing) {
+          driveBatchPromise.then((lateRes) => {
+            if (lateRes && lateRes.ok && MSECPortal.clearRegistrationDocBlobsLocally) {
+              MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
+            }
+          }).catch(() => {});
         }
 
         updateConfirmationPanelState(MSECPortal.getState(), finalRecord);
@@ -1374,6 +1492,10 @@
       }
 
       updateConfirmationPanelState(st, appRecord);
+      const alreadySubmitted = Boolean((st && st.payment && st.payment.submitted) || (appRecord && appRecord.paymentProofPath));
+      if (!alreadySubmitted) {
+        startBackgroundPreUploadRegDocs(st);
+      }
     });
   </script>
 </body>

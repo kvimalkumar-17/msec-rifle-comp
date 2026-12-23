@@ -404,6 +404,17 @@
 
       <!-- Main Dashboard Workspace -->
       <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+        <!-- Subtle Dismissible Schema Sync Banner (shown only if Supabase SQL columns are missing) -->
+        <div id="adminSchemaNoticeBanner"
+          class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-space-md py-3 flex flex-wrap items-center justify-between gap-2 text-body-sm">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-amber-700 shrink-0">info</span>
+            <span><strong>One-time Supabase SQL update recommended:</strong> Run <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-xs">supabase/schema.sql</code> in your <a href="https://supabase.com/dashboard/project/btcvzvvkrgyyrdsmolst/sql/new" target="_blank" rel="noopener noreferrer" class="underline font-bold">Supabase SQL Editor &rarr;</a> to enable all 2027 columns (<code>payment_status</code>, <code>lunch_count</code>, <code>competition_district</code>).</span>
+          </div>
+          <button type="button" onclick="document.getElementById('adminSchemaNoticeBanner').classList.add('hidden')"
+            class="px-2 py-1 rounded text-xs font-bold text-amber-900 hover:bg-amber-200/70">Dismiss</button>
+        </div>
+
         <!-- Lunch Preference Summary -->
         <section id="adminLunchSummary"
           class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
@@ -643,6 +654,11 @@
                   class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md font-bold transition-colors">
                   <span class="material-symbols-outlined text-body-md">download</span>
                   <span>Download PDF</span>
+                </button>
+                <button type="button" id="adminDeleteAllBtn" onclick="openDeleteAllModal()"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-error/50 bg-surface-container-lowest hover:bg-error-container text-error font-label-md font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md">delete_sweep</span>
+                  <span>Delete All Records</span>
                 </button>
               </div>
             </div>
@@ -946,6 +962,31 @@
     </div>
   </div>
 
+  <!-- DELETE ALL RECORDS CONFIRMATION MODAL -->
+  <div id="deleteAllModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-error/60 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-error-container text-on-error-container flex items-center gap-3">
+        <span class="material-symbols-outlined text-headline-sm">warning</span>
+        <h3 class="font-headline-sm font-bold">Delete ALL Database Records?</h3>
+      </div>
+      <div class="p-6 space-y-3 text-body-sm text-on-surface-variant">
+        <p>This will permanently delete <strong id="deleteAllCountLabel" class="text-error">all</strong> registration records and prize result entries from the <strong>Supabase database</strong> and browser caches.</p>
+        <p class="font-semibold text-on-surface">Type <code class="px-1.5 py-0.5 rounded bg-surface-container font-mono font-bold text-error">DELETE ALL</code> below to confirm:</p>
+        <input id="deleteAllConfirmInput" type="text" autocomplete="off" placeholder="Type DELETE ALL"
+          oninput="document.getElementById('confirmDeleteAllBtn').disabled = (this.value.trim().toUpperCase() !== 'DELETE ALL')"
+          class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface font-mono font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-error">
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('deleteAllModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" id="confirmDeleteAllBtn" onclick="confirmDeleteAllUsers()" disabled
+          class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">Delete All Records</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NOTIFICATION DISPATCHED MODAL (Email + SMS Preview) -->
   <div id="notifDispatchModal"
     class="fixed inset-0 z-[108] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
@@ -1049,7 +1090,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261229"></script>
+  <script src="js/portal.js?v=20261230"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -2832,10 +2873,58 @@
       if (!pendingDeleteUid) return;
       const uid = pendingDeleteUid;
       pendingDeleteUid = null;
-      await MSECPortal.deleteAdminApplicationAsync(uid);
+      const delRes = await MSECPortal.deleteAdminApplicationAsync(uid);
       closeModal('deleteUserModal');
+      if (!delRes || !delRes.ok) {
+        MSECPortal.showToast((delRes && delRes.error) || `Could not delete ${uid} from database.`, 'error');
+        return;
+      }
       renderQueue();
       MSECPortal.showToast(`Record ${uid} deleted from database.`, 'warning');
+    }
+
+    function openDeleteAllModal() {
+      const apps = MSECPortal.getApplications() || [];
+      const countEl = document.getElementById('deleteAllCountLabel');
+      const inp = document.getElementById('deleteAllConfirmInput');
+      const confirmBtn = document.getElementById('confirmDeleteAllBtn');
+      if (countEl) countEl.textContent = `${apps.length} registration record${apps.length === 1 ? '' : 's'}`;
+      if (inp) inp.value = '';
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Delete All Records';
+      }
+      openModal('deleteAllModal');
+      if (inp) setTimeout(() => inp.focus(), 50);
+    }
+
+    async function confirmDeleteAllUsers() {
+      const inp = document.getElementById('deleteAllConfirmInput');
+      const confirmBtn = document.getElementById('confirmDeleteAllBtn');
+      if (!inp || inp.value.trim().toUpperCase() !== 'DELETE ALL') {
+        MSECPortal.showToast('Please type DELETE ALL to confirm.', 'warning');
+        return;
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Deleting All...';
+      }
+      try {
+        const res = await MSECPortal.deleteAllAdminApplicationsAsync();
+        closeModal('deleteAllModal');
+        if (!res || !res.ok) {
+          MSECPortal.showToast((res && res.error) || 'Failed to delete all records from database.', 'error');
+          return;
+        }
+        populateAdminEventFilterOptions();
+        populateResultCategoryOptions();
+        renderAdminResultsSection();
+        renderQueue();
+        MSECPortal.showToast(`Deleted all registration and result records from database (${res.deletedRegistrations || 0} deleted).`, 'warning');
+      } catch (err) {
+        closeModal('deleteAllModal');
+        MSECPortal.showToast('Unexpected error while deleting all records.', 'error');
+      }
     }
 
     async function approveRow(uid) {
@@ -3179,9 +3268,13 @@
     let lastAdminSyncMs = 0;
 
     function maybeNotifySchemaMigration(res) {
-      if (res && res.schemaNeedsMigration && !shownSchemaMigrationNotice) {
+      const banner = document.getElementById('adminSchemaNoticeBanner');
+      if (!banner) return;
+      if (res && res.schemaNeedsMigration) {
         shownSchemaMigrationNotice = true;
-        MSECPortal.showToast('Database SQL update pending: Run supabase/schema.sql in Supabase SQL Editor for cross-device Payment Proof & Lunch Count sync.', 'warning');
+        banner.classList.remove('hidden');
+      } else if (res && res.ok) {
+        banner.classList.add('hidden');
       }
     }
 
