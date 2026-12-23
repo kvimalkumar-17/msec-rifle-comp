@@ -2086,6 +2086,7 @@
 
       if (apps.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-secondary">No participant records in database.</td></tr>`;
+        updateSecondRegAlertBanner([]);
       } else {
         const groupMap = new Map();
         apps.forEach((app) => {
@@ -2268,8 +2269,6 @@
 
         tbody.innerHTML = rowsHtml.join('');
         updateSecondRegAlertBanner(pendingSecondRegs);
-      } else {
-        updateSecondRegAlertBanner([]);
       }
 
       updateKpis(apps);

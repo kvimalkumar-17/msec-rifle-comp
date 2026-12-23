@@ -194,105 +194,118 @@
     </div>
   </div>
 
-  <!-- Horizontal Navigation -->
+  <!-- World-Class Executive Navigation Bar -->
   <header
-    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(11,40,84,0.07)] border-b border-outline-variant/40">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
-      <div class="flex items-center gap-space-md">
-        <div class="flex xl:hidden items-center gap-2">
-          <span
-            class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Home</span>
+    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,40,84,0.08)] border-b border-[#003f8a]/15">
+    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-sm">
+      <!-- Brand / Crest -->
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <img src="assets/club-shield.png" alt="MSEC Air Rifle Club" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm">
+        <div class="flex flex-col leading-none">
+          <span class="font-['Noto_Serif',Georgia,serif] text-[13px] sm:text-[14px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">
+            MSEC AIR RIFLE CLUB
+          </span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a6200] mt-0.5">
+            Championship 2027
+          </span>
         </div>
-        <a href="index.html" class="hidden xl:flex items-center gap-2.5 pr-space-sm shrink-0 group">
-          <img src="assets/club-shield.png" alt="MSEC Air Rifle Club" class="w-9 h-9 object-contain shrink-0">
-          <div class="flex flex-col leading-none">
-            <span
-              class="font-['Noto_Serif',Georgia,serif] text-[13px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
-              AIR RIFLE CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-[#8a6200] mt-0.5">2027 Championship</span>
-          </div>
-        </a>
-      </div>
+      </a>
 
-      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
+      <!-- Desktop Executive Pill Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-[#f0f5ff] p-1 rounded-full border border-[#003f8a]/15 shadow-inner">
         <a aria-current="page"
-          class="transition-colors px-space-sm py-1.5 bg-surface-container-lowest text-primary font-title-md rounded-md shadow-sm whitespace-nowrap"
+          class="px-3.5 py-1.5 rounded-full bg-[#0f2b54] text-white font-label-md text-[13px] font-bold shadow-sm whitespace-nowrap transition-all"
           data-path="home" href="index.html">Home</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="about-club" href="about-club.html">About Club</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
-        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
-          class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="hidden px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="registration-wizard" href="registration-wizard.html">Register</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          href="index.html#further-contact">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-space-md shrink-0">
-        <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap"
-            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
-          <div class="relative group admin-portal-wrapper">
-            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
-              class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm border border-outline-variant text-secondary hover:bg-surface-container-high transition-all rounded whitespace-nowrap">
-              <span>Admin Portal</span>
-              <span class="material-symbols-outlined text-body-sm">expand_more</span>
-            </button>
-            <div
-              class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
-              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
-                Portal</div>
-              <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
-                data-path="admin-dashboard" href="admin-login.html">
-                <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
-                <span>Admin Dashboard</span>
-              </a>
-            </div>
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a class="inline-flex items-center justify-center gap-1 font-label-md text-xs sm:text-[13px] font-bold px-3.5 sm:px-4 py-2 bg-gradient-to-r from-[#003f8a] to-[#2457a7] hover:from-[#0b2854] hover:to-[#003f8a] text-white rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap"
+          data-path="registration-wizard" href="registration-wizard.html">
+          <span>Register Now</span>
+          <span class="material-symbols-outlined text-[16px] hidden sm:inline">arrow_forward</span>
+        </a>
+        <div class="hidden sm:block relative group admin-portal-wrapper">
+          <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
+            class="inline-flex items-center justify-center gap-1 font-label-md text-[13px] font-semibold px-3.5 py-2 border border-[#003f8a]/25 text-[#0b2854] hover:bg-[#eff4ff] rounded-full transition-all whitespace-nowrap">
+            <span>Admin Portal</span>
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div
+            class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#003f8a]/15 rounded-xl shadow-xl p-1.5 z-50">
+            <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-on-surface hover:bg-[#eff4ff] font-body-md text-body-md font-semibold transition-colors"
+              data-path="admin-dashboard" href="admin-login.html">
+              <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+              <span>Admin Dashboard</span>
+            </a>
           </div>
         </div>
         <button aria-label="Toggle navigation menu"
           onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')"
-          class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#003f8a]/25 bg-[#f0f5ff] text-[#0b2854] hover:bg-[#dce9ff] transition-colors"
           type="button">
-          <span class="material-symbols-outlined text-headline-sm">menu</span>
+          <span class="material-symbols-outlined text-[20px]">menu</span>
         </button>
       </div>
     </div>
 
+    <!-- Mobile One-Tap Horizontal Quick Bar (Always Accessible Without Opening Menu) -->
+    <nav aria-label="Mobile Quick Navigation"
+      class="lg:hidden border-t border-[#003f8a]/10 bg-[#f7faff] px-gutter py-1.5 flex items-center gap-1.5 overflow-x-auto">
+      <a aria-current="page" data-path="home" href="index.html"
+        class="px-3 py-1 rounded-full bg-[#0f2b54] text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-sm">Home</a>
+      <a data-path="competition-and-events" href="competition-events.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Explore Events</a>
+      <a data-path="registration-wizard" href="registration-wizard.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Register</a>
+      <a data-path="participant-status" href="participant-status.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Status</a>
+      <a data-path="about-club" href="about-club.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">About Club</a>
+      <a href="index.html#further-contact"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Contact</a>
+    </nav>
+
     <div id="mobileNavMenu"
-      class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      class="hidden lg:hidden border-t border-outline-variant/40 bg-white px-gutter py-3 shadow-lg">
       <nav class="flex flex-col gap-1">
         <a aria-current="page"
-          class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center justify-between shadow-sm"
+          class="px-3 py-2.5 rounded-lg bg-[#0f2b54] text-white font-title-md text-body-md font-bold flex items-center justify-between shadow-sm"
           data-path="home" href="index.html">Home<span
-            class="w-2 h-2 rounded-full bg-surface-container-lowest"></span></a>
+            class="w-2 h-2 rounded-full bg-white"></span></a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="about-club" href="about-club.html">About Club</a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
         <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
-          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
-          class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          href="index.html#further-contact">For Further Contact</a>
       </nav>
-      <div class="mt-3 pt-3 border-t border-outline-variant/40">
-        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
-          Portal</div>
-        <div class="flex flex-col gap-1">
-          <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium flex items-center gap-2 transition-colors"
-            data-path="admin-dashboard" href="admin-login.html">
-            <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
-            <span>Admin Dashboard</span>
-          </a>
-        </div>
-        <div class="mt-3">
-          <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2 bg-primary-container text-on-primary rounded shadow-sm"
-            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
-        </div>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40 flex flex-col gap-2">
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-semibold flex items-center gap-2 transition-colors"
+          data-path="admin-dashboard" href="admin-login.html">
+          <span class="material-symbols-outlined text-body-md text-primary">admin_panel_settings</span>
+          <span>Admin Dashboard</span>
+        </a>
+        <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2.5 bg-[#0f2b54] text-white rounded-lg shadow-sm"
+          data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
       </div>
     </div>
   </header>
@@ -376,82 +389,49 @@
                 </div>
               </div>
 
-              <!-- Live Match Countdown & Registration Cutoff Command Board -->
+              <!-- Live Championship Scoreboard & Deadline Clock -->
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch text-left">
-                <!-- Flagship Match Countdown Clock (Larger, Catchy, Mild Steel-Navy Palette) -->
+                <!-- Left Card: Championship Countdown -->
                 <div
-                  class="lg:col-span-7 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#16345c] via-[#1f487e] to-[#275899] text-white p-6 sm:p-7 shadow-xl border border-white/20 flex flex-col justify-between gap-5">
-                  <!-- Subtle Championship Target Watermark -->
-                  <div class="pointer-events-none absolute -right-12 -bottom-12 w-52 h-52 opacity-10">
-                    <svg viewBox="0 0 100 100" class="w-full h-full stroke-white fill-none" stroke-width="1.4">
-                      <circle cx="50" cy="50" r="44"></circle>
-                      <circle cx="50" cy="50" r="32"></circle>
-                      <circle cx="50" cy="50" r="20"></circle>
-                      <circle cx="50" cy="50" r="8" fill="#f3d285"></circle>
-                    </svg>
-                  </div>
-
+                  class="lg:col-span-7 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0e2340] via-[#173b6c] to-[#1f4f8e] text-white p-6 sm:p-7 shadow-xl border border-white/15 flex flex-col justify-between gap-5">
                   <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                      <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                      <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#d5e3ff]">Official Match
-                        Countdown</span>
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                      <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#cde0ff]">Championship Countdown</span>
                     </div>
-                    <span
-                      class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-mono font-bold tracking-wide text-white">
-                      23–24 JAN 2027 • 08:00 IST
+                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold text-[#f3d285]">
+                      23–24 JAN 2027
                     </span>
                   </div>
 
-                  <!-- Oversized Digital Scoreboard Tiles -->
-                  <div class="relative z-10 grid grid-cols-4 gap-2.5 sm:gap-3.5 text-center my-auto">
-                    <div
-                      class="relative overflow-hidden rounded-2xl bg-[#0e2340]/70 border border-white/20 py-4 sm:py-6 px-1 shadow-inner">
-                      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/10"></div>
-                      <div id="cdDays"
-                        class="relative font-mono text-3xl sm:text-5xl md:text-[50px] font-black tabular-nums tracking-tight text-white leading-none">
-                        --</div>
-                      <div class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#d5e3ff]">Days</div>
+                  <div class="relative z-10 grid grid-cols-4 gap-2.5 sm:gap-4 text-center my-auto">
+                    <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 py-4 sm:py-6 px-1 shadow-inner">
+                      <div id="cdDays" class="font-mono text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-white leading-none">--</div>
+                      <div class="mt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#cde0ff]">Days</div>
                     </div>
-                    <div
-                      class="relative overflow-hidden rounded-2xl bg-[#0e2340]/70 border border-white/20 py-4 sm:py-6 px-1 shadow-inner">
-                      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/10"></div>
-                      <div id="cdHours"
-                        class="relative font-mono text-3xl sm:text-5xl md:text-[50px] font-black tabular-nums tracking-tight text-white leading-none">
-                        --</div>
-                      <div class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#d5e3ff]">Hours</div>
+                    <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 py-4 sm:py-6 px-1 shadow-inner">
+                      <div id="cdHours" class="font-mono text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-white leading-none">--</div>
+                      <div class="mt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#cde0ff]">Hours</div>
                     </div>
-                    <div
-                      class="relative overflow-hidden rounded-2xl bg-[#0e2340]/70 border border-white/20 py-4 sm:py-6 px-1 shadow-inner">
-                      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/10"></div>
-                      <div id="cdMins"
-                        class="relative font-mono text-3xl sm:text-5xl md:text-[50px] font-black tabular-nums tracking-tight text-white leading-none">
-                        --</div>
-                      <div class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#d5e3ff]">Mins</div>
+                    <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 py-4 sm:py-6 px-1 shadow-inner">
+                      <div id="cdMins" class="font-mono text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-white leading-none">--</div>
+                      <div class="mt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#cde0ff]">Mins</div>
                     </div>
-                    <div
-                      class="relative overflow-hidden rounded-2xl bg-[#0e2340]/80 border border-[#f3d285]/45 py-4 sm:py-6 px-1 shadow-inner">
-                      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/10"></div>
-                      <div id="cdSecs"
-                        class="relative font-mono text-3xl sm:text-5xl md:text-[50px] font-black tabular-nums tracking-tight text-[#f3d285] leading-none">
-                        --</div>
-                      <div class="mt-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f3d285]">Secs</div>
+                    <div class="rounded-2xl bg-white/15 backdrop-blur-sm border border-[#f3d285]/45 py-4 sm:py-6 px-1 shadow-inner">
+                      <div id="cdSecs" class="font-mono text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-[#f3d285] leading-none">--</div>
+                      <div class="mt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f3d285]">Secs</div>
                     </div>
                   </div>
                 </div>
 
-                <!-- Executive Registration Cutoff & Last Date Card (Larger & Controlled by Admin Lock) -->
+                <!-- Right Card: Entry Deadline Countdown -->
                 <div id="regCutoffCard"
-                  class="lg:col-span-5 relative overflow-hidden rounded-2xl bg-gradient-to-b from-white to-[#f1f6ff] border border-[#2457a7]/25 shadow-xl flex flex-col justify-between">
+                  class="lg:col-span-5 relative overflow-hidden rounded-2xl bg-white border border-[#003f8a]/20 shadow-xl flex flex-col justify-between">
                   <div id="regCutoffTopBar"
-                    class="h-2 w-full bg-gradient-to-r from-emerald-500 via-[#2457a7] to-[#7c9fd4]"></div>
+                    class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-[#2457a7] to-[#0f2b54]"></div>
                   <div class="p-6 flex-1 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-2">
-                      <span
-                        class="text-xs font-bold uppercase tracking-[0.15em] text-secondary flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-base text-primary">event_available</span>
-                        Entry Deadlines &amp; Fee Gate
-                      </span>
+                      <span class="text-xs font-bold uppercase tracking-[0.16em] text-secondary">Entry Deadline</span>
                       <span id="regStatusPill"
                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold tracking-wide">
                         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
@@ -459,54 +439,37 @@
                       </span>
                     </div>
 
-                    <div class="flex items-center justify-between gap-3 border-b border-outline-variant/40 pb-3">
-                      <div>
-                        <div id="regGateHeading"
-                          class="text-xl sm:text-2xl font-black tracking-tight text-[#143058] leading-tight">20 Jan 2027
-                          • 5:00 PM IST</div>
-                        <div id="regGateSubheading"
-                          class="text-xs font-bold text-primary mt-1 flex items-center gap-1.5">
-                          <span class="material-symbols-outlined text-sm">schedule</span>
-                          Online Entry Deadline (IST)
-                        </div>
+                    <div class="border-b border-outline-variant/30 pb-3">
+                      <div id="regGateHeading"
+                        class="text-xl sm:text-2xl font-black tracking-tight text-[#0b2854] leading-tight">20 Jan 2027 &bull; 5:00 PM IST</div>
+                      <div id="regGateSubheading"
+                        class="text-xs font-semibold text-primary mt-1 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">schedule</span>
+                        Online Entry Cutoff
                       </div>
-                      <span id="regGateBadge"
-                        class="px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider shrink-0">IST
-                        Gate</span>
                     </div>
 
-                    <!-- Roomy 4-Block Cutoff Countdown -->
                     <div id="regLockCountdown"
-                      class="bg-surface-container-low/95 border border-outline-variant/50 rounded-xl p-3">
-                      <div
-                        class="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary mb-2 flex items-center justify-between">
-                        <span id="regCdLabel">Normal Entry Window Closes In</span>
-                        <span class="text-primary font-semibold">Live IST Timer</span>
+                      class="bg-[#f4f7ff] border border-[#003f8a]/15 rounded-xl p-3">
+                      <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary mb-2">
+                        <span id="regCdLabel">Closes In</span>
                       </div>
                       <div class="grid grid-cols-4 gap-2 text-center">
-                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/35 shadow-sm">
-                          <div id="regCdDays"
-                            class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#143058] leading-none">--
-                          </div>
-                          <div class="text-[10px] font-bold uppercase text-secondary mt-1.5">Days</div>
+                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/30 shadow-sm">
+                          <div id="regCdDays" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#0b2854] leading-none">--</div>
+                          <div class="text-[10px] font-bold uppercase text-secondary mt-1">Days</div>
                         </div>
-                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/35 shadow-sm">
-                          <div id="regCdHours"
-                            class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#143058] leading-none">--
-                          </div>
-                          <div class="text-[10px] font-bold uppercase text-secondary mt-1.5">Hrs</div>
+                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/30 shadow-sm">
+                          <div id="regCdHours" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#0b2854] leading-none">--</div>
+                          <div class="text-[10px] font-bold uppercase text-secondary mt-1">Hrs</div>
                         </div>
-                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/35 shadow-sm">
-                          <div id="regCdMins"
-                            class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#143058] leading-none">--
-                          </div>
-                          <div class="text-[10px] font-bold uppercase text-secondary mt-1.5">Min</div>
+                        <div class="bg-white rounded-xl py-2.5 border border-outline-variant/30 shadow-sm">
+                          <div id="regCdMins" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#0b2854] leading-none">--</div>
+                          <div class="text-[10px] font-bold uppercase text-secondary mt-1">Min</div>
                         </div>
                         <div class="bg-white rounded-xl py-2.5 border border-emerald-500/35 shadow-sm">
-                          <div id="regCdSecs"
-                            class="font-mono text-xl sm:text-2xl font-black tabular-nums text-emerald-700 leading-none">
-                            --</div>
-                          <div class="text-[10px] font-bold uppercase text-emerald-700 mt-1.5">Sec</div>
+                          <div id="regCdSecs" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-emerald-700 leading-none">--</div>
+                          <div class="text-[10px] font-bold uppercase text-emerald-700 mt-1">Sec</div>
                         </div>
                       </div>
                     </div>
@@ -826,6 +789,9 @@
                         </tbody>
                       </table>
                     </div>
+                    <a href="competition-events.html" class="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+                      <span>View complete 42-match event details on Explore the Events &rarr;</span>
+                    </a>
                   </div>
 
                   <div class="rounded-xl bg-surface-container-low/70 border border-outline-variant/40 p-space-md space-y-2.5">
@@ -857,86 +823,7 @@
                 </div>
               </div>
 
-              <!-- Section 2: Complete 42 Official Match Events (Men & Women) -->
-              <div class="space-y-space-sm pt-space-sm border-t border-outline-variant/30">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h4 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#143058] flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">format_list_numbered</span>
-                    <span>Rifle &amp; Pistol Events — All 42 Particulars of Match</span>
-                  </h4>
-                  <span class="text-xs font-semibold text-secondary">7 Men + 7 Women Categories per Discipline</span>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
-                  <!-- Peep Sight -->
-                  <div class="border border-outline-variant/40 rounded-xl overflow-hidden bg-surface-container-lowest">
-                    <div class="px-3.5 py-2 bg-primary text-on-primary text-xs font-bold uppercase tracking-wider">10M Air Rifle (NR) &bull; PSAR1–PSAR14</div>
-                    <table class="w-full text-left border-collapse text-xs">
-                      <tbody class="divide-y divide-surface-container">
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary w-20">PSAR1</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR2</td><td class="py-1.5 px-2 text-on-surface">Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR3</td><td class="py-1.5 px-2 text-on-surface">Juniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR4</td><td class="py-1.5 px-2 text-on-surface">Seniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR5</td><td class="py-1.5 px-2 text-on-surface">Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR6</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR7</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR8</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR9</td><td class="py-1.5 px-2 text-on-surface">Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR10</td><td class="py-1.5 px-2 text-on-surface">Juniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR11</td><td class="py-1.5 px-2 text-on-surface">Seniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR12</td><td class="py-1.5 px-2 text-on-surface">Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR13</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">PSAR14</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Women</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <!-- Air Pistol -->
-                  <div class="border border-outline-variant/40 rounded-xl overflow-hidden bg-surface-container-lowest">
-                    <div class="px-3.5 py-2 bg-secondary text-on-primary text-xs font-bold uppercase tracking-wider">10M Air Pistol (NR) &bull; AP1–AP14</div>
-                    <table class="w-full text-left border-collapse text-xs">
-                      <tbody class="divide-y divide-surface-container">
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary w-20">AP1</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP2</td><td class="py-1.5 px-2 text-on-surface">Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP3</td><td class="py-1.5 px-2 text-on-surface">Juniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP4</td><td class="py-1.5 px-2 text-on-surface">Seniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP5</td><td class="py-1.5 px-2 text-on-surface">Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP6</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP7</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP8</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP9</td><td class="py-1.5 px-2 text-on-surface">Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP10</td><td class="py-1.5 px-2 text-on-surface">Juniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP11</td><td class="py-1.5 px-2 text-on-surface">Seniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP12</td><td class="py-1.5 px-2 text-on-surface">Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP13</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">AP14</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Women</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <!-- Open Sight -->
-                  <div class="border border-outline-variant/40 rounded-xl overflow-hidden bg-surface-container-lowest">
-                    <div class="px-3.5 py-2 bg-[#143058] text-white text-xs font-bold uppercase tracking-wider">10M Open Sight &bull; OSAR1–OSAR14</div>
-                    <table class="w-full text-left border-collapse text-xs">
-                      <tbody class="divide-y divide-surface-container">
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary w-20">OSAR1</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR2</td><td class="py-1.5 px-2 text-on-surface">Youth - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR3</td><td class="py-1.5 px-2 text-on-surface">Juniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR4</td><td class="py-1.5 px-2 text-on-surface">Seniors - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR5</td><td class="py-1.5 px-2 text-on-surface">Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR6</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR7</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Men</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR8</td><td class="py-1.5 px-2 text-on-surface">Sub Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR9</td><td class="py-1.5 px-2 text-on-surface">Youth - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR10</td><td class="py-1.5 px-2 text-on-surface">Juniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR11</td><td class="py-1.5 px-2 text-on-surface">Seniors - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR12</td><td class="py-1.5 px-2 text-on-surface">Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR13</td><td class="py-1.5 px-2 text-on-surface">Senior Masters - Women</td></tr>
-                        <tr><td class="py-1.5 px-3 font-mono font-bold text-primary">OSAR14</td><td class="py-1.5 px-2 text-on-surface">Super Masters - Women</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Section 3: Tentative Schedule (Relays & Prize Distribution) -->
+              <!-- Section 2: Tentative Schedule (Relays & Prize Distribution) -->
               <div class="space-y-space-sm pt-space-sm border-t border-outline-variant/30">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h4 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#143058] flex items-center gap-2">
