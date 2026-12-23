@@ -1092,11 +1092,11 @@
         drawCardField('Status', `${card.paymentStatusLabel || 'VERIFIED'}  •  ${card.approvalStatusLabel || 'APPROVED'}`, true);
 
         // 4. Lower Range Instructions & Scrutiny Box (fills lower page cleanly)
-        const noteY = Math.max(rowY + 12, 198);
+        const noteY = Math.max(rowY + 14, 204);
         doc.setFillColor(248, 250, 252);
         doc.setDrawColor(203, 213, 225);
         doc.setLineWidth(0.35);
-        doc.roundedRect(pageX + 8, noteY, pageW - 16, 40, 2.5, 2.5, 'FD');
+        doc.roundedRect(pageX + 8, noteY, pageW - 16, 36, 2.5, 2.5, 'FD');
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.setTextColor(0, 63, 138);
@@ -1107,35 +1107,19 @@
         const notes = [
           '1. Carry this Competitor Card along with an original Govt. Photo ID / NRAI ID and Age Proof certificate.',
           '2. Participants must bring their own NRAI-compliant arms and ammunition; weapon sharing requires prior Range Officer intimation.',
-          '3. Mobile phones, photography inside the firing range, jeans, chappals/sandals, sleeveless tops, and cargo pockets are prohibited.',
-          '4. Reporting time for first set of shooters: 23 January 2027 at 9:30 AM (Practice: 8:00 AM – 9:30 AM).'
+          '3. Mobile phones, photography inside the firing range, jeans, chappals/sandals, sleeveless tops, and cargo pockets are prohibited.'
         ];
-        let ny = noteY + 14.5;
+        let ny = noteY + 15;
         notes.forEach((n) => {
           const wrapped = doc.splitTextToSize(n, pageW - 28);
           doc.text(wrapped, pageX + 13, ny);
-          ny += wrapped.length * 4.5 + 1.5;
+          ny += wrapped.length * 4.6 + 1.8;
         });
-
-        // 5. Bottom Signature Strip
-        const sigY = pageY + pageH - 22;
-        doc.setDrawColor(148, 163, 184);
-        doc.setLineWidth(0.35);
-        doc.line(pageX + 12, sigY, pageX + 58, sigY);
-        doc.line(pageX + 70, sigY, pageX + 116, sigY);
-        doc.line(pageX + 128, sigY, pageX + pageW - 12, sigY);
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.2);
-        doc.setTextColor(71, 85, 105);
-        doc.text('Participant Signature', pageX + 35, sigY + 5, { align: 'center' });
-        doc.text('Range Officer / Scrutiny', pageX + 93, sigY + 5, { align: 'center' });
-        doc.text('Organising Secretary', pageX + pageW - 35, sigY + 5, { align: 'center' });
 
         doc.setFont('helvetica', 'italic');
         doc.setFontSize(7.5);
         doc.setTextColor(100, 116, 139);
-        doc.text('Issued electronically by MSEC Air Rifle Club, Mepco Schlenk Engineering College, Sivakasi.', pageX + pageW / 2, pageY + pageH - 5, { align: 'center' });
+        doc.text('Issued electronically by MSEC Air Rifle Club, Mepco Schlenk Engineering College, Sivakasi.', pageX + pageW / 2, pageY + pageH - 8, { align: 'center' });
 
         doc.save(filename);
       } else {

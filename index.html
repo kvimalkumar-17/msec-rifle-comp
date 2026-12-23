@@ -530,26 +530,42 @@
             <span id="homeResultsReleasedAt" class="font-body-sm text-body-sm text-secondary font-semibold"></span>
           </div>
 
-          <!-- Club-Wise Leaderboard (Rank, Club Name, Total Points) -->
+          <!-- Club-Wise Leaderboard (Top 12 Places Visible) -->
           <div
             class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
-            <div class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40">
-              <h3 class="font-title-md text-title-md font-bold text-on-surface">Club-Wise Leaderboard</h3>
+            <div
+              class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-title-md">leaderboard</span>
+                <h3 class="font-title-md text-title-md font-bold text-on-surface">Club-Wise Leaderboard</h3>
+              </div>
+              <span id="homeLeaderboardLimitBadge"
+                class="px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold uppercase tracking-wider">Top 12 Standings</span>
             </div>
             <div id="homeClubLeaderboardWrap" class="overflow-x-auto"></div>
           </div>
 
-          <!-- Approved 1st, 2nd & 3rd Prize Winners -->
+          <!-- Approved Club-Wise & Event Prize Winners -->
           <div
             class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
             <div
-              class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-              <h3 class="font-title-md text-title-md font-bold text-on-surface">Prize Winners</h3>
-              <select id="homeResultCategoryFilter" onchange="renderHomePublishedResults()"
-                class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container">
-                <option value="all">All Events</option>
-              </select>
+              class="px-space-md py-space-sm bg-surface-container-low/70 border-b border-outline-variant/40 flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+              <div>
+                <h3 class="font-title-md text-title-md font-bold text-on-surface">Club-Wise Prize Winners</h3>
+                <p class="font-body-sm text-xs text-secondary">Select your shooting club to see everyone who won from your club</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="homeResultClubFilter" onchange="renderHomePublishedResults()"
+                  class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-primary/40 text-body-sm font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary-container max-w-[240px]">
+                  <option value="all">All Clubs</option>
+                </select>
+                <select id="homeResultCategoryFilter" onchange="renderHomePublishedResults()"
+                  class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-body-sm font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container max-w-[240px]">
+                  <option value="all">All Events</option>
+                </select>
+              </div>
             </div>
+            <div id="homeSelectedClubSummary" class="hidden px-space-md py-2.5 bg-primary/5 border-b border-primary/20 flex flex-wrap items-center justify-between gap-2 text-body-sm"></div>
             <div id="homePrizeWinnersWrap" class="overflow-x-auto"></div>
           </div>
         </div>
@@ -921,6 +937,15 @@
         .replace(/'/g, '&#39;');
     }
 
+    function selectHomeResultClub(clubName) {
+      const clubFilterEl = document.getElementById('homeResultClubFilter');
+      if (!clubFilterEl) return;
+      clubFilterEl.value = clubName || 'all';
+      renderHomePublishedResults();
+      const wrap = document.getElementById('homePrizeWinnersWrap');
+      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function renderHomePublishedResults() {
       const section = document.getElementById('publishedResultsSection');
       if (!section || !window.MSECPortal) return;
@@ -935,24 +960,48 @@
       section.classList.remove('hidden');
       document.getElementById('homeResultsReleasedAt').textContent = pub.releasedAt ? `Published: ${pub.releasedAt}` : 'Official Release';
 
-      // 1. Club-Wise Leaderboard (Rank | Club Name | Total Points)
+      // 1. Professional Club-Wise Leaderboard (Top 12 Places Visible on Home Page)
       const lb = MSECPortal.getClubLeaderboard(validWinners);
+      const top12Clubs = lb.allClubs.slice(0, 12);
+      const limitBadge = document.getElementById('homeLeaderboardLimitBadge');
+      if (limitBadge) {
+        limitBadge.textContent = lb.allClubs.length > 12
+          ? `Top 12 of ${lb.allClubs.length} Clubs`
+          : `Top ${top12Clubs.length} Club${top12Clubs.length === 1 ? '' : 's'} (Max 12)`;
+      }
+
+      const rankPill = (rank) => {
+        if (rank === 1) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs">1</span>`;
+        if (rank === 2) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 border border-slate-300 text-slate-800 font-extrabold text-xs">2</span>`;
+        if (rank === 3) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 border border-orange-300 text-orange-900 font-extrabold text-xs">3</span>`;
+        return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-container text-secondary font-bold text-xs">${rank}</span>`;
+      };
+
       const lbWrap = document.getElementById('homeClubLeaderboardWrap');
-      lbWrap.innerHTML = lb.allClubs.length > 0
+      lbWrap.innerHTML = top12Clubs.length > 0
         ? `
           <table class="w-full text-left border-collapse text-body-sm">
             <thead>
               <tr class="bg-surface-container text-on-surface-variant text-xs uppercase border-b border-outline-variant/40">
                 <th class="py-2.5 px-4 font-semibold w-20">Rank</th>
                 <th class="py-2.5 px-4 font-semibold">Club Name</th>
+                <th class="py-2.5 px-4 font-semibold text-center hidden sm:table-cell">Medals (1st / 2nd / 3rd)</th>
                 <th class="py-2.5 px-4 font-semibold text-right">Total Points</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/30">
-              ${lb.allClubs.map((club) => `
-                <tr>
-                  <td class="py-2.5 px-4 font-bold text-primary">${club.rank}</td>
-                  <td class="py-2.5 px-4 font-semibold text-on-surface">${escapeHomeHtml(club.club)}</td>
+              ${top12Clubs.map((club) => `
+                <tr class="hover:bg-surface-container-low/60 cursor-pointer transition-colors" onclick="selectHomeResultClub('${escapeHomeHtml(club.club).replace(/'/g, "\\'")}')">
+                  <td class="py-2.5 px-4">${rankPill(club.rank)}</td>
+                  <td class="py-2.5 px-4 font-bold text-on-surface">
+                    ${escapeHomeHtml(club.club)}
+                    <span class="block sm:hidden text-[11px] font-normal text-secondary">${club.firstCount} Gold • ${club.secondCount} Silver • ${club.thirdCount} Bronze</span>
+                  </td>
+                  <td class="py-2.5 px-4 text-center hidden sm:table-cell text-xs font-semibold text-secondary">
+                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">${club.firstCount}G</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200 ml-1">${club.secondCount}S</span>
+                    <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-900 border border-orange-200 ml-1">${club.thirdCount}B</span>
+                  </td>
                   <td class="py-2.5 px-4 text-right font-extrabold text-primary tabular-nums">${club.totalPoints}</td>
                 </tr>
               `).join('')}
@@ -961,7 +1010,18 @@
         `
         : '<div class="p-4 text-body-sm text-secondary">No club standings available.</div>';
 
-      // 2. Approved 1st, 2nd & 3rd Prize Winners (Participant Name, Club Name, Event, Prize Position)
+      // 2. Approved Prize Winners — Filterable by Club so participants see who won in their club
+      const clubBreakdownAll = MSECPortal.getClubPrizeBreakdown(validWinners);
+      const clubFilterEl = document.getElementById('homeResultClubFilter');
+      let selectedClub = 'all';
+      if (clubFilterEl) {
+        const prevClub = clubFilterEl.value || 'all';
+        clubFilterEl.innerHTML = `<option value="all">All Clubs (${clubBreakdownAll.length})</option>` +
+          clubBreakdownAll.map((cg) => `<option value="${escapeHomeHtml(cg.club)}">${escapeHomeHtml(cg.club)} (${cg.entries.length})</option>`).join('');
+        clubFilterEl.value = Array.from(clubFilterEl.options).some((o) => o.value === prevClub) ? prevClub : 'all';
+        selectedClub = clubFilterEl.value || 'all';
+      }
+
       const grouped = MSECPortal.getCategoryWinnersGrouped(validWinners);
       const filterEl = document.getElementById('homeResultCategoryFilter');
       const prevFilter = filterEl.value || 'all';
@@ -969,11 +1029,32 @@
         grouped.map((g) => `<option value="${escapeHomeHtml(g.categoryCode)}">${escapeHomeHtml(g.categoryLabel)}</option>`).join('');
       filterEl.value = Array.from(filterEl.options).some((o) => o.value === prevFilter) ? prevFilter : 'all';
 
-      const visibleWinners = grouped
-        .filter((g) => filterEl.value === 'all' || g.categoryCode === filterEl.value)
-        .flatMap((g) => g.winners);
+      const selectedClubSummaryEl = document.getElementById('homeSelectedClubSummary');
+      if (selectedClubSummaryEl) {
+        const clubInfo = selectedClub !== 'all' ? clubBreakdownAll.find((cg) => cg.club === selectedClub) : null;
+        if (clubInfo) {
+          selectedClubSummaryEl.classList.remove('hidden');
+          selectedClubSummaryEl.innerHTML = `
+            <span class="font-bold text-primary">Club Rank #${clubInfo.rank} • ${escapeHomeHtml(clubInfo.club)}</span>
+            <span class="text-xs font-bold text-on-surface">${clubInfo.entries.length} Prize Winner${clubInfo.entries.length === 1 ? '' : 's'} • ${clubInfo.totalPoints} Total Points</span>
+          `;
+        } else {
+          selectedClubSummaryEl.classList.add('hidden');
+        }
+      }
 
-      const prizeLabel = (pos) => (Number(pos) === 1 ? '1st Prize' : (Number(pos) === 2 ? '2nd Prize' : '3rd Prize'));
+      const clubEntriesPool = clubBreakdownAll
+        .filter((cg) => selectedClub === 'all' || cg.club === selectedClub)
+        .flatMap((cg) => cg.entries);
+
+      const visibleWinners = clubEntriesPool.filter((w) => filterEl.value === 'all' || w.categoryCode === filterEl.value);
+
+      const prizeBadge = (pos) => {
+        if (Number(pos) === 1) return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">1st Prize</span>';
+        if (Number(pos) === 2) return '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 font-extrabold text-xs">2nd Prize</span>';
+        return '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-900 font-extrabold text-xs">3rd Prize</span>';
+      };
+
       document.getElementById('homePrizeWinnersWrap').innerHTML = visibleWinners.length > 0
         ? `
           <table class="w-full text-left border-collapse text-body-sm">
@@ -989,15 +1070,15 @@
               ${visibleWinners.map((w) => `
                 <tr>
                   <td class="py-2.5 px-4 font-bold text-on-surface uppercase">${escapeHomeHtml(w.name)}</td>
-                  <td class="py-2.5 px-4 text-secondary">${escapeHomeHtml(w.club)}</td>
+                  <td class="py-2.5 px-4 text-secondary font-medium">${escapeHomeHtml(w.club)}</td>
                   <td class="py-2.5 px-4 text-on-surface">${escapeHomeHtml(w.categoryLabel || w.weaponLabel || w.categoryCode)}</td>
-                  <td class="py-2.5 px-4 text-right font-bold text-primary">${prizeLabel(w.position)}</td>
+                  <td class="py-2.5 px-4 text-right whitespace-nowrap">${prizeBadge(w.position)}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         `
-        : '<div class="p-4 text-body-sm text-secondary">No prize winners available for this filter.</div>';
+        : '<div class="p-4 text-body-sm text-secondary">No prize winners available for this selection.</div>';
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
