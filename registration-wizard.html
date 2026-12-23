@@ -1416,6 +1416,15 @@
     }
 
     function handleDocReplace(docKey, input) {
+      if (isReturningDetailsLocked) {
+        const curSt = MSECPortal.getState();
+        const priorDoc = curSt._returningBaseApp && curSt._returningBaseApp.docs && curSt._returningBaseApp.docs[docKey];
+        if (priorDoc && priorDoc.size) {
+          if (input) input.value = '';
+          MSECPortal.showToast('1st registration documents are locked and cannot be replaced on a 2nd registration.', 'warning');
+          return;
+        }
+      }
       const file = input.files && input.files[0];
       if (!file) return;
       const lowerName = (file.name || '').toLowerCase();
@@ -1531,37 +1540,81 @@
       return uid;
     }
 
-    function setParticipantNameLock(locked, canonicalUid) {
+    let isReturningDetailsLocked = false;
+    const RETURNING_LOCKED_INPUT_IDS = [
+      'participantName', 'participantEmail', 'phoneNumber', 'whatsappNumber',
+      'motherName', 'fatherName', 'spouseName', 'placeOfBirth', 'nraiId',
+      'resDistrict', 'resCity', 'resAddress', 'resPincode', 'clubName',
+      'assocName', 'coachName', 'lunchCountInput'
+    ];
+    const RETURNING_LOCKED_SELECT_IDS = [
+      'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
+      'compDistrict', 'clubSelect', 'lunchRequiredSelect'
+    ];
+
+    function setReturningRegistrationLock(locked, canonicalUid, lockedDocs) {
+      isReturningDetailsLocked = Boolean(locked);
       const nameEl = document.getElementById('participantName');
       const iconEl = document.getElementById('participantNameIcon');
       const hintEl = document.getElementById('participantNameLockHint');
-      if (!nameEl) return;
-      nameEl.readOnly = Boolean(locked);
-      if (locked) {
-        nameEl.classList.add('bg-surface-container', 'font-bold');
-        nameEl.classList.remove('bg-surface');
-        if (iconEl) {
-          iconEl.textContent = 'lock';
-          iconEl.classList.add('text-primary');
-          iconEl.classList.remove('text-secondary');
-        }
-        if (hintEl) {
-          hintEl.textContent = `Name locked from 1st registration${canonicalUid ? ' (' + canonicalUid + ')' : ''}.`;
-          hintEl.classList.remove('hidden');
-        }
-      } else {
-        nameEl.classList.remove('bg-surface-container', 'font-bold');
-        nameEl.classList.add('bg-surface');
-        if (iconEl) {
-          iconEl.textContent = 'badge';
-          iconEl.classList.remove('text-primary');
-          iconEl.classList.add('text-secondary');
-        }
-        if (hintEl) {
-          hintEl.textContent = '';
-          hintEl.classList.add('hidden');
+
+      RETURNING_LOCKED_INPUT_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.readOnly = isReturningDetailsLocked;
+        el.classList.toggle('bg-surface-container', isReturningDetailsLocked);
+        el.classList.toggle('bg-surface', !isReturningDetailsLocked);
+        if (id === 'participantName') el.classList.toggle('font-bold', isReturningDetailsLocked);
+      });
+
+      RETURNING_LOCKED_SELECT_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = isReturningDetailsLocked;
+        el.classList.toggle('bg-surface-container', isReturningDetailsLocked);
+        el.classList.toggle('bg-surface', !isReturningDetailsLocked);
+        el.classList.toggle('cursor-not-allowed', isReturningDetailsLocked);
+      });
+
+      // Lock Choose File controls for 1st-registration documents so returning participants cannot replace past docs
+      ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+        const inputEl = document.querySelector(`input[type="file"][onchange*="'${dk}'"]`);
+        const labelEl = inputEl ? inputEl.closest('label') : null;
+        if (!labelEl || !inputEl) return;
+        const hasPriorFile = Boolean(lockedDocs && lockedDocs[dk] && lockedDocs[dk].size);
+        const shouldLockDoc = isReturningDetailsLocked && hasPriorFile;
+        inputEl.disabled = shouldLockDoc;
+        labelEl.classList.toggle('hidden', shouldLockDoc);
+      });
+
+      if (nameEl) {
+        if (isReturningDetailsLocked) {
+          if (iconEl) {
+            iconEl.textContent = 'lock';
+            iconEl.classList.add('text-primary');
+            iconEl.classList.remove('text-secondary');
+          }
+          if (hintEl) {
+            hintEl.textContent = `1st registration details & docs locked${canonicalUid ? ' (' + canonicalUid + ')' : ''}. Select your new category/events & upload payment screenshot in checkout.`;
+            hintEl.classList.remove('hidden');
+          }
+        } else {
+          if (iconEl) {
+            iconEl.textContent = 'badge';
+            iconEl.classList.remove('text-primary');
+            iconEl.classList.add('text-secondary');
+          }
+          if (hintEl) {
+            hintEl.textContent = '';
+            hintEl.classList.add('hidden');
+          }
         }
       }
+    }
+
+    // Backwards-compatible alias for unlock call sites
+    function setParticipantNameLock(locked, canonicalUid) {
+      setReturningRegistrationLock(locked, canonicalUid, null);
     }
 
     function applyExistingAadhaarMatch(existingApp, notifyUser) {
@@ -1727,8 +1780,10 @@
       }
 
       renderWizardCart();
+      // Lock ALL 1st-registration fields and already-uploaded docs for returning participants
+      setReturningRegistrationLock(true, canonicalUid, (postSt.athlete && postSt.athlete.docs) || existingApp.docs || null);
       if (notifyUser && prevUid !== canonicalUid) {
-        MSECPortal.showToast(`Same Aadhaar matched! Details loaded & name locked from 1st registration (UID: ${canonicalUid}).`, 'success');
+        MSECPortal.showToast(`Same Aadhaar matched! 1st registration details & docs are locked (UID: ${canonicalUid}). Select your new category/events & pay.`, 'success');
       }
     }
 
@@ -1853,16 +1908,16 @@
 
       return MSECPortal.updateState((st) => {
         st.uid = uid;
-        const lockedFirstRegName = (st._returningBaseApp && st._returningBaseApp.uid === uid && st._returningBaseApp.name)
-          ? String(st._returningBaseApp.name).trim().toUpperCase()
-          : '';
-        st.athlete.name = lockedFirstRegName || document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name;
-        st.athlete.email = emailVal;
-        st.athlete.gender = genderVal;
-        st.athlete.dob = dobVal;
+        const base = (st._returningBaseApp && st._returningBaseApp.uid === uid) ? st._returningBaseApp : null;
+        st.athlete.name = (base && base.name) ? String(base.name).trim().toUpperCase() : (document.getElementById("participantName").value.trim().toUpperCase() || st.athlete.name);
+        st.athlete.email = (base && base.email !== undefined && base.email !== '') ? base.email : emailVal;
+        st.athlete.gender = (base && base.gender) ? base.gender : genderVal;
+        st.athlete.dob = (base && base.dobIso) ? base.dobIso : dobVal;
         st.athlete.isIssfQualified = false;
-        st.athlete.lunchRequired = wantsLunch;
-        st.athlete.lunchCount = lunchCount;
+        st.athlete.lunchRequired = (base && typeof base.lunchRequired === 'boolean') ? base.lunchRequired : wantsLunch;
+        st.athlete.lunchCount = (base && typeof base.lunchRequired === 'boolean')
+          ? (base.lunchRequired ? Math.max(1, parseInt(base.lunchCount, 10) || 1) : 0)
+          : lunchCount;
         st.athlete.ageYears = calc.years;
         st.athlete.ageMonths = calc.months;
         st.athlete.category = finalCategoryFull;
@@ -1870,25 +1925,25 @@
         st.athlete.matchedSlug = calc.matchedSlug || finalSlug;
         st.athlete.eligibleSlugs = calc.eligibleSlugs || [finalSlug];
         st.athlete.categoryBadge = finalBadge;
-        st.athlete.phone = document.getElementById("phoneNumber").value.trim();
-        st.athlete.whatsapp = document.getElementById("whatsappNumber").value.trim();
-        st.athlete.samePhone = document.getElementById("samePhoneCheck").checked;
-        st.athlete.motherName = document.getElementById("motherName").value.trim().toUpperCase();
-        st.athlete.fatherName = document.getElementById("fatherName").value.trim().toUpperCase();
-        st.athlete.maritalStatus = document.getElementById("maritalStatus").value;
-        st.athlete.spouseName = document.getElementById("spouseName").value.trim().toUpperCase();
-        st.athlete.placeOfBirth = document.getElementById("placeOfBirth").value.trim().toUpperCase();
-        st.athlete.nraiId = document.getElementById("nraiId").value.trim();
+        st.athlete.phone = (base && base.phone) ? base.phone : document.getElementById("phoneNumber").value.trim();
+        st.athlete.whatsapp = (base && base.whatsapp) ? base.whatsapp : document.getElementById("whatsappNumber").value.trim();
+        st.athlete.samePhone = (base && typeof base.samePhone === 'boolean') ? base.samePhone : document.getElementById("samePhoneCheck").checked;
+        st.athlete.motherName = (base && base.motherName) ? String(base.motherName).toUpperCase() : document.getElementById("motherName").value.trim().toUpperCase();
+        st.athlete.fatherName = (base && base.fatherName) ? String(base.fatherName).toUpperCase() : document.getElementById("fatherName").value.trim().toUpperCase();
+        st.athlete.maritalStatus = (base && base.maritalStatus) ? base.maritalStatus : document.getElementById("maritalStatus").value;
+        st.athlete.spouseName = (base && base.spouseName !== undefined && base.spouseName !== '') ? String(base.spouseName).toUpperCase() : document.getElementById("spouseName").value.trim().toUpperCase();
+        st.athlete.placeOfBirth = (base && base.placeOfBirth) ? String(base.placeOfBirth).toUpperCase() : document.getElementById("placeOfBirth").value.trim().toUpperCase();
+        st.athlete.nraiId = (base && base.nraiId !== undefined && base.nraiId !== '') ? base.nraiId : document.getElementById("nraiId").value.trim();
         st.athlete.aadhaarNumber = document.getElementById("aadhaarNumber").value.replace(/\D/g, '').slice(0, 12);
         st.athlete.state = 'Tamil Nadu';
-        st.athlete.district = document.getElementById("resDistrict").value.trim();
-        st.athlete.competitionDistrict = document.getElementById("compDistrict").value;
-        st.athlete.city = document.getElementById("resCity").value.trim();
-        st.athlete.address = document.getElementById("resAddress").value.trim();
-        st.athlete.pincode = document.getElementById("resPincode").value.trim();
-        st.athlete.clubName = resolvedClub;
-        st.athlete.assocName = document.getElementById("assocName").value.trim();
-        st.athlete.coachName = document.getElementById("coachName").value.trim();
+        st.athlete.district = (base && base.district) ? base.district : document.getElementById("resDistrict").value.trim();
+        st.athlete.competitionDistrict = (base && base.competitionDistrict) ? base.competitionDistrict : document.getElementById("compDistrict").value;
+        st.athlete.city = (base && base.city) ? base.city : document.getElementById("resCity").value.trim();
+        st.athlete.address = (base && base.address) ? base.address : document.getElementById("resAddress").value.trim();
+        st.athlete.pincode = (base && base.pincode) ? base.pincode : document.getElementById("resPincode").value.trim();
+        st.athlete.clubName = (base && base.club) ? base.club : resolvedClub;
+        st.athlete.assocName = (base && base.assocName !== undefined && base.assocName !== '') ? base.assocName : document.getElementById("assocName").value.trim();
+        st.athlete.coachName = (base && base.coachName !== undefined && base.coachName !== '') ? base.coachName : document.getElementById("coachName").value.trim();
 
         const totals = MSECPortal.calculateTotals(st);
         const priorCompleted = (st._returningBaseApp && st._returningBaseApp.uid === st.uid && st._returningBaseApp.registrationCompleted)

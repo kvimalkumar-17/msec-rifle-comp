@@ -1059,16 +1059,22 @@
         paymentProofSize: st.payment.proofSize || (existingApp && existingApp.paymentProofSize) || '',
         paymentProofMimeType: st.payment.proofMimeType || (existingApp && existingApp.paymentProofMimeType) || '',
         paymentProofUploadedAt: st.payment.proofUploadedAt || (existingApp && existingApp.paymentProofUploadedAt) || '',
-        paymentStatus: targetStatus === 'approved' ? (st.payment.paymentStatus || 'verified') : (st.payment.paymentStatus === 'verified' ? 'verified' : 'pending_verification'),
-        paymentVerifiedAt: targetStatus === 'approved' ? (st.payment.verifiedAt || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedAt || '') : ''),
-        paymentVerifiedBy: targetStatus === 'approved' ? (st.payment.verifiedBy || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedBy || '') : ''),
-        paymentRejectionReason: st.payment.rejectionReason || '',
+        paymentStatus: priorCompletedApp
+          ? 'pending_verification'
+          : (targetStatus === 'approved' ? (st.payment.paymentStatus || 'verified') : (st.payment.paymentStatus === 'verified' ? 'verified' : 'pending_verification')),
+        paymentVerifiedAt: priorCompletedApp
+          ? ''
+          : (targetStatus === 'approved' ? (st.payment.verifiedAt || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedAt || '') : '')),
+        paymentVerifiedBy: priorCompletedApp
+          ? ''
+          : (targetStatus === 'approved' ? (st.payment.verifiedBy || '') : (st.payment.paymentStatus === 'verified' ? (st.payment.verifiedBy || '') : '')),
+        paymentRejectionReason: priorCompletedApp ? '' : (st.payment.rejectionReason || ''),
         receiptNo: combinedReceiptNo,
         orderRef: st.payment.orderRef,
         paymentMode: st.payment.mode || PAYMENT_MODE_LABEL,
         paymentTimestamp: st.payment.timestamp,
         registrationCompleted: true,
-        status: targetStatus,
+        status: priorCompletedApp ? 'pending' : targetStatus,
         bay: targetStatus === 'approved' ? ((existingApp && existingApp.bay && existingApp.bay !== 'Pending') ? existingApp.bay : 'Range Lane Allotted') : 'Pending',
         relayWindow: targetStatus === 'approved' ? '23 Jan 2027 • 08:30 AM' : '23 Jan 2027 • Tentative'
       };
