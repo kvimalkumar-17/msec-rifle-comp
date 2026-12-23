@@ -2083,6 +2083,7 @@
       if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
     }
     if (patch && patch.dobIso !== undefined) dbPatch.dob_iso = patch.dobIso;
+    if (patch && patch.selectedEvents !== undefined) dbPatch.selected_events = patch.selectedEvents;
     if (patch && patch.ageYears !== undefined && patch.ageYears !== '') dbPatch.age_years = Number(patch.ageYears);
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
     if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
@@ -3299,6 +3300,8 @@
       ? app.selectedEvents
       : getParticipantCategories(app).map((c) => ({ code: c.code, title: c.category, batchIndex: 1 }));
 
+    const pInfo = getPaymentStatusInfo(app);
+    const appApprovedAndPaid = Boolean(app && app.status === 'approved' && pInfo.isVerified);
     const batchMap = new Map();
     const seenCodes = new Set();
     rawEvents.forEach((ev) => {
@@ -3310,8 +3313,9 @@
       seenCodes.add(dedupKey);
 
       const batchIdx = Math.max(1, parseInt((ev && ev.batchIndex) || '1', 10) || 1);
+      const evBatchApproved = (ev && typeof ev.batchApproved === 'boolean') ? ev.batchApproved : null;
       if (!batchMap.has(batchIdx)) batchMap.set(batchIdx, []);
-      batchMap.get(batchIdx).push({ code, category });
+      batchMap.get(batchIdx).push({ code, category, batchApproved: evBatchApproved });
     });
 
     return Array.from(batchMap.keys())
@@ -3319,18 +3323,39 @@
       .map((batchIdx, i) => {
         const items = batchMap.get(batchIdx);
         const codes = items.map((x) => x.code).filter(Boolean);
+        const hasExplicitFalse = items.some((x) => x.batchApproved === false);
+        const hasExplicitTrue = items.some((x) => x.batchApproved === true);
+        const isApproved = hasExplicitFalse
+          ? appApprovedAndPaid
+          : (hasExplicitTrue ? true : appApprovedAndPaid);
         return {
           batchIndex: batchIdx,
           entryNumber: i + 1,
+          isApproved,
+          isSecondOrLater: batchIdx > 1 || i > 0,
           codes,
           codesText: codes.join(' • '),
-          categories: items,
+          categories: items.map(({ code, category }) => ({ code, category })),
           categorySummary: items.map((x) => (x.code ? `${x.code}: ${x.category}` : x.category)).join('\n'),
           categoryBanner: items.length === 1
             ? items[0].category
             : `${items.length} Categories (${codes.join(', ')})`
         };
       });
+  }
+
+  function hasPendingAdditionalRegistration(app) {
+    if (!app) return { hasPending: false, pendingBatches: [], approvedBatches: [], pendingCodes: [] };
+    const batches = getParticipantCardBatches(app);
+    const pendingBatches = batches.filter((b) => b.isSecondOrLater && !b.isApproved);
+    const approvedBatches = batches.filter((b) => b.isApproved);
+    const pendingCodes = pendingBatches.reduce((acc, b) => acc.concat(b.codes || []), []);
+    return {
+      hasPending: pendingBatches.length > 0,
+      pendingBatches,
+      approvedBatches,
+      pendingCodes
+    };
   }
 
   function isLocalhost5500Origin() {
@@ -4418,6 +4443,7 @@
     evaluateDocumentVerification,
     getParticipantCategories,
     getParticipantCardBatches,
+    hasPendingAdditionalRegistration,
     getParticipantAge,
     isLocalhost5500Origin,
     ensureLocalhostDemoParticipant,

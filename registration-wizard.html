@@ -863,11 +863,12 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docPhotoBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
-                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
-                    Choose File
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                    <span>Choose File</span>
                     <input type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden"
                       onchange="handleDocReplace('photo', this)">
                   </label>
@@ -904,11 +905,12 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docAadharBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
-                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
-                    Choose File
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                    <span>Choose File</span>
                     <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
                       onchange="handleDocReplace('aadhar', this)">
                   </label>
@@ -945,11 +947,12 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex items-center justify-between pt-space-md mt-space-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docBirthBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optional</span>
-                  <label class="cursor-pointer text-label-sm font-bold text-primary hover:underline">
-                    Choose File
+                  <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary hover:bg-primary text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                    <span>Choose File</span>
                     <input type="file" accept=".pdf,image/*" class="hidden"
                       onchange="handleDocReplace('birthCert', this)">
                   </label>

@@ -729,6 +729,7 @@ begin
     club = coalesce(p_patch->>'club', club),
     district = coalesce(p_patch->>'district', district),
     competition_district = coalesce(nullif(p_patch->>'competition_district', ''), competition_district),
+    selected_events = coalesce(p_patch->'selected_events', selected_events),
     disciplines = coalesce(p_patch->>'disciplines', disciplines),
     amount = coalesce((p_patch->>'amount')::numeric, amount),
     fee_tier = coalesce(p_patch->>'fee_tier', fee_tier),

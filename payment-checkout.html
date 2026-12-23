@@ -458,53 +458,85 @@
                 </div>
               </div>
 
-              <!-- Step-by-Step Bank Transfer Instructions (Clean & Clear) -->
-              <div class="space-y-3">
-                <div class="px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs sm:text-body-sm text-on-surface flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span><strong class="text-primary">1.</strong> Open Google Pay, PhonePe, Paytm, or Banking App</span>
-                  <span class="text-outline-variant hidden sm:inline">&bull;</span>
-                  <span><strong class="text-primary">2.</strong> Select <strong>Bank Transfer (Account + IFSC)</strong></span>
-                </div>
-
-                <!-- Club Bank Details + Exact Payable Fee -->
-                <div class="rounded-xl border border-primary-container/40 overflow-hidden bg-surface-container-lowest">
-                  <div class="px-3.5 py-2 bg-surface-container-low border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-body-sm font-bold text-on-surface">3. Transfer Exact Fee to Official Club Bank Account</span>
-                    <span class="font-headline-sm font-extrabold text-primary tabular-nums" id="step4FeeAmount">₹0.00</span>
-                  </div>
-                  <p id="checkoutPaySummarySub" class="px-3.5 py-1.5 text-xs text-secondary bg-primary/5 border-b border-outline-variant/30">0 events selected &bull; ₹500 per event (Normal Entry)</p>
-                  <div class="divide-y divide-outline-variant/30 text-xs">
-                    <div class="px-3.5 py-2 flex items-center justify-between gap-2">
-                      <div><span class="text-secondary block">Account Name</span><span id="bankAcctName" class="font-bold text-on-surface text-body-sm">MSEC Air Rifle Club</span></div>
-                      <button type="button" onclick="copyBankField('bankAcctName', 'Account Name')" class="px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
-                    </div>
-                    <div class="px-3.5 py-2 flex items-center justify-between gap-2">
-                      <div><span class="text-secondary block">Account Number</span><span id="bankAcctNoDisplay" class="font-mono font-bold text-on-surface text-body-sm select-all">003100050332332</span></div>
-                      <button type="button" onclick="copyBankField('bankAcctNoDisplay', 'Account Number')" class="px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
-                    </div>
-                    <div class="px-3.5 py-2 flex items-center justify-between gap-2">
-                      <div><span class="text-secondary block">IFSC Code</span><span id="bankIfscDisplay" class="font-mono font-bold text-on-surface text-body-sm select-all">TMBL0000003</span></div>
-                      <button type="button" onclick="copyBankField('bankIfscDisplay', 'IFSC Code')" class="px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
-                    </div>
-                    <div class="px-3.5 py-2 flex items-center justify-between gap-2">
-                      <div><span class="text-secondary block">Bank Name</span><span id="bankNameDisplay" class="font-bold text-on-surface text-body-sm">Tamilnad Mercantile Bank</span></div>
-                      <button type="button" onclick="copyBankField('bankNameDisplay', 'Bank Name')" class="px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
-                    </div>
+              <!-- Step-by-Step Bank Transfer Instructions (One-by-One Vertical Layout) -->
+              <div class="space-y-4">
+                <!-- Step 1 -->
+                <div class="p-4 sm:p-5 rounded-xl bg-surface-container-low border border-outline-variant/50 flex items-start gap-3.5 shadow-sm">
+                  <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <div class="min-w-0">
+                    <h3 class="font-title-md text-base font-bold text-on-surface">Step 1: Open Your UPI or Banking Application</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mt-1">Open Google Pay, PhonePe, Paytm, BHIM, or your mobile banking app on your phone.</p>
                   </div>
                 </div>
 
-                <!-- 4. Upload Payment Proof Screenshot -->
-                <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-1">
-                    <div class="font-body-sm font-bold text-on-surface">4. Upload Payment Screenshot <span class="text-error">*</span></div>
-                    <span class="text-[11px] font-semibold text-secondary">JPG / JPEG / PNG &bull; Max 1 MB</span>
+                <!-- Step 2 -->
+                <div class="p-4 sm:p-5 rounded-xl bg-surface-container-low border border-outline-variant/50 flex items-start gap-3.5 shadow-sm">
+                  <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <div class="min-w-0">
+                    <h3 class="font-title-md text-base font-bold text-on-surface">Step 2: Select Bank Transfer (Account + IFSC)</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mt-1">Choose <strong>Bank Transfer</strong> / <strong>Pay to Bank Account</strong> using Account Number &amp; IFSC code (no UPI ID or QR scan).</p>
+                  </div>
+                </div>
+
+                <!-- Step 3: Club Bank Details + Exact Payable Fee -->
+                <div class="rounded-xl border-2 border-primary-container/50 overflow-hidden bg-surface-container-lowest shadow-sm">
+                  <div class="p-4 sm:p-5 bg-surface-container-low border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                      <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                      <div>
+                        <h3 class="font-title-md text-base font-bold text-on-surface">Step 3: Copy Bank Details &amp; Transfer Exact Fee</h3>
+                        <p id="checkoutPaySummarySub" class="text-xs sm:text-body-sm text-secondary mt-0.5">0 events selected &bull; ₹500 per event (Normal Entry)</p>
+                      </div>
+                    </div>
+                    <div class="text-right ml-auto">
+                      <span class="block text-[11px] font-bold uppercase tracking-wider text-secondary">Exact Fee Payable</span>
+                      <span class="font-headline-sm text-headline-sm font-extrabold text-primary tabular-nums" id="step4FeeAmount">₹0.00</span>
+                    </div>
+                  </div>
+                  <div class="divide-y divide-outline-variant/30 text-body-sm">
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <div><span class="text-xs text-secondary block">Account Name</span><span id="bankAcctName" class="font-bold text-on-surface text-body-md">MSEC Air Rifle Club</span></div>
+                      <button type="button" onclick="copyBankField('bankAcctName', 'Account Name')" class="px-3.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
+                    </div>
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <div><span class="text-xs text-secondary block">Account Number</span><span id="bankAcctNoDisplay" class="font-mono font-bold text-on-surface text-body-md select-all">003100050332332</span></div>
+                      <button type="button" onclick="copyBankField('bankAcctNoDisplay', 'Account Number')" class="px-3.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
+                    </div>
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <div><span class="text-xs text-secondary block">IFSC Code</span><span id="bankIfscDisplay" class="font-mono font-bold text-on-surface text-body-md select-all">TMBL0000003</span></div>
+                      <button type="button" onclick="copyBankField('bankIfscDisplay', 'IFSC Code')" class="px-3.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
+                    </div>
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <div><span class="text-xs text-secondary block">Bank Name</span><span id="bankNameDisplay" class="font-bold text-on-surface text-body-md">Tamilnad Mercantile Bank</span></div>
+                      <button type="button" onclick="copyBankField('bankNameDisplay', 'Bank Name')" class="px-3.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-label-sm font-bold inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-sm">content_copy</span><span>Copy</span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Upload Payment Proof Screenshot -->
+                <div class="p-4 sm:p-5 rounded-xl bg-surface-container-low border border-outline-variant/50 space-y-3 shadow-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="flex items-start gap-3.5">
+                      <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md font-extrabold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                      <div>
+                        <h3 class="font-title-md text-base font-bold text-on-surface">Step 4: Upload Payment Screenshot <span class="text-error">*</span></h3>
+                        <p class="font-body-sm text-body-sm text-secondary mt-0.5">Complete the transfer, capture the payment success screenshot, and upload it below.</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md bg-surface-container text-xs font-bold text-secondary">JPG / JPEG / PNG &bull; Max 1 MB</span>
                   </div>
 
                   <input id="paymentProofInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" onchange="handlePaymentProofSelect(this)">
                   <button type="button" id="chooseProofBtn" onclick="triggerProofFilePicker()"
-                    class="w-full py-3.5 px-4 rounded-xl border-2 border-dashed border-primary/40 hover:border-primary bg-surface-container-lowest hover:bg-primary-fixed/20 transition-colors flex flex-col items-center justify-center gap-1 text-center">
-                    <span class="material-symbols-outlined text-headline-sm text-primary">cloud_upload</span>
-                    <span class="font-title-md text-body-md font-bold text-on-surface">Click to Upload Payment Screenshot</span>
+                    class="w-full py-5 px-5 rounded-xl border-2 border-dashed border-primary/50 hover:border-primary bg-surface-container-lowest hover:bg-primary-fixed/20 transition-all flex flex-col items-center justify-center gap-2 text-center shadow-sm">
+                    <span class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[28px]">cloud_upload</span>
+                    </span>
+                    <span class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label-lg text-sm font-bold shadow-sm inline-flex items-center gap-2">
+                      <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                      <span>Choose File — Upload Payment Screenshot</span>
+                    </span>
+                    <span class="text-xs text-secondary font-medium">Supported formats: JPG, JPEG, PNG (up to 1 MB)</span>
                   </button>
 
                   <div id="proofValidationError" class="hidden p-2.5 rounded-lg bg-error-container border border-error/40 text-on-error-container text-xs font-semibold"></div>
@@ -919,12 +951,19 @@
       const priorCompletedApp = (st._returningBaseApp && st._returningBaseApp.uid === st.uid && st._returningBaseApp.registrationCompleted)
         ? st._returningBaseApp
         : null;
+      const wasPriorApproved = Boolean(priorCompletedApp && priorCompletedApp.status === 'approved' && MSECPortal.getPaymentStatusInfo(priorCompletedApp).isVerified);
       const priorEventsNorm = (priorCompletedApp && Array.isArray(priorCompletedApp.selectedEvents))
-        ? priorCompletedApp.selectedEvents.map((ev) => Object.assign({}, ev, { batchIndex: Number(ev.batchIndex || 1) }))
+        ? priorCompletedApp.selectedEvents.map((ev) => Object.assign({}, ev, {
+          batchIndex: Number(ev.batchIndex || 1),
+          batchApproved: (typeof ev.batchApproved === 'boolean') ? ev.batchApproved : wasPriorApproved
+        }))
         : [];
       const maxPriorBatch = priorEventsNorm.reduce((mx, ev) => Math.max(mx, Number(ev.batchIndex || 1)), 0);
       const currentBatchIndex = priorCompletedApp ? (maxPriorBatch + 1) : 1;
-      const currentSessionEventsTagged = (st.selectedEvents || []).map((ev) => Object.assign({}, ev, { batchIndex: currentBatchIndex }));
+      const currentSessionEventsTagged = (st.selectedEvents || []).map((ev) => Object.assign({}, ev, {
+        batchIndex: currentBatchIndex,
+        batchApproved: (!priorCompletedApp && targetStatus === 'approved')
+      }));
       const mergedEvents = priorCompletedApp
         ? MSECPortal.mergeUniqueEvents(priorEventsNorm, currentSessionEventsTagged)
         : JSON.parse(JSON.stringify(currentSessionEventsTagged));
@@ -983,14 +1022,24 @@
         perEventFee: totals.perEventFee,
         docs: (() => {
           const clonedDocs = JSON.parse(JSON.stringify(st.athlete.docs || {}));
-          if (targetStatus !== 'approved') {
-            ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
-              if (clonedDocs[dk] && (clonedDocs[dk].size || (clonedDocs[dk].name && clonedDocs[dk].name !== 'Not uploaded yet'))) {
-                clonedDocs[dk].reviewStatus = 'pending';
-                clonedDocs[dk].status = 'Pending Review';
-              }
-            });
-          }
+          const priorDocs = (priorCompletedApp && priorCompletedApp.docs) || {};
+          ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+            if (!clonedDocs[dk] || (!clonedDocs[dk].size && !(clonedDocs[dk].name && clonedDocs[dk].name !== 'Not uploaded yet'))) return;
+            const priorDoc = priorDocs[dk];
+            const keepPriorApproved = Boolean(
+              priorCompletedApp &&
+              priorDoc &&
+              priorDoc.reviewStatus === 'approved' &&
+              priorDoc.name === clonedDocs[dk].name
+            );
+            if (keepPriorApproved) {
+              clonedDocs[dk].reviewStatus = 'approved';
+              clonedDocs[dk].status = 'Approved';
+            } else if (targetStatus !== 'approved') {
+              clonedDocs[dk].reviewStatus = 'pending';
+              clonedDocs[dk].status = 'Pending Review';
+            }
+          });
           return clonedDocs;
         })(),
         selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),

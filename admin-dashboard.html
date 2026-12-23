@@ -711,6 +711,28 @@
           </div>
         </section>
 
+        <!-- 2nd Registration Pending Admin Approval Notification Banner -->
+        <div id="adminSecondRegAlertBanner"
+          class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-xl p-space-md shadow-sm space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-amber-200 text-amber-900 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md">notifications_active</span>
+              </span>
+              <div>
+                <h3 id="adminSecondRegAlertTitle" class="font-title-md font-extrabold text-amber-950">2nd Registration Pending Approval</h3>
+                <p class="font-body-sm text-xs text-amber-900">These returning participants submitted new categories &amp; payment proof. Verify payment and click <strong>Approve</strong> to unlock their next Competitor Card.</p>
+              </div>
+            </div>
+            <button type="button" onclick="filterSecondRegPending()"
+              class="px-3 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-label-sm font-bold inline-flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[15px]">filter_list</span>
+              <span>Filter Pending Only</span>
+            </button>
+          </div>
+          <div id="adminSecondRegAlertList" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
         <section
           class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
           <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
@@ -1960,6 +1982,14 @@
       }
     }
 
+    function markAllEventBatchesApproved(app) {
+      if (!app || !Array.isArray(app.selectedEvents)) return [];
+      return app.selectedEvents.map((ev) => Object.assign({}, ev, {
+        batchIndex: Number((ev && ev.batchIndex) || 1),
+        batchApproved: true
+      }));
+    }
+
     async function approveParticipantRegistration(uid, fromModal) {
       const app = MSECPortal.getApplications().find((a) => String(a.uid || '').toUpperCase() === String(uid || '').toUpperCase());
       if (!app) return;
@@ -1979,8 +2009,10 @@
         return;
       }
 
+      const wasSecondRegPending = Boolean(MSECPortal.hasPendingAdditionalRegistration && MSECPortal.hasPendingAdditionalRegistration(app).hasPending);
       const patch = {
-        status: 'approved'
+        status: 'approved',
+        selectedEvents: markAllEventBatchesApproved(app)
       };
 
       const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
@@ -1991,7 +2023,12 @@
         return;
       }
       MSECPortal.dispatchStatusNotification(app.uid, 'approved');
-      MSECPortal.showToast(`${app.name} (${app.uid}) APPROVED! Competitor Card is now generated.`, 'success');
+      MSECPortal.showToast(
+        wasSecondRegPending
+          ? `${app.name} (${app.uid}): 2nd registration APPROVED! Next Competitor Card unlocked.`
+          : `${app.name} (${app.uid}) APPROVED! Competitor Card is now generated.`,
+        'success'
+      );
     }
 
     function renderPaymentScreenshotCellHtml(app, pInfo) {
@@ -2072,6 +2109,7 @@
 
         let participantCounter = 0;
         const rowsHtml = [];
+        const pendingSecondRegs = [];
         const orderedGroups = strictlyOrderedApps.map((app) => {
           const cleanAadhaar = MSECPortal.normalizeAadhaar(app.aadhaarNumber || '');
           const groupKey = cleanAadhaar.length === 12 ? `A_${cleanAadhaar}` : `U_${String(app.uid || '').toUpperCase()}`;
@@ -2093,7 +2131,17 @@
           groupApps.forEach((app, subIdx) => {
             const docEval = MSECPortal.evaluateDocumentVerification(app);
             const docs = app.docs || {};
-            const isApproved = app.status === 'approved' && docEval.canGenerateCards;
+            const secondRegInfo = MSECPortal.hasPendingAdditionalRegistration
+              ? MSECPortal.hasPendingAdditionalRegistration(app)
+              : { hasPending: false, pendingCodes: [], approvedBatches: [] };
+            if (secondRegInfo.hasPending) {
+              pendingSecondRegs.push({
+                uid: app.uid,
+                name: app.name || 'Shooter',
+                pendingCodes: secondRegInfo.pendingCodes || []
+              });
+            }
+            const isApproved = app.status === 'approved' && docEval.canGenerateCards && !secondRegInfo.hasPending;
             const isFlagged = app.status === 'flagged' || docEval.hasRejected;
             const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
 
@@ -2101,12 +2149,14 @@
               ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">verified</span> APPROVED • Card Ready</span>`
               : isFlagged
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container border border-error/30 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">cancel</span> NOT APPROVED (Rejected)</span>`
-                : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> NOT APPROVED YET</span>`;
+                : secondRegInfo.hasPending
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">notifications_active</span> 2ND REG • PENDING APPROVAL</span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> NOT APPROVED YET</span>`;
 
             const pInfo = MSECPortal.getPaymentStatusInfo(app);
             const approvalHint = isApproved
               ? ''
-              : `<div class="text-[10px] font-semibold text-secondary pt-0.5">Docs: ${docEval.approvedCount}/${docEval.uploadedCount} Approved &bull; ${pInfo.isVerified ? 'Pay: Verified' : 'Pay: Pending'} &bull; Card Locked</div>`;
+              : `<div class="text-[10px] font-semibold text-secondary pt-0.5">Docs: ${docEval.approvedCount}/${docEval.uploadedCount} Approved &bull; ${pInfo.isVerified ? 'Pay: Verified' : 'Pay: Pending'} &bull; ${secondRegInfo.hasPending ? 'Next Card Locked' : 'Card Locked'}</div>`;
             const payPillHtml = pInfo.isVerified
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm font-bold">Pay: Verified</span>`
               : pInfo.code === 'rejected'
@@ -2114,8 +2164,15 @@
                 : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label-sm font-bold">Pay: Pending</span>`;
 
             const eventsList = Array.isArray(app.selectedEvents) ? app.selectedEvents : [];
-            const stackedCatsHtml = eventsList.length > 1
-              ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => `<div class="text-[11px] px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/40 text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}</div>`).join('')}</div>`
+            const stackedCatsHtml = eventsList.length > 0
+              ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => {
+                const evBatchIdx = Math.max(1, parseInt((ev && ev.batchIndex) || '1', 10) || 1);
+                const isNewPendingEv = secondRegInfo.hasPending && evBatchIdx > 1 && ev.batchApproved === false;
+                const badgeTag = isNewPendingEv
+                  ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 text-[9px] font-extrabold uppercase">2nd Reg Pending</span>`
+                  : (evBatchIdx > 1 ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-bold uppercase">Batch #${evBatchIdx}</span>` : '');
+                return `<div class="text-[11px] px-2 py-0.5 rounded ${isNewPendingEv ? 'bg-amber-50 border border-amber-300' : 'bg-surface-container-low border border-outline-variant/40'} text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}${badgeTag}</div>`;
+              }).join('')}</div>`
               : `<div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
 
             const feeTierLabel = app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500';
@@ -2131,9 +2188,12 @@
             const rowDividerCls = isMultiGroup && subIdx < groupApps.length - 1
               ? 'border-b border-dashed border-outline-variant/70'
               : '';
+            const secondRegRowNoticeHtml = secondRegInfo.hasPending
+              ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">notifications_active</span>2nd Reg Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
+              : '';
 
             rowsHtml.push(`
-              <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}">
+              <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}" data-second-reg="${secondRegInfo.hasPending ? 'true' : 'false'}">
                 <td class="py-space-md px-space-md space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="${snoCls}">#${snoText}</span>
@@ -2141,6 +2201,7 @@
                   </div>
                   <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
                   <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                  ${secondRegRowNoticeHtml}
                 </td>
                 <td class="py-space-md px-space-md">
                   <div class="space-y-1.5">
@@ -2169,7 +2230,7 @@
                       : (docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected)
                         ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
                             <span class="material-symbols-outlined text-[15px]">task_alt</span>
-                            <span>Approve</span>
+                            <span>${secondRegInfo.hasPending ? 'Approve 2nd Reg' : 'Approve'}</span>
                           </button>`
                         : `<button type="button" disabled title="Approve unlocks after all uploaded documents are Approved and Payment is Verified" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 font-label-sm font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed">
                             <span class="material-symbols-outlined text-[14px]">lock</span>
@@ -2178,7 +2239,7 @@
                               : (!docEval.allSubmittedDocsApproved && !pInfo.isVerified)
                                 ? 'Verify Docs &amp; Pay'
                                 : !pInfo.isVerified
-                                  ? 'Verify Payment'
+                                  ? (secondRegInfo.hasPending ? 'Verify 2nd Pay' : 'Verify Payment')
                                   : `Docs ${docEval.approvedCount}/${docEval.uploadedCount}`
                             }</span>
                           </button>`
@@ -2206,11 +2267,55 @@
         });
 
         tbody.innerHTML = rowsHtml.join('');
+        updateSecondRegAlertBanner(pendingSecondRegs);
+      } else {
+        updateSecondRegAlertBanner([]);
       }
 
       updateKpis(apps);
       filterQueue();
       if (typeof renderFeeReportSection === 'function') renderFeeReportSection();
+    }
+
+    let lastNotifiedSecondRegKey = '';
+
+    function updateSecondRegAlertBanner(pendingSecondRegs) {
+      const banner = document.getElementById('adminSecondRegAlertBanner');
+      const titleEl = document.getElementById('adminSecondRegAlertTitle');
+      const listEl = document.getElementById('adminSecondRegAlertList');
+      if (!banner || !titleEl || !listEl) return;
+      if (!Array.isArray(pendingSecondRegs) || pendingSecondRegs.length === 0) {
+        banner.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      banner.classList.remove('hidden');
+      titleEl.textContent = `2nd Registration Pending Admin Approval (${pendingSecondRegs.length} Participant${pendingSecondRegs.length === 1 ? '' : 's'})`;
+      listEl.innerHTML = pendingSecondRegs.map((item) => `
+        <button type="button" onclick="openViewUser('${escapeHtml(item.uid)}')"
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-400 text-amber-950 font-label-sm font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <span class="font-mono text-primary">${escapeHtml(item.uid)}</span>
+          <span>&bull; ${escapeHtml(item.name)}</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${escapeHtml((item.pendingCodes || []).join(', ') || 'New Entry')}</span>
+          <span class="underline text-primary">Review &amp; Approve &rarr;</span>
+        </button>
+      `).join('');
+
+      const notifKey = pendingSecondRegs.map((x) => `${x.uid}:${(x.pendingCodes || []).join(',')}`).sort().join('|');
+      if (notifKey && notifKey !== lastNotifiedSecondRegKey) {
+        lastNotifiedSecondRegKey = notifKey;
+        MSECPortal.showToast(`${pendingSecondRegs.length} 2nd-time registration(s) awaiting Admin verification & approval!`, 'warning');
+      }
+    }
+
+    function filterSecondRegPending() {
+      const statusEl = document.getElementById('statusFilter');
+      if (statusEl) statusEl.value = 'pending';
+      const searchEl = document.getElementById('adminSearch');
+      if (searchEl) searchEl.value = '';
+      filterQueue();
+      const tableEl = document.getElementById('scrutinyTable');
+      if (tableEl) tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     let activeStatView = 'none';
@@ -2875,6 +2980,26 @@
           ${renderDocVerifyRow(app.uid, 'aadhar', '2. Aadhaar Card', 'Compulsory', docs.aadhar, docEval.aadhar)}
           ${renderDocVerifyRow(app.uid, 'birthCert', '3. Optional Certificate (School/College ID, PAN Card, Driving License)', 'Optional', docs.birthCert, docEval.optionalCert)}
         </div>
+        ${(() => {
+          const modalSecondInfo = MSECPortal.hasPendingAdditionalRegistration ? MSECPortal.hasPendingAdditionalRegistration(app) : { hasPending: false, pendingCodes: [] };
+          const canApproveNow = docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected && (app.status !== 'approved' || modalSecondInfo.hasPending);
+          if (!modalSecondInfo.hasPending && !canApproveNow) return '';
+          return `
+            <div class="p-4 rounded-xl ${modalSecondInfo.hasPending ? 'bg-amber-50 border-2 border-amber-400' : 'bg-emerald-50 border border-emerald-300'} flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-title-md font-bold ${modalSecondInfo.hasPending ? 'text-amber-950' : 'text-emerald-950'}">${modalSecondInfo.hasPending ? '2nd Registration Pending Admin Approval' : 'Ready for Final Approval'}</div>
+                <div class="text-xs ${modalSecondInfo.hasPending ? 'text-amber-900' : 'text-emerald-800'}">${modalSecondInfo.hasPending ? `New categories (${escapeHtml((modalSecondInfo.pendingCodes || []).join(', ') || 'Batch #2')}) wait for Payment Verification + Approve click before the next Competitor Card unlocks.` : 'All documents approved & payment verified. Click Approve to unlock the Competitor Card.'}</div>
+              </div>
+              ${canApproveNow
+                ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', true)" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold inline-flex items-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">task_alt</span>
+                    <span>${modalSecondInfo.hasPending ? 'Approve 2nd Reg & Unlock Card' : 'Approve & Unlock Card'}</span>
+                  </button>`
+                : `<span class="px-3 py-1.5 rounded-lg bg-amber-200/80 text-amber-950 font-label-sm font-bold">Verify Payment Screenshot Above First</span>`
+              }
+            </div>
+          `;
+        })()}
       `;
       document.getElementById('viewToEditBtn').onclick = () => {
         closeModal('viewUserModal');
@@ -2997,6 +3122,7 @@
         lunchCount: editWantsLunch ? parseInt(editRawCount, 10) : 0,
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
+        selectedEvents: (nextStatus === 'approved' && prevApp) ? markAllEventBatchesApproved(prevApp) : undefined,
         address: document.getElementById('editAddress').value.trim()
       };
 
@@ -3102,7 +3228,8 @@
         return;
       }
       const appRes = await MSECPortal.updateAdminApplicationAsync(uid, {
-        status: 'approved'
+        status: 'approved',
+        selectedEvents: markAllEventBatchesApproved(app)
       });
       renderQueue();
       if (!appRes.ok) {
