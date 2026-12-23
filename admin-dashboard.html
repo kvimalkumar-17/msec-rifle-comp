@@ -377,6 +377,11 @@
                 <span class="material-symbols-outlined text-body-md">sync</span>
                 <span>Refresh</span>
               </button>
+              <button type="button" id="toggleFeeReportBtn" onclick="toggleFeeReportSection()"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">calendar_month</span>
+                <span>Date-Wise Fees</span>
+              </button>
               <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
                 class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">emoji_events</span>
@@ -477,6 +482,92 @@
               class="px-3.5 py-2 rounded-lg border border-primary/40 text-primary hover:bg-surface-container font-label-md font-bold transition-colors">
               Auto (20 Jan 5 PM)
             </button>
+          </div>
+        </section>
+
+        <!-- DATE-WISE & OVERALL REGISTRATION FEE REPORT SECTION (Admin Only) -->
+        <section id="feeReportSection"
+          class="hidden bg-surface-container-lowest border-2 border-primary-container/40 rounded-xl shadow-sm overflow-hidden">
+          <div
+            class="px-space-lg py-space-md bg-primary text-on-primary flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+            <div class="flex items-center gap-space-sm">
+              <span class="material-symbols-outlined text-headline-md text-tertiary-fixed">payments</span>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm font-extrabold text-on-primary">Date-Wise &amp; Overall Fee Report</h2>
+                <p class="font-body-sm text-on-primary-container">View who registered on each date, date-wise totals, overall grand total, and download official PDFs.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="exportFeeReportPdf('date', 'download')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">download</span>
+                <span>Download Date PDF</span>
+              </button>
+              <button type="button" onclick="exportFeeReportPdf('overall', 'download')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container font-label-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">summarize</span>
+                <span>Download Overall PDF</span>
+              </button>
+              <button type="button" onclick="toggleFeeReportSection(false)" aria-label="Close Fee Report"
+                class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center text-on-primary">
+                <span class="material-symbols-outlined text-title-md">close</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-space-lg space-y-space-md">
+            <div class="flex flex-wrap items-center justify-between gap-space-sm">
+              <div class="inline-flex items-center rounded-lg border border-outline-variant/60 bg-surface-container-low p-1 gap-1">
+                <button type="button" id="feeReportTabDate" onclick="setFeeReportMode('date')"
+                  class="px-3.5 py-1.5 rounded-md font-label-md font-bold bg-primary text-on-primary transition-colors">
+                  Date-Wise Report
+                </button>
+                <button type="button" id="feeReportTabOverall" onclick="setFeeReportMode('overall')"
+                  class="px-3.5 py-1.5 rounded-md font-label-md font-bold text-secondary hover:bg-surface-container transition-colors">
+                  Overall Report
+                </button>
+              </div>
+              <div id="feeReportDateControls" class="flex flex-wrap items-center gap-2">
+                <label for="feeReportDateSelect" class="font-label-sm font-bold uppercase text-secondary">Select Date:</label>
+                <select id="feeReportDateSelect" onchange="renderFeeReportSection()"
+                  class="h-9 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></select>
+                <button type="button" onclick="exportFeeReportPdf('date', 'print')"
+                  class="h-9 px-3 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]">print</span><span>Print Date</span>
+                </button>
+              </div>
+              <div id="feeReportOverallControls" class="hidden flex items-center gap-2">
+                <button type="button" onclick="exportFeeReportPdf('overall', 'print')"
+                  class="h-9 px-3 rounded-lg border border-primary-container/40 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]">print</span><span>Print Overall</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="feeReportDatePills" class="flex flex-wrap gap-2"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <span id="feeSummaryCountLabel" class="block text-[11px] font-bold uppercase text-secondary">Registrations Shown</span>
+                <strong id="feeSummaryCountVal" class="font-headline-sm font-extrabold text-on-surface">0</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-primary-fixed/40 border border-primary/30">
+                <span id="feeSummaryAmountLabel" class="block text-[11px] font-bold uppercase text-primary">Selected Date Total</span>
+                <strong id="feeSummaryAmountVal" class="font-headline-sm font-extrabold text-primary tabular-nums">₹0.00</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="block text-[11px] font-bold uppercase text-emerald-800">Overall Grand Total (All Dates)</span>
+                <strong id="feeSummaryGrandTotalVal" class="font-headline-sm font-extrabold text-emerald-900 tabular-nums">₹0.00</strong>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-outline-variant/50 rounded-xl">
+              <table class="w-full text-left border-collapse font-body-sm text-body-sm">
+                <thead id="feeReportTableHead"></thead>
+                <tbody id="feeReportTableBody" class="divide-y divide-surface-container"></tbody>
+                <tfoot id="feeReportTableFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -2102,6 +2193,7 @@
 
       updateKpis(apps);
       filterQueue();
+      if (typeof renderFeeReportSection === 'function') renderFeeReportSection();
     }
 
     let activeStatView = 'none';
@@ -3030,6 +3122,304 @@
       const dl = document.getElementById('resUidSuggestions');
       if (dl) {
         dl.innerHTML = MSECPortal.getApplications().map((a) => `<option value="${escapeHtml(a.uid)}">${escapeHtml(a.name)} (${escapeHtml(a.club || '')})</option>`).join('');
+      }
+    }
+
+    let activeFeeReportMode = 'date';
+
+    function toggleFeeReportSection(forceShow) {
+      const sec = document.getElementById('feeReportSection');
+      if (!sec) return;
+      const shouldShow = typeof forceShow === 'boolean' ? forceShow : sec.classList.contains('hidden');
+      sec.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        renderFeeReportSection();
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setFeeReportMode(mode) {
+      activeFeeReportMode = mode === 'overall' ? 'overall' : 'date';
+      const tabDate = document.getElementById('feeReportTabDate');
+      const tabOverall = document.getElementById('feeReportTabOverall');
+      const dateCtrl = document.getElementById('feeReportDateControls');
+      const overallCtrl = document.getElementById('feeReportOverallControls');
+      const pills = document.getElementById('feeReportDatePills');
+      const isDate = activeFeeReportMode === 'date';
+      if (tabDate) tabDate.className = isDate ? 'px-3.5 py-1.5 rounded-md font-label-md font-bold bg-primary text-on-primary transition-colors' : 'px-3.5 py-1.5 rounded-md font-label-md font-bold text-secondary hover:bg-surface-container transition-colors';
+      if (tabOverall) tabOverall.className = !isDate ? 'px-3.5 py-1.5 rounded-md font-label-md font-bold bg-primary text-on-primary transition-colors' : 'px-3.5 py-1.5 rounded-md font-label-md font-bold text-secondary hover:bg-surface-container transition-colors';
+      if (dateCtrl) dateCtrl.classList.toggle('hidden', !isDate);
+      if (overallCtrl) overallCtrl.classList.toggle('hidden', isDate);
+      if (pills) pills.classList.toggle('hidden', !isDate);
+      renderFeeReportSection();
+    }
+
+    function getAppRegistrationDateInfo(app) {
+      const raw = (app && (app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp)) || '';
+      if (!raw) return { key: 'undated', label: 'Undated' };
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) {
+        const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed);
+        const label = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).format(parsed);
+        return { key, label };
+      }
+      const m = String(raw).match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/);
+      if (m) {
+        const d2 = new Date(m[1]);
+        if (!isNaN(d2.getTime())) {
+          const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d2);
+          const label = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).format(d2);
+          return { key, label };
+        }
+      }
+      return { key: 'undated', label: String(raw).split(',')[0].trim() || 'Undated' };
+    }
+
+    function getFeeReportGroupedData() {
+      const apps = MSECPortal.getApplications() || [];
+      const groups = new Map();
+      const allEntries = [];
+      let grandTotal = 0;
+
+      apps.forEach((app) => {
+        const dInfo = getAppRegistrationDateInfo(app);
+        const amount = Number(app.amount || 0);
+        const entry = {
+          uid: String(app.uid || '').toUpperCase(),
+          name: String(app.name || '-').toUpperCase(),
+          dateKey: dInfo.key,
+          dateLabel: dInfo.label,
+          amount,
+          order: Number(app.registrationOrder || 0)
+        };
+        allEntries.push(entry);
+        grandTotal += amount;
+        if (!groups.has(dInfo.key)) {
+          groups.set(dInfo.key, { key: dInfo.key, label: dInfo.label, entries: [], total: 0 });
+        }
+        const g = groups.get(dInfo.key);
+        g.entries.push(entry);
+        g.total += amount;
+      });
+
+      const dateGroups = Array.from(groups.values()).sort((a, b) => a.key.localeCompare(b.key));
+      dateGroups.forEach((g) => g.entries.sort((a, b) => a.order - b.order || a.uid.localeCompare(b.uid)));
+      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.order - b.order || a.uid.localeCompare(b.uid));
+      return { dateGroups, allEntries, grandTotal };
+    }
+
+    function selectFeeReportDatePill(dateKey) {
+      const sel = document.getElementById('feeReportDateSelect');
+      if (sel) sel.value = dateKey;
+      renderFeeReportSection();
+    }
+
+    function renderFeeReportSection() {
+      const sec = document.getElementById('feeReportSection');
+      if (!sec) return;
+      const sel = document.getElementById('feeReportDateSelect');
+      const pillsEl = document.getElementById('feeReportDatePills');
+      const thead = document.getElementById('feeReportTableHead');
+      const tbody = document.getElementById('feeReportTableBody');
+      const tfoot = document.getElementById('feeReportTableFoot');
+      if (!thead || !tbody || !tfoot) return;
+
+      const { dateGroups, allEntries, grandTotal } = getFeeReportGroupedData();
+      const prevKey = sel ? sel.value : '';
+      if (sel) {
+        if (dateGroups.length === 0) {
+          sel.innerHTML = `<option value="">No Dates Available</option>`;
+        } else {
+          sel.innerHTML = dateGroups.map((g) =>
+            `<option value="${escapeHtml(g.key)}">${escapeHtml(g.label)} (${g.entries.length} reg${g.entries.length === 1 ? '' : 's'} • ${MSECPortal.formatINR(g.total)})</option>`
+          ).join('');
+          sel.value = dateGroups.some((g) => g.key === prevKey) ? prevKey : dateGroups[dateGroups.length - 1].key;
+        }
+      }
+      const selectedKey = sel ? sel.value : '';
+      const activeGroup = dateGroups.find((g) => g.key === selectedKey) || null;
+
+      if (pillsEl) {
+        pillsEl.innerHTML = dateGroups.map((g) => {
+          const isActive = g.key === selectedKey;
+          return `<button type="button" onclick="selectFeeReportDatePill('${escapeHtml(g.key)}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${isActive ? 'bg-primary text-on-primary border-primary shadow-sm' : 'bg-surface-container-lowest text-primary border-outline-variant hover:bg-surface-container'}">${escapeHtml(g.label)} &bull; ${g.entries.length} &bull; ${MSECPortal.formatINR(g.total)}</button>`;
+        }).join('');
+      }
+
+      const countLbl = document.getElementById('feeSummaryCountLabel');
+      const countVal = document.getElementById('feeSummaryCountVal');
+      const amtLbl = document.getElementById('feeSummaryAmountLabel');
+      const amtVal = document.getElementById('feeSummaryAmountVal');
+      const grandVal = document.getElementById('feeSummaryGrandTotalVal');
+      if (grandVal) grandVal.textContent = MSECPortal.formatINR(grandTotal);
+
+      if (activeFeeReportMode === 'overall') {
+        if (countLbl) countLbl.textContent = 'Total Registrations (All Dates)';
+        if (countVal) countVal.textContent = allEntries.length;
+        if (amtLbl) amtLbl.textContent = 'Active Dates Count';
+        if (amtVal) amtVal.textContent = `${dateGroups.length} Day${dateGroups.length === 1 ? '' : 's'}`;
+
+        thead.innerHTML = `<tr class="bg-surface-container text-on-surface-variant font-label-md uppercase tracking-wider border-b border-outline-variant/60">
+          <th class="py-2.5 px-4 font-semibold w-16">S.No</th>
+          <th class="py-2.5 px-4 font-semibold">UID</th>
+          <th class="py-2.5 px-4 font-semibold">Name</th>
+          <th class="py-2.5 px-4 font-semibold">Date</th>
+          <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
+        </tr>`;
+        tbody.innerHTML = allEntries.length === 0
+          ? `<tr><td colspan="5" class="py-6 text-center text-secondary">No registrations found.</td></tr>`
+          : allEntries.map((e, i) => `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
+              <td class="py-2.5 px-4 font-semibold text-secondary">${i + 1}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-primary">${escapeHtml(e.uid)}</td>
+              <td class="py-2.5 px-4 font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</td>
+              <td class="py-2.5 px-4 text-secondary">${escapeHtml(e.dateLabel)}</td>
+              <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
+            </tr>`).join('');
+        tfoot.innerHTML = `<tr class="bg-emerald-50 border-t-2 border-emerald-300 font-extrabold text-emerald-900">
+          <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider">Overall Total Amount (${allEntries.length} Registrations)</td>
+          <td class="py-3 px-4 text-right text-title-md tabular-nums">${MSECPortal.formatINR(grandTotal)}</td>
+        </tr>`;
+      } else {
+        const rows = activeGroup ? activeGroup.entries : [];
+        const dayTotal = activeGroup ? activeGroup.total : 0;
+        if (countLbl) countLbl.textContent = activeGroup ? `Registrations on ${activeGroup.label}` : 'Registrations Shown';
+        if (countVal) countVal.textContent = rows.length;
+        if (amtLbl) amtLbl.textContent = activeGroup ? `Total Amount (${activeGroup.label})` : 'Selected Date Total';
+        if (amtVal) amtVal.textContent = MSECPortal.formatINR(dayTotal);
+
+        thead.innerHTML = `<tr class="bg-surface-container text-on-surface-variant font-label-md uppercase tracking-wider border-b border-outline-variant/60">
+          <th class="py-2.5 px-4 font-semibold w-16">S.No</th>
+          <th class="py-2.5 px-4 font-semibold">UID</th>
+          <th class="py-2.5 px-4 font-semibold">Name</th>
+          <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
+        </tr>`;
+        tbody.innerHTML = rows.length === 0
+          ? `<tr><td colspan="4" class="py-6 text-center text-secondary">No registrations found for this date.</td></tr>`
+          : rows.map((e, i) => `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
+              <td class="py-2.5 px-4 font-semibold text-secondary">${i + 1}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-primary">${escapeHtml(e.uid)}</td>
+              <td class="py-2.5 px-4 font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</td>
+              <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
+            </tr>`).join('');
+        tfoot.innerHTML = `<tr class="bg-primary-fixed/40 border-t-2 border-primary/40 font-extrabold text-primary">
+          <td colspan="3" class="py-3 px-4 text-right uppercase tracking-wider">Total Amount (${activeGroup ? escapeHtml(activeGroup.label) : '-'})</td>
+          <td class="py-3 px-4 text-right text-title-md tabular-nums">${MSECPortal.formatINR(dayTotal)}</td>
+        </tr>`;
+      }
+    }
+
+    async function exportFeeReportPdf(scope, action) {
+      const { dateGroups, allEntries, grandTotal } = getFeeReportGroupedData();
+      const isOverall = scope === 'overall';
+      const sel = document.getElementById('feeReportDateSelect');
+      const activeGroup = dateGroups.find((g) => g.key === (sel && sel.value)) || null;
+      const rows = isOverall ? allEntries : (activeGroup ? activeGroup.entries : []);
+      const totalAmount = isOverall ? grandTotal : (activeGroup ? activeGroup.total : 0);
+
+      if (rows.length === 0) {
+        MSECPortal.showToast('No registrations available to export for this report.', 'warning');
+        return;
+      }
+      if (!(window.jspdf && window.jspdf.jsPDF)) {
+        MSECPortal.showToast('PDF library failed to load. Please refresh and try again.', 'error');
+        return;
+      }
+
+      const logos = MSECPortal.loadOfficialPdfLogos ? await MSECPortal.loadOfficialPdfLogos() : null;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const titleText = isOverall
+        ? 'OVERALL REGISTRATION FEE REPORT (ALL DATES)'
+        : `DATE-WISE REGISTRATION FEE REPORT - ${String((activeGroup && activeGroup.label) || '').toUpperCase()}`;
+
+      let y = 10;
+      const drawPageHeader = (isCont) => {
+        y = MSECPortal.drawOfficialPdfLetterhead(doc, logos, 10);
+        doc.setFillColor(0, 63, 138);
+        doc.rect(14, y, 182, 11, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(doc.splitTextToSize(`${titleText}${isCont ? ' (CONT.)' : ''}`, 174)[0], 18, y + 7.5);
+        y += 15;
+
+        doc.setFillColor(229, 238, 255);
+        doc.rect(14, y, 182, 8.5, 'F');
+        doc.setDrawColor(195, 198, 211);
+        doc.rect(14, y, 182, 8.5, 'S');
+        doc.setTextColor(0, 63, 138);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text('S.NO', 17, y + 5.7);
+        doc.text('UID', 30, y + 5.7);
+        doc.text('NAME', 66, y + 5.7);
+        if (isOverall) doc.text('DATE', 132, y + 5.7);
+        doc.text('AMOUNT (INR)', 192, y + 5.7, { align: 'right' });
+        y += 8.5;
+      };
+
+      drawPageHeader(false);
+
+      rows.forEach((e, idx) => {
+        if (y + 9 > 274) {
+          doc.addPage();
+          drawPageHeader(true);
+        }
+        if (idx % 2 === 1) {
+          doc.setFillColor(246, 249, 255);
+          doc.rect(14, y, 182, 8.5, 'F');
+        }
+        doc.setDrawColor(215, 220, 230);
+        doc.rect(14, y, 182, 8.5, 'S');
+        doc.setTextColor(11, 28, 48);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text(String(idx + 1), 17, y + 5.7);
+        doc.setFont('courier', 'bold');
+        doc.text(String(e.uid || '-'), 30, y + 5.7);
+        doc.setFont('helvetica', 'bold');
+        doc.text(doc.splitTextToSize(String(e.name || '-').toUpperCase(), isOverall ? 62 : 95)[0], 66, y + 5.7);
+        if (isOverall) {
+          doc.setFont('helvetica', 'normal');
+          doc.text(String(e.dateLabel || '-'), 132, y + 5.7);
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Rs. ${Number(e.amount || 0).toFixed(2)}`, 192, y + 5.7, { align: 'right' });
+        y += 8.5;
+      });
+
+      if (y + 12 > 282) {
+        doc.addPage();
+        drawPageHeader(true);
+      }
+      doc.setFillColor(225, 245, 234);
+      doc.rect(14, y, 182, 10, 'F');
+      doc.setDrawColor(16, 125, 75);
+      doc.rect(14, y, 182, 10, 'S');
+      doc.setTextColor(6, 78, 59);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(`${isOverall ? 'OVERALL TOTAL AMOUNT' : 'DATE TOTAL AMOUNT'} (${rows.length} Registration${rows.length === 1 ? '' : 's'})`, 18, y + 6.6);
+      doc.text(`Rs. ${Number(totalAmount || 0).toFixed(2)}`, 192, y + 6.6, { align: 'right' });
+
+      const blob = doc.output('blob');
+      const fileSlug = isOverall
+        ? 'MSEC-Overall-Fee-Report.pdf'
+        : `MSEC-Fee-Report-${String((activeGroup && activeGroup.key) || 'date')}.pdf`;
+      const url = URL.createObjectURL(blob);
+      if (action === 'print') {
+        const win = window.open(url, '_blank');
+        if (!win) {
+          MSECPortal.showToast('Popup blocked — downloading PDF instead.', 'info');
+          const a = document.createElement('a');
+          a.href = url; a.download = fileSlug; document.body.appendChild(a); a.click(); a.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      } else {
+        const a = document.createElement('a');
+        a.href = url; a.download = fileSlug; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        MSECPortal.showToast(`Downloaded ${fileSlug}`, 'success');
       }
     }
 
