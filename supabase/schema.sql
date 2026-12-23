@@ -486,14 +486,17 @@ begin
     disciplines = excluded.disciplines,
     discipline_desc = excluded.discipline_desc,
     amount = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then excluded.amount
       when public.registrations.payment_status = 'verified' then public.registrations.amount
       else excluded.amount
     end,
     fee_tier = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then excluded.fee_tier
       when public.registrations.payment_status = 'verified' then public.registrations.fee_tier
       else excluded.fee_tier
     end,
     per_event_fee = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then excluded.per_event_fee
       when public.registrations.payment_status = 'verified' then public.registrations.per_event_fee
       else excluded.per_event_fee
     end,
@@ -501,6 +504,7 @@ begin
     lunch_required = excluded.lunch_required,
     lunch_count = excluded.lunch_count,
     utr = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.utr, ''), public.registrations.utr)
       when public.registrations.payment_status = 'verified' then public.registrations.utr
       else coalesce(nullif(excluded.utr, ''), public.registrations.utr)
     end,
@@ -508,38 +512,58 @@ begin
     order_ref = excluded.order_ref,
     payment_mode = excluded.payment_mode,
     payment_timestamp = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.payment_timestamp, ''), public.registrations.payment_timestamp)
       when public.registrations.payment_status = 'verified' then public.registrations.payment_timestamp
       else coalesce(nullif(excluded.payment_timestamp, ''), public.registrations.payment_timestamp)
     end,
     payment_status = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then 'pending_verification'
       when public.registrations.payment_status = 'verified' then 'verified'
       when nullif(excluded.payment_proof_path, '') is not null then 'pending_verification'
       else public.registrations.payment_status
     end,
     payment_proof_path = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then excluded.payment_proof_path
       when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_path
       else coalesce(nullif(excluded.payment_proof_path, ''), public.registrations.payment_proof_path)
     end,
     payment_proof_name = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.payment_proof_name, ''), public.registrations.payment_proof_name)
       when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_name
       else coalesce(nullif(excluded.payment_proof_name, ''), public.registrations.payment_proof_name)
     end,
     payment_proof_size = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.payment_proof_size, ''), public.registrations.payment_proof_size)
       when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_size
       else coalesce(nullif(excluded.payment_proof_size, ''), public.registrations.payment_proof_size)
     end,
     payment_proof_mime = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.payment_proof_mime, ''), public.registrations.payment_proof_mime)
       when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_mime
       else coalesce(nullif(excluded.payment_proof_mime, ''), public.registrations.payment_proof_mime)
     end,
     payment_proof_uploaded_at = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then coalesce(nullif(excluded.payment_proof_uploaded_at, ''), public.registrations.payment_proof_uploaded_at)
       when public.registrations.payment_status = 'verified' then public.registrations.payment_proof_uploaded_at
       else coalesce(nullif(excluded.payment_proof_uploaded_at, ''), public.registrations.payment_proof_uploaded_at)
     end,
+    payment_verified_at = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then ''
+      else public.registrations.payment_verified_at
+    end,
+    payment_verified_by = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then ''
+      else public.registrations.payment_verified_by
+    end,
     payment_rejection_reason = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then ''
       when public.registrations.payment_status = 'verified' then ''
       when nullif(excluded.payment_proof_path, '') is not null then ''
       else public.registrations.payment_rejection_reason
+    end,
+    status = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then 'pending'
+      else public.registrations.status
     end,
     registration_completed = excluded.registration_completed,
     photo_name = coalesce(nullif(excluded.photo_name, ''), public.registrations.photo_name),
