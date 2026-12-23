@@ -2033,11 +2033,6 @@
                   </div>
                   <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
                   <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
-                  <div class="text-xs text-secondary">Res. District: <strong class="text-on-surface">${escapeHtml(app.district || 'Not set')}</strong> &bull; Comp. District: <strong class="text-primary">${escapeHtml(app.competitionDistrict || app.district || 'Not set')}</strong> &bull; ${escapeHtml(app.gender || '')}</div>
-                  <div class="text-xs text-on-surface-variant truncate max-w-[200px]" title="${escapeHtml(app.club)}">${escapeHtml(app.club || '')}</div>
-                  <div class="pt-0.5 flex flex-wrap gap-1">${pillHtml} ${payPillHtml}</div>
-                  ${approvalHint}
-                  <div class="text-[11px] font-semibold text-primary">${MSECPortal.formatINR(app.amount)} (${evCount} &times; ${feeTierLabel}) &bull; ${lunchLabel}</div>
                 </td>
                 <td class="py-space-md px-space-md">
                   <div class="space-y-1.5">
