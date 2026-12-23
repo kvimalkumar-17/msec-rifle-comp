@@ -367,9 +367,9 @@
 
             <!-- Eligible Category Auto-Lookup Engine + 42 Events Cart -->
 
-            <!-- Form Grid Row 1 -->
+            <!-- Form Grid Row 1: Participant Name + 12-Digit Aadhaar Number -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
-              <div class="md:col-span-5 flex flex-col gap-space-xs">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="participantName">
                   Participant Full Name <span class="text-error font-bold">*</span>
                   <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(As per Govt ID)</span>
@@ -384,7 +384,22 @@
                 <span id="participantNameLockHint" class="hidden text-[11px] font-semibold text-primary"></span>
               </div>
 
-              <div class="md:col-span-3 flex flex-col gap-space-xs">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="aadhaarNumber">
+                  12-Digit Aadhaar Number <span class="text-error font-bold">*</span>
+                </label>
+                <input
+                  class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  id="aadhaarNumber" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); handleAadhaarCheck(this.value)"
+                  placeholder="12-digit Aadhaar Number" required type="text">
+                <span id="aadhaarAutoFetchHint" class="text-[11px] font-medium text-secondary">For 2nd / additional entry, saved details &amp; UID auto-load here.</span>
+              </div>
+            </div>
+
+            <!-- Form Grid Row 2: Gender + Date of Birth -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="genderSelect">
                   Gender <span class="text-error font-bold">*</span>
                 </label>
@@ -401,7 +416,7 @@
                 </div>
               </div>
 
-              <div class="md:col-span-4 flex flex-col gap-space-xs">
+              <div class="md:col-span-6 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="dobInput">
                   Date of Birth <span class="text-error font-bold">*</span>
                 </label>
@@ -572,9 +587,9 @@
               </div>
             </div>
 
-            <!-- Place of Birth & Nationality Row -->
+            <!-- Place of Birth, Nationality & NRAI ID Row -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="placeOfBirth">
                   Place of Birth <span class="text-error font-bold">*</span>
                 </label>
@@ -582,7 +597,7 @@
                   class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
                   id="placeOfBirth" placeholder="Town / City &amp; District" required type="text">
               </div>
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label
                   class="font-label-lg text-label-lg font-semibold text-on-surface flex items-center justify-between"
                   for="nationality">
@@ -599,11 +614,7 @@
                     class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md">lock</span>
                 </div>
               </div>
-            </div>
-
-            <!-- NRAI ID & Aadhaar Number Row -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="nraiId">
                   NRAI ID <span class="text-xs font-normal text-secondary">(Optional)</span>
                 </label>
@@ -611,16 +622,6 @@
                   class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
                   id="nraiId" oninput="syncPersonalExtraField('nraiId', this.value.trim())"
                   placeholder="Enter your NRAI ID (Optional)" type="text">
-              </div>
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="aadhaarNumber">
-                  12-Digit Aadhaar Number <span class="text-error font-bold">*</span>
-                </label>
-                <input
-                  class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
-                  id="aadhaarNumber" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}"
-                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); handleAadhaarCheck(this.value)"
-                  placeholder="12-digit Aadhaar Number" required type="text">
               </div>
             </div>
           </section>
@@ -1771,6 +1772,11 @@
       renderWizardCart();
       // Lock ALL 1st-registration fields and already-uploaded docs for returning participants
       setReturningRegistrationLock(true, canonicalUid, (postSt.athlete && postSt.athlete.docs) || existingApp.docs || null);
+      const aadhaarHintEl = document.getElementById('aadhaarAutoFetchHint');
+      if (aadhaarHintEl) {
+        aadhaarHintEl.className = 'text-[11px] font-semibold text-emerald-700';
+        aadhaarHintEl.textContent = `Existing record loaded (UID: ${canonicalUid}). Your saved profile & documents are auto-filled below.`;
+      }
       if (notifyUser && prevUid !== canonicalUid) {
         MSECPortal.showToast(`Same Aadhaar matched! 1st registration details & docs are locked (UID: ${canonicalUid}). Select your new category/events & pay.`, 'success');
       }
@@ -1780,15 +1786,23 @@
       syncPersonalExtraField('aadhaarNumber', aadhaar);
       updateLiveDistrictAadhaarUid();
       const clean = MSECPortal.normalizeAadhaar(aadhaar);
+      const aadhaarHintEl = document.getElementById('aadhaarAutoFetchHint');
       if (clean.length < 12) {
         lastLookedUpAadhaar = '';
         setParticipantNameLock(false, '');
+        if (aadhaarHintEl) {
+          aadhaarHintEl.className = 'text-[11px] font-medium text-secondary';
+          aadhaarHintEl.textContent = 'For 2nd / additional entry, saved details & UID auto-load here.';
+        }
         return;
       }
 
       const localMatch = MSECPortal.findExistingParticipantByAadhaar(clean);
       if (localMatch && localMatch.uid) {
         applyExistingAadhaarMatch(localMatch, true);
+      } else if (aadhaarHintEl) {
+        aadhaarHintEl.className = 'text-[11px] font-semibold text-primary';
+        aadhaarHintEl.textContent = 'Checking existing registrations for this Aadhaar...';
       }
 
       if (clean !== lastLookedUpAadhaar) {
@@ -1801,6 +1815,10 @@
           } else if (!localMatch) {
             setParticipantNameLock(false, '');
             updateLiveDistrictAadhaarUid();
+            if (aadhaarHintEl) {
+              aadhaarHintEl.className = 'text-[11px] font-medium text-secondary';
+              aadhaarHintEl.textContent = 'New registration — please complete all personal details below.';
+            }
           }
           return res;
         }).catch(() => null);
