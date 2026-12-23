@@ -952,13 +952,34 @@
         ? st._returningBaseApp
         : null;
       const wasPriorApproved = Boolean(priorCompletedApp && priorCompletedApp.status === 'approved' && MSECPortal.getPaymentStatusInfo(priorCompletedApp).isVerified);
-      const priorEventsNorm = (priorCompletedApp && Array.isArray(priorCompletedApp.selectedEvents))
-        ? priorCompletedApp.selectedEvents.map((ev) => Object.assign({}, ev, {
-          batchIndex: Number(ev.batchIndex || 1),
+      const priorBatchCounts = new Map();
+      const rawPriorEvents = (priorCompletedApp && Array.isArray(priorCompletedApp.selectedEvents)) ? priorCompletedApp.selectedEvents : [];
+      rawPriorEvents.forEach((ev) => {
+        const bIdx = Math.max(1, Number((ev && ev.batchIndex) || 1));
+        priorBatchCounts.set(bIdx, (priorBatchCounts.get(bIdx) || 0) + 1);
+      });
+      const priorPerEventDefault = Number((priorCompletedApp && priorCompletedApp.perEventFee) || 500);
+      const priorEventsNorm = rawPriorEvents.map((ev) => {
+        const bIdx = Math.max(1, Number((ev && ev.batchIndex) || 1));
+        const bCount = priorBatchCounts.get(bIdx) || 1;
+        const evFee = Number((ev && ev.fee) || 0) > 0 ? Number(ev.fee) : priorPerEventDefault;
+        const existingBatchAmt = Number((ev && ev.batchAmount) || 0);
+        const validPriorBatchAmt = (existingBatchAmt > 0 && (existingBatchAmt === bCount * evFee || existingBatchAmt === bCount * 500 || existingBatchAmt === bCount * 1500))
+          ? existingBatchAmt
+          : (bCount * evFee);
+        const fallbackPriorDate = bIdx === 1
+          ? ((priorCompletedApp && (priorCompletedApp.createdAt || priorCompletedApp.paymentProofUploadedAt || priorCompletedApp.paymentTimestamp)) || '')
+          : ((priorCompletedApp && (priorCompletedApp.paymentProofUploadedAt || priorCompletedApp.paymentTimestamp || priorCompletedApp.updatedAt || priorCompletedApp.createdAt)) || '');
+        return Object.assign({}, ev, {
+          batchIndex: bIdx,
+          fee: evFee,
+          batchAmount: validPriorBatchAmt,
+          batchDateIso: (ev && ev.batchDateIso) || fallbackPriorDate,
+          batchDateLabel: (ev && ev.batchDateLabel) || (bIdx === 1 && priorCompletedApp ? (priorCompletedApp.paymentTimestamp || '') : ''),
           batchApproved: (typeof ev.batchApproved === 'boolean') ? ev.batchApproved : wasPriorApproved,
           batchPaymentVerified: (typeof ev.batchPaymentVerified === 'boolean') ? ev.batchPaymentVerified : wasPriorApproved
-        }))
-        : [];
+        });
+      });
       const priorApprovedMax = priorEventsNorm
         .filter((ev) => ev.batchApproved === true)
         .reduce((mx, ev) => Math.max(mx, Number(ev.batchIndex || 1)), 0);
@@ -971,6 +992,7 @@
         : '';
       const currentSessionEventsTagged = (st.selectedEvents || []).map((ev) => Object.assign({}, ev, {
         batchIndex: currentBatchIndex,
+        fee: Number((ev && ev.fee) || 0) > 0 ? Number(ev.fee) : Number(totals.perEventFee || 500),
         batchApproved: (!priorCompletedApp && targetStatus === 'approved'),
         batchPaymentVerified: (!priorCompletedApp && targetStatus === 'approved'),
         batchAmount: Number(totals.grandTotal || 0),
@@ -981,9 +1003,23 @@
       const mergedEvents = priorCompletedApp
         ? MSECPortal.mergeUniqueEvents(priorEventsNorm, currentSessionEventsTagged)
         : JSON.parse(JSON.stringify(currentSessionEventsTagged));
+      const priorBatchesTotal = (() => {
+        if (!priorCompletedApp) return 0;
+        const byBatch = new Map();
+        priorEventsNorm.forEach((ev) => {
+          const bIdx = Number(ev.batchIndex || 1);
+          if (!byBatch.has(bIdx)) byBatch.set(bIdx, []);
+          byBatch.get(bIdx).push(ev);
+        });
+        let total = 0;
+        byBatch.forEach((evs) => {
+          total += evs.reduce((s, e) => s + Number(e.fee || priorPerEventDefault), 0);
+        });
+        return total > 0 ? total : Number(priorCompletedApp.amount || 0);
+      })();
       const combinedAmount = priorCompletedApp
-        ? Number(priorCompletedApp.amount || 0) + Number(totals.grandTotal || 0)
-        : totals.grandTotal;
+        ? priorBatchesTotal + Number(totals.grandTotal || 0)
+        : Number(totals.grandTotal || 0);
       const priorUtr = (priorCompletedApp && priorCompletedApp.utr && priorCompletedApp.utr !== 'Pending' && priorCompletedApp.utr !== 'Submitted with Screenshot Proof')
         ? String(priorCompletedApp.utr).trim()
         : '';

@@ -1228,6 +1228,7 @@
       uid: row.uid || local.uid,
       registrationOrder: row.registration_order || local.registrationOrder || row.id || 1,
       createdAt: row.created_at || local.createdAt || '',
+      updatedAt: row.updated_at || local.updatedAt || '',
       name: row.name || local.name || '',
       gender: row.gender || local.gender || '',
       dob: row.dob || local.dob || '',
@@ -2629,7 +2630,10 @@
       else if (app.status === 'flagged' || docEval.hasRejected) flaggedCount++;
       else pendingCount++;
 
-      totalFee += Number(app.amount || 0);
+      const regBatches = getRegistrationPaymentBatches(app);
+      totalFee += regBatches.length > 0
+        ? regBatches.reduce((sum, b) => sum + Number(b.amount || 0), 0)
+        : Number(app.amount || 0);
     });
 
     return {
@@ -3378,6 +3382,7 @@
           codesText: codes.join(' • '),
           batchAmount: explicitBatchAmount,
           sumEventFees: items.reduce((sum, x) => sum + (x.fee || 0), 0),
+          allEventsHaveFee: items.length > 0 && items.every((x) => Number(x.fee || 0) > 0),
           batchDateIso: explicitDateIso,
           batchDateLabel: explicitDateLabel,
           batchUtr: explicitUtr,
@@ -3410,33 +3415,43 @@
     if (!app) return [];
     const batches = getParticipantCardBatches(app);
     const totalAppAmount = Number(app.amount || 0);
+    const perEventDefault = Number(app.perEventFee || COMPETITION_CONFIG.normalFee || 500);
+
     if (batches.length <= 1) {
       const only = batches[0];
+      const catCount = only && Array.isArray(only.categories) ? only.categories.length : 0;
+      const fromEvents = (only && only.allEventsHaveFee && only.sumEventFees > 0) ? only.sumEventFees : 0;
+      const expectedCatAmt = catCount > 0 ? (fromEvents > 0 ? fromEvents : catCount * perEventDefault) : 0;
+      const validSingleAppAmt = totalAppAmount > 0 && (
+        catCount === 0 ||
+        totalAppAmount === expectedCatAmt ||
+        totalAppAmount === catCount * 500 ||
+        totalAppAmount === catCount * 1500
+      );
       return [{
         batchIndex: 1,
         entryNumber: 1,
         entryLabel: '1st Entry',
         codesText: only ? only.codesText : String(app.disciplines || ''),
-        amount: totalAppAmount,
+        amount: validSingleAppAmt ? totalAppAmount : (expectedCatAmt || totalAppAmount),
         dateIso: (only && only.batchDateIso) || app.createdAt || app.paymentTimestamp || '',
         dateLabel: (only && only.batchDateLabel) || '',
         isApproved: Boolean(only ? only.isApproved : app.status === 'approved')
       }];
     }
 
-    const perEventDefault = Number(app.perEventFee || COMPETITION_CONFIG.normalFee || 500);
-    const rawAmounts = batches.map((b) => {
-      if (b.batchAmount > 0) return b.batchAmount;
-      if (b.sumEventFees > 0) return b.sumEventFees;
-      return Math.max(1, (b.categories || []).length) * perEventDefault;
+    const batchAmounts = batches.map((b) => {
+      const catCount = Math.max(1, (b.categories || []).length);
+      const fromEventSum = (b.allEventsHaveFee && b.sumEventFees > 0) ? b.sumEventFees : 0;
+      if (fromEventSum > 0) return fromEventSum;
+      const isValidExplicitBatchAmt = b.batchAmount > 0 && (
+        b.batchAmount === catCount * 500 ||
+        b.batchAmount === catCount * 1500 ||
+        b.batchAmount === catCount * perEventDefault
+      );
+      if (isValidExplicitBatchAmt) return b.batchAmount;
+      return catCount * perEventDefault;
     });
-    const rawSum = rawAmounts.reduce((s, v) => s + v, 0);
-    if (totalAppAmount > 0 && rawSum !== totalAppAmount) {
-      const knownLaterSum = batches.slice(1).reduce((s, b, idx) => s + (b.batchAmount > 0 ? b.batchAmount : rawAmounts[idx + 1]), 0);
-      if (totalAppAmount >= knownLaterSum) {
-        rawAmounts[0] = Math.max(0, totalAppAmount - knownLaterSum);
-      }
-    }
 
     const ordinalLabel = (n) => (n === 1 ? '1st Entry' : n === 2 ? '2nd Entry' : n === 3 ? '3rd Entry' : `Entry #${n}`);
     return batches.map((b, i) => ({
@@ -3444,8 +3459,8 @@
       entryNumber: b.entryNumber,
       entryLabel: ordinalLabel(b.batchIndex || (i + 1)),
       codesText: b.codesText || '',
-      amount: rawAmounts[i],
-      dateIso: b.batchDateIso || (i === 0 ? (app.createdAt || app.paymentTimestamp || '') : (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt || '')),
+      amount: batchAmounts[i],
+      dateIso: b.batchDateIso || b.batchDateLabel || (i === 0 ? (app.createdAt || app.paymentTimestamp || '') : (app.paymentProofUploadedAt || app.paymentTimestamp || app.updatedAt || app.createdAt || '')),
       dateLabel: b.batchDateLabel || '',
       isApproved: b.isApproved
     }));
