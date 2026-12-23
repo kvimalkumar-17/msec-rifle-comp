@@ -86,6 +86,11 @@ create table if not exists public.registrations (
 );
 
 -- Safe column migrations for existing databases (must run BEFORE creating indexes on new columns)
+alter table public.registrations add column if not exists registration_order integer not null default 1;
+alter table public.registrations add column if not exists dob_iso date;
+alter table public.registrations add column if not exists age_years integer;
+alter table public.registrations add column if not exists aadhaar_number text not null default '';
+alter table public.registrations add column if not exists utr text not null default '';
 alter table public.registrations add column if not exists payment_status text not null default 'pending_verification';
 alter table public.registrations add column if not exists payment_proof_path text not null default '';
 alter table public.registrations add column if not exists payment_proof_name text not null default '';
