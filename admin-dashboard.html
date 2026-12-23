@@ -1384,6 +1384,19 @@
       return buildRegistrationDetailsPdfBlob(app);
     }
 
+    const adminDriveDocCache = new Map();
+    function getCachedAdminDoc(key) {
+      return adminDriveDocCache.get(key) || null;
+    }
+    function setCachedAdminDoc(key, value) {
+      if (!key || !value || !value.blob) return;
+      if (adminDriveDocCache.size >= 40) {
+        const oldestKey = adminDriveDocCache.keys().next().value;
+        if (oldestKey) adminDriveDocCache.delete(oldestKey);
+      }
+      adminDriveDocCache.set(key, value);
+    }
+
     async function handleUploadedDocAction(uid, docKey, downloadOnly) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
@@ -1405,9 +1418,15 @@
       let blob;
       let filename = docObj.name || `${uid}-${docKey}`;
       let isImage = false;
+      const cacheKey = `${String(app.uid || '').toUpperCase()}::${docKey}`;
+      const cachedDoc = getCachedAdminDoc(cacheKey);
 
       if (!isDriveOnlyDoc && docObj.dataUrl) {
         blob = dataUrlToBlob(docObj.dataUrl);
+        isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
+      } else if (cachedDoc && cachedDoc.blob) {
+        blob = cachedDoc.blob;
+        filename = cachedDoc.fileName || filename;
         isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
       } else if (!isDriveOnlyDoc && app.isDemoLocalhost && docKey === 'photo') {
         blob = buildDemoPhotoBlob(app);
@@ -1432,6 +1451,7 @@
         }
         blob = driveRes.blob;
         filename = driveRes.fileName || filename;
+        setCachedAdminDoc(cacheKey, { blob, fileName: filename });
         isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
       }
 

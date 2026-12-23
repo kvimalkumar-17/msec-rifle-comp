@@ -1,5 +1,6 @@
 const {
   buildParticipantFolderName,
+  getAccessToken,
   findParticipantFolder,
   findDocumentInFolder,
   fetchDriveFileBytes,
@@ -83,7 +84,11 @@ module.exports = async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Invalid document key.' });
     }
 
-    const isAdmin = await verifyAdminWithSupabase(adminId, adminPassword);
+    // Overlap Supabase admin auth check with Google OAuth token warm-up on cold starts
+    const [isAdmin] = await Promise.all([
+      verifyAdminWithSupabase(adminId, adminPassword),
+      getAccessToken().catch(() => null)
+    ]);
     if (!isAdmin) {
       return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Admin session.' });
     }
