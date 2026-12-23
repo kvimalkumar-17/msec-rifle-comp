@@ -1353,6 +1353,14 @@
         addRowPair('Aadhaar Card', `${(docs.aadhar && docs.aadhar.name) || 'Not uploaded'} (${(docs.aadhar && docs.aadhar.size) || '-'})`, 'Aadhaar Status', docEval.aadhar.label);
         addRowPair('Optional Certificate', `${(docs.birthCert && docs.birthCert.name) || 'Not uploaded'} (${(docs.birthCert && docs.birthCert.size) || '-'})`, 'Optional Status', docEval.optionalCert.label);
 
+        if (MSECPortal.drawOfficialPdfWatermark) {
+          const pageTotal = doc.getNumberOfPages();
+          for (let pIdx = 1; pIdx <= pageTotal; pIdx += 1) {
+            doc.setPage(pIdx);
+            MSECPortal.drawOfficialPdfWatermark(doc, logos);
+          }
+        }
+
         return doc.output('blob');
       }
 
@@ -1471,6 +1479,9 @@
         doc.text(`Aadhaar Number: ${app.aadhaarNumber || 'N/A'}`, 25, 76);
         doc.text(`Date of Birth: ${app.dob || 'N/A'}`, 25, 86);
         doc.text(`File Name: ${(app.docs && app.docs[docKey] && app.docs[docKey].name) || 'Document.pdf'}`, 25, 96);
+        if (MSECPortal.drawOfficialPdfWatermark) {
+          MSECPortal.drawOfficialPdfWatermark(doc, null);
+        }
         return doc.output('blob');
       }
       return buildRegistrationDetailsPdfBlob(app);
@@ -2426,6 +2437,14 @@
             doc.text(String(p.aadhaar || 'Not Provided'), 138, y + 6);
             y += 9;
           });
+        }
+
+        if (MSECPortal.drawOfficialPdfWatermark) {
+          const pageTotal = doc.getNumberOfPages();
+          for (let pIdx = 1; pIdx <= pageTotal; pIdx += 1) {
+            doc.setPage(pIdx);
+            MSECPortal.drawOfficialPdfWatermark(doc, logos);
+          }
         }
 
         return doc.output('blob');
@@ -3479,6 +3498,14 @@
       doc.setFontSize(10);
       doc.text(`${isOverall ? 'OVERALL TOTAL AMOUNT' : 'DATE TOTAL AMOUNT'} (${rows.length} Registration${rows.length === 1 ? '' : 's'})`, 18, y + 6.6);
       doc.text(`Rs. ${Number(totalAmount || 0).toFixed(2)}`, 192, y + 6.6, { align: 'right' });
+
+      if (MSECPortal.drawOfficialPdfWatermark) {
+        const pageTotal = doc.getNumberOfPages();
+        for (let pIdx = 1; pIdx <= pageTotal; pIdx += 1) {
+          doc.setPage(pIdx);
+          MSECPortal.drawOfficialPdfWatermark(doc, logos);
+        }
+      }
 
       const blob = doc.output('blob');
       const fileSlug = isOverall

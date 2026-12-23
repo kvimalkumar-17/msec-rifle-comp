@@ -855,29 +855,45 @@
 
     function updateConfirmationPanelState(st, appRecord) {
       const resolvedApp = appRecord !== undefined ? appRecord : getCheckoutAppRecord(st);
+      const currentSessionEvents = (st && Array.isArray(st.selectedEvents) && st.selectedEvents.length > 0)
+        ? st.selectedEvents
+        : [];
+      const currentSessionAmount = MSECPortal.calculateTotals(st || {}).grandTotal;
       const fallbackPayment = getSessionPaymentFallback(st);
-      const targetApp = resolvedApp || {
-        uid: st && st.uid,
-        name: st && st.athlete && st.athlete.name,
-        district: st && st.athlete && st.athlete.district,
-        club: st && st.athlete && st.athlete.clubName,
-        disciplines: ((st && st.selectedEvents) || []).map((e) => e.code).join(' • '),
-        amount: MSECPortal.calculateTotals(st || {}).grandTotal,
-        feeTier: MSECPortal.getPricingTier().tier,
-        perEventFee: MSECPortal.getPricingTier().perEventFee,
-        lunchRequired: Boolean(st && st.athlete && st.athlete.lunchRequired),
-        lunchCount: (st && st.athlete && st.athlete.lunchRequired) ? Math.max(1, parseInt(st.athlete.lunchCount, 10) || 1) : 0,
-        utr: (st && st.payment && st.payment.utr) || '',
-        receiptNo: st && st.payment && st.payment.receiptNo,
-        paymentMode: PAYMENT_MODE_LABEL,
-        paymentTimestamp: st && st.payment && st.payment.timestamp,
-        paymentStatus: fallbackPayment.paymentStatus,
-        paymentProofPath: fallbackPayment.paymentProofPath,
-        paymentProofName: fallbackPayment.paymentProofName,
-        paymentVerifiedAt: st && st.payment && st.payment.verifiedAt,
-        paymentVerifiedBy: st && st.payment && st.payment.verifiedBy,
-        payment: st && st.payment
-      };
+      const targetApp = resolvedApp
+        ? Object.assign({}, resolvedApp, {
+          lastPaymentAmount: (st && st.payment && typeof st.payment.lastAmount === 'number' && st.payment.lastAmount > 0)
+            ? st.payment.lastAmount
+            : (resolvedApp.lastPaymentAmount || currentSessionAmount || resolvedApp.amount),
+          lastPaymentEvents: (st && st.payment && Array.isArray(st.payment.lastEvents) && st.payment.lastEvents.length > 0)
+            ? st.payment.lastEvents
+            : (resolvedApp.lastPaymentEvents || currentSessionEvents || resolvedApp.selectedEvents)
+        })
+        : {
+          uid: st && st.uid,
+          name: st && st.athlete && st.athlete.name,
+          district: st && st.athlete && st.athlete.district,
+          club: st && st.athlete && st.athlete.clubName,
+          selectedEvents: currentSessionEvents,
+          lastPaymentEvents: currentSessionEvents,
+          lastPaymentAmount: currentSessionAmount,
+          disciplines: currentSessionEvents.map((e) => e.code).join(' • '),
+          amount: currentSessionAmount,
+          feeTier: MSECPortal.getPricingTier().tier,
+          perEventFee: MSECPortal.getPricingTier().perEventFee,
+          lunchRequired: Boolean(st && st.athlete && st.athlete.lunchRequired),
+          lunchCount: (st && st.athlete && st.athlete.lunchRequired) ? Math.max(1, parseInt(st.athlete.lunchCount, 10) || 1) : 0,
+          utr: (st && st.payment && st.payment.utr) || '',
+          receiptNo: st && st.payment && st.payment.receiptNo,
+          paymentMode: PAYMENT_MODE_LABEL,
+          paymentTimestamp: st && st.payment && st.payment.timestamp,
+          paymentStatus: fallbackPayment.paymentStatus,
+          paymentProofPath: fallbackPayment.paymentProofPath,
+          paymentProofName: fallbackPayment.paymentProofName,
+          paymentVerifiedAt: st && st.payment && st.payment.verifiedAt,
+          paymentVerifiedBy: st && st.payment && st.payment.verifiedBy,
+          payment: st && st.payment
+        };
 
       const pInfo = MSECPortal.getPaymentStatusInfo(targetApp);
       const isSubmitted = Boolean((st && st.payment && st.payment.submitted) || pInfo.hasProof || pInfo.isVerified);
@@ -1048,9 +1064,11 @@
           return clonedDocs;
         })(),
         selectedEvents: JSON.parse(JSON.stringify(mergedEvents)),
+        lastPaymentEvents: JSON.parse(JSON.stringify(st.selectedEvents || [])),
+        lastPaymentAmount: Number(totals.grandTotal || 0),
         optedCategoryCount: mergedEvents.length,
         disciplines: mergedEvents.map((e) => e.code).join(' • ') || 'Pending',
-        disciplineDesc: mergedEvents.map((e) => e.shortTitle).join(', ') || '10M Air Rifle',
+        disciplineDesc: mergedEvents.map((e) => `${e.code} ${e.title || e.shortTitle}`).join(', ') || '10M Air Rifle Peep Sight (NR)',
         amount: combinedAmount,
         utr: combinedUtr,
         paymentProofPath: st.payment.proofPath || (existingApp && existingApp.paymentProofPath) || '',
@@ -1252,6 +1270,8 @@
           const prevCleanUtr = (s.payment.utr && s.payment.utr !== 'Pending' && s.payment.utr !== 'Submitted with Screenshot Proof') ? s.payment.utr : '';
           s.payment.utr = utrVal || prevCleanUtr || '';
           s.payment.timestamp = nowLabel;
+          s.payment.lastAmount = Number(totals.grandTotal || 0);
+          s.payment.lastEvents = JSON.parse(JSON.stringify(s.selectedEvents || []));
           s.payment.submitted = true;
           s.payment.status = 'pending';
           s.payment.paymentStatus = 'pending_verification';
@@ -1438,15 +1458,42 @@
       const utrInputEl = document.getElementById('utrInput');
       const liveUtr = utrInputEl ? String(utrInputEl.value || '').trim() : '';
       const baseRecord = getCheckoutAppRecord(st);
+      const currentSessionEvents = (st && Array.isArray(st.selectedEvents) && st.selectedEvents.length > 0)
+        ? st.selectedEvents
+        : ((st && st.payment && Array.isArray(st.payment.lastEvents)) ? st.payment.lastEvents : []);
+      const sessionPaidAmount = (st && st.payment && typeof st.payment.lastAmount === 'number' && st.payment.lastAmount > 0)
+        ? st.payment.lastAmount
+        : (totals.grandTotal || 0);
+      const resolvedPaidEvents = (currentSessionEvents && currentSessionEvents.length > 0)
+        ? currentSessionEvents
+        : (baseRecord && Array.isArray(baseRecord.lastPaymentEvents) && baseRecord.lastPaymentEvents.length > 0
+          ? baseRecord.lastPaymentEvents
+          : (baseRecord && baseRecord.selectedEvents) || []);
+      const mergedSelectedEvents = (baseRecord && Array.isArray(baseRecord.selectedEvents) && baseRecord.selectedEvents.length > 0)
+        ? MSECPortal.mergeUniqueEvents(baseRecord.selectedEvents, resolvedPaidEvents)
+        : resolvedPaidEvents;
       const appRecord = baseRecord
-        ? Object.assign({}, baseRecord, selectedProofFile ? { paymentProofName: selectedProofFile.name } : {}, liveUtr ? { utr: liveUtr } : {})
+        ? Object.assign(
+          {},
+          baseRecord,
+          {
+            selectedEvents: mergedSelectedEvents,
+            lastPaymentEvents: resolvedPaidEvents,
+            lastPaymentAmount: sessionPaidAmount || baseRecord.lastPaymentAmount || baseRecord.amount
+          },
+          selectedProofFile ? { paymentProofName: selectedProofFile.name } : {},
+          liveUtr ? { utr: liveUtr } : {}
+        )
         : {
           uid: st.uid,
           name: st.athlete.name,
           district: st.athlete.district,
           competitionDistrict: st.athlete.competitionDistrict,
           club: st.athlete.clubName,
-          disciplines: (st.selectedEvents || []).map((e) => e.code).join(' • '),
+          selectedEvents: mergedSelectedEvents,
+          lastPaymentEvents: resolvedPaidEvents,
+          lastPaymentAmount: totals.grandTotal,
+          disciplines: mergedSelectedEvents.map((e) => e.code).join(' • '),
           amount: totals.grandTotal,
           feeTier: totals.feeTier,
           perEventFee: totals.perEventFee,
@@ -1501,7 +1548,7 @@
           <div class="flex items-center gap-space-sm">
             <span class="px-2 h-8 rounded bg-primary/10 text-primary flex items-center justify-center font-label-sm text-label-sm font-bold shrink-0">${ev.code}</span>
             <div>
-              <div class="font-title-md text-title-md font-semibold text-on-surface">${ev.title}</div>
+              <div class="font-title-md text-title-md font-semibold text-on-surface">${ev.code} ${ev.title}</div>
               <div class="font-body-sm text-body-sm text-secondary">${ev.subtitle || ev.categoryLabel}</div>
             </div>
           </div>

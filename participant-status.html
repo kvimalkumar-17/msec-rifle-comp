@@ -1121,6 +1121,10 @@
         doc.setTextColor(100, 116, 139);
         doc.text('Issued electronically by MSEC Air Rifle Club, Mepco Schlenk Engineering College, Sivakasi.', pageX + pageW / 2, pageY + pageH - 8, { align: 'center' });
 
+        if (MSECPortal.drawOfficialPdfWatermark) {
+          MSECPortal.drawOfficialPdfWatermark(doc, { crestLogo, clubLogo });
+        }
+
         doc.save(filename);
       } else {
         const blob = buildFallbackPdfBlob(card);

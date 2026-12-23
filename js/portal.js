@@ -205,10 +205,10 @@
   ];
 
   // Official 42 Events Structure (Circular dated 21.12.2026)
-  // A: 10M Air Rifle (NR) [PSAR1-14] • B: 10M Air Pistol (NR) [AP1-14] • C: 10M Open Sight [OSAR1-14]
+  // A: 10M Air Rifle Peep Sight (NR) [PSAR1-14] • B: 10M Air Pistol (NR) [AP1-14] • C: 10M Open Sight [OSAR1-14]
   const WEAPON_GROUPS = [
-    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle (NR)', shortPrefix: '10M Air Rifle NR (Peep Sight)', fullPrefix: '10M Air Rifle (NR) [Peep Sight]' },
-    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol NR', fullPrefix: '10M Air Pistol (NR)' },
+    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle Peep Sight (NR)', shortPrefix: '10M Air Rifle Peep Sight (NR)', fullPrefix: '10M Air Rifle Peep Sight (NR)' },
+    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol (NR)', fullPrefix: '10M Air Pistol (NR)' },
     { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight' }
   ];
 
@@ -3141,16 +3141,27 @@
 
   function getParticipantCategories(app) {
     if (!app) return [];
+    const allCats = getAllCompetitionCategories();
     const seen = new Set();
     const list = [];
+    const resolveFullCategoryLabel = (code, fallbackLabel) => {
+      const codeNorm = String(code || '').trim().toUpperCase();
+      const matched = codeNorm ? allCats.find((c) => c.code.toUpperCase() === codeNorm) : null;
+      if (matched) {
+        return `${matched.weaponLabel} — ${matched.bracketLabel}`;
+      }
+      return String(fallbackLabel || codeNorm || '').trim();
+    };
     if (Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0) {
       app.selectedEvents.forEach((ev) => {
-        const label = (ev && (ev.title || ev.shortTitle || ev.code)) ? String(ev.title || ev.shortTitle || ev.code).trim() : '';
-        const key = ((ev && ev.code) ? String(ev.code).trim().toUpperCase() : label.toUpperCase());
+        const code = (ev && ev.code) ? String(ev.code).trim().toUpperCase() : '';
+        const rawLabel = (ev && (ev.title || ev.shortTitle || ev.code)) ? String(ev.title || ev.shortTitle || ev.code).trim() : '';
+        const label = resolveFullCategoryLabel(code, rawLabel);
+        const key = code || label.toUpperCase();
         if (label && !seen.has(key)) {
           seen.add(key);
           list.push({
-            code: (ev && ev.code) || '',
+            code,
             category: label
           });
         }
@@ -3165,7 +3176,7 @@
         if (!seen.has(key)) {
           seen.add(key);
           const catSuffix = app.category && app.category !== 'Pending' ? ` — ${app.category}` : '';
-          list.push({ code, category: `${code}${catSuffix}` });
+          list.push({ code: key, category: resolveFullCategoryLabel(key, `${key}${catSuffix}`) });
         }
       });
     }
@@ -3867,6 +3878,36 @@
     try { doc.addImage(dataUrl, fmt, x, y, w, h); } catch (e) { }
   }
 
+  function drawOfficialPdfWatermark(doc, logos, opts) {
+    if (!doc) return;
+    const resolvedLogos = logos && (logos.clubLogo || logos.crestLogo)
+      ? logos
+      : { crestLogo: PDF_LOGO_CACHE.crestLogo, clubLogo: PDF_LOGO_CACHE.clubLogo };
+    const wmImg = resolvedLogos.clubLogo || resolvedLogos.crestLogo;
+    if (!wmImg) return;
+    if (typeof doc.GState !== 'function' || typeof doc.setGState !== 'function') return;
+
+    const cfg = opts || {};
+    const size = cfg.size || 116;
+    const x = typeof cfg.x === 'number' ? cfg.x : (210 - size) / 2;
+    const y = typeof cfg.y === 'number' ? cfg.y : (297 - size) / 2 + 8;
+    const opacity = typeof cfg.opacity === 'number' ? cfg.opacity : 0.11;
+    const fmt = String(wmImg).startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+
+    try {
+      if (typeof doc.saveGraphicsState === 'function') doc.saveGraphicsState();
+      doc.setGState(new doc.GState({ opacity }));
+      doc.addImage(wmImg, fmt, x, y, size, size);
+      if (typeof doc.restoreGraphicsState === 'function') {
+        doc.restoreGraphicsState();
+      } else {
+        doc.setGState(new doc.GState({ opacity: 1 }));
+      }
+    } catch (e) {
+      try { doc.setGState(new doc.GState({ opacity: 1 })); } catch (e2) { }
+    }
+  }
+
   function drawOfficialPdfLetterhead(doc, logos, topY = 10) {
     const resolvedLogos = logos && (logos.crestLogo || logos.clubLogo)
       ? logos
@@ -3909,8 +3950,30 @@
       ? 'VERIFIED & PAID'
       : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'SUBMITTED (PENDING ADMIN VERIFICATION)');
     const docNoLabel = isReceiptDownload ? 'Receipt No' : 'Acknowledgement Ref No';
-    const feeLabel = isVerifiedReceipt ? 'Total Amount Paid' : 'Registration Fee Paid';
-    const categoriesText = (app && app.disciplines) || getParticipantCategories(app).map((c) => c.code || c.category).join(' • ') || 'N/A';
+    const allCategories = getParticipantCategories(app);
+    const paidEvents = (Array.isArray(app && app.lastPaymentEvents) && app.lastPaymentEvents.length > 0)
+      ? getParticipantCategories({ selectedEvents: app.lastPaymentEvents })
+      : allCategories;
+    const hasSeparateCurrentPayment = Boolean(
+      Array.isArray(app && app.lastPaymentEvents) &&
+      app.lastPaymentEvents.length > 0 &&
+      allCategories.length > paidEvents.length
+    );
+    const computedPerEventFee = Number((app && app.perEventFee) || (app && app.feeTier === 'late' ? 1500 : 500));
+    const receiptAmount = (app && typeof app.lastPaymentAmount === 'number' && app.lastPaymentAmount > 0)
+      ? Number(app.lastPaymentAmount)
+      : (hasSeparateCurrentPayment
+        ? paidEvents.length * computedPerEventFee
+        : Number((app && app.amount) || (paidEvents.length * computedPerEventFee) || 0));
+    const feeLabel = isVerifiedReceipt
+      ? (hasSeparateCurrentPayment ? 'Amount Paid (This Entry)' : 'Total Amount Paid')
+      : (hasSeparateCurrentPayment ? 'Current Entry Fee Paid' : 'Registration Fee Paid');
+    const formatCatList = (items) => {
+      if (!items || items.length === 0) return String((app && app.disciplines) || 'N/A');
+      return items.map((c) => `${c.code ? c.code + ': ' : ''}${c.category}`).join('\n');
+    };
+    const paidCategoriesText = formatCatList(paidEvents);
+    const allCategoriesText = formatCatList(allCategories);
     const cleanUtr = (app && app.utr && !/^pending/i.test(String(app.utr).trim())) ? String(app.utr).trim() : '';
 
     if (window.jspdf && window.jspdf.jsPDF) {
@@ -3992,9 +4055,14 @@
       drawCleanRow('Participant Name', String((app && app.name) || 'N/A').toUpperCase());
       drawCleanRow('District & Club', `${(app && (app.competitionDistrict || app.district)) || 'N/A'}  •  ${(app && app.club) || 'N/A'}`);
       drawCleanRow('Venue & Dates', `${COMPETITION_CONFIG.venueName}, Sivakasi  •  ${COMPETITION_CONFIG.matchDatesLabel}`);
-      drawCleanRow('Selected Events', categoriesText);
+      if (hasSeparateCurrentPayment) {
+        drawCleanRow(`Paid Categories (${paidEvents.length})`, paidCategoriesText);
+        drawCleanRow(`All UID Categories (${allCategories.length})`, allCategoriesText);
+      } else {
+        drawCleanRow(`Selected Categories (${allCategories.length || 1})`, allCategoriesText);
+      }
       drawCleanRow('Fee Tier & Rate', feeTierLabel);
-      drawCleanRow(feeLabel, `INR ${Number((app && app.amount) || 0).toFixed(2)}`);
+      drawCleanRow(feeLabel, `INR ${Number(receiptAmount || 0).toFixed(2)}`);
       drawCleanRow('Lunch Preference', (app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No');
       drawCleanRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
       if (cleanUtr) {
@@ -4015,6 +4083,7 @@
         ? 'Verified Official Payment Receipt — MSEC Air Rifle Club, Sivakasi (under the auspices of Tamil Nadu Shooting Association).'
         : 'System-generated Payment Receipt upon registration & payment screenshot submission. Subject to Admin verification.';
       doc.text(doc.splitTextToSize(footNote, 180), 14, y);
+      drawOfficialPdfWatermark(doc, logos);
 
       return {
         blob: doc.output('blob'),
@@ -4031,8 +4100,8 @@
       `Status: ${statusLabel}`,
       `${docNoLabel}: ${(app && app.receiptNo) || 'N/A'}`,
       `UID: ${(app && app.uid) || 'N/A'} | Name: ${(app && app.name) || 'N/A'}`,
-      `Events: ${categoriesText}`,
-      `${feeLabel}: INR ${Number((app && app.amount) || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
+      `Events: ${allCategoriesText.replace(/\n/g, ' | ')}`,
+      `${feeLabel}: INR ${Number(receiptAmount || 0).toFixed(2)} (${(app && app.feeTier === 'late') ? 'Late Rs.1500/event' : 'Normal Rs.500/event'})`,
       `Lunch: ${(app && app.lunchRequired) ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No'} | Status: ${statusLabel}`,
       cleanUtr ? `UTR / Ref: ${cleanUtr}` : 'Payment Mode: Bank Transfer (UPI / IMPS / NEFT)'
     ];
@@ -4133,6 +4202,7 @@
     downloadPaymentDocumentPdf,
     loadOfficialPdfLogos,
     drawOfficialPdfLetterhead,
+    drawOfficialPdfWatermark,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,
