@@ -1717,6 +1717,7 @@
       };
 
       setBtnBusy(true);
+      const wizTrace = MSECPortal.perf ? MSECPortal.perf.start('wizard_proceed_to_checkout') : null;
       try {
         const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
         const lunchCountEl = document.getElementById("lunchCountInput");
@@ -1747,6 +1748,7 @@
         }
 
         const dobCheck = syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: true });
+        if (MSECPortal.perf) MSECPortal.perf.mark(wizTrace, 'aadhaarAndDobValidation');
         if (!dobCheck.ok) {
           scrollToStep("sec-personal");
           const dispEl = document.getElementById("dobDisplayInput");
@@ -1827,6 +1829,7 @@
         }
 
         const savedSt = persistFormToState();
+        if (MSECPortal.perf) MSECPortal.perf.mark(wizTrace, 'uidAndStatePersist');
 
         // Stage attached documents in IndexedDB in parallel under final resolved UID
         const docKeysToStage = ['photo', 'aadhar', 'birthCert'];
@@ -1867,6 +1870,10 @@
             }
           }
         }));
+        if (MSECPortal.perf) {
+          MSECPortal.perf.mark(wizTrace, 'stageDocsLocal');
+          MSECPortal.perf.end(wizTrace, { ok: true });
+        }
         window.location.href = 'payment-checkout.html';
       } catch (err) {
         MSECPortal.showToast((err && err.message) || 'Could not validate registration details. Please try again.', 'error');

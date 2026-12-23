@@ -343,7 +343,7 @@
               </div>
             </div>
 
-            <button type="submit"
+            <button id="adminLoginBtn" type="submit"
               class="w-full py-3 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md font-bold shadow-sm transition-all flex items-center justify-center gap-2">
               <span class="material-symbols-outlined text-title-md">lock_open</span>
               <span>Login to Admin Dashboard</span>
@@ -390,20 +390,57 @@
       }
     }
 
+    let isAdminLoggingIn = false;
+
     async function submitAdminLogin(e) {
       e.preventDefault();
-      document.getElementById('adminErrorBox').classList.add('hidden');
-      const res = await MSECPortal.loginAdmin(
-        document.getElementById('adminUser').value,
-        document.getElementById('adminPass').value
-      );
-      if (!res.ok) {
-        document.getElementById('adminErrorMsg').textContent = res.error;
-        document.getElementById('adminErrorBox').classList.remove('hidden');
-        return;
+      if (isAdminLoggingIn) return;
+      isAdminLoggingIn = true;
+      const loginStartTs = (typeof performance !== 'undefined' && performance.now) ? Date.now() : Date.now();
+      const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const btn = document.getElementById('adminLoginBtn');
+      const prevBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="material-symbols-outlined text-title-md animate-spin">refresh</span><span>Verifying Credentials...</span>`;
       }
-      MSECPortal.showToast('Admin authenticated via Supabase. Loading Scrutiny Console...', 'success');
-      setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 300);
+      document.getElementById('adminErrorBox').classList.add('hidden');
+      try {
+        const res = await MSECPortal.loginAdmin(
+          document.getElementById('adminUser').value,
+          document.getElementById('adminPass').value
+        );
+        if (!res.ok) {
+          document.getElementById('adminErrorMsg').textContent = res.error;
+          document.getElementById('adminErrorBox').classList.remove('hidden');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = prevBtnHtml;
+          }
+          isAdminLoggingIn = false;
+          return;
+        }
+        const authMs = Number((((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0).toFixed(1));
+        try {
+          sessionStorage.setItem('msec_admin_login_perf', JSON.stringify({
+            redirectStartEpochMs: Date.now(),
+            loginFlowStartEpochMs: loginStartTs,
+            authMs
+          }));
+        } catch (err) {}
+        if (btn) {
+          btn.innerHTML = `<span class="material-symbols-outlined text-title-md">check_circle</span><span>Opening Dashboard...</span>`;
+        }
+        window.location.replace('admin-dashboard.html');
+      } catch (err) {
+        document.getElementById('adminErrorMsg').textContent = 'Unexpected network error during login. Please try again.';
+        document.getElementById('adminErrorBox').classList.remove('hidden');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevBtnHtml;
+        }
+        isAdminLoggingIn = false;
+      }
     }
 
     function adminSignOut() {

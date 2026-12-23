@@ -1425,53 +1425,98 @@
       openModal('docPreviewModal');
     }
 
+    let activePreviewRequestSeq = 0;
+
+    function showPreviewModalLoading(title, subtitle) {
+      document.getElementById('docPreviewSub').textContent = subtitle || 'Loading document...';
+      document.getElementById('docPreviewTitle').textContent = title || 'Loading...';
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      if (dlBtn) {
+        dlBtn.href = '#';
+        dlBtn.removeAttribute('download');
+      }
+      document.getElementById('docPreviewStage').innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-3 p-8 text-center">
+          <span class="material-symbols-outlined text-headline-lg text-primary animate-spin">refresh</span>
+          <div class="font-title-md font-bold text-on-surface">${escapeHtml(title || 'Loading payment screenshot...')}</div>
+          <div class="font-body-sm text-secondary">Fetching directly from secure storage...</div>
+        </div>
+      `;
+      openModal('docPreviewModal');
+    }
+
     async function handlePaymentProofAction(uid, downloadOnly, proofIndex) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
+      const trace = MSECPortal.perf ? MSECPortal.perf.start('admin_payment_proof_open') : null;
+      const reqSeq = ++activePreviewRequestSeq;
       const pInfo = MSECPortal.getPaymentStatusInfo(app);
-      MSECPortal.showToast('Responding... Loading payment screenshot...', 'info');
-      if (typeof proofIndex !== 'number' && !pInfo.hasProof && !app.paymentProofPath) {
-        const driveFallback = await MSECPortal.fetchAdminDriveDocumentBlob({
+
+      if (!downloadOnly) {
+        showPreviewModalLoading(
+          app.paymentProofName || `${app.uid} Payment Screenshot`,
+          `Payment Screenshot • ${app.uid}`
+        );
+      } else {
+        MSECPortal.showToast('Downloading payment screenshot...', 'info');
+      }
+
+      const proofPath = String(app.paymentProofPath || '').trim();
+      const useDriveExplicit = typeof proofIndex === 'number' || proofPath.startsWith('drive:');
+      let res = (!useDriveExplicit && (pInfo.hasProof || proofPath))
+        ? await MSECPortal.fetchPaymentProofBlobAsync(app)
+        : { ok: false };
+
+      let proofCount = 0;
+      let resolvedIdx = typeof proofIndex === 'number' ? proofIndex : 0;
+
+      // Only query Google Drive if Supabase Storage / cache failed or Drive was explicitly stored/indexed
+      if (!res.ok || !res.blob) {
+        const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
           name: app.name,
           docKey: 'paymentProof',
-          download: Boolean(downloadOnly)
+          download: Boolean(downloadOnly),
+          proofIndex: typeof proofIndex === 'number' ? proofIndex : undefined
         });
-        if (!driveFallback.ok || !driveFallback.blob) {
-          MSECPortal.showToast('No payment proof screenshot uploaded yet.', 'warning');
-          return;
-        }
-        return presentPaymentProofBlob(app, uid, driveFallback.blob, driveFallback.fileName, downloadOnly, driveFallback.proofCount, driveFallback.proofIndex);
-      }
-      let res = typeof proofIndex === 'number'
-        ? { ok: false }
-        : await MSECPortal.fetchPaymentProofBlobAsync(app);
-      let proofCount = 0;
-      let resolvedIdx = 0;
-      const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
-        uid: app.uid,
-        aadhaar: app.aadhaarNumber,
-        name: app.name,
-        docKey: 'paymentProof',
-        download: Boolean(downloadOnly),
-        proofIndex: typeof proofIndex === 'number' ? proofIndex : undefined
-      });
-      if (driveRes.ok && driveRes.blob) {
-        proofCount = driveRes.proofCount || 0;
-        resolvedIdx = driveRes.proofIndex || 0;
-        if (!res.ok || !res.blob || typeof proofIndex === 'number') {
-          res = { ok: true, blob: driveRes.blob, name: driveRes.fileName };
+        if (driveRes.ok && driveRes.blob) {
+          proofCount = driveRes.proofCount || 0;
+          resolvedIdx = driveRes.proofIndex || 0;
+          res = { ok: true, blob: driveRes.blob, name: driveRes.fileName, source: 'drive' };
+          if (typeof proofIndex !== 'number' && MSECPortal.cachePaymentProofInMemory) {
+            MSECPortal.cachePaymentProofInMemory(`uid:${String(app.uid).toUpperCase()}::${proofPath}`, {
+              uid: String(app.uid).toUpperCase(),
+              blob: driveRes.blob,
+              name: driveRes.fileName,
+              source: 'drive'
+            });
+          }
         }
       }
+
+      if (reqSeq !== activePreviewRequestSeq) return;
+      if (MSECPortal.perf) MSECPortal.perf.mark(trace, 'fetchComplete', { ok: Boolean(res && res.ok), source: (res && res.source) || 'none' });
+
       if (!res.ok || !res.blob) {
-        MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'error');
+        if (!downloadOnly) {
+          document.getElementById('docPreviewStage').innerHTML = `
+            <div class="flex flex-col items-center justify-center gap-2 p-8 text-center">
+              <span class="material-symbols-outlined text-headline-lg text-error">broken_image</span>
+              <div class="font-title-md font-bold text-on-surface">Payment Screenshot Unavailable</div>
+              <div class="font-body-sm text-secondary max-w-md">${escapeHtml(res.error || 'No payment proof screenshot uploaded yet.')}</div>
+            </div>
+          `;
+        }
+        MSECPortal.showToast(res.error || 'Could not load payment proof screenshot.', 'warning');
+        if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: false });
         return;
       }
-      return presentPaymentProofBlob(app, uid, res.blob, res.name, downloadOnly, proofCount, resolvedIdx);
+
+      return presentPaymentProofBlob(app, uid, res.blob, res.name, downloadOnly, proofCount, resolvedIdx, trace);
     }
 
-    function presentPaymentProofBlob(app, uid, blob, resName, downloadOnly, proofCount, proofIndex) {
+    function presentPaymentProofBlob(app, uid, blob, resName, downloadOnly, proofCount, proofIndex, trace) {
       const filename = resName || app.paymentProofName || `${uid}-payment-proof.png`;
       const isImage = (blob.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(filename);
       const url = URL.createObjectURL(blob);
@@ -1484,6 +1529,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         MSECPortal.showToast(`Downloaded ${filename}`, 'success');
+        if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: true, mode: 'download' });
         return;
       }
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
@@ -1504,12 +1550,31 @@
             </button>
           `).join('')}</div>`
         : '';
-      const mediaHtml = isImage
-        ? `<img src="${url}" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`
-        : `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
-      document.getElementById('docPreviewStage').innerHTML = totalProofs > 1
-        ? `<div class="w-full h-full flex flex-col items-center justify-center">${navHtml}<div class="flex-1 w-full min-h-0 flex items-center justify-center">${mediaHtml}</div></div>`
-        : mediaHtml;
+      const stage = document.getElementById('docPreviewStage');
+      if (isImage) {
+        stage.innerHTML = totalProofs > 1
+          ? `<div class="w-full h-full flex flex-col items-center justify-center">${navHtml}<div class="flex-1 w-full min-h-0 flex items-center justify-center"><img id="docPreviewImgEl" src="${url}" decoding="async" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain"></div></div>`
+          : `<img id="docPreviewImgEl" src="${url}" decoding="async" alt="${escapeHtml(filename)}" class="max-h-full max-w-full rounded-xl shadow-md border border-outline-variant/50 bg-white object-contain">`;
+        const imgEl = document.getElementById('docPreviewImgEl');
+        if (imgEl) {
+          imgEl.onload = () => {
+            if (MSECPortal.perf && trace) {
+              MSECPortal.perf.mark(trace, 'imageRender');
+              MSECPortal.perf.end(trace, { ok: true, mode: 'preview' });
+            }
+          };
+          imgEl.onerror = () => {
+            stage.innerHTML = `<div class="p-8 text-center text-error font-body-sm font-semibold">Unable to decode payment screenshot image. Try downloading the file instead.</div>`;
+            if (MSECPortal.perf && trace) MSECPortal.perf.end(trace, { ok: false, reason: 'decode_error' });
+          };
+        }
+      } else {
+        const frameHtml = `<iframe src="${url}" title="${escapeHtml(filename)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+        stage.innerHTML = totalProofs > 1
+          ? `<div class="w-full h-full flex flex-col items-center justify-center">${navHtml}<div class="flex-1 w-full min-h-0 flex items-center justify-center">${frameHtml}</div></div>`
+          : frameHtml;
+        if (MSECPortal.perf && trace) MSECPortal.perf.end(trace, { ok: true, mode: 'iframe' });
+      }
       openModal('docPreviewModal');
     }
 
@@ -3111,6 +3176,7 @@
 
     let shownSchemaMigrationNotice = false;
     let isRefreshingAdminData = false;
+    let lastAdminSyncMs = 0;
 
     function maybeNotifySchemaMigration(res) {
       if (res && res.schemaNeedsMigration && !shownSchemaMigrationNotice) {
@@ -3124,6 +3190,7 @@
       const admin = MSECPortal.requireAdminAuth();
       if (!admin || !admin._authPass) return;
       isRefreshingAdminData = true;
+      const trace = MSECPortal.perf ? MSECPortal.perf.start('admin_dashboard_load') : null;
       const btn = document.getElementById('adminRefreshBtn');
       const prevHtml = btn ? btn.innerHTML : '';
       if (btn && !silent) {
@@ -3131,22 +3198,31 @@
         btn.innerHTML = `<span class="material-symbols-outlined text-body-md animate-spin">sync</span><span>Syncing...</span>`;
       }
       try {
-        const [appsRes] = await Promise.all([
-          MSECPortal.fetchAdminApplicationsAsync(),
-          MSECPortal.fetchAdminResultsAsync()
-        ]);
-        if (!appsRes.ok && appsRes.error && !silent) {
-          MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
-        }
-        maybeNotifySchemaMigration(appsRes);
-        populateResultCategoryOptions();
-        populateAdminEventFilterOptions();
-        renderAdminResultsSection();
-        renderAdminRegGateControl();
-        renderQueue();
-        if (!silent && appsRes.ok) {
-          MSECPortal.showToast(`Synced ${appsRes.applications.length} registration record${appsRes.applications.length === 1 ? '' : 's'}.`, 'success');
-        }
+        // Progressive loading: launch registration list & results independently so neither blocks the other
+        const appsTask = MSECPortal.fetchAdminApplicationsAsync().then((appsRes) => {
+          if (MSECPortal.perf) MSECPortal.perf.mark(trace, 'registrationsFetch', { ok: Boolean(appsRes && appsRes.ok), count: appsRes && appsRes.applications ? appsRes.applications.length : 0 });
+          if (!appsRes.ok && appsRes.error && !silent) {
+            MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
+          }
+          maybeNotifySchemaMigration(appsRes);
+          populateAdminEventFilterOptions();
+          renderQueue();
+          if (!silent && appsRes.ok) {
+            MSECPortal.showToast(`Synced ${appsRes.applications.length} registration record${appsRes.applications.length === 1 ? '' : 's'}.`, 'success');
+          }
+          return appsRes;
+        });
+
+        const resultsTask = MSECPortal.fetchAdminResultsAsync().then((rRes) => {
+          if (MSECPortal.perf) MSECPortal.perf.mark(trace, 'resultsFetch');
+          populateResultCategoryOptions();
+          renderAdminResultsSection();
+          return rRes;
+        });
+
+        await Promise.allSettled([appsTask, resultsTask]);
+        lastAdminSyncMs = Date.now();
+        if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: true });
       } finally {
         isRefreshingAdminData = false;
         if (btn && !silent) {
@@ -3156,24 +3232,54 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
       const admin = MSECPortal.requireAdminAuth();
       if (!admin || !admin._authPass) {
         document.getElementById('adminRestrictedGate').classList.remove('hidden');
         return;
       }
+      // Show dashboard shell & cached state immediately before network fetches settle
       document.getElementById('adminAuthorizedContent').classList.remove('hidden');
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
-      await refreshAdminData(true);
+      renderAdminRegGateControl();
+      populateAdminEventFilterOptions();
+      populateResultCategoryOptions();
 
-      // Keep Admin view automatically synced when another tab submits or Admin returns to this tab
+      const cachedApps = MSECPortal.getApplications();
+      if (Array.isArray(cachedApps) && cachedApps.length > 0) {
+        renderQueue();
+      } else {
+        const tbody = document.getElementById('scrutinyTableBody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="7" class="p-space-lg text-center text-secondary font-body-md"><span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md text-primary animate-spin">sync</span><span>Loading registrations from Supabase...</span></span></td></tr>`;
+        }
+      }
+
+      try {
+        const rawPerf = sessionStorage.getItem('msec_admin_login_perf');
+        if (rawPerf) {
+          const parsedPerf = JSON.parse(rawPerf);
+          sessionStorage.removeItem('msec_admin_login_perf');
+          if (MSECPortal.perf && parsedPerf && parsedPerf.redirectStartEpochMs) {
+            const navMs = Math.max(0, Date.now() - Number(parsedPerf.redirectStartEpochMs));
+            const totalShellMs = Number((Number(parsedPerf.authMs || 0) + navMs).toFixed(1));
+            const bootTrace = MSECPortal.perf.start('admin_login_to_shell');
+            bootTrace.phases = { authRpcMs: parsedPerf.authMs || 0, redirectToShellMs: navMs };
+            MSECPortal.perf.end(bootTrace, { totalMs: totalShellMs, ok: true });
+          }
+        }
+      } catch (e) {}
+
+      refreshAdminData(true);
+
+      // Keep Admin view automatically synced when another tab submits or Admin returns after >= 20s
       window.addEventListener('storage', (ev) => {
         if (ev && ev.key === 'msec_rifle_portal_v5') {
           renderQueue();
         }
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === 'visible' && Date.now() - lastAdminSyncMs > 20000) {
           refreshAdminData(true);
         }
       });

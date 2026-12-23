@@ -6,6 +6,42 @@
   const SESSION_KEY = 'msec_rifle_session_v5';
   const MEET_CUTOFF_DATE = '2027-01-20';
 
+  const perfNow = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+  const perfHistory = [];
+  const perf = {
+    start(operation) {
+      const t0 = perfNow();
+      return { operation, t0, last: t0, phases: {} };
+    },
+    mark(trace, phase, meta) {
+      if (!trace) return 0;
+      const now = perfNow();
+      const delta = Number((now - trace.last).toFixed(1));
+      trace.last = now;
+      trace.phases[phase] = meta && typeof meta === 'object' ? Object.assign({ ms: delta }, meta) : delta;
+      return delta;
+    },
+    end(trace, extra) {
+      if (!trace) return null;
+      const totalMs = Number((perfNow() - trace.t0).toFixed(1));
+      const record = Object.assign({
+        operation: trace.operation,
+        totalMs,
+        phases: trace.phases,
+        ts: new Date().toISOString()
+      }, extra || {});
+      perfHistory.push(record);
+      if (perfHistory.length > 40) perfHistory.shift();
+      if (typeof console !== 'undefined' && console.debug) {
+        console.debug('[MSEC Perf]', record);
+      }
+      return record;
+    },
+    getLogs() {
+      return perfHistory.slice();
+    }
+  };
+
   const COMPETITION_CONFIG = {
     title: 'Mepco Sports Carnival: Southern Region Inter-District 10 M Rifle & Pistol Shooting Championship Competition – 2027',
     shortTitle: 'Mepco Sports Carnival – 2027 Championship',
@@ -1317,10 +1353,16 @@
     };
   }
 
-  // ---- Secure File Storage (IndexedDB local binary + Supabase Private Storage Bucket) ----
+  // ---- Secure File Storage (Singleton IndexedDB + In-Memory Cache + Supabase Private Bucket) ----
+  let localFilesDbPromise = null;
+  const memoryProofCache = new Map();
+  const inFlightProofDownloads = new Map();
+
   function openLocalFilesDb() {
-    return new Promise((resolve, reject) => {
+    if (localFilesDbPromise) return localFilesDbPromise;
+    localFilesDbPromise = new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
+        localFilesDbPromise = null;
         reject(new Error('IndexedDB unavailable'));
         return;
       }
@@ -1331,9 +1373,29 @@
           db.createObjectStore('paymentProofs', { keyPath: 'key' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error('Failed to open file store'));
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => {
+          db.close();
+          localFilesDbPromise = null;
+        };
+        resolve(db);
+      };
+      req.onerror = () => {
+        localFilesDbPromise = null;
+        reject(req.error || new Error('Failed to open file store'));
+      };
     });
+    return localFilesDbPromise;
+  }
+
+  function cachePaymentProofInMemory(cacheKey, entry) {
+    if (!cacheKey || !entry || !entry.blob) return;
+    if (memoryProofCache.size >= 40) {
+      const oldestKey = memoryProofCache.keys().next().value;
+      if (oldestKey) memoryProofCache.delete(oldestKey);
+    }
+    memoryProofCache.set(String(cacheKey), entry);
   }
 
   async function savePaymentProofBlobLocally(key, fileOrBlob, meta) {
@@ -1426,7 +1488,7 @@
     return `${safeUid}/${Date.now()}-${rand}.${ext}`;
   }
 
-  async function uploadPaymentProofToSupabase(uid, file) {
+  async function uploadPaymentProofToSupabase(uid, file, prebuiltPath) {
     if (!file) return { ok: false, error: 'Missing payment screenshot file.' };
     const ext = String((file.name || '').split('.').pop() || '').toLowerCase();
     const mime = String(file.type || '').toLowerCase();
@@ -1437,13 +1499,26 @@
     if (file.size > 1024 * 1024) {
       return { ok: false, error: 'Payment proof exceeds 1 MB max upload limit.' };
     }
-    const objectPath = buildProofStoragePath(uid, file);
+    const objectPath = prebuiltPath || buildProofStoragePath(uid, file);
+    cachePaymentProofInMemory(objectPath, {
+      blob: file,
+      name: file.name || objectPath.split('/').pop(),
+      source: 'memory'
+    });
+    if (uid) {
+      cachePaymentProofInMemory(`uid:${String(uid).toUpperCase()}`, {
+        blob: file,
+        name: file.name || objectPath.split('/').pop(),
+        source: 'memory'
+      });
+    }
     if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function') {
       return { ok: false, path: objectPath, error: 'Supabase not configured' };
     }
     try {
-      const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${objectPath}`;
-      const res = await fetch(endpoint, {
+      const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/');
+      const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${encodedPath}`;
+      const res = await fetchWithTimeout(endpoint, {
         method: 'POST',
         headers: {
           apikey: SUPABASE_CONFIG.publishableKey,
@@ -1452,7 +1527,7 @@
           'x-upsert': 'false'
         },
         body: file
-      });
+      }, 20000);
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
         return { ok: false, path: objectPath, status: res.status, error: errText || `Storage HTTP ${res.status}` };
@@ -1465,32 +1540,107 @@
 
   async function fetchPaymentProofBlobAsync(app) {
     if (!app) return { ok: false, error: 'Missing application record.' };
-    const localKeys = [app.paymentProofPath, app.uid ? `uid:${String(app.uid).toUpperCase()}` : ''].filter(Boolean);
-    for (const k of localKeys) {
-      const localEntry = await getPaymentProofBlobLocally(k);
-      if (localEntry && localEntry.blob) {
-        return { ok: true, blob: localEntry.blob, name: app.paymentProofName || localEntry.name, source: 'indexeddb' };
+    const trace = perf.start('payment_proof_fetch');
+    const cleanUid = app.uid ? String(app.uid).trim().toUpperCase() : '';
+    const proofPath = String(app.paymentProofPath || '').trim();
+    const isStoragePath = Boolean(proofPath && !proofPath.startsWith('drive:') && !proofPath.startsWith('local/'));
+    const cacheKeys = [
+      proofPath ? `path:${proofPath}` : '',
+      proofPath,
+      cleanUid ? `uid:${cleanUid}::${proofPath}` : '',
+      (!proofPath && cleanUid) ? `uid:${cleanUid}` : ''
+    ].filter(Boolean);
+
+    // 1. Instant in-memory Blob cache hit (<1ms, zero IndexedDB/network)
+    for (const ck of cacheKeys) {
+      const mem = memoryProofCache.get(ck);
+      if (mem && mem.blob && (!cleanUid || !mem.uid || mem.uid === cleanUid)) {
+        perf.mark(trace, 'memoryCacheHit', { source: 'memory' });
+        const perfStats = perf.end(trace, { source: 'memory', ok: true });
+        return { ok: true, blob: mem.blob, name: app.paymentProofName || mem.name, source: 'memory', perf: perfStats };
       }
     }
-    if (app.paymentProofPath && SUPABASE_CONFIG.isConfigured() && typeof fetch === 'function') {
-      try {
-        const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${app.paymentProofPath}`;
-        const res = await fetch(endpoint, {
-          method: 'GET',
-          headers: {
-            apikey: SUPABASE_CONFIG.publishableKey,
-            Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
-          }
-        });
-        if (res.ok) {
-          const blob = await res.blob();
-          return { ok: true, blob, name: app.paymentProofName || app.paymentProofPath.split('/').pop(), source: 'supabase' };
+    perf.mark(trace, 'memoryMiss');
+
+    // 2. Parallel IndexedDB lookup instead of sequential IDB opens
+    const idbKeys = Array.from(new Set([proofPath, cleanUid ? `uid:${cleanUid}` : ''].filter(Boolean)));
+    if (idbKeys.length > 0) {
+      const idbResults = await Promise.all(idbKeys.map((k) => getPaymentProofBlobLocally(k)));
+      for (const localEntry of idbResults) {
+        if (localEntry && localEntry.blob) {
+          const entry = {
+            uid: cleanUid,
+            blob: localEntry.blob,
+            name: app.paymentProofName || localEntry.name,
+            source: 'indexeddb'
+          };
+          if (proofPath) cachePaymentProofInMemory(`path:${proofPath}`, entry);
+          if (cleanUid) cachePaymentProofInMemory(`uid:${cleanUid}::${proofPath}`, entry);
+          perf.mark(trace, 'idbHit');
+          const perfStats = perf.end(trace, { source: 'indexeddb', ok: true });
+          return { ok: true, blob: localEntry.blob, name: entry.name, source: 'indexeddb', perf: perfStats };
         }
-        return { ok: false, error: `Storage HTTP ${res.status}` };
-      } catch (err) {
-        return { ok: false, error: err && err.message ? err.message : 'Network error' };
       }
     }
+    perf.mark(trace, 'idbMiss');
+
+    // 3. Direct Supabase private bucket fetch using exact DB path + in-flight deduplication + cache writeback
+    if (isStoragePath && SUPABASE_CONFIG.isConfigured() && typeof fetch === 'function') {
+      const inflightKey = `${cleanUid}::${proofPath}`;
+      let downloadPromise = inFlightProofDownloads.get(inflightKey);
+      if (!downloadPromise) {
+        downloadPromise = (async () => {
+          const encodedPath = proofPath.split('/').map(encodeURIComponent).join('/');
+          const endpoint = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.paymentProofBucket}/${encodedPath}`;
+          const tFetch0 = perfNow();
+          const res = await fetchWithTimeout(endpoint, {
+            method: 'GET',
+            headers: {
+              apikey: SUPABASE_CONFIG.publishableKey,
+              Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
+            }
+          }, 20000);
+          const fetchMs = Number((perfNow() - tFetch0).toFixed(1));
+          if (!res.ok) {
+            return { ok: false, status: res.status, error: res.status === 404 ? 'Payment proof file missing from storage (404).' : `Storage HTTP ${res.status}`, fetchMs };
+          }
+          const tBlob0 = perfNow();
+          const blob = await res.blob();
+          const blobMs = Number((perfNow() - tBlob0).toFixed(1));
+          if (!blob || !blob.size) {
+            return { ok: false, error: 'Downloaded payment proof image was empty.', fetchMs, blobMs };
+          }
+          const resolvedName = app.paymentProofName || proofPath.split('/').pop();
+          const memEntry = { uid: cleanUid, blob, name: resolvedName, source: 'supabase' };
+          cachePaymentProofInMemory(`path:${proofPath}`, memEntry);
+          if (cleanUid) cachePaymentProofInMemory(`uid:${cleanUid}::${proofPath}`, memEntry);
+          // Persist in IndexedDB in the background so reload/re-open stays instant
+          savePaymentProofBlobLocally(proofPath, blob, {
+            name: resolvedName,
+            mimeType: blob.type || app.paymentProofMimeType || 'image/jpeg'
+          }).catch(() => {});
+          return { ok: true, blob, name: resolvedName, source: 'supabase', fetchMs, blobMs };
+        })();
+        inFlightProofDownloads.set(inflightKey, downloadPromise);
+      }
+
+      try {
+        const dlRes = await downloadPromise;
+        perf.mark(trace, 'supabaseStorage', { fetchMs: dlRes.fetchMs, blobMs: dlRes.blobMs, ok: dlRes.ok });
+        const perfStats = perf.end(trace, { source: dlRes.source || 'supabase', ok: Boolean(dlRes.ok) });
+        if (dlRes.ok) {
+          return Object.assign({}, dlRes, { perf: perfStats });
+        }
+        return dlRes;
+      } catch (err) {
+        perf.end(trace, { source: 'supabase', ok: false });
+        return { ok: false, error: err && err.name === 'AbortError' ? 'Payment proof download timed out.' : (err && err.message ? err.message : 'Network error') };
+      } finally {
+        inFlightProofDownloads.delete(inflightKey);
+      }
+    }
+
+    perf.end(trace, { source: 'none', ok: false });
     return { ok: false, error: 'Payment proof screenshot not found in storage.' };
   }
 
@@ -1586,6 +1736,39 @@
       return data;
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : 'Unable to reach document upload service.' };
+    }
+  }
+
+  async function uploadDocumentBatchToDrive({ uid, name, aadhaar, documents }) {
+    const docsList = Array.isArray(documents) ? documents.filter((d) => d && d.docKey && d.dataUrl) : [];
+    if (!uid || !aadhaar || docsList.length === 0 || typeof fetch !== 'function') {
+      return { ok: false, error: 'Missing required batch upload fields.' };
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    try {
+      const res = await fetchWithTimeout('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: String(uid || '').trim().toUpperCase(),
+          name: String(name || '').trim().toUpperCase(),
+          aadhaar: normalizeAadhaar(aadhaar),
+          documents: docsList
+        })
+      }, 25000);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: (data && data.error) || `Drive batch upload failed (${res.status})`
+        };
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, error: err && err.name === 'AbortError' ? 'Drive upload timed out.' : (err && err.message ? err.message : 'Unable to reach document upload service.') };
     }
   }
 
@@ -1733,30 +1916,54 @@
     return lookupApplicationsByAadhaar(clean);
   }
 
+  let inFlightAdminLoginPromise = null;
+  let inFlightAdminLoginKey = '';
+
   async function loginAdmin(username, password) {
     const idTrim = String(username || '').trim();
     const passStr = String(password || '');
-    const res = await supabaseRpc('verify_admin_credentials', {
-      p_admin_id: idTrim,
-      p_password: passStr
-    });
-    if (!res.ok) {
-      return { ok: false, error: res.error || 'Could not reach Supabase for admin verification.' };
+    const loginKey = `${idTrim.toLowerCase()}::${passStr.length}`;
+    if (inFlightAdminLoginPromise && inFlightAdminLoginKey === loginKey) {
+      return inFlightAdminLoginPromise;
     }
-    const rows = Array.isArray(res.data) ? res.data : [];
-    if (rows.length === 0) {
-      return { ok: false, error: 'Invalid Admin ID or Password. Access Denied.' };
-    }
-    const matched = rows[0];
-    const sess = getSession();
-    sess.admin = {
-      adminId: matched.admin_id,
-      username: matched.admin_id,
-      name: matched.full_name || 'MSEC Admin',
-      _authPass: passStr
-    };
-    saveSession(sess);
-    return { ok: true, admin: sess.admin };
+
+    const trace = perf.start('admin_login');
+    inFlightAdminLoginKey = loginKey;
+    inFlightAdminLoginPromise = (async () => {
+      try {
+        const res = await supabaseRpc('verify_admin_credentials', {
+          p_admin_id: idTrim,
+          p_password: passStr
+        });
+        perf.mark(trace, 'verifyRpc', { ok: res.ok });
+        if (!res.ok) {
+          perf.end(trace, { ok: false });
+          return { ok: false, error: res.error || 'Could not reach Supabase for admin verification.' };
+        }
+        const rows = Array.isArray(res.data) ? res.data : [];
+        if (rows.length === 0) {
+          perf.end(trace, { ok: false });
+          return { ok: false, error: 'Invalid Admin ID or Password. Access Denied.' };
+        }
+        const matched = rows[0];
+        const sess = getSession();
+        sess.admin = {
+          adminId: matched.admin_id,
+          username: matched.admin_id,
+          name: matched.full_name || 'MSEC Admin',
+          _authPass: passStr
+        };
+        saveSession(sess);
+        perf.mark(trace, 'sessionSave');
+        const perfStats = perf.end(trace, { ok: true });
+        return { ok: true, admin: sess.admin, perf: perfStats };
+      } finally {
+        inFlightAdminLoginPromise = null;
+        inFlightAdminLoginKey = '';
+      }
+    })();
+
+    return inFlightAdminLoginPromise;
   }
 
   async function fetchAdminApplicationsAsync() {
@@ -3725,6 +3932,8 @@
     clearRegistrationDocBlobsLocally,
     blobToDataUrlAsync,
     uploadPaymentProofToSupabase,
+    buildProofStoragePath,
+    cachePaymentProofInMemory,
     fetchPaymentProofBlobAsync,
     getPaymentStatusInfo,
     downloadPaymentDocumentPdf,
@@ -3756,6 +3965,8 @@
     syncRegistrationToSupabase,
     fetchPaymentStatusByUidAsync,
     uploadDocumentToDrive,
+    uploadDocumentBatchToDrive,
+    perf,
     uploadRegistrationDetailsToDrive,
     uploadPaymentReceiptToDrive,
     fetchAdminDriveDocumentBlob,

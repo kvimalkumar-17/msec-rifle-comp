@@ -1,5 +1,6 @@
 const {
   uploadParticipantDocument,
+  uploadParticipantDocumentsBatch,
   normalizeAadhaar
 } = require('../../lib/drive-client');
 
@@ -23,7 +24,6 @@ module.exports = async (req, res) => {
     const uid = String(body.uid || '').trim().toUpperCase();
     const name = String(body.name || '').trim();
     const aadhaar = normalizeAadhaar(body.aadhaar);
-    const docKey = String(body.docKey || '').trim();
 
     if (!uid || !name || aadhaar.length !== 12) {
       return res.status(400).json({
@@ -32,6 +32,24 @@ module.exports = async (req, res) => {
       });
     }
 
+    if (Array.isArray(body.documents)) {
+      const batchResult = await uploadParticipantDocumentsBatch({
+        uid,
+        name,
+        aadhaar,
+        documents: body.documents
+      });
+      return res.status(200).json({
+        ok: true,
+        uid,
+        batch: true,
+        folderId: batchResult.folderId,
+        folderName: batchResult.folderName,
+        files: batchResult.files
+      });
+    }
+
+    const docKey = String(body.docKey || '').trim();
     const result = await uploadParticipantDocument({
       uid,
       name,

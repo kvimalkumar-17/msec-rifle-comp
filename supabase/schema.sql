@@ -156,6 +156,8 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 
+create index if not exists idx_admin_users_lower_id on public.admin_users ((lower(admin_id))) where is_active = true;
+
 -- Seed/update Admin account (replace SET_ADMIN_PASSWORD before running in SQL Editor)
 insert into public.admin_users (admin_id, password_hash, full_name, is_active)
 values (
