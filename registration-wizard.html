@@ -393,7 +393,7 @@
                   id="aadhaarNumber" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}"
                   oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); handleAadhaarCheck(this.value)"
                   placeholder="12-digit Aadhaar Number" required type="text">
-                <span id="aadhaarAutoFetchHint" class="text-[11px] font-medium text-secondary">For 2nd / additional entry, saved details &amp; UID auto-load here.</span>
+                <span id="aadhaarAutoFetchHint" class="hidden text-[11px] font-semibold"></span>
               </div>
             </div>
 
@@ -1791,8 +1791,8 @@
         lastLookedUpAadhaar = '';
         setParticipantNameLock(false, '');
         if (aadhaarHintEl) {
-          aadhaarHintEl.className = 'text-[11px] font-medium text-secondary';
-          aadhaarHintEl.textContent = 'For 2nd / additional entry, saved details & UID auto-load here.';
+          aadhaarHintEl.className = 'hidden text-[11px] font-semibold';
+          aadhaarHintEl.textContent = '';
         }
         return;
       }
