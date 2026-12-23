@@ -3888,13 +3888,16 @@
 
   function buildPaymentDocumentPdfBlob(app, kindOverride, logos) {
     const pInfo = getPaymentStatusInfo(app);
-    const isOfficialReceipt = kindOverride === 'receipt' ? pInfo.isVerified : pInfo.isVerified;
-    const docTitle = isOfficialReceipt ? 'OFFICIAL PAYMENT RECEIPT' : 'PAYMENT SUBMISSION ACKNOWLEDGEMENT';
-    const statusStamp = isOfficialReceipt
+    const isVerifiedReceipt = pInfo.isVerified;
+    const isReceiptDownload = kindOverride === 'receipt' || isVerifiedReceipt;
+    const docTitle = isVerifiedReceipt
+      ? 'OFFICIAL PAYMENT RECEIPT'
+      : (isReceiptDownload ? 'PAYMENT RECEIPT' : 'PAYMENT SUBMISSION ACKNOWLEDGEMENT');
+    const statusStamp = isVerifiedReceipt
       ? 'VERIFIED & PAID'
-      : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'PENDING VERIFICATION (UNVERIFIED)');
-    const docNoLabel = isOfficialReceipt ? 'Official Receipt No' : 'Acknowledgement Ref No';
-    const feeLabel = isOfficialReceipt ? 'Total Amount Paid' : 'Submitted Registration Fee';
+      : (pInfo.code === 'rejected' ? 'REJECTED — RE-UPLOAD REQUIRED' : 'PENDING ADMIN VERIFICATION');
+    const docNoLabel = isReceiptDownload ? 'Receipt No' : 'Acknowledgement Ref No';
+    const feeLabel = isVerifiedReceipt ? 'Total Amount Paid' : 'Registration Fee Submitted';
     const categoriesText = (app && app.disciplines) || getParticipantCategories(app).map((c) => c.code || c.category).join(' • ') || 'N/A';
 
     if (window.jspdf && window.jspdf.jsPDF) {
@@ -3917,7 +3920,7 @@
       curY += 18;
 
       // Status Banner
-      if (isOfficialReceipt) {
+      if (isVerifiedReceipt) {
         doc.setFillColor(220, 252, 231);
         doc.setDrawColor(22, 163, 74);
         doc.setTextColor(20, 83, 45);
@@ -3960,7 +3963,7 @@
       drawRow('Payment Mode', (app && app.paymentMode) || 'Bank Transfer (UPI / IMPS / NEFT)');
       drawRow('UTR / Transaction Ref', (app && app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification');
       drawRow('Submitted Timestamp', (app && (app.paymentProofUploadedAt || app.paymentTimestamp)) || 'Recorded');
-      if (isOfficialReceipt) {
+      if (isVerifiedReceipt) {
         drawRow('Verified Timestamp', (app && app.paymentVerifiedAt) || 'Admin Verified');
         drawRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
       }
@@ -3982,15 +3985,15 @@
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      const footNote = isOfficialReceipt
+      const footNote = isVerifiedReceipt
         ? 'Verified Official Receipt — under the auspices of Tamil Nadu Shooting Association. Cash/DD/Cheques not accepted.'
-        : 'NOTICE: Unverified Acknowledgement only, NOT an official payment receipt. Official receipt unlocks only after Admin payment verification.';
+        : 'Payment Receipt generated from uploaded transaction screenshot (subject to Admin verification). Cash/DD/Cheques not accepted.';
       doc.text(doc.splitTextToSize(footNote, 180), 14, y);
 
       return {
         blob: doc.output('blob'),
-        filename: `${isOfficialReceipt ? 'Official-Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
-        isOfficialReceipt
+        filename: `${isReceiptDownload ? 'Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
+        isOfficialReceipt: isVerifiedReceipt
       };
     }
 
@@ -4026,8 +4029,8 @@
     pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
     return {
       blob: new Blob([pdf], { type: 'application/pdf' }),
-      filename: `${isOfficialReceipt ? 'Official-Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
-      isOfficialReceipt
+      filename: `${isReceiptDownload ? 'Payment-Receipt' : 'Payment-Acknowledgement'}-${(app && app.uid) || 'MSEC'}.pdf`,
+      isOfficialReceipt: isVerifiedReceipt
     };
   }
 
@@ -4038,11 +4041,7 @@
     }
     const pInfo = getPaymentStatusInfo(app);
     if (!pInfo.hasProof && !pInfo.isVerified) {
-      showToast('Please complete online payment submission first. Official receipt unlocks after verification.', 'warning');
-      return { ok: false };
-    }
-    if (requestedType === 'receipt' && !pInfo.isVerified) {
-      showToast('Official Payment Receipt is only available after Admin verifies your payment.', 'warning');
+      showToast('Please upload your payment proof screenshot first.', 'warning');
       return { ok: false };
     }
     const logos = await loadOfficialPdfLogos();
