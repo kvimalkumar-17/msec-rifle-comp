@@ -2436,7 +2436,7 @@
     let message = '';
     if (status === 'approved') {
       subject = `Approved! Download Your Competitor Card (${app.uid})`;
-      message = `Hello ${app.name}, your MSEC Air Rifle Club registration (${app.uid}) is VERIFIED & APPROVED (${app.bay || 'Bay A-07'}). You can now download your Competitor Card after logging in here: ${downloadLink}`;
+      message = `Hello ${app.name}, your MSEC Air Rifle Club registration (${app.uid}) is VERIFIED & APPROVED. You can now download your Competitor Card on the Participant Status page: ${downloadLink}`;
     } else if (status === 'flagged') {
       subject = `Action Required on Your Registration (${app.uid})`;
       message = `Hello ${app.name}, please check your registration status in your User Portal (${downloadLink}) for ${app.uid}.`;
@@ -3283,6 +3283,54 @@
       });
     }
     return list;
+  }
+
+  function getParticipantCardBatches(app) {
+    if (!app) return [];
+    const allCats = getAllCompetitionCategories();
+    const resolveFull = (code, fallbackLabel) => {
+      const codeNorm = String(code || '').trim().toUpperCase();
+      const matched = codeNorm ? allCats.find((c) => c.code.toUpperCase() === codeNorm) : null;
+      if (matched) return `${matched.weaponLabel} — ${matched.bracketLabel}`;
+      return String(fallbackLabel || codeNorm || '').trim();
+    };
+
+    const rawEvents = (Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0)
+      ? app.selectedEvents
+      : getParticipantCategories(app).map((c) => ({ code: c.code, title: c.category, batchIndex: 1 }));
+
+    const batchMap = new Map();
+    const seenCodes = new Set();
+    rawEvents.forEach((ev) => {
+      const code = String((ev && ev.code) || '').trim().toUpperCase();
+      const rawTitle = (ev && (ev.title || ev.shortTitle || ev.category || ev.code)) || '';
+      const category = resolveFull(code, rawTitle);
+      const dedupKey = code || category.toUpperCase();
+      if (!category || seenCodes.has(dedupKey)) return;
+      seenCodes.add(dedupKey);
+
+      const batchIdx = Math.max(1, parseInt((ev && ev.batchIndex) || '1', 10) || 1);
+      if (!batchMap.has(batchIdx)) batchMap.set(batchIdx, []);
+      batchMap.get(batchIdx).push({ code, category });
+    });
+
+    return Array.from(batchMap.keys())
+      .sort((a, b) => a - b)
+      .map((batchIdx, i) => {
+        const items = batchMap.get(batchIdx);
+        const codes = items.map((x) => x.code).filter(Boolean);
+        return {
+          batchIndex: batchIdx,
+          entryNumber: i + 1,
+          codes,
+          codesText: codes.join(' • '),
+          categories: items,
+          categorySummary: items.map((x) => (x.code ? `${x.code}: ${x.category}` : x.category)).join('\n'),
+          categoryBanner: items.length === 1
+            ? items[0].category
+            : `${items.length} Categories (${codes.join(', ')})`
+        };
+      });
   }
 
   function isLocalhost5500Origin() {
@@ -4369,6 +4417,7 @@
     maskAadhaar,
     evaluateDocumentVerification,
     getParticipantCategories,
+    getParticipantCardBatches,
     getParticipantAge,
     isLocalhost5500Origin,
     ensureLocalhostDemoParticipant,

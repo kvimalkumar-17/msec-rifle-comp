@@ -589,16 +589,23 @@
           const photoDataUrl = (docs.photo && docs.photo.dataUrl) || MSECPortal.getApprovedCardPhotoUrl(app) || '';
           const matchDates = (MSECPortal.COMPETITION_CONFIG && MSECPortal.COMPETITION_CONFIG.matchDatesLabel) || '23 & 24 January 2027';
           const venue = (MSECPortal.COMPETITION_CONFIG && MSECPortal.COMPETITION_CONFIG.venueName) || 'MSEC Air Rifle Shooting Range, Sivakasi';
-          categories.forEach((cat) => {
+          const batches = MSECPortal.getParticipantCardBatches
+            ? MSECPortal.getParticipantCardBatches(app)
+            : [{ entryNumber: 1, codes: categories.map((c) => c.code).filter(Boolean), codesText: categories.map((c) => c.code).filter(Boolean).join(' • '), categories, categorySummary: categories.map((c) => `${c.code}: ${c.category}`).join('\n'), categoryBanner: categories.map((c) => c.category).join(' • ') }];
+          batches.forEach((batch) => {
             verifiedCardsData.push({
               uid: app.uid,
               name: app.name || '',
               age: participantAge,
               dob: participantDob,
-              district: app.district || '',
+              district: app.competitionDistrict || app.district || '',
               club: app.club || '',
-              category: cat.category,
-              code: cat.code || '',
+              entryNumber: batch.entryNumber,
+              totalBatches: batches.length,
+              categories: batch.categories,
+              category: batch.categorySummary,
+              categoryBanner: batch.categoryBanner,
+              code: batch.codesText,
               dates: matchDates,
               venue,
               paymentStatusLabel: 'VERIFIED & PAID',
@@ -728,13 +735,19 @@
                 </div>
               </div>
 
-              <!-- Sub-Header: Competitor Card + Centered Bold Category -->
-              <div class="bg-surface-container px-space-md py-space-sm border-b border-outline-variant/40 flex flex-col items-center justify-center text-center gap-1">
-                <div class="flex items-center justify-center gap-2">
-                  <span class="font-title-md text-title-md font-extrabold uppercase tracking-wider text-primary">Competitor Card</span>
+              <!-- Sub-Header: Competitor Card + Combined Batch Categories -->
+              <div class="bg-surface-container px-space-md py-space-sm border-b border-outline-variant/40 flex flex-col items-center justify-center text-center gap-1.5">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <span class="font-title-md text-title-md font-extrabold uppercase tracking-wider text-primary">Competitor Card${card.totalBatches > 1 ? ` (Entry #${card.entryNumber})` : ''}</span>
                   ${card.code ? `<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(card.code)}</span>` : ''}
                 </div>
-                <div class="font-title-md text-[15px] sm:text-[16px] font-black uppercase tracking-wide text-on-surface leading-snug">${escapeHtml(card.category)}</div>
+                <div class="w-full space-y-0.5">
+                  ${(card.categories && card.categories.length > 0 ? card.categories : [{ code: card.code, category: card.category }]).map((c) => `
+                    <div class="font-title-md text-[13.5px] sm:text-[14.5px] font-extrabold uppercase tracking-wide text-on-surface leading-snug">
+                      ${c.code ? `<span class="text-primary font-mono">${escapeHtml(c.code)}:</span> ` : ''}${escapeHtml(c.category)}
+                    </div>
+                  `).join('')}
+                </div>
               </div>
 
               <!-- Body Structure (Matching Reference Card): Left Participant Photo, Right Name / UID / Age / DOB -->
@@ -1007,15 +1020,16 @@
         doc.setTextColor(0, 63, 138);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(13);
-        doc.text(`OFFICIAL COMPETITOR CARD${card.code ? '   |   ' + card.code : ''}`, pageX + pageW / 2, subY + 8.5, { align: 'center' });
+        const batchSuffix = card.totalBatches > 1 ? ` (ENTRY #${card.entryNumber})` : '';
+        doc.text(`OFFICIAL COMPETITOR CARD${batchSuffix}${card.code ? '   |   ' + card.code : ''}`, pageX + pageW / 2, subY + 8.5, { align: 'center' });
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8.2);
         doc.setTextColor(51, 65, 85);
         doc.text('Mepco Sports Carnival: Southern Region Inter-District 10M Rifle & Pistol Championship – 2027', pageX + pageW / 2, subY + 14.8, { align: 'center' });
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(12);
+        doc.setFontSize(11);
         doc.setTextColor(11, 28, 48);
-        const catBanner = doc.splitTextToSize(String(card.category || '-').toUpperCase(), pageW - 16)[0];
+        const catBanner = doc.splitTextToSize(String(card.categoryBanner || card.category || '-').toUpperCase(), pageW - 16)[0];
         doc.text(catBanner, pageX + pageW / 2, subY + 22.5, { align: 'center' });
 
         // 3. Athlete Profile Section (Spacious full-page portrait & details)
@@ -1082,7 +1096,7 @@
 
         drawCardField('Full Name', String(card.name || '').toUpperCase(), false);
         drawCardField('UID', card.uid, true);
-        drawCardField('Event & Code', `${card.code || '-'}  •  ${card.category || '-'}`, false);
+        drawCardField('Events & Codes', card.category || `${card.code || '-'}`, false);
         drawCardField('DOB & Age', `${card.dob || '-'} (${card.age || '-'})`, false);
         drawCardField('District', card.district || '-', false);
         drawCardField('Club / Unit', card.club || '-', false);

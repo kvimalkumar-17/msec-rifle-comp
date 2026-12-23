@@ -1001,17 +1001,6 @@
               <option value="flagged">Action Required (Flagged)</option>
             </select>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editBay">Firing Bay &amp;
-              Lane</label>
-            <input id="editBay" type="text" placeholder="e.g. Lane 07 • Range A"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editRelay">Relay Window</label>
-            <input id="editRelay" type="text" placeholder="e.g. 23 Jan 2027 • 08:30 AM"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
         </div>
         <div>
           <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Postal Address</label>
@@ -1321,7 +1310,6 @@
         addRowPair('Fee Breakdown', `${app.optedCategoryCount || events.length || 1} events × ${MSECPortal.formatINR(app.perEventFee || (app.feeTier === 'late' ? 1500 : 500))} (${app.feeTier === 'late' ? 'Late' : 'Normal'})`, 'Total Paid / Due', `${MSECPortal.formatINR(app.amount)} (${app.paymentMode || 'Bank Transfer'})`);
         addRowPair('UTR / Transaction Ref', ((app.utr && app.utr !== 'Pending') ? app.utr : 'Pending Verification'), 'Payment Status', MSECPortal.getPaymentStatusInfo(app).label);
         addRowPair('Lunch Preference', app.lunchRequired ? `Yes (${Math.max(1, parseInt(app.lunchCount, 10) || 1)})` : 'No', 'Verified By', app.paymentVerifiedBy || 'Pending');
-        addRowPair('Allotted Bay & Lane', app.bay || 'Pending', 'Relay Window', app.relayWindow || 'Tentative');
 
         addSectionTitle('2. Participant Personal & Identity Details');
         addRowPair('Full Name', String(app.name || 'N/A').toUpperCase(), 'Gender', app.gender || 'N/A');
@@ -1994,10 +1982,6 @@
       const patch = {
         status: 'approved'
       };
-      if (!app.bay || app.bay === 'Pending') patch.bay = 'Bay A-07';
-      if (!app.relayWindow || app.relayWindow === 'Tentative' || app.relayWindow.includes('Tentative')) {
-        patch.relayWindow = '23 Jan 2027 • 08:30 AM';
-      }
 
       const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
       renderQueue();
@@ -2074,21 +2058,17 @@
           groupMap.get(groupKey).push(app);
         });
 
-        const isAppApprovedBucket = (a) => {
-          return Boolean(a && String(a.status || '').toLowerCase() === 'approved');
+        // Sort strictly in exact registration order (1st registered to latest)
+        const sortByRegistrationOrder = (a, b) => {
+          const oa = Number(a && a.registrationOrder ? a.registrationOrder : 0);
+          const ob = Number(b && b.registrationOrder ? b.registrationOrder : 0);
+          if (oa !== ob) return oa - ob;
+          const ta = Date.parse((a && a.createdAt) || '') || 0;
+          const tb = Date.parse((b && b.createdAt) || '') || 0;
+          if (ta !== tb) return ta - tb;
+          return Number((a && a.id) || 0) - Number((b && b.id) || 0);
         };
-
-        // Strictly show ALL NOT APPROVED registrations at the TOP, and ALL APPROVED registrations at the BOTTOM
-        const unapprovedApps = [];
-        const approvedApps = [];
-        apps.forEach((app) => {
-          if (isAppApprovedBucket(app)) approvedApps.push(app);
-          else unapprovedApps.push(app);
-        });
-        const sortByOrder = (a, b) => Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0);
-        unapprovedApps.sort(sortByOrder);
-        approvedApps.sort(sortByOrder);
-        const strictlyOrderedApps = unapprovedApps.concat(approvedApps);
+        const strictlyOrderedApps = apps.slice().sort(sortByRegistrationOrder);
 
         let participantCounter = 0;
         const rowsHtml = [];
@@ -2552,21 +2532,6 @@
             <button type="button" onclick="exportSingleClubPdf(${idx}, 'download')" title="Download Club PDF" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">PDF</button>
           </div>
         `).join('');
-        // Hydrate missing winner photos asynchronously from Drive / IndexedDB for Admin view
-        if (MSECPortal.resolveParticipantPhotoDataUrlAsync) {
-          const allApps = MSECPortal.getApplications();
-          wrap.querySelectorAll('[data-admin-winner-uid]').forEach((slotEl) => {
-            if (slotEl.querySelector('img')) return;
-            const targetUid = String(slotEl.getAttribute('data-admin-winner-uid') || '').trim().toUpperCase();
-            const matchedApp = allApps.find((a) => String(a && a.uid || '').trim().toUpperCase() === targetUid);
-            if (!matchedApp) return;
-            MSECPortal.resolveParticipantPhotoDataUrlAsync(matchedApp, 160).then((url) => {
-              if (url && document.body.contains(slotEl)) {
-                slotEl.innerHTML = `<img src="${url}" alt="${escapeHtml(matchedApp.name || targetUid)}" class="w-full h-full object-cover">`;
-              }
-            }).catch(() => { });
-          });
-        }
       }
     }
 
@@ -2947,8 +2912,6 @@
       toggleEditLunchCount();
       document.getElementById('editUtr').value = app.utr || '';
       document.getElementById('editStatus').value = app.status || 'pending';
-      document.getElementById('editBay').value = app.bay || '';
-      document.getElementById('editRelay').value = app.relayWindow || '';
       document.getElementById('editAddress').value = app.address || '';
 
       openModal('editUserModal');
@@ -3034,8 +2997,6 @@
         lunchCount: editWantsLunch ? parseInt(editRawCount, 10) : 0,
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
-        bay: document.getElementById('editBay').value.trim() || 'Pending',
-        relayWindow: document.getElementById('editRelay').value.trim() || '23 Jan 2027 • Tentative',
         address: document.getElementById('editAddress').value.trim()
       };
 
@@ -3141,9 +3102,7 @@
         return;
       }
       const appRes = await MSECPortal.updateAdminApplicationAsync(uid, {
-        status: 'approved',
-        bay: app.bay && app.bay !== 'Pending' ? app.bay : 'Bay A-07',
-        relayWindow: app.relayWindow && !app.relayWindow.includes('Tentative') ? app.relayWindow : '23 Jan 2027 • 08:30 AM'
+        status: 'approved'
       });
       renderQueue();
       if (!appRes.ok) {
