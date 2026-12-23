@@ -955,14 +955,28 @@
       const priorEventsNorm = (priorCompletedApp && Array.isArray(priorCompletedApp.selectedEvents))
         ? priorCompletedApp.selectedEvents.map((ev) => Object.assign({}, ev, {
           batchIndex: Number(ev.batchIndex || 1),
-          batchApproved: (typeof ev.batchApproved === 'boolean') ? ev.batchApproved : wasPriorApproved
+          batchApproved: (typeof ev.batchApproved === 'boolean') ? ev.batchApproved : wasPriorApproved,
+          batchPaymentVerified: (typeof ev.batchPaymentVerified === 'boolean') ? ev.batchPaymentVerified : wasPriorApproved
         }))
         : [];
+      const priorApprovedMax = priorEventsNorm
+        .filter((ev) => ev.batchApproved === true)
+        .reduce((mx, ev) => Math.max(mx, Number(ev.batchIndex || 1)), 0);
       const maxPriorBatch = priorEventsNorm.reduce((mx, ev) => Math.max(mx, Number(ev.batchIndex || 1)), 0);
       const currentBatchIndex = priorCompletedApp ? (maxPriorBatch + 1) : 1;
+      const sessionDateIsoNow = new Date().toISOString();
+      const sessionDateLabelNow = st.payment.timestamp || (MSECPortal.formatNowIst ? MSECPortal.formatNowIst() : '');
+      const cleanSessionUtrForBatch = (st.payment.utr && st.payment.utr !== 'Pending' && st.payment.utr !== 'Submitted with Screenshot Proof')
+        ? String(st.payment.utr).trim()
+        : '';
       const currentSessionEventsTagged = (st.selectedEvents || []).map((ev) => Object.assign({}, ev, {
         batchIndex: currentBatchIndex,
-        batchApproved: (!priorCompletedApp && targetStatus === 'approved')
+        batchApproved: (!priorCompletedApp && targetStatus === 'approved'),
+        batchPaymentVerified: (!priorCompletedApp && targetStatus === 'approved'),
+        batchAmount: Number(totals.grandTotal || 0),
+        batchDateIso: sessionDateIsoNow,
+        batchDateLabel: sessionDateLabelNow,
+        batchUtr: cleanSessionUtrForBatch
       }));
       const mergedEvents = priorCompletedApp
         ? MSECPortal.mergeUniqueEvents(priorEventsNorm, currentSessionEventsTagged)
@@ -1074,7 +1088,7 @@
         registrationCompleted: true,
         status: priorCompletedApp ? 'pending' : targetStatus,
         bay: '',
-        relayWindow: ''
+        relayWindow: priorCompletedApp ? `BATCH_STATE:PAY${priorApprovedMax}:APP${priorApprovedMax}` : (targetStatus === 'approved' ? 'BATCH_STATE:PAY1:APP1' : 'BATCH_STATE:PAY0:APP0')
       };
       if (idx >= 0) st.applications[idx] = record;
       else st.applications.push(record);
@@ -1283,12 +1297,7 @@
             .catch((e) => ({ ok: false, path: '', error: (e && e.message) || 'Storage upload failed' }))
           : Promise.resolve({ ok: true, path: proofPath, skipped: true });
 
-        // Task B: Primary DB registration confirmation via upsert_registration
-        const dbSyncPromise = finalRecord
-          ? MSECPortal.syncRegistrationToSupabase(finalRecord)
-          : Promise.resolve({ ok: false, error: 'Missing registration record.' });
-
-        // Task C: Pre-uploaded docs await + payment proof upload (chunked <= 3.2 MB JSON to avoid Vercel 413)
+        // Task C: Payment proof + registration docs upload to Drive (chunked <= 3.2 MB JSON to avoid Vercel 413)
         const driveBatchPromise = (async () => {
           if (!finalRecord || !MSECPortal.uploadDocumentBatchToDrive || !MSECPortal.blobToDataUrlAsync) {
             return { ok: false, skippedLocal: true };
@@ -1327,7 +1336,7 @@
           return upRes;
         })();
 
-        // Await primary Supabase Storage & DB confirmation first; bound Drive wait to <= 6s when Supabase already succeeded
+        // Ensure Storage upload finishes before DB upsert so payment_proof_path is guaranteed fresh & distinct
         let driveBatchSettled = false;
         let driveBatchResultVal = null;
         driveBatchPromise.then((r) => {
@@ -1338,11 +1347,13 @@
           driveBatchResultVal = { ok: false, error: (e && e.message) || 'Drive upload failed' };
         });
 
-        const [uploadRes, syncRes] = await Promise.all([
-          supabaseProofPromise,
-          dbSyncPromise,
-          localCachePromise
-        ]);
+        const [uploadRes] = await Promise.all([supabaseProofPromise, localCachePromise]);
+        if (uploadRes && uploadRes.ok && uploadRes.path && finalRecord) {
+          finalRecord.paymentProofPath = uploadRes.path;
+        }
+        const syncRes = finalRecord
+          ? await MSECPortal.syncRegistrationToSupabase(finalRecord)
+          : { ok: false, error: 'Missing registration record.' };
 
         let driveBatchRes = driveBatchResultVal;
         if (!driveBatchSettled) {

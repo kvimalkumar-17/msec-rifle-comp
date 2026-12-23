@@ -1766,12 +1766,26 @@
         rejectionReason = window.prompt('Optional reason for rejecting payment proof (shown to participant):', app.paymentRejectionReason || 'Payment screenshot could not be matched with bank credits.') || 'Payment proof could not be verified.';
       }
 
+      const maxBatchIdx = (Array.isArray(app.selectedEvents) ? app.selectedEvents : []).reduce((mx, ev) => Math.max(mx, Number((ev && ev.batchIndex) || 1)), 1);
+      const secondRegVerifyCheck = MSECPortal.hasPendingAdditionalRegistration
+        ? MSECPortal.hasPendingAdditionalRegistration(app)
+        : { hasPending: false, approvedBatches: [] };
+      const curApprovedMax = secondRegVerifyCheck.hasPending
+        ? (secondRegVerifyCheck.approvedBatches || []).reduce((mx, b) => Math.max(mx, Number(b.batchIndex || 0)), 0)
+        : (app.status === 'approved' ? maxBatchIdx : 0);
+      const verifiedEvents = (Array.isArray(app.selectedEvents) ? app.selectedEvents : []).map((ev) => Object.assign({}, ev, {
+        batchIndex: Number((ev && ev.batchIndex) || 1),
+        batchPaymentVerified: true
+      }));
+
       const patch = decision === 'verified'
         ? {
           paymentStatus: 'verified',
           paymentVerifiedAt: nowTs,
           paymentVerifiedBy: (admin && (admin.name || admin.username)) || 'MSEC Scrutiny Admin',
-          paymentRejectionReason: ''
+          paymentRejectionReason: '',
+          selectedEvents: verifiedEvents,
+          relayWindow: `BATCH_STATE:PAY${maxBatchIdx}:APP${curApprovedMax}`
         }
         : {
           paymentStatus: 'rejected',
@@ -1788,7 +1802,11 @@
         const anyDocRejected = docEvalCheck.photo.reviewStatus === 'rejected' ||
           docEvalCheck.aadhar.reviewStatus === 'rejected' ||
           (docEvalCheck.optionalCert.isUploaded && docEvalCheck.optionalCert.reviewStatus === 'rejected');
-        if (app.status !== 'approved') patch.status = anyDocRejected ? 'flagged' : 'pending';
+        if (secondRegVerifyCheck.hasPending) {
+          patch.status = anyDocRejected ? 'flagged' : 'pending';
+        } else if (app.status !== 'approved') {
+          patch.status = anyDocRejected ? 'flagged' : 'pending';
+        }
       } else {
         patch.status = 'flagged';
       }
@@ -1986,8 +2004,14 @@
       if (!app || !Array.isArray(app.selectedEvents)) return [];
       return app.selectedEvents.map((ev) => Object.assign({}, ev, {
         batchIndex: Number((ev && ev.batchIndex) || 1),
-        batchApproved: true
+        batchApproved: true,
+        batchPaymentVerified: true
       }));
+    }
+
+    function getMaxBatchIndex(app) {
+      const list = (app && Array.isArray(app.selectedEvents)) ? app.selectedEvents : [];
+      return list.reduce((mx, ev) => Math.max(mx, Number((ev && ev.batchIndex) || 1)), 1);
     }
 
     async function approveParticipantRegistration(uid, fromModal) {
@@ -2009,10 +2033,14 @@
         return;
       }
 
-      const wasSecondRegPending = Boolean(MSECPortal.hasPendingAdditionalRegistration && MSECPortal.hasPendingAdditionalRegistration(app).hasPending);
+      const secondRegBefore = MSECPortal.hasPendingAdditionalRegistration
+        ? MSECPortal.hasPendingAdditionalRegistration(app)
+        : { hasPending: false, maxPendingBatchIndex: 0 };
+      const maxBatch = getMaxBatchIndex(app);
       const patch = {
         status: 'approved',
-        selectedEvents: markAllEventBatchesApproved(app)
+        selectedEvents: markAllEventBatchesApproved(app),
+        relayWindow: `BATCH_STATE:PAY${maxBatch}:APP${maxBatch}`
       };
 
       const res = await MSECPortal.updateAdminApplicationAsync(app.uid, patch);
@@ -2023,9 +2051,10 @@
         return;
       }
       MSECPortal.dispatchStatusNotification(app.uid, 'approved');
+      const ordLbl = secondRegBefore.maxPendingBatchIndex === 2 ? '2nd Entry' : secondRegBefore.maxPendingBatchIndex === 3 ? '3rd Entry' : `Entry #${secondRegBefore.maxPendingBatchIndex}`;
       MSECPortal.showToast(
-        wasSecondRegPending
-          ? `${app.name} (${app.uid}): 2nd registration APPROVED! Next Competitor Card unlocked.`
+        secondRegBefore.hasPending
+          ? `${app.name} (${app.uid}): ${ordLbl} APPROVED! Competitor Card unlocked.`
           : `${app.name} (${app.uid}) APPROVED! Competitor Card is now generated.`,
         'success'
       );
@@ -2134,11 +2163,17 @@
             const docs = app.docs || {};
             const secondRegInfo = MSECPortal.hasPendingAdditionalRegistration
               ? MSECPortal.hasPendingAdditionalRegistration(app)
-              : { hasPending: false, pendingCodes: [], approvedBatches: [] };
+              : { hasPending: false, pendingCodes: [], approvedBatches: [], maxPendingBatchIndex: 0 };
+            const pendingEntryLabel = secondRegInfo.maxPendingBatchIndex === 2
+              ? '2nd Entry'
+              : secondRegInfo.maxPendingBatchIndex === 3
+                ? '3rd Entry'
+                : (secondRegInfo.maxPendingBatchIndex > 3 ? `Entry #${secondRegInfo.maxPendingBatchIndex}` : '2nd Entry');
             if (secondRegInfo.hasPending) {
               pendingSecondRegs.push({
                 uid: app.uid,
                 name: app.name || 'Shooter',
+                entryLabel: pendingEntryLabel,
                 pendingCodes: secondRegInfo.pendingCodes || []
               });
             }
@@ -2151,7 +2186,7 @@
               : isFlagged
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container border border-error/30 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">cancel</span> NOT APPROVED (Rejected)</span>`
                 : secondRegInfo.hasPending
-                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">notifications_active</span> 2ND REG • PENDING APPROVAL</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">notifications_active</span> ${escapeHtml(pendingEntryLabel.toUpperCase())} • NOT APPROVED YET</span>`
                   : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-label-sm font-extrabold"><span class="material-symbols-outlined text-[13px]">hourglass_top</span> NOT APPROVED YET</span>`;
 
             const pInfo = MSECPortal.getPaymentStatusInfo(app);
@@ -2169,9 +2204,10 @@
               ? `<div class="space-y-1 mt-1">${eventsList.map((ev, ei) => {
                 const evBatchIdx = Math.max(1, parseInt((ev && ev.batchIndex) || '1', 10) || 1);
                 const isNewPendingEv = secondRegInfo.hasPending && evBatchIdx > 1 && ev.batchApproved === false;
+                const evOrd = evBatchIdx === 2 ? '2nd Entry' : evBatchIdx === 3 ? '3rd Entry' : `Entry #${evBatchIdx}`;
                 const badgeTag = isNewPendingEv
-                  ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 text-[9px] font-extrabold uppercase">2nd Reg Pending</span>`
-                  : (evBatchIdx > 1 ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-bold uppercase">Batch #${evBatchIdx}</span>` : '');
+                  ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 text-[9px] font-extrabold uppercase">${escapeHtml(evOrd)} Pending</span>`
+                  : (evBatchIdx > 1 ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-bold uppercase">${escapeHtml(evOrd)} Approved</span>` : '');
                 return `<div class="text-[11px] px-2 py-0.5 rounded ${isNewPendingEv ? 'bg-amber-50 border border-amber-300' : 'bg-surface-container-low border border-outline-variant/40'} text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}${badgeTag}</div>`;
               }).join('')}</div>`
               : `<div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
@@ -2190,7 +2226,7 @@
               ? 'border-b border-dashed border-outline-variant/70'
               : '';
             const secondRegRowNoticeHtml = secondRegInfo.hasPending
-              ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">notifications_active</span>2nd Reg Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
+              ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">notifications_active</span>${escapeHtml(pendingEntryLabel)} Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
               : '';
 
             rowsHtml.push(`
@@ -2231,7 +2267,7 @@
                       : (docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected)
                         ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
                             <span class="material-symbols-outlined text-[15px]">task_alt</span>
-                            <span>${secondRegInfo.hasPending ? 'Approve 2nd Reg' : 'Approve'}</span>
+                            <span>${secondRegInfo.hasPending ? `Approve ${escapeHtml(pendingEntryLabel)}` : 'Approve'}</span>
                           </button>`
                         : `<button type="button" disabled title="Approve unlocks after all uploaded documents are Approved and Payment is Verified" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 font-label-sm font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed">
                             <span class="material-symbols-outlined text-[14px]">lock</span>
@@ -2240,7 +2276,7 @@
                               : (!docEval.allSubmittedDocsApproved && !pInfo.isVerified)
                                 ? 'Verify Docs &amp; Pay'
                                 : !pInfo.isVerified
-                                  ? (secondRegInfo.hasPending ? 'Verify 2nd Pay' : 'Verify Payment')
+                                  ? (secondRegInfo.hasPending ? `Verify ${escapeHtml(pendingEntryLabel)} Pay` : 'Verify Payment')
                                   : `Docs ${docEval.approvedCount}/${docEval.uploadedCount}`
                             }</span>
                           </button>`
@@ -2289,21 +2325,21 @@
         return;
       }
       banner.classList.remove('hidden');
-      titleEl.textContent = `2nd Registration Pending Admin Approval (${pendingSecondRegs.length} Participant${pendingSecondRegs.length === 1 ? '' : 's'})`;
+      titleEl.textContent = `2nd / Additional Registration Pending Admin Approval (${pendingSecondRegs.length} Participant${pendingSecondRegs.length === 1 ? '' : 's'})`;
       listEl.innerHTML = pendingSecondRegs.map((item) => `
         <button type="button" onclick="openViewUser('${escapeHtml(item.uid)}')"
           class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-400 text-amber-950 font-label-sm font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
           <span class="font-mono text-primary">${escapeHtml(item.uid)}</span>
           <span>&bull; ${escapeHtml(item.name)}</span>
-          <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${escapeHtml((item.pendingCodes || []).join(', ') || 'New Entry')}</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${escapeHtml(item.entryLabel || '2nd Entry')}: ${escapeHtml((item.pendingCodes || []).join(', ') || 'New')}</span>
           <span class="underline text-primary">Review &amp; Approve &rarr;</span>
         </button>
       `).join('');
 
-      const notifKey = pendingSecondRegs.map((x) => `${x.uid}:${(x.pendingCodes || []).join(',')}`).sort().join('|');
+      const notifKey = pendingSecondRegs.map((x) => `${x.uid}:${x.entryLabel}:${(x.pendingCodes || []).join(',')}`).sort().join('|');
       if (notifKey && notifKey !== lastNotifiedSecondRegKey) {
         lastNotifiedSecondRegKey = notifKey;
-        MSECPortal.showToast(`${pendingSecondRegs.length} 2nd-time registration(s) awaiting Admin verification & approval!`, 'warning');
+        MSECPortal.showToast(`${pendingSecondRegs.length} returning 2nd/3rd registration(s) awaiting Admin approval!`, 'warning');
       }
     }
 
@@ -3122,6 +3158,7 @@
         utr: document.getElementById('editUtr').value.trim(),
         status: nextStatus,
         selectedEvents: (nextStatus === 'approved' && prevApp) ? markAllEventBatchesApproved(prevApp) : undefined,
+        relayWindow: (nextStatus === 'approved' && prevApp) ? `BATCH_STATE:PAY${getMaxBatchIndex(prevApp)}:APP${getMaxBatchIndex(prevApp)}` : undefined,
         address: document.getElementById('editAddress').value.trim()
       };
 
@@ -3226,9 +3263,11 @@
         openViewUser(uid);
         return;
       }
+      const maxBatch = getMaxBatchIndex(app);
       const appRes = await MSECPortal.updateAdminApplicationAsync(uid, {
         status: 'approved',
-        selectedEvents: markAllEventBatchesApproved(app)
+        selectedEvents: markAllEventBatchesApproved(app),
+        relayWindow: `BATCH_STATE:PAY${maxBatch}:APP${maxBatch}`
       });
       renderQueue();
       if (!appRes.ok) {
@@ -3351,8 +3390,10 @@
       renderFeeReportSection();
     }
 
-    function getAppRegistrationDateInfo(app) {
-      const raw = (app && (app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp)) || '';
+    function getAppRegistrationDateInfo(appOrIso, fallbackTs) {
+      const raw = (appOrIso && typeof appOrIso === 'object')
+        ? (appOrIso.createdAt || appOrIso.paymentProofUploadedAt || appOrIso.paymentTimestamp || '')
+        : (appOrIso || fallbackTs || '');
       if (!raw) return { key: 'undated', label: 'Undated' };
       const parsed = new Date(raw);
       if (!isNaN(parsed.getTime())) {
@@ -3379,29 +3420,39 @@
       let grandTotal = 0;
 
       apps.forEach((app) => {
-        const dInfo = getAppRegistrationDateInfo(app);
-        const amount = Number(app.amount || 0);
-        const entry = {
-          uid: String(app.uid || '').toUpperCase(),
-          name: String(app.name || '-').toUpperCase(),
-          dateKey: dInfo.key,
-          dateLabel: dInfo.label,
-          amount,
-          order: Number(app.registrationOrder || 0)
-        };
-        allEntries.push(entry);
-        grandTotal += amount;
-        if (!groups.has(dInfo.key)) {
-          groups.set(dInfo.key, { key: dInfo.key, label: dInfo.label, entries: [], total: 0 });
-        }
-        const g = groups.get(dInfo.key);
-        g.entries.push(entry);
-        g.total += amount;
+        const batches = MSECPortal.getRegistrationPaymentBatches
+          ? MSECPortal.getRegistrationPaymentBatches(app)
+          : [{ batchIndex: 1, entryNumber: 1, entryLabel: '1st Entry', codesText: String(app.disciplines || ''), amount: Number(app.amount || 0), dateIso: app.createdAt || app.paymentTimestamp || '' }];
+        const hasMultipleBatches = batches.length > 1;
+        batches.forEach((b) => {
+          const dInfo = getAppRegistrationDateInfo(b.dateIso || b.dateLabel || app);
+          const amount = Number(b.amount || 0);
+          const entry = {
+            uid: String(app.uid || '').toUpperCase(),
+            name: String(app.name || '-').toUpperCase(),
+            entryLabel: hasMultipleBatches ? b.entryLabel : '1st Entry',
+            batchIndex: Number(b.batchIndex || 1),
+            hasMultipleBatches,
+            codesText: b.codesText || String(app.disciplines || ''),
+            dateKey: dInfo.key,
+            dateLabel: dInfo.label,
+            amount,
+            order: Number(app.registrationOrder || 0)
+          };
+          allEntries.push(entry);
+          grandTotal += amount;
+          if (!groups.has(dInfo.key)) {
+            groups.set(dInfo.key, { key: dInfo.key, label: dInfo.label, entries: [], total: 0 });
+          }
+          const g = groups.get(dInfo.key);
+          g.entries.push(entry);
+          g.total += amount;
+        });
       });
 
       const dateGroups = Array.from(groups.values()).sort((a, b) => a.key.localeCompare(b.key));
-      dateGroups.forEach((g) => g.entries.sort((a, b) => a.order - b.order || a.uid.localeCompare(b.uid)));
-      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.order - b.order || a.uid.localeCompare(b.uid));
+      dateGroups.forEach((g) => g.entries.sort((a, b) => a.order - b.order || a.batchIndex - b.batchIndex || a.uid.localeCompare(b.uid)));
+      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.order - b.order || a.batchIndex - b.batchIndex || a.uid.localeCompare(b.uid));
       return { dateGroups, allEntries, grandTotal };
     }
 
@@ -3451,53 +3502,75 @@
       if (grandVal) grandVal.textContent = MSECPortal.formatINR(grandTotal);
 
       if (activeFeeReportMode === 'overall') {
-        if (countLbl) countLbl.textContent = 'Total Registrations (All Dates)';
+        if (countLbl) countLbl.textContent = 'Total Payment Entries (All Dates)';
         if (countVal) countVal.textContent = allEntries.length;
         if (amtLbl) amtLbl.textContent = 'Active Dates Count';
         if (amtVal) amtVal.textContent = `${dateGroups.length} Day${dateGroups.length === 1 ? '' : 's'}`;
 
         thead.innerHTML = `<tr class="bg-surface-container text-on-surface-variant font-label-md uppercase tracking-wider border-b border-outline-variant/60">
           <th class="py-2.5 px-4 font-semibold w-16">S.No</th>
-          <th class="py-2.5 px-4 font-semibold">UID</th>
-          <th class="py-2.5 px-4 font-semibold">Name</th>
+          <th class="py-2.5 px-4 font-semibold">UID &amp; Entry</th>
+          <th class="py-2.5 px-4 font-semibold">Name &amp; Events</th>
           <th class="py-2.5 px-4 font-semibold">Date</th>
           <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
         </tr>`;
         tbody.innerHTML = allEntries.length === 0
           ? `<tr><td colspan="5" class="py-6 text-center text-secondary">No registrations found.</td></tr>`
-          : allEntries.map((e, i) => `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
+          : allEntries.map((e, i) => {
+            const entryBadgeCls = e.batchIndex > 1
+              ? 'bg-amber-100 text-amber-950 border border-amber-300'
+              : 'bg-surface-container text-primary';
+            return `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
               <td class="py-2.5 px-4 font-semibold text-secondary">${i + 1}</td>
-              <td class="py-2.5 px-4 font-mono font-bold text-primary">${escapeHtml(e.uid)}</td>
-              <td class="py-2.5 px-4 font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-primary">
+                <span>${escapeHtml(e.uid)}</span>
+                <span class="ml-1.5 px-1.5 py-0.5 rounded font-sans text-[10px] font-extrabold uppercase ${entryBadgeCls}">${escapeHtml(e.entryLabel)}</span>
+              </td>
+              <td class="py-2.5 px-4">
+                <div class="font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</div>
+                ${e.codesText ? `<div class="text-[11px] text-secondary">${escapeHtml(e.codesText)}</div>` : ''}
+              </td>
               <td class="py-2.5 px-4 text-secondary">${escapeHtml(e.dateLabel)}</td>
               <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
-            </tr>`).join('');
+            </tr>`;
+          }).join('');
         tfoot.innerHTML = `<tr class="bg-emerald-50 border-t-2 border-emerald-300 font-extrabold text-emerald-900">
-          <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider">Overall Total Amount (${allEntries.length} Registrations)</td>
+          <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider">Overall Total Amount (${allEntries.length} Payment Entr${allEntries.length === 1 ? 'y' : 'ies'})</td>
           <td class="py-3 px-4 text-right text-title-md tabular-nums">${MSECPortal.formatINR(grandTotal)}</td>
         </tr>`;
       } else {
         const rows = activeGroup ? activeGroup.entries : [];
         const dayTotal = activeGroup ? activeGroup.total : 0;
-        if (countLbl) countLbl.textContent = activeGroup ? `Registrations on ${activeGroup.label}` : 'Registrations Shown';
+        if (countLbl) countLbl.textContent = activeGroup ? `Payment Entries on ${activeGroup.label}` : 'Payment Entries Shown';
         if (countVal) countVal.textContent = rows.length;
         if (amtLbl) amtLbl.textContent = activeGroup ? `Total Amount (${activeGroup.label})` : 'Selected Date Total';
         if (amtVal) amtVal.textContent = MSECPortal.formatINR(dayTotal);
 
         thead.innerHTML = `<tr class="bg-surface-container text-on-surface-variant font-label-md uppercase tracking-wider border-b border-outline-variant/60">
           <th class="py-2.5 px-4 font-semibold w-16">S.No</th>
-          <th class="py-2.5 px-4 font-semibold">UID</th>
-          <th class="py-2.5 px-4 font-semibold">Name</th>
+          <th class="py-2.5 px-4 font-semibold">UID &amp; Entry</th>
+          <th class="py-2.5 px-4 font-semibold">Name &amp; Events</th>
           <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
         </tr>`;
         tbody.innerHTML = rows.length === 0
           ? `<tr><td colspan="4" class="py-6 text-center text-secondary">No registrations found for this date.</td></tr>`
-          : rows.map((e, i) => `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
+          : rows.map((e, i) => {
+            const entryBadgeCls = e.batchIndex > 1
+              ? 'bg-amber-100 text-amber-950 border border-amber-300'
+              : 'bg-surface-container text-primary';
+            return `<tr class="${i % 2 === 1 ? 'bg-surface-container-low/40' : 'bg-surface-container-lowest'}">
               <td class="py-2.5 px-4 font-semibold text-secondary">${i + 1}</td>
-              <td class="py-2.5 px-4 font-mono font-bold text-primary">${escapeHtml(e.uid)}</td>
-              <td class="py-2.5 px-4 font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-primary">
+                <span>${escapeHtml(e.uid)}</span>
+                <span class="ml-1.5 px-1.5 py-0.5 rounded font-sans text-[10px] font-extrabold uppercase ${entryBadgeCls}">${escapeHtml(e.entryLabel)}</span>
+              </td>
+              <td class="py-2.5 px-4">
+                <div class="font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</div>
+                ${e.codesText ? `<div class="text-[11px] text-secondary">${escapeHtml(e.codesText)}</div>` : ''}
+              </td>
               <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
-            </tr>`).join('');
+            </tr>`;
+          }).join('');
         tfoot.innerHTML = `<tr class="bg-primary-fixed/40 border-t-2 border-primary/40 font-extrabold text-primary">
           <td colspan="3" class="py-3 px-4 text-right uppercase tracking-wider">Total Amount (${activeGroup ? escapeHtml(activeGroup.label) : '-'})</td>
           <td class="py-3 px-4 text-right text-title-md tabular-nums">${MSECPortal.formatINR(dayTotal)}</td>
@@ -3575,7 +3648,8 @@
         doc.setFont('courier', 'bold');
         doc.text(String(e.uid || '-'), 30, y + 5.7);
         doc.setFont('helvetica', 'bold');
-        doc.text(doc.splitTextToSize(String(e.name || '-').toUpperCase(), isOverall ? 62 : 95)[0], 66, y + 5.7);
+        const entrySuffix = e.batchIndex > 1 ? ` (${e.entryLabel})` : '';
+        doc.text(doc.splitTextToSize(`${String(e.name || '-').toUpperCase()}${entrySuffix}`, isOverall ? 62 : 95)[0], 66, y + 5.7);
         if (isOverall) {
           doc.setFont('helvetica', 'normal');
           doc.text(String(e.dateLabel || '-'), 132, y + 5.7);

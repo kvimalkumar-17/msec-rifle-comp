@@ -1644,16 +1644,41 @@
     return { ok: false, error: 'Payment proof screenshot not found in storage.' };
   }
 
+  function getBatchWatermarkState(app) {
+    const raw = String((app && app.relayWindow) || '').trim();
+    const mBatch = raw.match(/^BATCH_STATE:PAY(\d+):APP(\d+)$/i);
+    if (mBatch) {
+      return { payVerifiedMax: parseInt(mBatch[1], 10) || 0, approvedMax: parseInt(mBatch[2], 10) || 0 };
+    }
+    const mApp = raw.match(/^APPROVED_BATCHES:(\d+)$/i);
+    if (mApp) {
+      const n = parseInt(mApp[1], 10) || 0;
+      return { payVerifiedMax: n, approvedMax: n };
+    }
+    return { payVerifiedMax: 0, approvedMax: 0 };
+  }
+
   function getPaymentStatusInfo(app) {
     const raw = String((app && app.paymentStatus) || '').toLowerCase();
     const cleanUtr = String((app && app.utr) || '').trim();
     const hasMeaningfulUtr = Boolean(cleanUtr && cleanUtr.toLowerCase() !== 'pending' && cleanUtr.toLowerCase() !== 'submitted with screenshot proof');
     const hasProof = Boolean(app && (app.paymentProofPath || app.paymentProofName || hasMeaningfulUtr || (app.payment && app.payment.submitted)));
-    if (raw === 'verified') {
-      return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
-    }
     if (raw === 'rejected') {
       return { code: 'rejected', label: 'REJECTED', isVerified: false, hasProof };
+    }
+    const wm = getBatchWatermarkState(app);
+    const eventsList = (app && Array.isArray(app.selectedEvents)) ? app.selectedEvents : [];
+    const maxUnverifiedBatch = eventsList.reduce((mx, ev) => {
+      if (ev && ev.batchPaymentVerified === false) {
+        return Math.max(mx, Math.max(1, parseInt(ev.batchIndex || '1', 10) || 1));
+      }
+      return mx;
+    }, 0);
+    if (maxUnverifiedBatch > 1 && wm.payVerifiedMax < maxUnverifiedBatch) {
+      return { code: 'pending_verification', label: 'PENDING VERIFICATION', isVerified: false, hasProof: true };
+    }
+    if (raw === 'verified') {
+      return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
     }
     return { code: 'pending_verification', label: 'PENDING VERIFICATION', isVerified: false, hasProof };
   }
@@ -3301,6 +3326,7 @@
       : getParticipantCategories(app).map((c) => ({ code: c.code, title: c.category, batchIndex: 1 }));
 
     const pInfo = getPaymentStatusInfo(app);
+    const wm = getBatchWatermarkState(app);
     const appApprovedAndPaid = Boolean(app && app.status === 'approved' && pInfo.isVerified);
     const batchMap = new Map();
     const seenCodes = new Set();
@@ -3315,7 +3341,16 @@
       const batchIdx = Math.max(1, parseInt((ev && ev.batchIndex) || '1', 10) || 1);
       const evBatchApproved = (ev && typeof ev.batchApproved === 'boolean') ? ev.batchApproved : null;
       if (!batchMap.has(batchIdx)) batchMap.set(batchIdx, []);
-      batchMap.get(batchIdx).push({ code, category, batchApproved: evBatchApproved });
+      batchMap.get(batchIdx).push({
+        code,
+        category,
+        batchApproved: evBatchApproved,
+        fee: Number((ev && ev.fee) || 0),
+        batchAmount: Number((ev && ev.batchAmount) || 0),
+        batchDateIso: (ev && ev.batchDateIso) || '',
+        batchDateLabel: (ev && ev.batchDateLabel) || '',
+        batchUtr: (ev && ev.batchUtr) || ''
+      });
     });
 
     return Array.from(batchMap.keys())
@@ -3325,9 +3360,14 @@
         const codes = items.map((x) => x.code).filter(Boolean);
         const hasExplicitFalse = items.some((x) => x.batchApproved === false);
         const hasExplicitTrue = items.some((x) => x.batchApproved === true);
+        const watermarkApproved = Boolean(wm.approvedMax >= batchIdx && appApprovedAndPaid);
         const isApproved = hasExplicitFalse
-          ? appApprovedAndPaid
+          ? watermarkApproved
           : (hasExplicitTrue ? true : appApprovedAndPaid);
+        const explicitBatchAmount = items.reduce((mx, x) => Math.max(mx, x.batchAmount || 0), 0);
+        const explicitDateIso = (items.find((x) => x.batchDateIso) || {}).batchDateIso || '';
+        const explicitDateLabel = (items.find((x) => x.batchDateLabel) || {}).batchDateLabel || '';
+        const explicitUtr = (items.find((x) => x.batchUtr) || {}).batchUtr || '';
         return {
           batchIndex: batchIdx,
           entryNumber: i + 1,
@@ -3335,6 +3375,11 @@
           isSecondOrLater: batchIdx > 1 || i > 0,
           codes,
           codesText: codes.join(' • '),
+          batchAmount: explicitBatchAmount,
+          sumEventFees: items.reduce((sum, x) => sum + (x.fee || 0), 0),
+          batchDateIso: explicitDateIso,
+          batchDateLabel: explicitDateLabel,
+          batchUtr: explicitUtr,
           categories: items.map(({ code, category }) => ({ code, category })),
           categorySummary: items.map((x) => (x.code ? `${x.code}: ${x.category}` : x.category)).join('\n'),
           categoryBanner: items.length === 1
@@ -3345,17 +3390,64 @@
   }
 
   function hasPendingAdditionalRegistration(app) {
-    if (!app) return { hasPending: false, pendingBatches: [], approvedBatches: [], pendingCodes: [] };
+    if (!app) return { hasPending: false, pendingBatches: [], approvedBatches: [], pendingCodes: [], maxPendingBatchIndex: 0 };
     const batches = getParticipantCardBatches(app);
     const pendingBatches = batches.filter((b) => b.isSecondOrLater && !b.isApproved);
     const approvedBatches = batches.filter((b) => b.isApproved);
     const pendingCodes = pendingBatches.reduce((acc, b) => acc.concat(b.codes || []), []);
+    const maxPendingBatchIndex = pendingBatches.reduce((mx, b) => Math.max(mx, b.batchIndex || 0), 0);
     return {
       hasPending: pendingBatches.length > 0,
       pendingBatches,
       approvedBatches,
-      pendingCodes
+      pendingCodes,
+      maxPendingBatchIndex
     };
+  }
+
+  function getRegistrationPaymentBatches(app) {
+    if (!app) return [];
+    const batches = getParticipantCardBatches(app);
+    const totalAppAmount = Number(app.amount || 0);
+    if (batches.length <= 1) {
+      const only = batches[0];
+      return [{
+        batchIndex: 1,
+        entryNumber: 1,
+        entryLabel: '1st Entry',
+        codesText: only ? only.codesText : String(app.disciplines || ''),
+        amount: totalAppAmount,
+        dateIso: (only && only.batchDateIso) || app.createdAt || app.paymentTimestamp || '',
+        dateLabel: (only && only.batchDateLabel) || '',
+        isApproved: Boolean(only ? only.isApproved : app.status === 'approved')
+      }];
+    }
+
+    const perEventDefault = Number(app.perEventFee || COMPETITION_CONFIG.normalFee || 500);
+    const rawAmounts = batches.map((b) => {
+      if (b.batchAmount > 0) return b.batchAmount;
+      if (b.sumEventFees > 0) return b.sumEventFees;
+      return Math.max(1, (b.categories || []).length) * perEventDefault;
+    });
+    const rawSum = rawAmounts.reduce((s, v) => s + v, 0);
+    if (totalAppAmount > 0 && rawSum !== totalAppAmount) {
+      const knownLaterSum = batches.slice(1).reduce((s, b, idx) => s + (b.batchAmount > 0 ? b.batchAmount : rawAmounts[idx + 1]), 0);
+      if (totalAppAmount >= knownLaterSum) {
+        rawAmounts[0] = Math.max(0, totalAppAmount - knownLaterSum);
+      }
+    }
+
+    const ordinalLabel = (n) => (n === 1 ? '1st Entry' : n === 2 ? '2nd Entry' : n === 3 ? '3rd Entry' : `Entry #${n}`);
+    return batches.map((b, i) => ({
+      batchIndex: b.batchIndex,
+      entryNumber: b.entryNumber,
+      entryLabel: ordinalLabel(b.batchIndex || (i + 1)),
+      codesText: b.codesText || '',
+      amount: rawAmounts[i],
+      dateIso: b.batchDateIso || (i === 0 ? (app.createdAt || app.paymentTimestamp || '') : (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt || '')),
+      dateLabel: b.batchDateLabel || '',
+      isApproved: b.isApproved
+    }));
   }
 
   function isLocalhost5500Origin() {
@@ -4444,6 +4536,7 @@
     getParticipantCategories,
     getParticipantCardBatches,
     hasPendingAdditionalRegistration,
+    getRegistrationPaymentBatches,
     getParticipantAge,
     isLocalhost5500Origin,
     ensureLocalhostDemoParticipant,
