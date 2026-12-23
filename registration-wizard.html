@@ -430,20 +430,29 @@
                   Gender / DOB</span>
               </div>
 
-              <div class="space-y-space-xs">
-                <label class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider block"
-                  for="categorySelect">
-                  Eligible Categories &amp; Weapon Disciplines (Peep Sight / Air Pistol / Open Sight) <span
-                    class="text-error">*</span>
-                </label>
-                <div class="relative">
-                  <select
-                    class="w-full h-10 px-space-md pr-8 rounded border border-primary-container/50 bg-surface-container-lowest text-on-surface font-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none cursor-pointer"
-                    id="categorySelect" onchange="handleCategoryDropdownPick(this)">
-                    <option value="">Select Gender &amp; DOB first...</option>
-                  </select>
-                  <span
-                    class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">expand_more</span>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-end">
+                <div class="md:col-span-9 flex flex-col gap-space-xs">
+                  <label class="font-label-md text-label-md font-bold text-primary uppercase tracking-wider"
+                    for="categorySelect">
+                    Eligible Categories &amp; Weapon Disciplines (Peep Sight / Air Pistol / Open Sight) <span
+                      class="text-error font-bold">*</span>
+                  </label>
+                  <div class="relative">
+                    <select
+                      class="w-full h-10 px-space-md pr-8 rounded border border-primary-container/50 bg-surface-container-lowest text-on-surface font-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none cursor-pointer"
+                      id="categorySelect">
+                      <option value="">Select Gender &amp; DOB first...</option>
+                    </select>
+                    <span
+                      class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">expand_more</span>
+                  </div>
+                </div>
+                <div class="md:col-span-3">
+                  <button type="button" id="addCategoryBtn" onclick="addSelectedEventToCart()"
+                    class="w-full h-10 px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-lg font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-body-md">add_shopping_cart</span>
+                    <span>Add Category</span>
+                  </button>
                 </div>
               </div>
 
@@ -468,8 +477,9 @@
                   class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-body-sm text-emerald-950 font-medium">
                 </div>
                 <div id="wizardEventCart" class="space-y-1.5 text-body-sm text-secondary">
-                  Select Gender &amp; DOB above, then pick any eligible category (Peep Sight / Air Pistol / Open Sight)
-                  from the dropdown — it will be added automatically to your cart under your single UID.
+                  Select Gender &amp; DOB above, pick any eligible category (Peep Sight / Air Pistol / Open Sight) from
+                  the dropdown, and click <strong>Add Category</strong>. You can add multiple events under your single
+                  UID.
                 </div>
               </div>
             </div>
@@ -1134,7 +1144,7 @@
       }
       const wrap = document.getElementById('wizardEventCart');
       if (events.length === 0) {
-        wrap.innerHTML = 'Select Gender &amp; DOB above, then pick any eligible category (Peep Sight / Air Pistol / Open Sight) from the dropdown — it will be added automatically to your cart under your single UID.';
+        wrap.innerHTML = 'Select Gender &amp; DOB above, pick any eligible category (Peep Sight / Air Pistol / Open Sight) from the dropdown, and click <strong>Add Category</strong>. You can add multiple events under your single UID.';
         syncCategorySelectRestrictions(false);
         return;
       }
@@ -1153,12 +1163,6 @@
         </div>
       `).join('');
       syncCategorySelectRestrictions(false);
-    }
-
-    function handleCategoryDropdownPick(selEl) {
-      if (!selEl || !selEl.value) return;
-      addSelectedEventToCart(false);
-      selEl.value = '';
     }
 
     function addSelectedEventToCart(silentIfEmpty) {
@@ -1340,7 +1344,7 @@
         byCat[grpLabel].push(ev);
       });
 
-      catSelect.innerHTML = `<option value="">-- Click to select &amp; add category automatically --</option>` + Object.keys(byCat).map((grpLabel) => `
+      catSelect.innerHTML = `<option value="">-- Select category &amp; click Add Category --</option>` + Object.keys(byCat).map((grpLabel) => `
         <optgroup label="${grpLabel}">
           ${byCat[grpLabel].map((ev) => `<option value="${ev.code}">${ev.code} ${ev.weaponLabel} — ${ev.circularCategory || ev.categoryName} (₹${ev.fee})</option>`).join('')}
         </optgroup>

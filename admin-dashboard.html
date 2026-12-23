@@ -2552,6 +2552,21 @@
             <button type="button" onclick="exportSingleClubPdf(${idx}, 'download')" title="Download Club PDF" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">PDF</button>
           </div>
         `).join('');
+        // Hydrate missing winner photos asynchronously from Drive / IndexedDB for Admin view
+        if (MSECPortal.resolveParticipantPhotoDataUrlAsync) {
+          const allApps = MSECPortal.getApplications();
+          wrap.querySelectorAll('[data-admin-winner-uid]').forEach((slotEl) => {
+            if (slotEl.querySelector('img')) return;
+            const targetUid = String(slotEl.getAttribute('data-admin-winner-uid') || '').trim().toUpperCase();
+            const matchedApp = allApps.find((a) => String(a && a.uid || '').trim().toUpperCase() === targetUid);
+            if (!matchedApp) return;
+            MSECPortal.resolveParticipantPhotoDataUrlAsync(matchedApp, 160).then((url) => {
+              if (url && document.body.contains(slotEl)) {
+                slotEl.innerHTML = `<img src="${url}" alt="${escapeHtml(matchedApp.name || targetUid)}" class="w-full h-full object-cover">`;
+              }
+            }).catch(() => { });
+          });
+        }
       }
     }
 
@@ -3541,7 +3556,9 @@
       }
     }
 
-    function handleResultUidInput(uidVal, preferredCategoryCode) {
+    let latestResultAutoPhotoDataUrl = '';
+
+    async function handleResultUidInput(uidVal, preferredCategoryCode) {
       const uidNorm = String(uidVal || '').trim().toUpperCase();
       const p = MSECPortal.lookupParticipantByUid(uidNorm);
       const app = uidNorm ? MSECPortal.getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm) : null;
@@ -3551,6 +3568,7 @@
       const eventsEl = document.getElementById('resAutoEvents');
 
       if (!p || !app) {
+        latestResultAutoPhotoDataUrl = '';
         photoWrap.innerHTML = `<span class="material-symbols-outlined text-title-md text-outline">person</span>`;
         nameEl.textContent = uidVal.trim() ? 'UID not found in registrations' : 'Type a registered UID above';
         nameEl.className = 'font-title-md font-bold text-secondary truncate';
@@ -3560,9 +3578,11 @@
         return;
       }
 
-      photoWrap.innerHTML = p.photoDataUrl
-        ? `<img src="${p.photoDataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover">`
-        : `<span class="material-symbols-outlined text-title-md text-primary">person</span>`;
+      const immediatePhoto = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc({ uid: uidNorm, photoDataUrl: p.photoDataUrl }, false)) || p.photoDataUrl || '';
+      latestResultAutoPhotoDataUrl = immediatePhoto;
+      photoWrap.innerHTML = immediatePhoto
+        ? `<img src="${immediatePhoto}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover">`
+        : `<span class="material-symbols-outlined text-title-md text-primary animate-spin">refresh</span>`;
       nameEl.textContent = p.name;
       nameEl.className = 'font-title-md font-extrabold text-on-surface uppercase truncate';
       clubEl.textContent = `${p.uid} • ${p.club}`;
@@ -3571,6 +3591,19 @@
         eventsEl.textContent = matchedCats.length > 0
           ? `Participated (${matchedCats.length}): ${matchedCats.map((c) => c.code).join(', ')}`
           : 'No registered event codes found on record';
+      }
+
+      if (!immediatePhoto && MSECPortal.resolveParticipantPhotoDataUrlAsync) {
+        const fetchedPhoto = await MSECPortal.resolveParticipantPhotoDataUrlAsync(app, 220).catch(() => '');
+        const curUidNorm = String((document.getElementById('resUidInput') && document.getElementById('resUidInput').value) || '').trim().toUpperCase();
+        if (curUidNorm === uidNorm) {
+          if (fetchedPhoto) {
+            latestResultAutoPhotoDataUrl = fetchedPhoto;
+            photoWrap.innerHTML = `<img src="${fetchedPhoto}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover">`;
+          } else {
+            photoWrap.innerHTML = `<span class="material-symbols-outlined text-title-md text-primary">person</span>`;
+          }
+        }
       }
     }
 
@@ -3604,6 +3637,7 @@
         categoryLabel: (opt && opt.getAttribute('data-label')) || sel.value,
         weaponLabel: (opt && opt.getAttribute('data-weapon')) || '',
         uid: document.getElementById('resUidInput').value,
+        photoDataUrl: latestResultAutoPhotoDataUrl || '',
         position: posVal,
         points: MSECPortal.getPrizePoints(posVal),
         score: document.getElementById('resScoreInput').value
@@ -3750,22 +3784,53 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant/30">
-                  ${cg.entries.map((e) => `
+                  ${cg.entries.map((e) => {
+                    const photoUrl = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc(e, false)) || e.photoDataUrl || '';
+                    const safeUidAttr = escapeHtml(e.uid || '').replace(/[^A-Z0-9_-]/gi, '');
+                    return `
                     <tr>
-                      <td class="py-1.5 px-2.5 font-semibold text-on-surface uppercase">${escapeHtml(e.name)} <span class="font-mono text-secondary">(${escapeHtml(e.uid)})</span></td>
+                      <td class="py-1.5 px-2.5 font-semibold text-on-surface uppercase">
+                        <div class="flex items-center gap-2">
+                          <div id="adminResPhoto_${safeUidAttr}_${escapeHtml(e.categoryCode)}" data-admin-winner-uid="${escapeHtml(e.uid)}"
+                            class="w-8 h-10 rounded bg-surface-container border border-outline-variant/50 overflow-hidden flex items-center justify-center shrink-0">
+                            ${photoUrl
+                              ? `<img src="${photoUrl}" alt="${escapeHtml(e.name)}" class="w-full h-full object-cover">`
+                              : `<span class="material-symbols-outlined text-sm text-secondary">person</span>`}
+                          </div>
+                          <div>
+                            <div>${escapeHtml(e.name)}</div>
+                            <div class="font-mono text-[10px] text-secondary">${escapeHtml(e.uid)}</div>
+                          </div>
+                        </div>
+                      </td>
                       <td class="py-1.5 px-2.5 text-secondary">${escapeHtml(e.weaponLabel || e.categoryLabel || e.categoryCode)} <span class="font-mono text-primary font-bold">(${escapeHtml(e.categoryCode)})</span></td>
                       <td class="py-1.5 px-2.5 font-bold text-primary">${escapeHtml(e.prizeLabel)}</td>
                       <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
                         <button type="button" onclick="editResultEntry('${escapeHtml(e.id)}')" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">Edit</button>
                         <button type="button" onclick="removeResultEntry('${escapeHtml(e.id)}')" class="px-1.5 py-0.5 rounded border border-error/40 text-error font-bold hover:bg-error-container">Del</button>
                       </td>
-                    </tr>
-                  `).join('')}
+                    </tr>`;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
           </div>
         `).join('');
+        // Hydrate missing winner photos asynchronously from Drive / IndexedDB for Admin view
+        if (MSECPortal.resolveParticipantPhotoDataUrlAsync) {
+          const allApps = MSECPortal.getApplications();
+          wrap.querySelectorAll('[data-admin-winner-uid]').forEach((slotEl) => {
+            if (slotEl.querySelector('img')) return;
+            const targetUid = String(slotEl.getAttribute('data-admin-winner-uid') || '').trim().toUpperCase();
+            const matchedApp = allApps.find((a) => String(a && a.uid || '').trim().toUpperCase() === targetUid);
+            if (!matchedApp) return;
+            MSECPortal.resolveParticipantPhotoDataUrlAsync(matchedApp, 160).then((url) => {
+              if (url && document.body.contains(slotEl)) {
+                slotEl.innerHTML = `<img src="${url}" alt="${escapeHtml(matchedApp.name || targetUid)}" class="w-full h-full object-cover">`;
+              }
+            }).catch(() => { });
+          });
+        }
       }
     }
 

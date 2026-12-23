@@ -530,7 +530,7 @@
             <span id="homeResultsReleasedAt" class="font-body-sm text-body-sm text-secondary font-semibold"></span>
           </div>
 
-          <!-- Club-Wise Leaderboard (Top 12 Places Visible) -->
+          <!-- Club-Wise Leaderboard (Top 1 & 2 Places Visible) -->
           <div
             class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
             <div
@@ -540,7 +540,7 @@
                 <h3 class="font-title-md text-title-md font-bold text-on-surface">Club-Wise Leaderboard</h3>
               </div>
               <span id="homeLeaderboardLimitBadge"
-                class="px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold uppercase tracking-wider">Top 12 Standings</span>
+                class="px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold uppercase tracking-wider">Top 2 Standings</span>
             </div>
             <div id="homeClubLeaderboardWrap" class="overflow-x-auto"></div>
           </div>
@@ -754,7 +754,7 @@
               </div>
               <div class="shrink-0 flex flex-col md:items-end gap-1 md:pt-0.5">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-secondary">Official Brochure</span>
-                <a href="https://drive.google.com/file/d/1RG_s81h1X1luutsMgqAlOH5Li_YQshvH/view?usp=drive_link"
+                <a href="https://drive.google.com/file/d/1BqB0n-KCGLQSEBi1ZTrMfrEY5xtOR6iq/view?usp=drive_link"
                   target="_blank" rel="noopener noreferrer"
                   class="inline-flex items-center px-3.5 py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary/90 transition-colors">
                   View Full Brochure &rarr; Open the Official Championship Brochure
@@ -960,25 +960,24 @@
       section.classList.remove('hidden');
       document.getElementById('homeResultsReleasedAt').textContent = pub.releasedAt ? `Published: ${pub.releasedAt}` : 'Official Release';
 
-      // 1. Professional Club-Wise Leaderboard (Top 12 Places Visible on Home Page)
+      // 1. Professional Club-Wise Leaderboard (Top 1 & 2 Places Visible on Home Page)
       const lb = MSECPortal.getClubLeaderboard(validWinners);
-      const top12Clubs = lb.allClubs.slice(0, 12);
+      const top2Clubs = lb.allClubs.slice(0, 2);
       const limitBadge = document.getElementById('homeLeaderboardLimitBadge');
       if (limitBadge) {
-        limitBadge.textContent = lb.allClubs.length > 12
-          ? `Top 12 of ${lb.allClubs.length} Clubs`
-          : `Top ${top12Clubs.length} Club${top12Clubs.length === 1 ? '' : 's'} (Max 12)`;
+        limitBadge.textContent = lb.allClubs.length > 2
+          ? `Top 2 of ${lb.allClubs.length} Clubs`
+          : `Top ${top2Clubs.length} Place${top2Clubs.length === 1 ? '' : 's'}`;
       }
 
       const rankPill = (rank) => {
         if (rank === 1) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs">1</span>`;
         if (rank === 2) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 border border-slate-300 text-slate-800 font-extrabold text-xs">2</span>`;
-        if (rank === 3) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 border border-orange-300 text-orange-900 font-extrabold text-xs">3</span>`;
         return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-container text-secondary font-bold text-xs">${rank}</span>`;
       };
 
       const lbWrap = document.getElementById('homeClubLeaderboardWrap');
-      lbWrap.innerHTML = top12Clubs.length > 0
+      lbWrap.innerHTML = top2Clubs.length > 0
         ? `
           <table class="w-full text-left border-collapse text-body-sm">
             <thead>
@@ -990,7 +989,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/30">
-              ${top12Clubs.map((club) => `
+              ${top2Clubs.map((club) => `
                 <tr class="hover:bg-surface-container-low/60 cursor-pointer transition-colors" onclick="selectHomeResultClub('${escapeHomeHtml(club.club).replace(/'/g, "\\'")}')">
                   <td class="py-2.5 px-4">${rankPill(club.rank)}</td>
                   <td class="py-2.5 px-4 font-bold text-on-surface">
@@ -1067,14 +1066,26 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/30">
-              ${visibleWinners.map((w) => `
+              ${visibleWinners.map((w) => {
+                const winnerPhotoUrl = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc(w, true)) || w.photoDataUrl || '';
+                const winnerInitials = escapeHomeHtml(String(w.name || 'S').trim().slice(0, 2).toUpperCase());
+                return `
                 <tr>
-                  <td class="py-2.5 px-4 font-bold text-on-surface uppercase">${escapeHomeHtml(w.name)}</td>
+                  <td class="py-2.5 px-4 font-bold text-on-surface uppercase">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-12 rounded-lg bg-surface-container border border-outline-variant/50 overflow-hidden flex items-center justify-center shrink-0">
+                        ${winnerPhotoUrl
+                          ? `<img src="${winnerPhotoUrl}" alt="${escapeHomeHtml(w.name)}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-xs font-extrabold text-primary\\'>${winnerInitials}</span>'">`
+                          : `<span class="text-xs font-extrabold text-primary">${winnerInitials}</span>`}
+                      </div>
+                      <span class="leading-snug">${escapeHomeHtml(w.name)}</span>
+                    </div>
+                  </td>
                   <td class="py-2.5 px-4 text-secondary font-medium">${escapeHomeHtml(w.club)}</td>
                   <td class="py-2.5 px-4 text-on-surface">${escapeHomeHtml(w.categoryLabel || w.weaponLabel || w.categoryCode)}</td>
                   <td class="py-2.5 px-4 text-right whitespace-nowrap">${prizeBadge(w.position)}</td>
-                </tr>
-              `).join('')}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         `

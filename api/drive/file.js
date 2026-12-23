@@ -6,6 +6,7 @@ const {
   fetchDriveFileBytes,
   verifyAdminWithSupabase,
   verifyApprovedCardPhotoAccess,
+  verifyReleasedWinnerPhotoAccess,
   normalizeAadhaar
 } = require('../../lib/drive-client');
 
@@ -31,6 +32,32 @@ module.exports = async (req, res) => {
       const mode = url.searchParams.get('mode') || '';
       const uid = String(url.searchParams.get('uid') || '').trim().toUpperCase();
       const aadhaar = normalizeAadhaar(url.searchParams.get('aadhaar') || '');
+
+      if (mode === 'winner_photo') {
+        const verifiedWinner = await verifyReleasedWinnerPhotoAccess(uid);
+        if (!verifiedWinner) {
+          return res.status(403).json({ ok: false, error: 'Winner photo is not released or not found.' });
+        }
+        const { folder } = await findParticipantFolder({
+          aadhaar: '',
+          uid: verifiedWinner.uid,
+          folderName: '',
+          allowAadhaarFallback: false
+        });
+        if (!folder) {
+          return res.status(404).json({ ok: false, error: 'Winner Drive folder not found.' });
+        }
+        const fileMeta = await findDocumentInFolder(folder.id, 'photo');
+        if (!fileMeta) {
+          return res.status(404).json({ ok: false, error: 'Winner photo not found in Google Drive.' });
+        }
+        const bytes = await fetchDriveFileBytes(fileMeta.id);
+        res.setHeader('Content-Type', fileMeta.mimeType || 'image/jpeg');
+        res.setHeader('Content-Disposition', `inline; filename="${safeDownloadFilename(fileMeta.name, 'Winner_Photo.jpg')}"`);
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        return res.status(200).send(bytes);
+      }
 
       if (mode !== 'card_photo') {
         return res.status(403).json({ ok: false, error: 'Direct public document download is not permitted.' });

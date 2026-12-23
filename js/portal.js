@@ -2270,7 +2270,7 @@
           uid: r.uid,
           name: r.name,
           club: (app && app.club) || r.club || 'Unspecified Club',
-          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || r.photo_data_url || '',
           position: pos,
           points: PRIZE_POINTS[pos],
           score: r.score || '',
@@ -2313,7 +2313,7 @@
           uid: r.uid,
           name: r.name,
           club: (app && app.club) || r.club || 'Unspecified Club',
-          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '',
+          photoDataUrl: (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || r.photo_data_url || '',
           position: pos,
           points: PRIZE_POINTS[pos],
           score: r.score || '',
@@ -2860,7 +2860,7 @@
         uid: participant.uid,
         name: participant.name,
         club: participant.club,
-        photoDataUrl: participant.photoDataUrl || '',
+        photoDataUrl: String(p.photoDataUrl || participant.photoDataUrl || '').trim(),
         position,
         points,
         score,
@@ -2902,6 +2902,101 @@
     return { ok: true, released: releasedFlag, releasedAt: ts };
   }
 
+  const RESULT_PHOTO_MEMORY_CACHE = new Map();
+
+  function getWinnerPhotoSrc(entryOrUid, allowPublicDriveRoute) {
+    const uidNorm = String((typeof entryOrUid === 'string' ? entryOrUid : (entryOrUid && entryOrUid.uid)) || '').trim().toUpperCase();
+    if (!uidNorm) return '';
+    const directUrl = (entryOrUid && typeof entryOrUid === 'object' && entryOrUid.photoDataUrl) ? String(entryOrUid.photoDataUrl) : '';
+    if (directUrl) return directUrl;
+    if (RESULT_PHOTO_MEMORY_CACHE.has(uidNorm)) {
+      return RESULT_PHOTO_MEMORY_CACHE.get(uidNorm) || '';
+    }
+    const app = getApplications().find((a) => String(a && a.uid || '').trim().toUpperCase() === uidNorm);
+    const appPhoto = (app && app.docs && app.docs.photo && app.docs.photo.dataUrl) || '';
+    if (appPhoto) {
+      RESULT_PHOTO_MEMORY_CACHE.set(uidNorm, appPhoto);
+      return appPhoto;
+    }
+    if (allowPublicDriveRoute && typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:') {
+      return `/api/drive/file?mode=winner_photo&uid=${encodeURIComponent(uidNorm)}`;
+    }
+    return '';
+  }
+
+  async function resolveParticipantPhotoDataUrlAsync(app, maxDim = 220) {
+    if (!app || !app.uid) return '';
+    const uidNorm = String(app.uid || '').trim().toUpperCase();
+    const existing = (app.docs && app.docs.photo && app.docs.photo.dataUrl) || RESULT_PHOTO_MEMORY_CACHE.get(uidNorm) || '';
+    if (existing) {
+      RESULT_PHOTO_MEMORY_CACHE.set(uidNorm, existing);
+      return existing;
+    }
+
+    let blob = null;
+    try {
+      const localRec = await getRegistrationDocBlobLocally(uidNorm, 'photo');
+      if (localRec && localRec.blob) blob = localRec.blob;
+    } catch (e) { }
+
+    if (!blob && requireAdminAuth()) {
+      const driveRes = await fetchAdminDriveDocumentBlob({
+        uid: uidNorm,
+        aadhaar: app.aadhaarNumber || '',
+        name: app.name || '',
+        docKey: 'photo',
+        download: false
+      }).catch(() => null);
+      if (driveRes && driveRes.ok && driveRes.blob) {
+        blob = driveRes.blob;
+      }
+    }
+
+    if (!blob) return '';
+    let dataUrl = '';
+    try {
+      if (typeof Image !== 'undefined' && typeof document !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        dataUrl = await new Promise((resolve) => {
+          const objUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+              const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+              const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { resolve(''); return; }
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.84));
+            } catch (err) {
+              resolve('');
+            } finally {
+              URL.revokeObjectURL(objUrl);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve('');
+          };
+          img.src = objUrl;
+        });
+      }
+    } catch (e) { }
+    if (!dataUrl) {
+      dataUrl = await blobToDataUrlAsync(blob).catch(() => '');
+    }
+    if (dataUrl) {
+      RESULT_PHOTO_MEMORY_CACHE.set(uidNorm, dataUrl);
+      if (app.docs && app.docs.photo) app.docs.photo.dataUrl = dataUrl;
+    }
+    return dataUrl;
+  }
+
   function resolvePrizeEntryDetails(e, appsMap) {
     const pos = Number(e && e.position);
     if (![1, 2, 3].includes(pos)) return null;
@@ -2909,10 +3004,17 @@
     const matchedApp = appsMap.get(uidNorm);
     const clubName = String((matchedApp && matchedApp.club) || (e && e.club) || '').trim();
     if (!clubName || clubName === 'Pending') return null;
+    const resolvedPhoto = String(
+      (e && e.photoDataUrl) ||
+      (matchedApp && matchedApp.docs && matchedApp.docs.photo && matchedApp.docs.photo.dataUrl) ||
+      RESULT_PHOTO_MEMORY_CACHE.get(uidNorm) ||
+      ''
+    );
     return Object.assign({}, e, {
       uid: uidNorm,
       name: (matchedApp && matchedApp.name) || (e && e.name) || 'Participant',
       club: clubName,
+      photoDataUrl: resolvedPhoto,
       position: pos,
       prizeLabel: getPrizeLabel(pos),
       points: PRIZE_POINTS[pos]
@@ -4203,6 +4305,8 @@
     loadOfficialPdfLogos,
     drawOfficialPdfLetterhead,
     drawOfficialPdfWatermark,
+    getWinnerPhotoSrc,
+    resolveParticipantPhotoDataUrlAsync,
     getCategoriesByGender,
     computeAgeAndCategories,
     getState,
