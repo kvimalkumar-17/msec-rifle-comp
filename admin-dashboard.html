@@ -2057,11 +2057,31 @@
           groupMap.get(groupKey).push(app);
         });
 
+        const isAppFullyApproved = (a) => {
+          const ev = MSECPortal.evaluateDocumentVerification(a);
+          return Boolean(a && a.status === 'approved' && ev.canGenerateCards);
+        };
+
+        // Keep NOT APPROVED (Pending / Rejected) rows at the TOP, move APPROVED rows to the BOTTOM
+        const orderedGroups = Array.from(groupMap.entries()).map(([groupKey, groupApps]) => {
+          groupApps.sort((a, b) => {
+            const aDone = isAppFullyApproved(a) ? 1 : 0;
+            const bDone = isAppFullyApproved(b) ? 1 : 0;
+            if (aDone !== bDone) return aDone - bDone;
+            return Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0);
+          });
+          const allGroupApproved = groupApps.every(isAppFullyApproved);
+          const minOrder = Math.min(...groupApps.map((a) => Number(a.registrationOrder || 0)));
+          return { groupKey, groupApps, allGroupApproved, minOrder };
+        }).sort((a, b) => {
+          if (a.allGroupApproved !== b.allGroupApproved) return a.allGroupApproved ? 1 : -1;
+          return a.minOrder - b.minOrder;
+        });
+
         let participantCounter = 0;
         const rowsHtml = [];
-        groupMap.forEach((groupApps, groupKey) => {
+        orderedGroups.forEach(({ groupKey, groupApps }) => {
           participantCounter++;
-          groupApps.sort((a, b) => Number(a.registrationOrder || 0) - Number(b.registrationOrder || 0));
           const isMultiGroup = groupApps.length > 1;
           const groupBg = participantCounter % 2 === 0 ? 'bg-surface-container-low/45' : 'bg-surface-container-lowest';
 
