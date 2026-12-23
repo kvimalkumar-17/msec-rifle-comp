@@ -516,11 +516,13 @@
           badgeCls = 'bg-error-container text-on-error-container';
           badgeHtml = '<span class="material-symbols-outlined text-body-md">warning</span> Document Rejected / Action Required';
           decisionMsg = 'One or more submitted documents were rejected during Admin verification. Competitor cards cannot be generated until approved.';
-        } else if (pendingAdditional.hasPending && docEval.allSubmittedDocsApproved && !docEval.missingCompulsory) {
+        } else if (pendingAdditional.hasPending && !docEval.missingCompulsory && !docEval.hasDocRejected) {
           anyUnpaid = true;
           badgeCls = 'bg-amber-100 text-amber-900 border border-amber-300';
-          badgeHtml = '<span class="material-symbols-outlined text-body-md">hourglass_top</span> 2nd Registration Pending Admin Approval';
-          decisionMsg = `2nd registration (${pendingAdditional.pendingCodes.join(', ') || 'New Category'}) is awaiting Admin payment verification & approval. Your earlier approved Competitor Card stays available below; the next Competitor Card unlocks once Admin approves.`;
+          const pendNum = pendingAdditional.maxPendingBatchIndex || 2;
+          const pendLabel = pendNum === 2 ? '2nd Entry' : pendNum === 3 ? '3rd Entry' : `Entry #${pendNum}`;
+          badgeHtml = `<span class="material-symbols-outlined text-body-md">hourglass_top</span> ${pendLabel} Pending Admin Approval`;
+          decisionMsg = `${pendLabel} (${pendingAdditional.pendingCodes.join(', ') || 'New Category'}) is awaiting Admin payment verification & approval. Your earlier approved Competitor Card stays open below; the next Competitor Card unlocks once Admin approves.`;
           if (!pendingSampleEval) pendingSampleEval = docEval;
         } else if (!docEval.isPaymentVerified) {
           anyUnpaid = true;
@@ -620,20 +622,31 @@
           }).join('')
           : '<div class="p-space-sm rounded-lg bg-surface-container-low text-body-sm text-secondary">No competition categories recorded for this registration.</div>';
 
+        const hasAnyDocRejection = Boolean(docEval.hasDocRejected);
         const docsApprovedForCard = Boolean(!docEval.missingCompulsory && !docEval.hasRejected && docEval.allSubmittedDocsApproved && app.status !== 'flagged');
-        if (docsApprovedForCard && categories.length > 0) {
+        const safeForPriorApprovedBatch = Boolean(!docEval.missingCompulsory && !hasAnyDocRejection);
+        if (categories.length > 0) {
           const participantAge = MSECPortal.getParticipantAge(app);
           const participantDob = app.dob || MSECPortal.formatDisplayDob(app.dobIso) || 'Not Provided';
           const photoDataUrl = (docs.photo && docs.photo.dataUrl) || MSECPortal.getApprovedCardPhotoUrl(app) || '';
           const matchDates = (MSECPortal.COMPETITION_CONFIG && MSECPortal.COMPETITION_CONFIG.matchDatesLabel) || '23 & 24 January 2027';
           const venue = (MSECPortal.COMPETITION_CONFIG && MSECPortal.COMPETITION_CONFIG.venueName) || 'MSEC Air Rifle Shooting Range, Sivakasi';
           batches.forEach((batch) => {
-            if (!batch.isApproved) {
-              lockedAdditionalBatches.push({
-                uid: app.uid,
-                entryNumber: batch.entryNumber,
-                codesText: batch.codesText || 'New Categories'
-              });
+            const canOpenBatch = batches.length === 1
+              ? Boolean(docsApprovedForCard && batch.isApproved)
+              : Boolean(batch.isApproved && safeForPriorApprovedBatch);
+            if (!canOpenBatch) {
+              if (batch.isSecondOrLater || batches.some((b) => b.isApproved)) {
+                lockedAdditionalBatches.push({
+                  uid: app.uid,
+                  name: app.name || '',
+                  entryNumber: batch.entryNumber,
+                  totalBatches: batches.length,
+                  codesText: batch.codesText || 'New Categories',
+                  categories: batch.categories || [],
+                  categoryBanner: batch.categoryBanner || ''
+                });
+              }
               return;
             }
             verifiedCardsData.push({
@@ -856,6 +869,44 @@
               <button type="button" onclick="window.print()" class="py-2.5 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-bold transition-all flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-body-md">print</span>
                 <span>Print</span>
+              </button>
+            </div>
+          </article>
+        `).join('') + lockedAdditionalBatches.map((lb) => `
+          <article class="bg-surface-container-low border-2 border-dashed border-amber-400 rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between h-full opacity-95">
+            <div class="flex-1 flex flex-col">
+              <div class="bg-amber-900/90 text-white px-space-md py-space-md flex items-center justify-between gap-space-sm">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-title-lg text-amber-200">lock</span>
+                  <div>
+                    <div class="font-label-sm text-label-sm uppercase tracking-wider text-amber-200 font-bold">MSEC 10M Air Rifle Club</div>
+                    <div class="font-title-md text-title-md font-extrabold uppercase tracking-wide">Competitor Card (Entry #${lb.entryNumber}) — Locked</div>
+                  </div>
+                </div>
+                ${lb.codesText ? `<span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-950 font-label-sm text-label-sm font-bold shrink-0">${escapeHtml(lb.codesText)}</span>` : ''}
+              </div>
+              <div class="p-space-lg flex-1 flex flex-col justify-center gap-3">
+                <div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300 font-label-sm text-label-sm font-bold">
+                  <span class="material-symbols-outlined text-body-sm">hourglass_top</span>
+                  <span>Pending Admin Approval</span>
+                </div>
+                <div class="space-y-1">
+                  <div class="font-label-sm text-label-sm uppercase text-secondary font-bold">Entry #${lb.entryNumber} Categories</div>
+                  ${(lb.categories && lb.categories.length > 0 ? lb.categories : [{ code: lb.codesText, category: lb.categoryBanner || 'Pending Categories' }]).map((c) => `
+                    <div class="font-title-md text-[13.5px] font-bold uppercase text-on-surface">
+                      ${c.code ? `<span class="text-primary font-mono">${escapeHtml(c.code)}:</span> ` : ''}${escapeHtml(c.category)}
+                    </div>
+                  `).join('')}
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant bg-white/80 border border-amber-200 rounded-lg p-space-sm">
+                  Your <strong>1st Entry Competitor Card</strong> remains open. This <strong>Entry #${lb.entryNumber} Competitor Card</strong> will unlock automatically once Admin verifies your payment and clicks <strong>Approve</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="px-space-lg pb-space-md pt-space-sm border-t border-amber-200/70 bg-amber-50/70">
+              <button type="button" disabled class="w-full py-2.5 px-space-md rounded-lg bg-amber-200/70 text-amber-950 font-label-lg text-label-lg font-bold cursor-not-allowed flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-body-md">lock</span>
+                <span>LOCKED — OPENS AFTER ADMIN APPROVAL</span>
               </button>
             </div>
           </article>

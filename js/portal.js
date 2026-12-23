@@ -3235,6 +3235,7 @@
       aadhar,
       optionalCert,
       missingCompulsory,
+      hasDocRejected,
       hasRejected,
       hasPending,
       allSubmittedDocsApproved,
@@ -3360,10 +3361,10 @@
         const codes = items.map((x) => x.code).filter(Boolean);
         const hasExplicitFalse = items.some((x) => x.batchApproved === false);
         const hasExplicitTrue = items.some((x) => x.batchApproved === true);
-        const watermarkApproved = Boolean(wm.approvedMax >= batchIdx && appApprovedAndPaid);
+        const watermarkApproved = wm.approvedMax > 0 && wm.approvedMax >= batchIdx;
         const isApproved = hasExplicitFalse
-          ? watermarkApproved
-          : (hasExplicitTrue ? true : appApprovedAndPaid);
+          ? Boolean(watermarkApproved && appApprovedAndPaid)
+          : (hasExplicitTrue ? true : Boolean(watermarkApproved || appApprovedAndPaid));
         const explicitBatchAmount = items.reduce((mx, x) => Math.max(mx, x.batchAmount || 0), 0);
         const explicitDateIso = (items.find((x) => x.batchDateIso) || {}).batchDateIso || '';
         const explicitDateLabel = (items.find((x) => x.batchDateLabel) || {}).batchDateLabel || '';

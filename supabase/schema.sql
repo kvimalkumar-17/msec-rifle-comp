@@ -565,6 +565,7 @@ begin
       when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path then 'pending'
       else public.registrations.status
     end,
+    relay_window = coalesce(nullif(excluded.relay_window, ''), public.registrations.relay_window),
     registration_completed = excluded.registration_completed,
     photo_name = coalesce(nullif(excluded.photo_name, ''), public.registrations.photo_name),
     photo_size = coalesce(nullif(excluded.photo_size, ''), public.registrations.photo_size),
