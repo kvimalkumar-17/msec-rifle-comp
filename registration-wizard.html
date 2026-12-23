@@ -1252,6 +1252,20 @@
         return { ok: false, error: "" };
       }
 
+      const yearPrefixMatch = raw.match(/^(\d{4})-/);
+      if (!options.requireNonEmpty && yearPrefixMatch && parseInt(yearPrefixMatch[1], 10) < 1900) {
+        // User is still typing 4-digit year digits inside native date input (e.g. 0002 -> 0020 -> 0200 -> 2008)
+        setDobInlineError("");
+        eligibleEventMap = {};
+        const catSelectEl = document.getElementById("categorySelect");
+        const titleEl = document.getElementById("categoryTitle");
+        const badgeEl = document.getElementById("badgeCategory");
+        if (catSelectEl) catSelectEl.innerHTML = `<option value="">Enter Date of Birth first...</option>`;
+        if (titleEl) titleEl.textContent = "Select Gender and Date of Birth above to calculate your age & category list";
+        if (badgeEl) badgeEl.textContent = "Pending Gender / DOB";
+        return { ok: false, incomplete: true, error: "" };
+      }
+
       const gender = (document.getElementById("genderSelect") && document.getElementById("genderSelect").value) || '';
       const parsed = MSECPortal.parseAndValidateDob(raw, { gender });
       if (!parsed.ok) {
@@ -1284,8 +1298,8 @@
       const res = MSECPortal.computeAgeAndCategories(dobString, gender);
       if (!res) return null;
       if (res.error) {
-        setDobInlineError(res.error);
-        MSECPortal.showToast(res.error, "error");
+        const yNum = /^\d{4}-/.test(dobString) ? parseInt(dobString.slice(0, 4), 10) : 9999;
+        setDobInlineError(yNum < 1900 ? "" : res.error);
         eligibleEventMap = {};
         catSelect.innerHTML = `<option value="">Enter valid Date of Birth...</option>`;
         titleEl.textContent = "Select Gender and Date of Birth above to calculate your age & category list";
@@ -2194,10 +2208,7 @@
       if (dobInputEl) {
         dobInputEl.max = maxDobIso;
         dobInputEl.addEventListener("change", () => {
-          const check = syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: false });
-          if (dobInputEl.value && !check.ok) {
-            MSECPortal.showToast(check.error, "error");
-          }
+          syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: false });
         });
         dobInputEl.addEventListener("blur", () => {
           syncAndValidateDobInput({ showErrorIfInvalid: true, requireNonEmpty: false });
