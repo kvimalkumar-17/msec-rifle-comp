@@ -313,7 +313,31 @@ begin
       where upper(trim(coalesce(ev->>'code', ''))) ~ '^(NR|PSAR|AP|OSAR)[0-9]*\y'
          or lower(coalesce(ev->>'title', '') || ' ' || coalesce(ev->>'weaponLabel', '')) like '%(nr)%'
     ) then
-      raise exception 'Athletes participating in ISSF cannot enter NR category matches.';
+      raise exception 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
+    end if;
+  end if;
+
+  if jsonb_typeof(coalesce(v_events, '[]'::jsonb)) = 'array' then
+    if (
+      exists (
+        select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+        where upper(trim(coalesce(ev->>'code', ''))) ~ '^(NR0*([1-9]|1[0-4])|PSAR[0-9]+|NPR[0-9]+)$'
+      )
+      and exists (
+        select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+        where upper(trim(coalesce(ev->>'code', ''))) ~ '^S0*([1-9]|1[0-4])$'
+      )
+    ) or (
+      exists (
+        select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+        where upper(trim(coalesce(ev->>'code', ''))) ~ '^(NR0*(1[5-9]|2[0-8])|AP[0-9]+|NP[0-9]+)$'
+      )
+      and exists (
+        select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+        where upper(trim(coalesce(ev->>'code', ''))) ~ '^S0*(1[5-9]|2[0-8])$'
+      )
+    ) then
+      raise exception 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
     end if;
   end if;
 

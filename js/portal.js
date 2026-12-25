@@ -195,16 +195,17 @@
   const ELIGIBLE_DISTRICTS = Object.keys(DISTRICT_CODES);
 
   const CLUB_CATALOG = [
-    { name: 'MSEC 10M Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'Rajapalayam Rifle Club (RRC), Virudhunagar', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'Virudhunagar District Rifle Association (VDRA)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'Tuticorin Rifle Club (TRC), Sankaraperi, Thoothukudi', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
-    { name: 'Tirunelveli District Rifle Club & Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
-    { name: 'Kanniyakumari District Rifle Club & Shooting Academy', district: 'Kanniyakumari', assoc: 'Kanniyakumari District Rifle Association' },
-    { name: 'Tenkasi District Rifle Club & Shooting Unit', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' }
+    { name: 'MSEC Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Bell Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
+    { name: 'Kanniyakumari District Rifle Club', district: 'Kanniyakumari', assoc: 'Kanniyakumari District Rifle Association' },
+    { name: 'Rajapalayam Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Tuticorin Rifle Club', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
+    { name: 'Tenkasi District Rifle Club', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' },
+    { name: 'Victory Nellai Rifle Club', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
+    { name: 'Virudhunagar District Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' }
   ];
 
-  const ISSF_RESTRICTION_MESSAGE = 'Athletes taking part in ISSF category cannot participate in NR category matches.';
+  const ISSF_RESTRICTION_MESSAGE = 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
 
   // Official 70 Events Structure (New Brochure: NR01-NR42 [42 NR Events] + S01-S28 [28 ISSF Events])
   const BROCHURE_CODE_ORDER = {
@@ -287,13 +288,13 @@
 
   // 7 Statutory NRAI Rule 11 Age Brackets (Age reference date: 20 January 2027)
   const AGE_BRACKETS = [
-    { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below 16 years', bornLabel: 'Born 2011–2016', minAge: 10, maxAge: 15 },
-    { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below 18 years', bornLabel: 'Born 2009–2010', minAge: 16, maxAge: 17 },
-    { slug: 'junior', label: 'Junior', circularLabel: 'Juniors', ageLabel: 'Below 21 years', bornLabel: 'Born 2006–2008', minAge: 18, maxAge: 20 },
-    { slug: 'senior', label: 'Senior', circularLabel: 'Seniors', ageLabel: 'Above 21 years', bornLabel: 'Born 1982–2005', minAge: 21, maxAge: 44 },
-    { slug: 'master', label: 'Masters', circularLabel: 'Masters', ageLabel: '45 to 59 years', bornLabel: 'Born 1967–1981', minAge: 45, maxAge: 59 },
-    { slug: 'senior-master', label: 'Senior Masters', circularLabel: 'Senior Masters', ageLabel: '60 to 69 years', bornLabel: 'Born 1957–1966', minAge: 60, maxAge: 69 },
-    { slug: 'super-master', label: 'Super Masters', circularLabel: 'Super Masters', ageLabel: '70 years and above', bornLabel: 'Born 1956 or before', minAge: 70, maxAge: 120 }
+    { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below the age of 16 years', bornLabel: 'Born after 20 Jan 2011', minAge: 10, maxAge: 15 },
+    { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below the age of 18 years', bornLabel: 'Born 21 Jan 2009 – 20 Jan 2011', minAge: 16, maxAge: 17 },
+    { slug: 'junior', label: 'Junior', circularLabel: 'Juniors', ageLabel: 'Below the age of 21 years', bornLabel: 'Born 21 Jan 2006 – 20 Jan 2009', minAge: 18, maxAge: 20 },
+    { slug: 'senior', label: 'Senior', circularLabel: 'Seniors', ageLabel: 'Above the age of 21 years', bornLabel: 'Born 21 Jan 1982 – 20 Jan 2006', minAge: 21, maxAge: 44 },
+    { slug: 'master', label: 'Masters', circularLabel: 'Masters', ageLabel: 'Between the age of 45 years to 59 years', bornLabel: 'Born 21 Jan 1967 – 20 Jan 1982', minAge: 45, maxAge: 59 },
+    { slug: 'senior-master', label: 'Senior Masters', circularLabel: 'Senior Masters', ageLabel: 'Between the age of 60 years to 69 years', bornLabel: 'Born 21 Jan 1957 – 20 Jan 1967', minAge: 60, maxAge: 69 },
+    { slug: 'super-master', label: 'Super Masters', circularLabel: 'Super Masters', ageLabel: 'Age of 70 years and above', bornLabel: 'Born on or before 20 Jan 1957', minAge: 70, maxAge: 120 }
   ];
 
   function getCategoriesByGender(gender) {
@@ -1378,16 +1379,71 @@
 
   function validateIssfCombination(selectedEvents, isIssfQualified) {
     const list = Array.isArray(selectedEvents) ? selectedEvents : [];
-    if (!isIssfQualified) return { ok: true, message: '' };
-    const invalidNr = list.filter((ev) => classifyEventCategoryType(ev) === 'NR');
-    if (invalidNr.length > 0) {
+    let hasNrPeep = false;
+    let hasIssfPeep = false;
+    let hasNrPistol = false;
+    let hasIssfPistol = false;
+    let hasNrOpen = false;
+    const invalidNr = [];
+
+    list.forEach((ev) => {
+      const wType = classifyEventWeaponType(ev);
+      const cType = classifyEventCategoryType(ev);
+      if (cType === 'NR') invalidNr.push(ev);
+      if (wType === 'peep') {
+        if (cType === 'ISSF') hasIssfPeep = true;
+        else hasNrPeep = true;
+      } else if (wType === 'pistol') {
+        if (cType === 'ISSF') hasIssfPistol = true;
+        else hasNrPistol = true;
+      } else if (wType === 'open') {
+        hasNrOpen = true;
+      }
+    });
+
+    const conflictingWeapons = [];
+    if (hasNrPeep && hasIssfPeep) conflictingWeapons.push('peep');
+    if (hasNrPistol && hasIssfPistol) conflictingWeapons.push('pistol');
+
+    if (isIssfQualified && invalidNr.length > 0) {
       return {
         ok: false,
         message: ISSF_RESTRICTION_MESSAGE,
-        invalidCodes: invalidNr.map((e) => e.code).filter(Boolean)
+        invalidCodes: invalidNr.map((e) => e.code).filter(Boolean),
+        conflictingWeapons,
+        hasNrPeep,
+        hasIssfPeep,
+        hasNrPistol,
+        hasIssfPistol,
+        hasNrOpen
       };
     }
-    return { ok: true, message: '' };
+
+    if (conflictingWeapons.length > 0) {
+      return {
+        ok: false,
+        message: ISSF_RESTRICTION_MESSAGE,
+        invalidCodes: [],
+        conflictingWeapons,
+        hasNrPeep,
+        hasIssfPeep,
+        hasNrPistol,
+        hasIssfPistol,
+        hasNrOpen
+      };
+    }
+
+    return {
+      ok: true,
+      message: '',
+      invalidCodes: [],
+      conflictingWeapons: [],
+      hasNrPeep,
+      hasIssfPeep,
+      hasNrPistol,
+      hasIssfPistol,
+      hasNrOpen
+    };
   }
 
   function validateEligibleDistrict(district, allowLegacy) {
@@ -2739,8 +2795,21 @@
       .map((code) => ({ code, title: app.disciplineDesc || '' }));
   }
 
-  function appMatchesReportFilter(app, filterKey, clubFilter) {
+  function appMatchesNrIssfFilter(app, nrIssfFilter) {
+    const target = String(nrIssfFilter || 'all').trim().toUpperCase();
+    if (!target || target === 'ALL') return true;
+    const evs = getAppEventsList(app);
+    if (evs.length === 0) {
+      return target === 'ISSF' ? Boolean(app && app.isIssfQualified) : !Boolean(app && app.isIssfQualified);
+    }
+    return evs.some((ev) => classifyEventCategoryType(ev) === target);
+  }
+
+  function appMatchesReportFilter(app, filterKey, clubFilter, nrIssfFilter) {
     if (!app) return false;
+    if (nrIssfFilter && String(nrIssfFilter).toLowerCase() !== 'all' && !appMatchesNrIssfFilter(app, nrIssfFilter)) {
+      return false;
+    }
     if (!filterKey || filterKey === 'overall') return true;
     if (filterKey === 'club_wise') {
       if (!clubFilter || clubFilter === '__ALL__') return true;
@@ -2748,7 +2817,11 @@
     }
 
     const evs = getAppEventsList(app);
+    const targetType = (nrIssfFilter && String(nrIssfFilter).toLowerCase() !== 'all')
+      ? String(nrIssfFilter).trim().toUpperCase()
+      : '';
     return evs.some((ev) => {
+      if (targetType && classifyEventCategoryType(ev) !== targetType) return false;
       const wType = classifyEventWeaponType(ev);
       const gType = classifyEventGender(ev, app);
       if (filterKey === 'open_men') return wType === 'open' && gType === 'men';
@@ -2802,9 +2875,9 @@
     });
   }
 
-  function getFilteredParticipantsForReport(filterKey, clubFilter) {
+  function getFilteredParticipantsForReport(filterKey, clubFilter, nrIssfFilter) {
     const apps = getApplications();
-    const matchedApps = apps.filter((app) => appMatchesReportFilter(app, filterKey, clubFilter));
+    const matchedApps = apps.filter((app) => appMatchesReportFilter(app, filterKey, clubFilter, nrIssfFilter));
     const participants = deduplicateParticipantsFromApps(matchedApps);
 
     const titles = {
@@ -2819,10 +2892,14 @@
         ? `Club Wise Participants — ${clubFilter}`
         : 'Club Wise Participants (All Clubs)'
     };
+    const baseTitle = titles[filterKey] || 'Participants List';
+    const typeTag = nrIssfFilter && String(nrIssfFilter).toLowerCase() !== 'all'
+      ? ` (${String(nrIssfFilter).toUpperCase()} Only)`
+      : '';
 
     return {
       filterKey: filterKey || 'overall',
-      title: titles[filterKey] || 'Participants List',
+      title: `${baseTitle}${typeTag}`,
       applications: matchedApps,
       participants
     };
@@ -2881,6 +2958,7 @@
             weaponLabel: wg.label,
             gender,
             bracketLabel: `${b.circularLabel} - ${suffix}`,
+            title: `${wg.label} — ${b.circularLabel} - ${suffix}`,
             label: `${wg.label} — ${b.circularLabel} - ${suffix} (${code})`,
             shortLabel: `${wg.shortPrefix} ${b.circularLabel} - ${suffix}`
           });
@@ -4640,6 +4718,7 @@
     deleteAdminResultAsync,
     setAdminResultsReleasedAsync,
     getAdminDashboardStats,
+    appMatchesNrIssfFilter,
     appMatchesReportFilter,
     getFilteredParticipantsForReport,
     getClubWiseParticipantsBreakdown,

@@ -864,9 +864,15 @@
                   <option value="Senior Master">Senior Masters</option>
                   <option value="Super Master">Super Masters</option>
                 </select>
+                <select id="nrIssfFilter" onchange="handleNrIssfFilterChange()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Match Types (NR &amp; ISSF)</option>
+                  <option value="NR">NR Categories Only (NR01–NR42)</option>
+                  <option value="ISSF">ISSF Categories Only (S01–S28)</option>
+                </select>
                 <select id="eventFilter" onchange="filterQueue()"
-                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary max-w-[200px]">
-                  <option value="all">All 42 Match Events</option>
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary max-w-[270px]">
+                  <option value="all">All 70 Match Events</option>
                 </select>
                 <select id="paymentFilter" onchange="filterQueue()"
                   class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
@@ -1235,7 +1241,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261230"></script>
+  <script src="js/portal.js?v=20261231"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -2794,6 +2800,7 @@
     function exportFilteredParticipantsPdf(mode) {
       const filterKey = document.getElementById('reportFilter').value;
       const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
+      const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
 
       if (filterKey === 'club_wise' && clubVal === '__ALL__') {
         const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
@@ -2815,7 +2822,7 @@
         return;
       }
 
-      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal);
+      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
       if (report.participants.length === 0) {
         MSECPortal.showToast('No participants matched this filter.', 'warning');
         return;
@@ -2842,15 +2849,28 @@
       filterQueue();
     }
 
+    function handleNrIssfFilterChange() {
+      populateAdminEventFilterOptions();
+      filterQueue();
+    }
+
     function populateAdminEventFilterOptions() {
       const sel = document.getElementById('eventFilter');
       if (!sel || !MSECPortal.getAllCompetitionCategories) return;
-      const cats = MSECPortal.getAllCompetitionCategories();
+      const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
+      const allCats = MSECPortal.getAllCompetitionCategories();
+      const cats = nrIssfVal === 'all'
+        ? allCats
+        : allCats.filter((c) => String(c.categoryType || '').toUpperCase() === nrIssfVal.toUpperCase());
       const prev = sel.value || 'all';
-      sel.innerHTML = '<option value="all">All 70 Match Events</option>' + cats.map((c) =>
-        `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`
-      ).join('');
-      if (Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
+      const allLabel = nrIssfVal === 'NR'
+        ? `All ${cats.length} NR Match Events`
+        : (nrIssfVal === 'ISSF' ? `All ${cats.length} ISSF Match Events` : `All ${cats.length} Match Events`);
+      sel.innerHTML = `<option value="all">${allLabel}</option>` + cats.map((c) => {
+        const matchName = c.title || c.shortLabel || (c.weaponLabel ? `${c.weaponLabel} — ${c.bracketLabel}` : c.label);
+        return `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(matchName)}</option>`;
+      }).join('');
+      sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : 'all';
     }
 
     function filterQueue() {
@@ -2861,6 +2881,7 @@
       const distVal = (document.getElementById('districtFilter') && document.getElementById('districtFilter').value) || 'all';
       const genderVal = (document.getElementById('genderFilter') && document.getElementById('genderFilter').value) || 'all';
       const catVal = (document.getElementById('categoryFilter') && document.getElementById('categoryFilter').value) || 'all';
+      const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
       const eventVal = (document.getElementById('eventFilter') && document.getElementById('eventFilter').value) || 'all';
       const payVal = (document.getElementById('paymentFilter') && document.getElementById('paymentFilter').value) || 'all';
 
@@ -2868,7 +2889,7 @@
       const appByUid = {};
       apps.forEach((a) => { appByUid[a.uid] = a; });
       const matchedMap = new Set(
-        apps.filter((a) => MSECPortal.appMatchesReportFilter(a, reportKey, clubVal)).map((a) => a.uid)
+        apps.filter((a) => MSECPortal.appMatchesReportFilter(a, reportKey, clubVal, nrIssfVal)).map((a) => a.uid)
       );
 
       let visibleCount = 0;
@@ -2889,11 +2910,13 @@
         const matchesGender = genderVal === 'all' || String(app.gender || '').toLowerCase() === genderVal.toLowerCase();
         const catBlob = `${app.category || ''} ${app.categoryFull || ''}`.toLowerCase();
         const matchesCat = catVal === 'all' || catBlob.includes(catVal.toLowerCase());
+        const matchesNrIssf = nrIssfVal === 'all' || (MSECPortal.appMatchesNrIssfFilter ? MSECPortal.appMatchesNrIssfFilter(app, nrIssfVal) : true);
         const evCodes = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
-        const matchesEvent = eventVal === 'all' || evCodes.toUpperCase().includes(eventVal.toUpperCase());
+        const evCodeTokens = evCodes.toUpperCase().split(/[\s•,|]+/).filter(Boolean);
+        const matchesEvent = eventVal === 'all' || evCodeTokens.includes(eventVal.toUpperCase()) || evCodes.toUpperCase().includes(eventVal.toUpperCase());
         const matchesPay = payVal === 'all' || rowPay === payVal;
 
-        const visible = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesEvent && matchesPay;
+        const visible = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesNrIssf && matchesEvent && matchesPay;
         if (visible) visibleCount += 1;
         row.style.display = visible ? '' : 'none';
         if (visible && groupKey) visibleGroups.add(groupKey);

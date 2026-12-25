@@ -769,14 +769,14 @@
                   <select
                     class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
                     id="clubSelect" onchange="handleClubSelectChange()" required>
-                    <option value="">Select Surrounding Rifle Club...</option>
+                    <option value="">Select Club / Shooting Range...</option>
                   </select>
                   <span
                     class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
                 <input
                   class="hidden mt-2 w-full h-10 px-space-md rounded border border-primary-container/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
-                  id="clubName" placeholder="Enter your Custom Rifle Club / School / Academy name" type="text">
+                  id="clubName" placeholder="Enter your Club / Shooting Range Name" type="text">
               </div>
 
               <div class="md:col-span-3 flex flex-col gap-space-xs">
@@ -1020,7 +1020,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261230"></script>
+  <script src="js/portal.js?v=20261231"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1042,14 +1042,28 @@
       const prior = (st._returningBaseApp && st._returningBaseApp.uid === st.uid) ? st._returningBaseApp : null;
       const combinedEvents = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, events) : events;
       const check = MSECPortal.validateSightCombination(combinedEvents);
+      const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
+      const issfCheck = MSECPortal.validateIssfCombination
+        ? MSECPortal.validateIssfCombination(combinedEvents, isIssfSelected)
+        : { ok: true, hasNrPeep: false, hasIssfPeep: false, hasNrPistol: false, hasIssfPistol: false };
       const catSelect = document.getElementById('categorySelect');
       const noticeBox = document.getElementById('sightRestrictionNotice');
       const noticeText = document.getElementById('sightRestrictionText');
 
-      if (noticeText) noticeText.textContent = MSECPortal.SIGHT_RESTRICTION_MESSAGE;
+      const activeRuleNotices = [];
+      if (check.hasOpen || check.hasPeep || !check.ok) {
+        activeRuleNotices.push(MSECPortal.SIGHT_RESTRICTION_MESSAGE);
+      }
+      if (!issfCheck.ok || isIssfSelected || issfCheck.hasNrPeep || issfCheck.hasIssfPeep || issfCheck.hasNrPistol || issfCheck.hasIssfPistol) {
+        activeRuleNotices.push(MSECPortal.ISSF_RESTRICTION_MESSAGE);
+      }
+      if (noticeText) {
+        noticeText.textContent = activeRuleNotices.length > 0
+          ? activeRuleNotices.join(' • ')
+          : MSECPortal.SIGHT_RESTRICTION_MESSAGE;
+      }
 
       if (catSelect) {
-        const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
         const addedCodes = new Set((events || []).map((ev) => String(ev.code || '').toUpperCase()));
         const priorCodes = new Set(((prior && prior.selectedEvents) || []).map((ev) => String(ev.code || '').toUpperCase()));
         Array.from(catSelect.options).forEach((opt) => {
@@ -1059,15 +1073,21 @@
           const codeUpper = String(ev.code || '').toUpperCase();
           const wType = MSECPortal.classifyEventWeaponType(ev);
           const cType = MSECPortal.classifyEventCategoryType ? MSECPortal.classifyEventCategoryType(ev) : 'NR';
-          const isIssfBlocked = isIssfSelected && cType === 'NR';
-          const isBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep') || isIssfBlocked;
+          const isIssfSelectedBlocked = isIssfSelected && cType === 'NR';
+          const isNrIssfEventConflict = !isIssfSelected && (
+            (wType === 'peep' && ((issfCheck.hasNrPeep && cType === 'ISSF') || (issfCheck.hasIssfPeep && cType === 'NR'))) ||
+            (wType === 'pistol' && ((issfCheck.hasNrPistol && cType === 'ISSF') || (issfCheck.hasIssfPistol && cType === 'NR')))
+          );
+          const isSightBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep');
           const isAlreadyAdded = addedCodes.has(codeUpper) || priorCodes.has(codeUpper);
-          opt.disabled = isBlocked || isAlreadyAdded;
+          opt.disabled = isAlreadyAdded || isIssfSelectedBlocked || isNrIssfEventConflict || isSightBlocked;
           if (isAlreadyAdded) {
             opt.textContent = `${opt.dataset.baseLabel} (Added ✓)`;
-          } else if (isIssfBlocked) {
+          } else if (isIssfSelectedBlocked) {
             opt.textContent = `${opt.dataset.baseLabel} (Disabled — ISSF Only)`;
-          } else if (isBlocked) {
+          } else if (isNrIssfEventConflict) {
+            opt.textContent = `${opt.dataset.baseLabel} (Disabled — NR/ISSF Rule)`;
+          } else if (isSightBlocked) {
             opt.textContent = `${opt.dataset.baseLabel} (Disabled — Sight Rule)`;
           } else {
             opt.textContent = opt.dataset.baseLabel;
@@ -1081,9 +1101,9 @@
       }
 
       if (noticeBox) {
-        const shouldShow = Boolean(forceShowNotice || check.hasOpen || check.hasPeep || !check.ok);
+        const shouldShow = Boolean(forceShowNotice || activeRuleNotices.length > 0);
         noticeBox.classList.toggle('hidden', !shouldShow);
-        if (!check.ok || forceShowNotice) {
+        if (!check.ok || !issfCheck.ok || forceShowNotice) {
           noticeBox.className = 'p-2.5 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2';
         } else {
           noticeBox.className = 'p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm font-semibold flex items-start gap-2';
@@ -1880,14 +1900,14 @@
       const sel = document.getElementById('clubSelect');
       const localClubs = MSECPortal.CLUB_CATALOG.filter((c) => c.district === district);
       const otherClubs = MSECPortal.CLUB_CATALOG.filter((c) => c.district !== district);
-      let html = `<option value="">Select Surrounding Rifle Club...</option>`;
+      let html = `<option value="">Select Club / Shooting Range...</option>`;
       if (localClubs.length) {
-        html += `<optgroup label="${district} District Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="${district} District &amp; Host Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       if (otherClubs.length) {
-        html += `<optgroup label="Other Eligible Southern TN Clubs">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="Invited Championship Clubs (Brochure)">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
-      html += `<option value="__OTHER__">+ Other / Add Custom Club Name</option>`;
+      html += `<option value="__OTHER__">+ Other (Add New Club / Shooting Range Name)</option>`;
       sel.innerHTML = html;
 
       if (selectedVal) {
@@ -2145,6 +2165,20 @@
           scrollToStep("sec-club");
           document.getElementById("compDistrict").focus();
           MSECPortal.showToast("Please select a valid Competition District.", "error");
+          setBtnBusy(false);
+          return;
+        }
+
+        const clubSelEl = document.getElementById("clubSelect");
+        const clubInputEl = document.getElementById("clubName");
+        const resolvedClubNow = (clubSelEl && clubSelEl.value === '__OTHER__')
+          ? String((clubInputEl && clubInputEl.value) || '').trim()
+          : String((clubSelEl && clubSelEl.value) || '').trim();
+        if (!resolvedClubNow) {
+          scrollToStep("sec-club");
+          if (clubSelEl && clubSelEl.value === '__OTHER__' && clubInputEl) clubInputEl.focus();
+          else if (clubSelEl) clubSelEl.focus();
+          MSECPortal.showToast("Please select or enter your Club / Shooting Range Name.", "error");
           setBtnBusy(false);
           return;
         }
