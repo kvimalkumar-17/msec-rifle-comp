@@ -593,7 +593,7 @@
               </div>
               <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#d8e6ff]">Official Brochure</span>
-                <a href="https://drive.google.com/file/d/1BqB0n-KCGLQSEBi1ZTrMfrEY5xtOR6iq/view?usp=drive_link"
+                <a href="https://drive.google.com/file/d/1FAN3I_fBloQR5Z5JlVHPy0keNGCmtKk5/view?usp=drive_link"
                   target="_blank" rel="noopener noreferrer"
                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white text-[#143058] hover:bg-[#eaf1ff] text-xs sm:text-sm font-extrabold shadow transition-colors">
                   <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
@@ -828,7 +828,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261231"></script>
+  <script src="js/portal.js?v=20261232"></script>
   <script>
     (function initCountdowns() {
       const cfg = window.MSECPortal && MSECPortal.COMPETITION_CONFIG;
@@ -879,7 +879,7 @@
           lockBox.className = 'bg-error-container/50 border border-error/30 rounded-xl p-4 text-center text-xs font-bold text-on-error-container';
           lockBox.textContent = regMode === 'locked'
             ? 'Registration is currently paused / locked by Admin Control.'
-            : 'All online entries closed on 23 Jan 2027 at 9:30 PM IST.';
+            : `All online entries closed (${cfg.regDeadlineLabel}).`;
         } else {
           const targetIso = pricing.tier === 'late' ? cfg.lateDeadlineIso : cfg.normalDeadlineIso;
           const targetMs = new Date(targetIso || cfg.regDeadlineIso).getTime();

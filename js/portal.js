@@ -53,10 +53,10 @@
     matchStartIso: '2027-01-23T08:00:00+05:30',
     normalDeadlineIso: '2027-01-20T17:00:00+05:30',
     lateDeadlineIso: '2027-01-23T21:30:00+05:30',
-    regDeadlineIso: '2027-01-23T21:30:00+05:30',
+    regDeadlineIso: '2027-01-20T17:00:00+05:30',
     normalDeadlineLabel: 'Wed, 20 Jan 2027 • 05:00 PM IST',
     lateDeadlineLabel: 'Sat, 23 Jan 2027 • 09:30 PM IST',
-    regDeadlineLabel: 'Sat, 23 Jan 2027 • 09:30 PM IST',
+    regDeadlineLabel: 'Wed, 20 Jan 2027 • 05:00 PM IST',
     normalFee: 500,
     lateFee: 1500,
     venueName: 'MSEC Air Rifle Shooting Range',
@@ -104,16 +104,16 @@
     const now = typeof nowMs === 'number' ? nowMs : Date.now();
     const mode = getRegistrationMode();
     const normalCutoff = new Date(COMPETITION_CONFIG.normalDeadlineIso).getTime();
-    const lateCutoff = new Date(COMPETITION_CONFIG.lateDeadlineIso).getTime();
+    const autoLockCutoff = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
 
-    if (mode === 'locked' || (mode === 'auto' && now > lateCutoff)) {
+    if (mode === 'locked' || (mode === 'auto' && now > autoLockCutoff)) {
       return {
         phase: 'closed',
         tier: 'closed',
         isClosed: true,
-        isLate: true,
+        isLate: now > normalCutoff,
         perEventFee: 0,
-        label: 'Entries Closed (23 Jan 2027, 9:30 PM IST)'
+        label: `Entries Closed (${COMPETITION_CONFIG.regDeadlineLabel})`
       };
     }
     if (now > normalCutoff) {
@@ -140,8 +140,8 @@
     const mode = getRegistrationMode();
     if (mode === 'locked') return true;
     if (mode === 'open') return false;
-    const lateDeadlineMs = new Date(COMPETITION_CONFIG.lateDeadlineIso).getTime();
-    return (typeof nowMs === 'number' ? nowMs : Date.now()) > lateDeadlineMs;
+    const regDeadlineMs = new Date(COMPETITION_CONFIG.regDeadlineIso).getTime();
+    return (typeof nowMs === 'number' ? nowMs : Date.now()) > regDeadlineMs;
   }
 
   // Official Club Bank Account Details for Direct Bank Transfer
@@ -3797,17 +3797,22 @@
       });
     });
 
-    return Array.from(batchMap.keys())
-      .sort((a, b) => a - b)
+    const sortedKeys = Array.from(batchMap.keys()).sort((a, b) => a - b);
+    const maxBatchKey = sortedKeys.length > 0 ? sortedKeys[sortedKeys.length - 1] : 1;
+
+    return sortedKeys
       .map((batchIdx, i) => {
         const items = batchMap.get(batchIdx);
         const codes = items.map((x) => x.code).filter(Boolean);
         const hasExplicitFalse = items.some((x) => x.batchApproved === false);
         const hasExplicitTrue = items.some((x) => x.batchApproved === true);
         const watermarkApproved = wm.approvedMax > 0 && wm.approvedMax >= batchIdx;
-        const isApproved = hasExplicitFalse
-          ? Boolean(watermarkApproved && appApprovedAndPaid)
-          : (hasExplicitTrue ? true : Boolean(watermarkApproved || appApprovedAndPaid));
+        const isLatestBatch = batchIdx === maxBatchKey;
+        const isApproved = appApprovedAndPaid
+          ? true
+          : (hasExplicitFalse
+            ? false
+            : (watermarkApproved || (!isLatestBatch && hasExplicitTrue)));
         const explicitBatchAmount = items.reduce((mx, x) => Math.max(mx, x.batchAmount || 0), 0);
         const explicitDateIso = (items.find((x) => x.batchDateIso) || {}).batchDateIso || '';
         const explicitDateLabel = (items.find((x) => x.batchDateLabel) || {}).batchDateLabel || '';
@@ -4998,6 +5003,7 @@
     evaluateDocumentVerification,
     getParticipantCategories,
     getParticipantCardBatches,
+    getBatchWatermarkState,
     hasPendingAdditionalRegistration,
     getRegistrationPaymentBatches,
     getParticipantAge,
