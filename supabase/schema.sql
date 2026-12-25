@@ -202,6 +202,19 @@ create table if not exists public.result_entries (
 
 create index if not exists idx_result_entries_category on public.result_entries (category_code, position);
 
+create table if not exists public.admin_deleted_snapshots (
+  id bigint generated always as identity primary key,
+  snapshot_kind text not null default 'delete_all',
+  registrations_json jsonb not null default '[]'::jsonb,
+  results_json jsonb not null default '[]'::jsonb,
+  results_released boolean not null default false,
+  results_released_at text not null default '',
+  deleted_by text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_deleted_snapshots enable row level security;
+
 -- 5. Enable Row Level Security (RLS) on all tables
 alter table public.registrations enable row level security;
 alter table public.admin_users enable row level security;
@@ -800,16 +813,98 @@ begin
 end;
 $$;
 
+create or replace function public.admin_update_credentials(
+  p_current_admin_id text,
+  p_old_password text,
+  p_new_admin_id text,
+  p_new_password text
+)
+returns table(admin_id text, full_name text)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_cur_id text := trim(coalesce(p_current_admin_id, ''));
+  v_new_id text := trim(coalesce(p_new_admin_id, ''));
+  v_new_pass text := coalesce(p_new_password, '');
+  v_matched public.admin_users;
+begin
+  select * into v_matched
+  from public.admin_users a
+  where lower(a.admin_id) = lower(v_cur_id)
+    and a.is_active = true
+    and a.password_hash = extensions.crypt(coalesce(p_old_password, ''), a.password_hash)
+  limit 1;
+
+  if not found then
+    raise exception 'Current password is incorrect.';
+  end if;
+
+  if v_new_id = '' then
+    v_new_id := v_matched.admin_id;
+  end if;
+
+  if length(v_new_id) < 3 then
+    raise exception 'New Admin Username must be at least 3 characters.';
+  end if;
+
+  if v_new_pass <> '' and length(v_new_pass) < 6 then
+    raise exception 'New password must be at least 6 characters.';
+  end if;
+
+  if lower(v_new_id) <> lower(v_matched.admin_id) and exists (
+    select 1 from public.admin_users other
+    where lower(other.admin_id) = lower(v_new_id)
+      and other.id <> v_matched.id
+  ) then
+    raise exception 'Admin Username "%" is already in use.', v_new_id;
+  end if;
+
+  update public.admin_users
+  set
+    admin_id = v_new_id,
+    password_hash = case
+      when v_new_pass <> '' then extensions.crypt(v_new_pass, extensions.gen_salt('bf'))
+      else password_hash
+    end
+  where id = v_matched.id
+  returning public.admin_users.admin_id, public.admin_users.full_name into v_matched.admin_id, v_matched.full_name;
+
+  return query select v_matched.admin_id, v_matched.full_name;
+end;
+$$;
+
 create or replace function public.admin_delete_registration(p_admin_id text, p_password text, p_uid text)
 returns boolean
 language plpgsql
 security definer
 set search_path = public, extensions
 as $$
+declare
+  v_regs jsonb := '[]'::jsonb;
+  v_ress jsonb := '[]'::jsonb;
 begin
   if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
     raise exception 'Unauthorized: Invalid Admin ID or Password';
   end if;
+
+  select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) into v_regs
+  from public.registrations r
+  where upper(r.uid) = upper(trim(p_uid));
+
+  select coalesce(jsonb_agg(to_jsonb(re)), '[]'::jsonb) into v_ress
+  from public.result_entries re
+  where upper(trim(re.uid)) = upper(trim(p_uid));
+
+  if jsonb_array_length(v_regs) > 0 or jsonb_array_length(v_ress) > 0 then
+    insert into public.admin_deleted_snapshots (
+      snapshot_kind, registrations_json, results_json, deleted_by
+    ) values (
+      'single', v_regs, v_ress, coalesce(p_admin_id, '')
+    );
+  end if;
+
   delete from public.result_entries where upper(trim(uid)) = upper(trim(p_uid));
   delete from public.registrations where upper(uid) = upper(trim(p_uid));
   return true;
@@ -825,10 +920,38 @@ as $$
 declare
   v_deleted_reg integer := 0;
   v_deleted_res integer := 0;
+  v_regs jsonb := '[]'::jsonb;
+  v_ress jsonb := '[]'::jsonb;
+  v_rel boolean := false;
+  v_rel_at text := '';
+  v_snap_id bigint := null;
 begin
   if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
     raise exception 'Unauthorized: Invalid Admin ID or Password';
   end if;
+
+  select coalesce(jsonb_agg(to_jsonb(r) order by r.registration_order asc, r.id asc), '[]'::jsonb)
+  into v_regs
+  from public.registrations r;
+
+  select coalesce(jsonb_agg(to_jsonb(re) order by re.category_code, re.position), '[]'::jsonb)
+  into v_ress
+  from public.result_entries re;
+
+  select coalesce(rs.released, false), coalesce(rs.released_at, '')
+  into v_rel, v_rel_at
+  from public.results_settings rs
+  where rs.id = 1;
+
+  if jsonb_array_length(v_regs) > 0 or jsonb_array_length(v_ress) > 0 then
+    insert into public.admin_deleted_snapshots (
+      snapshot_kind, registrations_json, results_json, results_released, results_released_at, deleted_by
+    ) values (
+      'delete_all', v_regs, v_ress, coalesce(v_rel, false), coalesce(v_rel_at, ''), coalesce(p_admin_id, '')
+    )
+    returning id into v_snap_id;
+  end if;
+
   delete from public.result_entries where true;
   get diagnostics v_deleted_res = row_count;
   delete from public.registrations where true;
@@ -836,7 +959,133 @@ begin
   return jsonb_build_object(
     'ok', true,
     'deleted_registrations', v_deleted_reg,
-    'deleted_results', v_deleted_res
+    'deleted_results', v_deleted_res,
+    'snapshot_id', v_snap_id
+  );
+end;
+$$;
+
+create or replace function public.admin_get_latest_deleted_snapshot(p_admin_id text, p_password text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_snap public.admin_deleted_snapshots;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+
+  select * into v_snap
+  from public.admin_deleted_snapshots
+  order by id desc
+  limit 1;
+
+  if not found then
+    return jsonb_build_object('ok', true, 'has_snapshot', false, 'registrations_count', 0, 'results_count', 0);
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'has_snapshot', true,
+    'snapshot_id', v_snap.id,
+    'snapshot_kind', v_snap.snapshot_kind,
+    'registrations_count', jsonb_array_length(coalesce(v_snap.registrations_json, '[]'::jsonb)),
+    'results_count', jsonb_array_length(coalesce(v_snap.results_json, '[]'::jsonb)),
+    'deleted_by', v_snap.deleted_by,
+    'created_at', v_snap.created_at
+  );
+end;
+$$;
+
+create or replace function public.admin_restore_deleted_snapshot(p_admin_id text, p_password text, p_snapshot_id bigint default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_snap public.admin_deleted_snapshots;
+  v_restored_reg integer := 0;
+  v_restored_res integer := 0;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+
+  if p_snapshot_id is not null then
+    select * into v_snap from public.admin_deleted_snapshots where id = p_snapshot_id limit 1;
+  else
+    select * into v_snap from public.admin_deleted_snapshots order by id desc limit 1;
+  end if;
+
+  if not found then
+    raise exception 'No deleted backup snapshot found to restore.';
+  end if;
+
+  if jsonb_array_length(coalesce(v_snap.registrations_json, '[]'::jsonb)) > 0 then
+    insert into public.registrations (
+      uid, registration_order, name, gender, dob, dob_iso, age_years,
+      category, category_slug, category_full, email, phone, whatsapp, same_phone,
+      father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
+      nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
+      club, assoc_name, coach_name, selected_events, opted_category_count, disciplines, discipline_desc,
+      amount, fee_tier, per_event_fee, is_issf_qualified, lunch_required, lunch_count,
+      payu_txnid, payu_mihpayid, payu_status, payu_verified_amount, utr, razorpay_payment_id,
+      receipt_no, order_ref, payment_mode, payment_timestamp, payment_status,
+      payment_proof_path, payment_proof_name, payment_proof_size, payment_proof_mime,
+      payment_proof_uploaded_at, payment_verified_at, payment_verified_by, payment_rejection_reason,
+      registration_completed, status, bay, relay_window,
+      photo_name, photo_size, photo_status, aadhar_name, aadhar_size, aadhar_status,
+      optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
+    )
+    select
+      uid, registration_order, name, gender, dob, dob_iso, age_years,
+      category, category_slug, category_full, email, phone, whatsapp, same_phone,
+      father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
+      nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
+      club, assoc_name, coach_name, selected_events, opted_category_count, disciplines, discipline_desc,
+      amount, fee_tier, per_event_fee, is_issf_qualified, lunch_required, lunch_count,
+      payu_txnid, payu_mihpayid, payu_status, payu_verified_amount, utr, razorpay_payment_id,
+      receipt_no, order_ref, payment_mode, payment_timestamp, payment_status,
+      payment_proof_path, payment_proof_name, payment_proof_size, payment_proof_mime,
+      payment_proof_uploaded_at, payment_verified_at, payment_verified_by, payment_rejection_reason,
+      registration_completed, status, bay, relay_window,
+      photo_name, photo_size, photo_status, aadhar_name, aadhar_size, aadhar_status,
+      optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
+    from jsonb_populate_recordset(null::public.registrations, v_snap.registrations_json)
+    on conflict (uid) do nothing;
+    get diagnostics v_restored_reg = row_count;
+  end if;
+
+  if jsonb_array_length(coalesce(v_snap.results_json, '[]'::jsonb)) > 0 then
+    insert into public.result_entries (
+      id, category_code, category_label, weapon_label, uid, name, club, position, points, score, updated_at, created_at
+    )
+    select
+      id, category_code, category_label, weapon_label, uid, name, club, position, points, score, updated_at, created_at
+    from jsonb_populate_recordset(null::public.result_entries, v_snap.results_json)
+    on conflict (id) do nothing;
+    get diagnostics v_restored_res = row_count;
+  end if;
+
+  if v_snap.snapshot_kind = 'delete_all' then
+    update public.results_settings
+    set released = coalesce(v_snap.results_released, false),
+        released_at = coalesce(v_snap.results_released_at, ''),
+        updated_at = now()
+    where id = 1;
+  end if;
+
+  delete from public.admin_deleted_snapshots where id = v_snap.id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'snapshot_id', v_snap.id,
+    'restored_registrations', v_restored_reg,
+    'restored_results', v_restored_res
   );
 end;
 $$;
@@ -977,6 +1226,9 @@ grant execute on function public.admin_list_registrations(text, text) to anon, a
 grant execute on function public.admin_update_registration(text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_registration(text, text, text) to anon, authenticated;
 grant execute on function public.admin_delete_all_registrations(text, text) to anon, authenticated;
+grant execute on function public.admin_update_credentials(text, text, text, text) to anon, authenticated;
+grant execute on function public.admin_get_latest_deleted_snapshot(text, text) to anon, authenticated;
+grant execute on function public.admin_restore_deleted_snapshot(text, text, bigint) to anon, authenticated;
 grant execute on function public.admin_list_results(text, text) to anon, authenticated;
 grant execute on function public.admin_save_result(text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_result(text, text, text) to anon, authenticated;

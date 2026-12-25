@@ -2146,6 +2146,60 @@
     return inFlightAdminLoginPromise;
   }
 
+  async function updateAdminCredentialsAsync({ oldPassword, newUsername, newPassword }) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Admin session expired. Please sign in again.' };
+    }
+    const oldPassStr = String(oldPassword || '');
+    const newIdTrim = String(newUsername || '').trim();
+    const newPassStr = String(newPassword || '');
+    const curId = String(admin.adminId || admin.username || '').trim();
+
+    if (!oldPassStr) {
+      return { ok: false, error: 'Please enter your current (old) password.' };
+    }
+    if (oldPassStr !== admin._authPass) {
+      return { ok: false, error: 'Current (old) password is incorrect.' };
+    }
+    if (!newIdTrim || newIdTrim.length < 3) {
+      return { ok: false, error: 'Username must be at least 3 characters long.' };
+    }
+    if (newPassStr && newPassStr.length < 6) {
+      return { ok: false, error: 'New password must be at least 6 characters long.' };
+    }
+    if (!newPassStr && newIdTrim.toLowerCase() === curId.toLowerCase()) {
+      return { ok: false, error: 'Enter a new username or a new password to update.' };
+    }
+
+    const res = await supabaseRpc('admin_update_credentials', {
+      p_current_admin_id: curId,
+      p_old_password: oldPassStr,
+      p_new_admin_id: newIdTrim,
+      p_new_password: newPassStr
+    });
+
+    if (!res.ok) {
+      const errMsg = String(res.error || '');
+      if (res.status === 404 || /Could not find the function/i.test(errMsg)) {
+        return { ok: false, error: 'Database credential update function is not installed yet. Please run the latest supabase/schema.sql in your Supabase SQL Editor first.' };
+      }
+      return { ok: false, error: errMsg || 'Could not update Admin credentials.' };
+    }
+
+    const rows = Array.isArray(res.data) ? res.data : [];
+    const updatedRow = rows[0] || { admin_id: newIdTrim, full_name: admin.name };
+    const sess = getSession();
+    sess.admin = {
+      adminId: updatedRow.admin_id || newIdTrim,
+      username: updatedRow.admin_id || newIdTrim,
+      name: updatedRow.full_name || admin.name || 'MSEC Admin',
+      _authPass: newPassStr || oldPassStr
+    };
+    saveSession(sess);
+    return { ok: true, admin: sess.admin };
+  }
+
   async function fetchAdminApplicationsAsync() {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Admin session expired. Please sign in again.', applications: [] };
@@ -2277,17 +2331,77 @@
     return { ok: false, error: (res && res.error) || 'Failed to save approval status to database.' };
   }
 
+  const UNDO_BACKUP_KEY = 'msec_rifle_undo_backup_v1';
+
+  function sanitizeAppsForUndoBackup(appsList) {
+    return (Array.isArray(appsList) ? appsList : []).map((a) => {
+      const copy = deepClone(a);
+      if (copy && copy.docs) {
+        ['photo', 'aadhar', 'birthCert'].forEach((k) => {
+          if (copy.docs[k] && copy.docs[k].dataUrl && String(copy.docs[k].dataUrl).length > 8192) {
+            delete copy.docs[k].dataUrl;
+          }
+        });
+      }
+      return copy;
+    });
+  }
+
+  function saveLocalUndoBackup(kind, appsList, resultsState) {
+    try {
+      const cleanApps = sanitizeAppsForUndoBackup(appsList);
+      const cleanRes = resultsState ? deepClone(resultsState) : { released: false, releasedAt: '', entries: [] };
+      if (cleanApps.length === 0 && (!cleanRes.entries || cleanRes.entries.length === 0)) return false;
+      localStorage.setItem(UNDO_BACKUP_KEY, JSON.stringify({
+        kind: kind || 'delete_all',
+        createdAt: new Date().toISOString(),
+        apps: cleanApps,
+        results: cleanRes
+      }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getLocalUndoBackup() {
+    try {
+      const raw = localStorage.getItem(UNDO_BACKUP_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.apps)) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearLocalUndoBackup() {
+    try {
+      localStorage.removeItem(UNDO_BACKUP_KEY);
+    } catch (e) { }
+  }
+
   async function deleteAdminApplicationAsync(uid) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
     const uidNorm = String(uid || '').trim().toUpperCase();
     const existingLocal = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
+    const prevResults = getResultsState(false);
+    const matchedResEntries = (prevResults.entries || []).filter((e) => String(e.uid || '').trim().toUpperCase() === uidNorm);
     const res = await supabaseRpc('admin_delete_registration', {
       p_admin_id: admin.adminId || admin.username,
       p_password: admin._authPass,
       p_uid: uidNorm
     });
     if ((res && res.ok) || (existingLocal && existingLocal.isDemoLocalhost)) {
+      if (existingLocal) {
+        saveLocalUndoBackup('single', [existingLocal], {
+          released: Boolean(prevResults.released),
+          releasedAt: prevResults.releasedAt || '',
+          entries: matchedResEntries
+        });
+      }
       deleteApplication(uidNorm);
       return { ok: true, uid: uidNorm };
     }
@@ -2342,6 +2456,9 @@
 
     const adminId = admin.adminId || admin.username;
     const pass = admin._authPass;
+    const preDeleteApps = getApplications();
+    const preDeleteResults = getResultsState(false);
+
     let res = await supabaseRpc('admin_delete_all_registrations', {
       p_admin_id: adminId,
       p_password: pass
@@ -2388,13 +2505,130 @@
       return { ok: false, error: res.error || 'Failed to delete all database records.' };
     }
 
+    saveLocalUndoBackup('delete_all', preDeleteApps, preDeleteResults);
     clearAllLocalApplicationsState();
     await clearAllPaymentProofsIndexedDb();
     return {
       ok: true,
       deletedRegistrations: (res.data && res.data.deleted_registrations) || 0,
       deletedResults: (res.data && res.data.deleted_results) || 0,
+      snapshotId: (res.data && res.data.snapshot_id) || null,
       fallbackUsed: Boolean(res.fallbackUsed)
+    };
+  }
+
+  async function getDeletedBackupStatusAsync() {
+    const admin = requireAdminAuth();
+    const localBackup = getLocalUndoBackup();
+    const localCount = (localBackup && Array.isArray(localBackup.apps)) ? localBackup.apps.length : 0;
+    const localResCount = (localBackup && localBackup.results && Array.isArray(localBackup.results.entries)) ? localBackup.results.entries.length : 0;
+
+    if (admin && admin._authPass) {
+      const rpcRes = await supabaseRpc('admin_get_latest_deleted_snapshot', {
+        p_admin_id: admin.adminId || admin.username,
+        p_password: admin._authPass
+      });
+      if (rpcRes.ok && rpcRes.data && rpcRes.data.has_snapshot) {
+        return {
+          ok: true,
+          hasBackup: true,
+          source: 'supabase',
+          snapshotId: rpcRes.data.snapshot_id || null,
+          kind: rpcRes.data.snapshot_kind || 'delete_all',
+          count: Number(rpcRes.data.registrations_count || 0),
+          resultsCount: Number(rpcRes.data.results_count || 0),
+          createdAt: rpcRes.data.created_at || ''
+        };
+      }
+    }
+
+    if (localCount > 0 || localResCount > 0) {
+      return {
+        ok: true,
+        hasBackup: true,
+        source: 'local',
+        snapshotId: null,
+        kind: (localBackup && localBackup.kind) || 'delete_all',
+        count: localCount,
+        resultsCount: localResCount,
+        createdAt: (localBackup && localBackup.createdAt) || ''
+      };
+    }
+
+    return { ok: true, hasBackup: false, count: 0, resultsCount: 0 };
+  }
+
+  async function restoreDeletedBackupAsync() {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+
+    const adminId = admin.adminId || admin.username;
+    const pass = admin._authPass;
+
+    // 1. Prefer authoritative server snapshot restore when available
+    const rpcRes = await supabaseRpc('admin_restore_deleted_snapshot', {
+      p_admin_id: adminId,
+      p_password: pass,
+      p_snapshot_id: null
+    });
+    if (rpcRes.ok && rpcRes.data && rpcRes.data.ok) {
+      clearLocalUndoBackup();
+      updateState((s) => { s._deletedUids = []; });
+      await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+      return {
+        ok: true,
+        source: 'supabase',
+        restoredRegistrations: Number(rpcRes.data.restored_registrations || 0),
+        restoredResults: Number(rpcRes.data.restored_results || 0)
+      };
+    }
+
+    // 2. Fallback restore from local pre-delete backup snapshot
+    const localBackup = getLocalUndoBackup();
+    if (!localBackup || !Array.isArray(localBackup.apps) || localBackup.apps.length === 0) {
+      return { ok: false, error: (rpcRes && rpcRes.error) || 'No deleted backup found to retrieve.' };
+    }
+
+    updateState((s) => { s._deletedUids = []; });
+    let restoredRegs = 0;
+    for (const app of localBackup.apps) {
+      if (!app || !app.uid) continue;
+      updateApplication(app.uid, app);
+      const syncRes = await syncRegistrationToSupabase(app);
+      if (syncRes && syncRes.ok) {
+        await updateAdminApplicationAsync(app.uid, {
+          status: app.status || 'pending',
+          paymentStatus: app.paymentStatus || 'pending_verification',
+          paymentVerifiedAt: app.paymentVerifiedAt || '',
+          paymentVerifiedBy: app.paymentVerifiedBy || '',
+          paymentRejectionReason: app.paymentRejectionReason || '',
+          selectedEvents: Array.isArray(app.selectedEvents) ? app.selectedEvents : [],
+          relayWindow: app.relayWindow || 'Tentative',
+          utr: app.utr || '',
+          docs: app.docs || undefined
+        });
+        restoredRegs += 1;
+      }
+    }
+
+    let restoredResults = 0;
+    const backupEntries = (localBackup.results && Array.isArray(localBackup.results.entries)) ? localBackup.results.entries : [];
+    for (const ent of backupEntries) {
+      if (!ent) continue;
+      const rSave = await saveAdminResultAsync(ent);
+      if (rSave && rSave.ok) restoredResults += 1;
+    }
+    if (localBackup.results && localBackup.results.released) {
+      await setAdminResultsReleasedAsync(true);
+    }
+
+    clearLocalUndoBackup();
+    await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+    return {
+      ok: true,
+      source: 'local',
+      restoredRegistrations: restoredRegs || localBackup.apps.length,
+      restoredResults
     };
   }
 
@@ -4710,6 +4944,7 @@
     changeParticipantPassword,
     logoutParticipant,
     loginAdmin,
+    updateAdminCredentialsAsync,
     logoutAdmin,
     requireParticipantAuth,
     requireAdminAuth,
@@ -4734,6 +4969,8 @@
     updateAdminApplicationAsync,
     deleteAdminApplicationAsync,
     deleteAllAdminApplicationsAsync,
+    getDeletedBackupStatusAsync,
+    restoreDeletedBackupAsync,
     fetchPublicResultsAsync,
     fetchAdminResultsAsync,
     saveAdminResultAsync,

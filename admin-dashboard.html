@@ -411,6 +411,11 @@
                 <span class="material-symbols-outlined text-body-md">query_stats</span>
                 <span>Participant Tracker</span>
               </a>
+              <button type="button" onclick="openAdminCredentialsModal()"
+                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">manage_accounts</span>
+                <span>Username &amp; Password</span>
+              </button>
               <button type="button" onclick="handleAdminSignOut()"
                 class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
                 <span class="material-symbols-outlined text-body-md">logout</span>
@@ -768,6 +773,25 @@
           <div id="adminSecondRegAlertList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
+        <!-- Undo / Retrieve Deleted Records Banner (Shown when a delete backup exists) -->
+        <div id="adminUndoBanner"
+          class="hidden bg-emerald-50 border-2 border-emerald-400 text-emerald-950 rounded-xl p-space-md shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md">restore_from_trash</span>
+            </span>
+            <div>
+              <h3 class="font-title-md font-extrabold text-emerald-950">Deleted Records Backup Available</h3>
+              <p id="adminUndoBannerDesc" class="font-body-sm text-xs text-emerald-900">Deleted registrations can be retrieved back into the database.</p>
+            </div>
+          </div>
+          <button type="button" onclick="openUndoDeleteModal()"
+            class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-[16px]">undo</span>
+            <span>Undo / Retrieve Records</span>
+          </button>
+        </div>
+
         <section
           class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
           <!-- Participant Filtering, Search & Name+Aadhaar PDF Print Bar -->
@@ -804,6 +828,11 @@
                   <span class="material-symbols-outlined text-body-md">download</span>
                   <span>Download PDF</span>
                 </button>
+                <button type="button" id="adminUndoDeleteBtn" onclick="openUndoDeleteModal()"
+                  class="hidden h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-emerald-600/50 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-label-md font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md">undo</span>
+                  <span id="adminUndoDeleteBtnLabel">Undo / Retrieve</span>
+                </button>
                 <button type="button" id="adminDeleteAllBtn" onclick="openDeleteAllModal()"
                   class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-error/50 bg-surface-container-lowest hover:bg-error-container text-error font-label-md font-bold transition-colors">
                   <span class="material-symbols-outlined text-body-md">delete_sweep</span>
@@ -830,12 +859,24 @@
             <!-- Search & Multi-Criteria Scrutiny Filters (District, Gender, Category, Event, Payment, Approval) -->
             <div
               class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant/30">
-              <div class="relative flex-1 min-w-[200px] max-w-sm">
-                <span
-                  class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
-                <input
-                  class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"
-                  id="adminSearch" oninput="filterQueue()" placeholder="Search UID, Aadhaar, name, club..." type="text">
+              <div class="flex items-center gap-1.5 flex-1 min-w-[240px] max-w-md">
+                <div class="relative flex-1">
+                  <span
+                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
+                  <input
+                    class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"
+                    id="adminSearch" oninput="filterQueue()" onkeydown="if(event.key==='Enter'){event.preventDefault();filterQueue();}" placeholder="Search UID, Aadhaar, name, club, mobile..." type="text">
+                </div>
+                <button type="button" id="adminSearchBtn" onclick="filterQueue()"
+                  class="h-9 px-3.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-sm font-bold inline-flex items-center gap-1 shadow-sm transition-colors shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">search</span>
+                  <span>Search</span>
+                </button>
+                <button type="button" id="adminFilterResetBtn" onclick="resetAdminFilters()"
+                  class="h-9 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-1 transition-colors shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                  <span>Reset</span>
+                </button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="districtFilter" onchange="filterQueue()"
@@ -1135,6 +1176,84 @@
           class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">Delete
           All Records</button>
       </div>
+    </div>
+  </div>
+
+  <!-- UNDO / RETRIEVE DELETED RECORDS MODAL -->
+  <div id="undoDeleteModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-emerald-500/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-200 text-emerald-950 flex items-center gap-3">
+        <span class="material-symbols-outlined text-headline-sm text-emerald-700">restore_from_trash</span>
+        <h3 class="font-headline-sm font-bold">Retrieve Deleted Records?</h3>
+      </div>
+      <div class="p-6 space-y-2.5 text-body-sm text-on-surface-variant">
+        <p id="undoDeleteSummaryText">Restore deleted participant registrations and prize results back into the database.</p>
+        <p class="text-xs text-secondary">Restored records keep their UID, selected events, approval status, and payment details.</p>
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('undoDeleteModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" id="confirmUndoDeleteBtn" onclick="confirmRestoreDeletedBackup()"
+          class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-bold inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">undo</span>
+          <span>Retrieve Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN USERNAME & PASSWORD UPDATE MODAL -->
+  <div id="adminCredentialsModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-headline-sm">manage_accounts</span>
+          <h3 class="font-headline-sm font-bold">Update Admin Username &amp; Password</h3>
+        </div>
+        <button type="button" onclick="closeModal('adminCredentialsModal')"
+          class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <form onsubmit="submitAdminCredentialsUpdate(event)" class="p-6 space-y-3.5 text-body-sm">
+        <div id="adminCredErrorBox"
+          class="hidden p-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold"></div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credCurrentUsername">Current Admin Username</label>
+          <input id="credCurrentUsername" type="text" readonly
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container text-secondary font-mono font-bold">
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credOldPassword">Current (Old) Password *</label>
+          <input id="credOldPassword" type="password" required autocomplete="current-password" placeholder="Enter your current password"
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewUsername">New Admin Username *</label>
+          <input id="credNewUsername" type="text" required minlength="3" placeholder="Enter username (min 3 chars)"
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono focus:outline-none focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewPassword">New Password <span class="text-xs font-normal text-secondary">(Leave blank to keep old password)</span></label>
+          <input id="credNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new password (min 6 chars)"
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credConfirmPassword">Confirm New Password</label>
+          <input id="credConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('adminCredentialsModal')"
+            class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+          <button type="submit" id="adminCredSaveBtn"
+            class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save Credentials</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2874,7 +2993,7 @@
     }
 
     function filterQueue() {
-      const q = document.getElementById('adminSearch').value.toLowerCase();
+      const q = (document.getElementById('adminSearch').value || '').trim().toLowerCase();
       const status = document.getElementById('statusFilter').value;
       const reportKey = document.getElementById('reportFilter').value;
       const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
@@ -2895,6 +3014,10 @@
       let visibleCount = 0;
       const rows = document.querySelectorAll('#scrutinyTable tbody tr[data-uid]');
       const visibleGroups = new Set();
+      const queryTerms = q ? q.split(/\s+/).filter(Boolean) : [];
+      const catNeedle = catVal.toLowerCase().replace(/[-_]+/g, ' ').trim();
+      const eventTarget = eventVal.toUpperCase().replace(/\s+/g, '');
+
       rows.forEach((row) => {
         const uid = row.getAttribute('data-uid');
         const app = appByUid[uid] || {};
@@ -2902,21 +3025,45 @@
         const text = row.textContent.toLowerCase();
         const rowStatus = row.getAttribute('data-status');
         const rowPay = row.getAttribute('data-pay');
-        const matchesQuery = text.includes(q);
+        const appEventsText = (app.selectedEvents || []).map((e) => `${e.code || ''} ${e.title || ''} ${e.shortTitle || ''} ${e.weaponLabel || ''}`).join(' ');
+        const searchBlob = [
+          text,
+          app.uid,
+          app.name,
+          app.aadhaarNumber,
+          app.phone,
+          app.whatsapp,
+          app.email,
+          app.club,
+          app.assocName,
+          app.coachName,
+          app.district,
+          app.competitionDistrict,
+          app.city,
+          app.category,
+          app.categoryFull,
+          app.disciplines,
+          app.utr,
+          app.paymentProofName,
+          appEventsText
+        ].filter(Boolean).join(' ').toLowerCase();
+        const matchesQuery = queryTerms.length === 0 || queryTerms.every((term) => searchBlob.includes(term));
         const matchesStatus = status === 'all' || rowStatus === status;
         const matchesReport = matchedMap.has(uid);
         const normDist = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || '');
         const matchesDistrict = distVal === 'all' || normDist === distVal || app.competitionDistrict === distVal || app.district === distVal;
         const matchesGender = genderVal === 'all' || String(app.gender || '').toLowerCase() === genderVal.toLowerCase();
-        const catBlob = `${app.category || ''} ${app.categoryFull || ''}`.toLowerCase();
+        const catBlob = `${app.category || ''} ${app.categoryFull || ''} ${app.categorySlug || ''} ${appEventsText}`
+          .toLowerCase()
+          .replace(/[-_]+/g, ' ');
         const matchesCat = catVal === 'all'
           || (catVal === 'Senior'
-            ? (catBlob.includes('senior') && !catBlob.includes('senior master')) || /\b(men|women)\b/.test(catBlob) && !/(sub[\s-]*youth|youth|junior|master)/.test(catBlob)
-            : catBlob.includes(catVal.toLowerCase()));
+            ? ((catBlob.includes('senior') && !catBlob.includes('senior master')) || (/\b(men|women)\b/.test(catBlob) && !/(sub youth|youth|junior|master)/.test(catBlob)))
+            : catBlob.includes(catNeedle));
         const matchesNrIssf = nrIssfVal === 'all' || (MSECPortal.appMatchesNrIssfFilter ? MSECPortal.appMatchesNrIssfFilter(app, nrIssfVal) : true);
-        const evCodes = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
-        const evCodeTokens = evCodes.toUpperCase().split(/[\s•,|]+/).filter(Boolean);
-        const matchesEvent = eventVal === 'all' || evCodeTokens.includes(eventVal.toUpperCase()) || evCodes.toUpperCase().includes(eventVal.toUpperCase());
+        const evCodesRaw = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
+        const evCodeTokens = evCodesRaw.toUpperCase().split(/[•,|]+|\s{2,}|\s+(?=[A-Z]+\d+)/).map((c) => c.replace(/\s+/g, '')).filter(Boolean);
+        const matchesEvent = eventVal === 'all' || evCodeTokens.includes(eventTarget);
         const matchesPay = payVal === 'all' || rowPay === payVal;
 
         const visible = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesNrIssf && matchesEvent && matchesPay;
@@ -2938,6 +3085,19 @@
         sp.style.display = (visibleGroups.has(gk) && gk !== firstVisibleGroup) ? '' : 'none';
       });
 
+      const tbodyEl = document.getElementById('scrutinyTableBody');
+      const prevEmptyRow = document.getElementById('adminFilterEmptyRow');
+      if (prevEmptyRow) prevEmptyRow.remove();
+      if (rows.length > 0 && visibleCount === 0 && tbodyEl) {
+        const tr = document.createElement('tr');
+        tr.id = 'adminFilterEmptyRow';
+        tr.innerHTML = `<td colspan="7" class="py-8 px-4 text-center text-secondary">
+          <div class="font-semibold text-on-surface">No registrations matched your current Search / Filter settings.</div>
+          <button type="button" onclick="resetAdminFilters()" class="mt-2 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-bold hover:bg-primary-container">Reset All Filters</button>
+        </td>`;
+        tbodyEl.appendChild(tr);
+      }
+
       const countEl = document.getElementById('reportMatchCount');
       if (countEl) {
         countEl.textContent = `${visibleCount} Record${visibleCount === 1 ? '' : 's'} Shown`;
@@ -2945,6 +3105,28 @@
       if (reportKey === 'club_wise') {
         populateClubFilterOptions();
       }
+    }
+
+    function resetAdminFilters() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal('adminSearch', '');
+      setVal('reportFilter', 'overall');
+      setVal('districtFilter', 'all');
+      setVal('genderFilter', 'all');
+      setVal('categoryFilter', 'all');
+      setVal('nrIssfFilter', 'all');
+      setVal('paymentFilter', 'all');
+      setVal('statusFilter', 'all');
+      const clubSel = document.getElementById('clubFilterSelect');
+      const clubBar = document.getElementById('clubWiseExportBar');
+      if (clubSel) clubSel.classList.add('hidden');
+      if (clubBar) clubBar.classList.add('hidden');
+      populateAdminEventFilterOptions();
+      setVal('eventFilter', 'all');
+      filterQueue();
     }
 
     function renderDocVerifyRow(uid, docKey, title, ruleLabel, docObj, docState) {
@@ -3311,7 +3493,8 @@
         return;
       }
       renderQueue();
-      MSECPortal.showToast(`Record ${uid} deleted from database.`, 'warning');
+      refreshUndoBackupBanner();
+      MSECPortal.showToast(`Record ${uid} deleted. Click "Undo / Retrieve" anytime to restore it.`, 'warning');
     }
 
     function openDeleteAllModal() {
@@ -3351,11 +3534,144 @@
         populateResultCategoryOptions();
         renderAdminResultsSection();
         renderQueue();
-        MSECPortal.showToast(`Deleted all registration and result records from database (${res.deletedRegistrations || 0} deleted).`, 'warning');
+        refreshUndoBackupBanner();
+        MSECPortal.showToast(`Deleted all records (${res.deletedRegistrations || 0}). Click "Undo / Retrieve" to restore them if needed.`, 'warning');
       } catch (err) {
         closeModal('deleteAllModal');
         MSECPortal.showToast('Unexpected error while deleting all records.', 'error');
       }
+    }
+
+    let latestUndoBackupInfo = null;
+
+    async function refreshUndoBackupBanner() {
+      const btn = document.getElementById('adminUndoDeleteBtn');
+      const btnLbl = document.getElementById('adminUndoDeleteBtnLabel');
+      const banner = document.getElementById('adminUndoBanner');
+      const bannerDesc = document.getElementById('adminUndoBannerDesc');
+      if (!MSECPortal.getDeletedBackupStatusAsync) return;
+      const status = await MSECPortal.getDeletedBackupStatusAsync().catch(() => ({ ok: false, hasBackup: false }));
+      latestUndoBackupInfo = status && status.hasBackup ? status : null;
+      if (latestUndoBackupInfo) {
+        const cnt = latestUndoBackupInfo.count || 0;
+        const rCnt = latestUndoBackupInfo.resultsCount || 0;
+        if (btn) btn.classList.remove('hidden');
+        if (btnLbl) btnLbl.textContent = `Undo / Retrieve (${cnt})`;
+        if (banner) banner.classList.remove('hidden');
+        if (bannerDesc) {
+          bannerDesc.textContent = `${cnt} deleted registration${cnt === 1 ? '' : 's'}${rCnt > 0 ? ` and ${rCnt} prize result${rCnt === 1 ? '' : 's'}` : ''} can be retrieved back into the database.`;
+        }
+      } else {
+        if (btn) btn.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    async function openUndoDeleteModal() {
+      await refreshUndoBackupBanner();
+      if (!latestUndoBackupInfo || !latestUndoBackupInfo.hasBackup) {
+        MSECPortal.showToast('No deleted records backup is currently available to retrieve.', 'info');
+        return;
+      }
+      const sumEl = document.getElementById('undoDeleteSummaryText');
+      if (sumEl) {
+        const cnt = latestUndoBackupInfo.count || 0;
+        const rCnt = latestUndoBackupInfo.resultsCount || 0;
+        sumEl.innerHTML = `Retrieve <strong class="text-emerald-900">${cnt} deleted registration${cnt === 1 ? '' : 's'}</strong>${rCnt > 0 ? ` and <strong>${rCnt} prize result${rCnt === 1 ? '' : 's'}</strong>` : ''} back into the database?`;
+      }
+      const confirmBtn = document.getElementById('confirmUndoDeleteBtn');
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">undo</span><span>Retrieve Now</span>`;
+      }
+      openModal('undoDeleteModal');
+    }
+
+    async function confirmRestoreDeletedBackup() {
+      const confirmBtn = document.getElementById('confirmUndoDeleteBtn');
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Retrieving...</span>`;
+      }
+      const res = await MSECPortal.restoreDeletedBackupAsync();
+      closeModal('undoDeleteModal');
+      if (!res || !res.ok) {
+        MSECPortal.showToast((res && res.error) || 'Failed to retrieve deleted records.', 'error');
+        await refreshUndoBackupBanner();
+        return;
+      }
+      populateAdminEventFilterOptions();
+      populateResultCategoryOptions();
+      renderAdminResultsSection();
+      renderQueue();
+      await refreshUndoBackupBanner();
+      MSECPortal.showToast(`Retrieved ${res.restoredRegistrations || 0} registration${res.restoredRegistrations === 1 ? '' : 's'}${res.restoredResults ? ` and ${res.restoredResults} result(s)` : ''} back into the database!`, 'success');
+    }
+
+    function openAdminCredentialsModal() {
+      const admin = MSECPortal.requireAdminAuth();
+      if (!admin) return;
+      const errBox = document.getElementById('adminCredErrorBox');
+      if (errBox) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      document.getElementById('credCurrentUsername').value = admin.adminId || admin.username || '';
+      document.getElementById('credNewUsername').value = admin.adminId || admin.username || '';
+      document.getElementById('credOldPassword').value = '';
+      document.getElementById('credNewPassword').value = '';
+      document.getElementById('credConfirmPassword').value = '';
+      const saveBtn = document.getElementById('adminCredSaveBtn');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Credentials';
+      }
+      openModal('adminCredentialsModal');
+      setTimeout(() => document.getElementById('credOldPassword').focus(), 60);
+    }
+
+    async function submitAdminCredentialsUpdate(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('adminCredErrorBox');
+      const showCredErr = (msg) => {
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+      };
+      if (errBox) errBox.classList.add('hidden');
+
+      const oldPassword = document.getElementById('credOldPassword').value;
+      const newUsername = document.getElementById('credNewUsername').value.trim();
+      const newPassword = document.getElementById('credNewPassword').value;
+      const confirmPassword = document.getElementById('credConfirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showCredErr('New Password and Confirm New Password do not match.');
+        return;
+      }
+
+      const saveBtn = document.getElementById('adminCredSaveBtn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Verifying & Updating...';
+      }
+      const res = await MSECPortal.updateAdminCredentialsAsync({ oldPassword, newUsername, newPassword });
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Credentials';
+      }
+      if (!res || !res.ok) {
+        showCredErr((res && res.error) || 'Could not update credentials.');
+        return;
+      }
+      closeModal('adminCredentialsModal');
+      const updatedAdmin = res.admin || {};
+      const badge = document.getElementById('adminSessionBadge');
+      if (badge) {
+        badge.textContent = `Signed in as ${updatedAdmin.name || 'MSEC Admin'} (${updatedAdmin.username || newUsername})`;
+      }
+      MSECPortal.showToast('Admin Username & Password updated successfully!', 'success');
     }
 
     async function approveRow(uid) {
@@ -4242,7 +4558,7 @@
           return rRes;
         });
 
-        await Promise.allSettled([appsTask, resultsTask]);
+        await Promise.allSettled([appsTask, resultsTask, refreshUndoBackupBanner()]);
         lastAdminSyncMs = Date.now();
         if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: true });
       } finally {
