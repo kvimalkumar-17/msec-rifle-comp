@@ -343,10 +343,10 @@
                 <span class="material-symbols-outlined text-primary">sports_score</span>
                 Explore the Events
               </a>
-              <a class="inline-flex items-center gap-1.5 text-primary font-label-lg text-label-lg font-bold hover:underline py-space-xs px-space-sm"
+              <a class="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded-lg bg-surface-container-lowest border border-primary/40 text-primary font-title-md text-title-md font-semibold shadow-sm hover:bg-primary hover:text-on-primary transition-all"
                 data-path="participant-status" href="participant-status.html">
-                <span class="material-symbols-outlined text-body-sm">search_check</span>
-                Check Application Status
+                <span class="material-symbols-outlined">search_check</span>
+                Participant Status
               </a>
             </div>
 
@@ -543,7 +543,7 @@
             class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-md sm:p-space-lg space-y-space-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-title-md text-title-md font-bold text-on-surface">Official Age Eligibility Guide</h3>
-              <span class="px-3 py-1 rounded-lg bg-primary/10 border border-primary/25 text-sm sm:text-base font-extrabold text-primary">Cut-Off Date (Reference Date): 20 January 2027</span>
+              <span class="px-3 py-1 rounded-lg bg-primary/10 border border-primary/25 text-sm sm:text-base font-extrabold text-primary">Cut-Off Date: 20 January 2027</span>
             </div>
             <div class="overflow-x-auto border border-outline-variant/40 rounded-lg">
               <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
@@ -615,8 +615,6 @@
                       <li><strong class="text-on-surface">Regular Entry:</strong> ₹500 per event (inclusive of GST).</li>
                       <li><strong class="text-on-surface">Regular Entry Deadline:</strong> 20 January 2027, 5:00 PM IST.</li>
                       <li><strong class="text-on-surface">Late Entry:</strong> ₹1,500 per event.</li>
-                      <li><strong class="text-on-surface">Late Entry Deadline:</strong> 23 January 2027, 9:30 PM IST.</li>
-                      <li><strong class="text-on-surface">Payment Method:</strong> Online bank transfer to <strong>MSEC Air Rifle Club</strong> (A/c No: <span class="font-mono font-semibold text-on-surface">003100050332332</span> &bull; IFSC: <span class="font-mono font-semibold text-on-surface">TMBL0000003</span> &bull; Tamilnad Mercantile Bank) with screenshot upload on Checkout. Cash, DD, cheques, or offline payments are not accepted.</li>
                     </ul>
                   </div>
                 </div>
@@ -896,7 +894,7 @@
           } else {
             if (topBar) topBar.className = 'h-2 w-full bg-gradient-to-r from-emerald-500 via-[#2457a7] to-[#7c9fd4]';
             pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold tracking-wide';
-            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> ${regMode === 'open' ? 'OPEN (ADMIN) • ₹500' : 'NORMAL FEE: ₹500'}`;
+            pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> NORMAL FEE: ₹500';
             if (headingEl) headingEl.textContent = '20 Jan 2027 • 5:00 PM IST';
             if (subEl) subEl.innerHTML = '<span class="material-symbols-outlined text-sm">schedule</span> Online Entry Deadline (IST)';
             if (cdLabel) cdLabel.textContent = 'OPEN';

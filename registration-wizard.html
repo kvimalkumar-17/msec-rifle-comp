@@ -474,14 +474,6 @@
                 </div>
               </div>
 
-              <!-- Sight Mutual Exclusion Validation Banner -->
-              <div id="sightRestrictionNotice"
-                class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm font-semibold flex items-start gap-2">
-                <span class="material-symbols-outlined text-amber-700 text-body-md shrink-0">info</span>
-                <span id="sightRestrictionText">Participants entering in Peep Sight matches cannot enter in Open Sight
-                  matches and vice versa.</span>
-              </div>
-
               <!-- Multi-Category Selected Cart Preview -->
               <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1046,21 +1038,6 @@
         ? MSECPortal.validateIssfCombination(combinedEvents, isIssfSelected)
         : { ok: true, hasNrPeep: false, hasIssfPeep: false, hasNrPistol: false, hasIssfPistol: false };
       const catSelect = document.getElementById('categorySelect');
-      const noticeBox = document.getElementById('sightRestrictionNotice');
-      const noticeText = document.getElementById('sightRestrictionText');
-
-      const activeRuleNotices = [];
-      if (check.hasOpen || check.hasPeep || !check.ok) {
-        activeRuleNotices.push(MSECPortal.SIGHT_RESTRICTION_MESSAGE);
-      }
-      if (!issfCheck.ok || isIssfSelected || issfCheck.hasNrPeep || issfCheck.hasIssfPeep || issfCheck.hasNrPistol || issfCheck.hasIssfPistol) {
-        activeRuleNotices.push(MSECPortal.ISSF_RESTRICTION_MESSAGE);
-      }
-      if (noticeText) {
-        noticeText.textContent = activeRuleNotices.length > 0
-          ? activeRuleNotices.join(' • ')
-          : MSECPortal.SIGHT_RESTRICTION_MESSAGE;
-      }
 
       if (catSelect) {
         const addedCodes = new Set((events || []).map((ev) => String(ev.code || '').toUpperCase()));
@@ -1099,16 +1076,6 @@
         const selectedOpt = catSelect.options[catSelect.selectedIndex];
         if (selectedOpt && selectedOpt.value && selectedOpt.disabled) {
           catSelect.value = '';
-        }
-      }
-
-      if (noticeBox) {
-        const shouldShow = Boolean(forceShowNotice || activeRuleNotices.length > 0);
-        noticeBox.classList.toggle('hidden', !shouldShow);
-        if (!check.ok || !issfCheck.ok || forceShowNotice) {
-          noticeBox.className = 'p-2.5 rounded-lg bg-error-container border border-error/40 text-on-error-container font-body-sm font-semibold flex items-start gap-2';
-        } else {
-          noticeBox.className = 'p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 font-body-sm font-semibold flex items-start gap-2';
         }
       }
     }
