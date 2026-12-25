@@ -817,7 +817,7 @@
               class="hidden p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/50 space-y-space-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate PDFs
-                  (Name &amp; Aadhaar Only)</span>
+                  (Name, Categories &amp; Aadhaar)</span>
                 <button type="button" onclick="downloadAllClubsSeparately()"
                   class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
                   <span class="material-symbols-outlined text-[15px]">folder_zip</span>
@@ -2532,6 +2532,17 @@
 
     function buildParticipantsNameAadhaarPdfBlob(reportTitle, participants, logos) {
       const list = Array.isArray(participants) ? participants : [];
+      const formatParticipantCategoryLines = (p) => {
+        const cats = Array.isArray(p && p.categories) ? p.categories : [];
+        if (cats.length === 0) return ['No Categories Recorded'];
+        const countHdr = `[${cats.length} Categor${cats.length === 1 ? 'y' : 'ies'}]`;
+        const entries = cats.map((c) => {
+          const codePart = c && c.code ? `${c.code}: ` : '';
+          return `${codePart}${(c && c.category) || ''}`.trim();
+        }).filter(Boolean);
+        return [countHdr, ...entries];
+      };
+
       if (window.jspdf && window.jspdf.jsPDF) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -2554,17 +2565,18 @@
           doc.text(`Total Participants: ${list.length}`, 14, y);
           y += 5;
 
-          // Table Header (Name & Aadhaar Number only)
+          // Table Header (S.No, Participant Name, Participating Categories, Aadhaar Number)
           doc.setFillColor(229, 238, 255);
           doc.rect(14, y, 182, 9, 'F');
           doc.setDrawColor(195, 198, 211);
           doc.rect(14, y, 182, 9, 'S');
           doc.setTextColor(0, 63, 138);
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(9.5);
-          doc.text('S.NO', 18, y + 6);
-          doc.text('PARTICIPANT NAME', 36, y + 6);
-          doc.text('AADHAAR NUMBER', 138, y + 6);
+          doc.setFontSize(8.5);
+          doc.text('S.NO', 16, y + 5.8);
+          doc.text('PARTICIPANT NAME', 29, y + 5.8);
+          doc.text('PARTICIPATING CATEGORIES', 77, y + 5.8);
+          doc.text('AADHAAR NUMBER', 164, y + 5.8);
           y += 9;
         };
 
@@ -2579,25 +2591,52 @@
           doc.text('No participants found for the selected filter.', 19, y + 7.5);
         } else {
           list.forEach((p, idx) => {
-            if (y + 10 > 280) {
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            const rawCatLines = formatParticipantCategoryLines(p);
+            const wrappedCatLines = [];
+            rawCatLines.forEach((ln) => {
+              const splitLn = doc.splitTextToSize(ln, 82);
+              wrappedCatLines.push(...splitLn);
+            });
+            const rowH = Math.max(10, wrappedCatLines.length * 4.1 + 4);
+            if (y + rowH > 276) {
               doc.addPage();
-              y = 16;
+              y = 10;
               drawHeader(true);
             }
             if (idx % 2 === 1) {
               doc.setFillColor(246, 249, 255);
-              doc.rect(14, y, 182, 9, 'F');
+              doc.rect(14, y, 182, rowH, 'F');
             }
             doc.setDrawColor(215, 220, 230);
-            doc.rect(14, y, 182, 9, 'S');
+            doc.rect(14, y, 182, rowH, 'S');
+            doc.line(27, y, 27, y + rowH);
+            doc.line(75, y, 75, y + rowH);
+            doc.line(161, y, 161, y + rowH);
+
             doc.setTextColor(11, 28, 48);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.5);
-            doc.text(String(idx + 1), 18, y + 6);
-            doc.text(doc.splitTextToSize(String(p.name || '-').toUpperCase(), 96)[0], 36, y + 6);
+            doc.setFontSize(9);
+            doc.text(String(idx + 1), 16, y + 5.8);
+
+            const nameLines = doc.splitTextToSize(String(p.name || '-').toUpperCase(), 45).slice(0, 2);
+            nameLines.forEach((nl, nIdx) => {
+              doc.text(nl, 29, y + 5.8 + nIdx * 4.3);
+            });
+
+            wrappedCatLines.forEach((cl, cIdx) => {
+              doc.setFont('helvetica', cIdx === 0 ? 'bold' : 'normal');
+              doc.setFontSize(cIdx === 0 ? 8 : 7.8);
+              doc.setTextColor(cIdx === 0 ? 0 : 30, cIdx === 0 ? 63 : 41, cIdx === 0 ? 138 : 59);
+              doc.text(cl, 77, y + 5.3 + cIdx * 4.1);
+            });
+
+            doc.setTextColor(11, 28, 48);
             doc.setFont('courier', 'bold');
-            doc.text(String(p.aadhaar || 'Not Provided'), 138, y + 6);
-            y += 9;
+            doc.setFontSize(8.5);
+            doc.text(String(p.aadhaar || 'Not Provided'), 163, y + 5.8);
+            y += rowH;
           });
         }
 
@@ -2612,12 +2651,16 @@
         return doc.output('blob');
       }
 
-      // Offline PDF fallback (Name & Aadhaar Number only)
+      // Offline PDF fallback (Name, Categories & Aadhaar Number)
       const lines = [
         `MSEC 10M AIR RIFLE CLUB - ${String(reportTitle || 'PARTICIPANTS').toUpperCase()}`,
         `Total Participants: ${list.length}`,
-        'S.No  |  Name  |  Aadhaar Number',
-        ...list.slice(0, 35).map((p, i) => `${i + 1}. ${String(p.name || '-').toUpperCase()}  |  ${p.aadhaar || 'N/A'}`)
+        'S.No | Name | Categories | Aadhaar',
+        ...list.slice(0, 35).map((p, i) => {
+          const cats = Array.isArray(p && p.categories) ? p.categories : [];
+          const catStr = cats.length ? `${cats.length} (${cats.map((c) => c.code || c.category).join(', ')})` : 'N/A';
+          return `${i + 1}. ${String(p.name || '-').toUpperCase()} | ${catStr} | ${p.aadhaar || 'N/A'}`;
+        })
       ];
       let stream = '';
       lines.forEach((ln, i) => {
@@ -2664,7 +2707,7 @@
 
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name & Aadhaar Only`;
+      document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name, Categories & Aadhaar`;
       document.getElementById('docPreviewTitle').textContent = reportTitle;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
@@ -2804,7 +2847,7 @@
       if (!sel || !MSECPortal.getAllCompetitionCategories) return;
       const cats = MSECPortal.getAllCompetitionCategories();
       const prev = sel.value || 'all';
-      sel.innerHTML = '<option value="all">All 42 Match Events</option>' + cats.map((c) =>
+      sel.innerHTML = '<option value="all">All 70 Match Events</option>' + cats.map((c) =>
         `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`
       ).join('');
       if (Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;

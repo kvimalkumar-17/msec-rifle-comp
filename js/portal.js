@@ -68,8 +68,8 @@
       { role: 'President, MSEC Air Rifle Club', name: 'Dr. S. Arivazhagan', org: 'MSEC Air Rifle Club', mobile: '' },
       { role: 'Director of Competition', name: 'Mr. S. Velshankar', org: 'Hon. Secretary, The Madurai Rifle Club', mobile: '' },
       { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy, Sivakasi', mobile: '' },
-      { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038' },
-      { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674' }
+      { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038', email: 'msecairrifle@mepcoeng.ac.in' },
+      { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674', email: 'msecairrifle@mepcoeng.ac.in' }
     ],
     getGoogleMapsUrl() {
       return 'https://maps.app.goo.gl/bXa4pUEQGt6HipxV6';
@@ -204,30 +204,52 @@
     { name: 'Tenkasi District Rifle Club & Shooting Unit', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' }
   ];
 
-  // Official 42 Events Structure (Circular dated 21.12.2026)
-  // A: 10M Air Rifle Peep Sight (NR) [PSAR1-14] • B: 10M Air Pistol (NR) [AP1-14] • C: 10M Open Sight [OSAR1-14]
+  const ISSF_RESTRICTION_MESSAGE = 'Athletes taking part in ISSF category cannot participate in NR category matches.';
+
+  // Official 70 Events Structure (New Brochure: NR01-NR42 [42 NR Events] + S01-S28 [28 ISSF Events])
+  const BROCHURE_CODE_ORDER = {
+    'senior': 1,
+    'junior': 2,
+    'youth': 3,
+    'sub-youth': 4,
+    'master': 5,
+    'senior-master': 6,
+    'super-master': 7
+  };
+
   const WEAPON_GROUPS = [
-    { codePrefix: 'PSAR', group: 'B', label: '10M Air Rifle Peep Sight (NR)', shortPrefix: '10M Air Rifle Peep Sight (NR)', fullPrefix: '10M Air Rifle Peep Sight (NR)' },
-    { codePrefix: 'AP', group: 'C', label: '10M Air Pistol (NR)', shortPrefix: '10M Air Pistol (NR)', fullPrefix: '10M Air Pistol (NR)' },
-    { codePrefix: 'OSAR', group: 'A', label: '10M Open Sight', shortPrefix: '10M Open Sight', fullPrefix: '10M Open Sight' }
+    { id: 'NR_PEEP', codePrefix: 'NR', codeOffset: 0, group: 'B', categoryType: 'NR', weaponType: 'peep', label: '.177 Peep Sight Air Rifle 10M (NR)', shortPrefix: '10M Peep Sight Air Rifle (NR)', fullPrefix: '.177 Peep Sight Air Rifle 10M (NR)' },
+    { id: 'NR_PISTOL', codePrefix: 'NR', codeOffset: 14, group: 'C', categoryType: 'NR', weaponType: 'pistol', label: '.177 Air Pistol 10M (NR)', shortPrefix: '10M Air Pistol (NR)', fullPrefix: '.177 Air Pistol 10M (NR)' },
+    { id: 'NR_OPEN', codePrefix: 'NR', codeOffset: 28, group: 'A', categoryType: 'NR', weaponType: 'open', label: '.177 Open Sight Air Rifle 10M (NR)', shortPrefix: '10M Open Sight Air Rifle (NR)', fullPrefix: '.177 Open Sight Air Rifle 10M (NR)' },
+    { id: 'ISSF_PEEP', codePrefix: 'S', codeOffset: 0, group: 'SB', categoryType: 'ISSF', weaponType: 'peep', label: '.177 Peep Sight Air Rifle 10M (ISSF)', shortPrefix: '10M Peep Sight Air Rifle (ISSF)', fullPrefix: '.177 Peep Sight Air Rifle 10M (ISSF)' },
+    { id: 'ISSF_PISTOL', codePrefix: 'S', codeOffset: 14, group: 'SC', categoryType: 'ISSF', weaponType: 'pistol', label: '.177 Air Pistol 10M (ISSF)', shortPrefix: '10M Air Pistol (ISSF)', fullPrefix: '.177 Air Pistol 10M (ISSF)' }
   ];
 
-  function getEligibleWeaponEvents(dobIso, gender, nowMs) {
+  function getBrochureEventCode(wg, catSlug, gender) {
+    const basePos = BROCHURE_CODE_ORDER[catSlug] || 1;
+    const genderOffset = String(gender || '').trim().toLowerCase() === 'female' ? 7 : 0;
+    const num = (wg.codeOffset || 0) + genderOffset + basePos;
+    return `${wg.codePrefix}${String(num).padStart(2, '0')}`;
+  }
+
+  function getEligibleWeaponEvents(dobIso, gender, nowMs, opts) {
     const calc = computeAgeAndCategories(dobIso, gender);
     if (!calc || calc.error || calc.under12 || !gender) return [];
+    const options = opts || {};
+    const isIssfOnly = Boolean(options.isIssfQualified);
     const tier = getPricingTier(nowMs);
     const eligibleCats = calc.eligibleCategories || [];
     const events = [];
 
     eligibleCats.forEach((cat) => {
-      const catIndex = AGE_BRACKETS.findIndex((b) => b.slug === cat.slug);
-      const genderOffset = gender.toLowerCase() === 'female' ? 7 : 0;
-      const codeNum = (catIndex >= 0 ? catIndex + 1 : 1) + genderOffset;
       WEAPON_GROUPS.forEach((wg) => {
-        const code = `${wg.codePrefix}${codeNum}`;
+        if (isIssfOnly && wg.categoryType !== 'ISSF') return;
+        const code = getBrochureEventCode(wg, cat.slug, gender);
         events.push({
           code,
           group: wg.group,
+          categoryType: wg.categoryType,
+          weaponType: wg.weaponType,
           weaponLabel: wg.label,
           slug: cat.slug,
           categoryName: cat.name,
@@ -1343,6 +1365,31 @@
     };
   }
 
+  function classifyEventCategoryType(ev) {
+    if (!ev) return 'NR';
+    const code = String(ev.code || '').trim().toUpperCase().replace(/\s+/g, '');
+    const cType = String(ev.categoryType || '').trim().toUpperCase();
+    const text = `${ev.weaponLabel || ''} ${ev.title || ''} ${ev.shortTitle || ''}`.toLowerCase();
+    if (cType === 'ISSF' || /^S0*(?:[1-9]|1\d|2[0-8])$/.test(code) || text.includes('(issf)')) {
+      return 'ISSF';
+    }
+    return 'NR';
+  }
+
+  function validateIssfCombination(selectedEvents, isIssfQualified) {
+    const list = Array.isArray(selectedEvents) ? selectedEvents : [];
+    if (!isIssfQualified) return { ok: true, message: '' };
+    const invalidNr = list.filter((ev) => classifyEventCategoryType(ev) === 'NR');
+    if (invalidNr.length > 0) {
+      return {
+        ok: false,
+        message: ISSF_RESTRICTION_MESSAGE,
+        invalidCodes: invalidNr.map((e) => e.code).filter(Boolean)
+      };
+    }
+    return { ok: true, message: '' };
+  }
+
   function validateEligibleDistrict(district, allowLegacy) {
     const clean = String(district || '').trim();
     if (!clean) return { ok: false, error: 'Please select an eligible district.' };
@@ -1686,15 +1733,19 @@
 
   async function syncRegistrationToSupabase(appRecord) {
     if (!appRecord || !appRecord.uid) return { ok: false, error: 'Missing UID' };
-    if (appRecord.isIssfQualified) {
-      return { ok: false, error: 'ISSF-qualified shooters must register via paper application and are not eligible for online registration.' };
-    }
+    const issfCheck = validateIssfCombination(appRecord.selectedEvents || [], Boolean(appRecord.isIssfQualified));
+    if (!issfCheck.ok) return { ok: false, error: issfCheck.message };
     const sightCheck = validateSightCombination(appRecord.selectedEvents || []);
     if (!sightCheck.ok) return { ok: false, error: sightCheck.message };
     const distCheck = validateEligibleDistrict(appRecord.competitionDistrict || appRecord.district, true);
     if (!distCheck.ok) return { ok: false, error: distCheck.error };
     const payload = mapAppToSupabasePayload(appRecord);
-    return supabaseRpc('upsert_registration', { p_payload: payload });
+    const res = await supabaseRpc('upsert_registration', { p_payload: payload });
+    if (!res.ok && appRecord.isIssfQualified && /paper application/i.test(String(res.error || ''))) {
+      const compatPayload = Object.assign({}, payload, { is_issf_qualified: false });
+      return supabaseRpc('upsert_registration', { p_payload: compatPayload });
+    }
+    return res;
   }
 
   async function fetchPaymentStatusByUidAsync(uid) {
@@ -2572,9 +2623,22 @@
     const code = String(ev.code || '').trim().toUpperCase().replace(/\s+/g, '');
     const text = `${ev.weaponLabel || ''} ${ev.title || ''} ${ev.shortTitle || ''}`.toLowerCase();
     const grp = String(ev.group || '').trim().toUpperCase();
+    const nrMatch = code.match(/^NR0*(\d+)$/);
+    if (nrMatch) {
+      const n = parseInt(nrMatch[1], 10);
+      if (n >= 29 && n <= 42) return 'open';
+      if (n >= 15 && n <= 28) return 'pistol';
+      if (n >= 1 && n <= 14) return 'peep';
+    }
+    const sMatch = code.match(/^S0*(\d+)$/);
+    if (sMatch) {
+      const n = parseInt(sMatch[1], 10);
+      if (n >= 15 && n <= 28) return 'pistol';
+      if (n >= 1 && n <= 14) return 'peep';
+    }
     if (grp === 'A' || text.includes('open sight') || /^OSAR(?:\d+|$)/.test(code) || /^NOR(?:\d+|$)/.test(code)) return 'open';
-    if (grp === 'B' || text.includes('peep sight') || text.includes('10m air rifle') || /^PSAR(?:\d+|$)/.test(code) || /^NPR(?:\d+|$)/.test(code) || /^NR(?:\d+|$)/.test(code)) return 'peep';
-    if (grp === 'C' || text.includes('pistol') || /^AP(?:\d+|$)/.test(code) || /^NP(?:\d+|$)/.test(code)) return 'pistol';
+    if (grp === 'B' || grp === 'SB' || text.includes('peep sight') || text.includes('air rifle') || /^PSAR(?:\d+|$)/.test(code) || /^NPR(?:\d+|$)/.test(code)) return 'peep';
+    if (grp === 'C' || grp === 'SC' || text.includes('pistol') || /^AP(?:\d+|$)/.test(code) || /^NP(?:\d+|$)/.test(code)) return 'pistol';
     return null;
   }
 
@@ -2698,21 +2762,44 @@
   }
 
   function deduplicateParticipantsFromApps(apps) {
-    const seen = new Set();
-    const list = [];
+    const map = new Map();
     (apps || []).forEach((app) => {
       const aadhaarClean = normalizeAadhaar(app.aadhaarNumber);
       const key = aadhaarClean || String(app.uid || '').trim().toUpperCase();
-      if (!key || seen.has(key)) return;
-      seen.add(key);
-      list.push({
-        name: String(app.name || 'Participant').trim().toUpperCase(),
-        aadhaar: aadhaarClean || String(app.aadhaarNumber || 'Not Provided'),
-        uid: app.uid || '',
-        club: app.club || 'Not Provided'
+      if (!key) return;
+      if (!map.has(key)) {
+        map.set(key, {
+          name: String(app.name || 'Participant').trim().toUpperCase(),
+          aadhaar: aadhaarClean || String(app.aadhaarNumber || 'Not Provided'),
+          uid: app.uid || '',
+          club: app.club || 'Not Provided',
+          categories: [],
+          _catSeen: new Set()
+        });
+      }
+      const entry = map.get(key);
+      getParticipantCategories(app).forEach((cat) => {
+        const cKey = String(cat.code || cat.category || '').trim().toUpperCase();
+        if (!cKey || entry._catSeen.has(cKey)) return;
+        entry._catSeen.add(cKey);
+        entry.categories.push(cat);
       });
     });
-    return list;
+    return Array.from(map.values()).map((entry) => {
+      const cats = entry.categories;
+      const codes = cats.map((c) => c.code).filter(Boolean);
+      const lines = cats.map((c) => (c.code ? `${c.code} — ${c.category}` : c.category));
+      return {
+        name: entry.name,
+        aadhaar: entry.aadhaar,
+        uid: entry.uid,
+        club: entry.club,
+        categories: cats,
+        categoryCount: cats.length,
+        categoryCodesText: codes.join(', '),
+        categoryDetailsText: lines.join('\n')
+      };
+    });
   }
 
   function getFilteredParticipantsForReport(filterKey, clubFilter) {
@@ -2778,16 +2865,19 @@
   }
   function getAllCompetitionCategories() {
     const list = [];
+    const orderedBrackets = AGE_BRACKETS.slice().sort(
+      (a, b) => (BROCHURE_CODE_ORDER[a.slug] || 99) - (BROCHURE_CODE_ORDER[b.slug] || 99)
+    );
     WEAPON_GROUPS.forEach((wg) => {
       ['Male', 'Female'].forEach((gender) => {
         const suffix = gender === 'Female' ? 'Women' : 'Men';
-        const genderOffset = gender === 'Female' ? 7 : 0;
-        AGE_BRACKETS.forEach((b, bIdx) => {
-          const codeNum = bIdx + 1 + genderOffset;
-          const code = `${wg.codePrefix}${codeNum}`;
+        orderedBrackets.forEach((b) => {
+          const code = getBrochureEventCode(wg, b.slug, gender);
           list.push({
             code,
             group: wg.group,
+            categoryType: wg.categoryType,
+            weaponType: wg.weaponType,
             weaponLabel: wg.label,
             gender,
             bracketLabel: `${b.circularLabel} - ${suffix}`,
@@ -3272,6 +3362,21 @@
     return 'N/A';
   }
 
+  function resolveLegacyCategoryFallback(codeNorm, fallbackLabel) {
+    const raw = String(fallbackLabel || codeNorm || '').trim();
+    const brackets = ['Sub Youth', 'Youth', 'Juniors', 'Seniors', 'Masters', 'Senior Masters', 'Super Masters'];
+    const m = codeNorm.match(/^(PSAR|OSAR|AP)(\d+)$/);
+    if (m) {
+      const idx = parseInt(m[2], 10);
+      const isWomen = idx > 7;
+      const bLabel = brackets[(isWomen ? idx - 8 : idx - 1)] || '';
+      const genderLabel = isWomen ? 'Women' : 'Men';
+      const wLabel = m[1] === 'PSAR' ? '10M Air Rifle Peep Sight (NR)' : (m[1] === 'OSAR' ? '10M Open Sight Air Rifle (NR)' : '10M Air Pistol (NR)');
+      return bLabel ? `${wLabel} — ${bLabel} - ${genderLabel}` : wLabel;
+    }
+    return raw;
+  }
+
   function getParticipantCategories(app) {
     if (!app) return [];
     const allCats = getAllCompetitionCategories();
@@ -3283,7 +3388,7 @@
       if (matched) {
         return `${matched.weaponLabel} — ${matched.bracketLabel}`;
       }
-      return String(fallbackLabel || codeNorm || '').trim();
+      return resolveLegacyCategoryFallback(codeNorm, fallbackLabel);
     };
     if (Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0) {
       app.selectedEvents.forEach((ev) => {
@@ -3323,7 +3428,7 @@
       const codeNorm = String(code || '').trim().toUpperCase();
       const matched = codeNorm ? allCats.find((c) => c.code.toUpperCase() === codeNorm) : null;
       if (matched) return `${matched.weaponLabel} — ${matched.bracketLabel}`;
-      return String(fallbackLabel || codeNorm || '').trim();
+      return resolveLegacyCategoryFallback(codeNorm, fallbackLabel);
     };
 
     const rawEvents = (Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0)
@@ -4451,6 +4556,10 @@
     MEET_CUTOFF_DATE,
     AGE_BRACKETS,
     SIGHT_RESTRICTION_MESSAGE,
+    ISSF_RESTRICTION_MESSAGE,
+    getBrochureEventCode,
+    classifyEventCategoryType,
+    validateIssfCombination,
     DEFAULT_STATE,
     EMPTY_ATHLETE,
     getRegistrationMode,

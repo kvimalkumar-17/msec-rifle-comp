@@ -309,16 +309,15 @@
             Competition – 2027
           </h1>
           <p class="font-body-md text-body-md text-[#bcd0ff] max-w-2xl">
-            Official 42-event directory across <strong class="text-white">10M Air Rifle (NR) [PSAR1–14]</strong>,
-            <strong class="text-white">10M Air Pistol (NR) [AP1–14]</strong>, and <strong class="text-white">10M Open
-              Sight [OSAR1–14]</strong> under NRAI Match Book Rule 11 (Tamil Nadu Shooting Association auspices).
+            Official 70-event directory across <strong class="text-white">NR Categories [NR01–NR42]</strong> and
+            <strong class="text-white">ISSF Categories [S01–S28]</strong> under NRAI Match Book Rule 11 (Tamil Nadu Shooting Association auspices).
           </p>
         </div>
 
         <!-- Quick KPI Summary -->
         <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
           <div class="bg-[#001029]/75 border border-white/15 rounded-xl px-3.5 py-3 text-center">
-            <div class="font-mono text-2xl font-extrabold text-[#f8ca6f] leading-none">42</div>
+            <div class="font-mono text-2xl font-extrabold text-[#f8ca6f] leading-none">70</div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-[#bcd0ff] mt-1.5">Total Events</div>
           </div>
           <div class="bg-[#001029]/75 border border-white/15 rounded-xl px-3.5 py-3 text-center">
@@ -343,7 +342,7 @@
               class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline">search</span>
             <input id="eventSearchInput" oninput="applyFilters()"
               class="w-full pl-12 pr-space-md py-2.5 bg-surface-container-low border border-outline-variant/40 rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container"
-              placeholder="Search match code (e.g., PSAR4, AP10, OSAR1), age bracket, or gender..." type="text">
+              placeholder="Search match code (e.g., NR01, NR15, NR29, S01, S15), age bracket, or gender..." type="text">
           </div>
           <button onclick="resetAllFilters()" type="button"
             class="inline-flex items-center justify-center gap-1.5 px-space-md py-2.5 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md text-label-md font-bold transition-colors shrink-0">
@@ -354,22 +353,28 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md pt-1">
           <!-- Weapon Filter -->
-          <div class="lg:col-span-5 flex flex-col gap-space-xs">
+          <div class="lg:col-span-6 flex flex-col gap-space-xs">
             <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Weapon
               Discipline</span>
             <div class="flex flex-wrap items-center gap-space-xs" id="groupFilterBar">
               <button data-group="all" onclick="setGroupFilter('all', this)"
                 class="grp-pill px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm"
-                type="button">All (42)</button>
+                type="button">All (70)</button>
               <button data-group="B" onclick="setGroupFilter('B', this)"
                 class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
-                type="button">Air Rifle NR / PSAR (14)</button>
+                type="button">Peep NR (14)</button>
               <button data-group="C" onclick="setGroupFilter('C', this)"
                 class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
-                type="button">Air Pistol NR / AP (14)</button>
+                type="button">Pistol NR (14)</button>
               <button data-group="A" onclick="setGroupFilter('A', this)"
                 class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
-                type="button">Open Sight / OSAR (14)</button>
+                type="button">Open Sight NR (14)</button>
+              <button data-group="SB" onclick="setGroupFilter('SB', this)"
+                class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
+                type="button">Peep ISSF (14)</button>
+              <button data-group="SC" onclick="setGroupFilter('SC', this)"
+                class="grp-pill px-3 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
+                type="button">Pistol ISSF (14)</button>
             </div>
           </div>
 
@@ -382,15 +387,15 @@
                 type="button">All</button>
               <button data-div="men" onclick="setDivisionFilter('men', this)"
                 class="div-pill flex-1 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors"
-                type="button">Men (21)</button>
+                type="button">Men (35)</button>
               <button data-div="women" onclick="setDivisionFilter('women', this)"
                 class="div-pill flex-1 py-1.5 rounded-lg bg-surface-container text-secondary font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high transition-colors"
-                type="button">Women (21)</button>
+                type="button">Women (35)</button>
             </div>
           </div>
 
           <!-- Age Bracket Filter -->
-          <div class="lg:col-span-4 flex flex-col gap-space-xs">
+          <div class="lg:col-span-3 flex flex-col gap-space-xs">
             <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Age Category
               (NRAI Rule 11)</span>
             <select id="catSelectFilter" onchange="setCategoryFilter(this.value)"
@@ -413,13 +418,13 @@
         class="hidden w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-space-xl text-center">
         <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
         <div class="font-title-md font-bold text-on-surface mt-2">No categories match your current filter</div>
-        <p class="font-body-sm text-secondary mt-1">Clear the search text or click Reset Filters to view all 42
+        <p class="font-body-sm text-secondary mt-1">Clear the search text or click Reset Filters to view all 70
           championship categories.</p>
       </div>
 
-      <!-- 3 DISCIPLINE SECTIONS (14 BOXES EACH = 42 CATEGORY BOXES) -->
+      <!-- 5 DISCIPLINE SECTIONS (14 BOXES EACH = 70 CATEGORY BOXES) -->
       <div id="disciplineSections" class="flex flex-col gap-space-xl">
-        <!-- SECTION A: 10M AIR RIFLE (NR) [PSAR1-14] -->
+        <!-- SECTION A: .177 PEEP SIGHT AIR RIFLE 10M (NR) [NR01-NR14] -->
         <section
           class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden"
           data-group="B">
@@ -427,12 +432,12 @@
             class="bg-gradient-to-r from-[#0f346b] to-[#2457a7] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <div
-                class="w-12 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">
-                PSAR</div>
+                class="w-16 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-xs text-[#f8ca6f] shrink-0">
+                NR01–14</div>
               <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">A. 10M Air Rifle (NR) — Peep Sight
+                <h2 class="font-headline-sm text-headline-sm font-bold text-white">.177 Peep Sight Air Rifle 10M (NR)
                 </h2>
-                <p class="font-body-sm text-body-sm text-[#bcd0ff]">Peep Sight Air Rifle • PSAR1 – PSAR14 • 14 Events (7
+                <p class="font-body-sm text-body-sm text-[#bcd0ff]">NR Categories • NR01 – NR14 • 14 Events (7
                   Men + 7 Women)</p>
               </div>
             </div>
@@ -447,9 +452,9 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men — 10M Air Rifle (NR) (7 Events)
+                  Men — .177 Peep Sight Air Rifle 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">PSAR1 – PSAR7</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR01 – NR07</span>
               </div>
               <div id="groupBGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
@@ -458,16 +463,16 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women — 10M Air Rifle (NR) (7 Events)
+                  Women — .177 Peep Sight Air Rifle 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">PSAR8 – PSAR14</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR08 – NR14</span>
               </div>
               <div id="groupBGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION B: 10M AIR PISTOL (NR) [AP1-14] -->
+        <!-- SECTION B: .177 AIR PISTOL 10M (NR) [NR15-NR28] -->
         <section
           class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden"
           data-group="C">
@@ -475,11 +480,11 @@
             class="bg-gradient-to-r from-[#1a3357] to-[#435f89] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <div
-                class="w-12 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">
-                AP</div>
+                class="w-16 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-xs text-[#f8ca6f] shrink-0">
+                NR15–28</div>
               <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">B. 10M Air Pistol (NR)</h2>
-                <p class="font-body-sm text-body-sm text-[#d5e3ff]">10M Air Pistol • AP1 – AP14 • 14 Events (7 Men + 7
+                <h2 class="font-headline-sm text-headline-sm font-bold text-white">.177 Air Pistol 10M (NR)</h2>
+                <p class="font-body-sm text-body-sm text-[#d5e3ff]">NR Categories • NR15 – NR28 • 14 Events (7 Men + 7
                   Women)</p>
               </div>
             </div>
@@ -494,9 +499,9 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men — 10M Air Pistol (NR) (7 Events)
+                  Men — .177 Air Pistol 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">AP1 – AP7</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR15 – NR21</span>
               </div>
               <div id="groupCGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
@@ -505,16 +510,16 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women — 10M Air Pistol (NR) (7 Events)
+                  Women — .177 Air Pistol 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">AP8 – AP14</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR22 – NR28</span>
               </div>
               <div id="groupCGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION C: 10M OPEN SIGHT [OSAR1-14] -->
+        <!-- SECTION C: .177 OPEN SIGHT AIR RIFLE 10M (NR) [NR29-NR42] -->
         <section
           class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden"
           data-group="A">
@@ -522,11 +527,11 @@
             class="bg-gradient-to-r from-[#00295c] to-[#003f8a] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <div
-                class="w-12 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-sm text-[#f8ca6f] shrink-0">
-                OSAR</div>
+                class="w-16 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-xs text-[#f8ca6f] shrink-0">
+                NR29–42</div>
               <div>
-                <h2 class="font-headline-sm text-headline-sm font-bold text-white">C. 10M Open Sight</h2>
-                <p class="font-body-sm text-body-sm text-[#bcd0ff]">Open Sight Air Rifle • OSAR1 – OSAR14 • 14 Events (7
+                <h2 class="font-headline-sm text-headline-sm font-bold text-white">.177 Open Sight Air Rifle 10M (NR)</h2>
+                <p class="font-body-sm text-body-sm text-[#bcd0ff]">NR Categories • NR29 – NR42 • 14 Events (7
                   Men + 7 Women)</p>
               </div>
             </div>
@@ -541,9 +546,9 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Men — 10M Open Sight (7 Events)
+                  Men — .177 Open Sight Air Rifle 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">OSAR1 – OSAR7</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR29 – NR35</span>
               </div>
               <div id="groupAGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
@@ -552,11 +557,103 @@
                 <span
                   class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-                  Women — 10M Open Sight (7 Events)
+                  Women — .177 Open Sight Air Rifle 10M (NR) (7 Events)
                 </span>
-                <span class="font-mono text-[11px] font-bold text-secondary">OSAR8 – OSAR14</span>
+                <span class="font-mono text-[11px] font-bold text-secondary">NR36 – NR42</span>
               </div>
               <div id="groupAGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION D: .177 PEEP SIGHT AIR RIFLE 10M (ISSF) [S01-S14] -->
+        <section
+          class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden"
+          data-group="SB">
+          <div
+            class="bg-gradient-to-r from-[#143058] to-[#2e5d9f] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-16 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-xs text-[#f8ca6f] shrink-0">
+                S01–14</div>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm font-bold text-white">.177 Peep Sight Air Rifle 10M (ISSF)</h2>
+                <p class="font-body-sm text-body-sm text-[#bcd0ff]">ISSF Categories • S01 – S14 • 14 Events (7 Men + 7 Women)</p>
+              </div>
+            </div>
+            <span
+              class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
+              23 &amp; 24 Jan 2027 • ISSF
+            </span>
+          </div>
+          <div class="p-space-lg flex flex-col gap-space-lg">
+            <div class="div-subblock" data-div="men">
+              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
+                <span
+                  class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Men — .177 Peep Sight Air Rifle 10M (ISSF) (7 Events)
+                </span>
+                <span class="font-mono text-[11px] font-bold text-secondary">S01 – S07</span>
+              </div>
+              <div id="groupSBGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
+            </div>
+            <div class="div-subblock" data-div="women">
+              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
+                <span
+                  class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                  Women — .177 Peep Sight Air Rifle 10M (ISSF) (7 Events)
+                </span>
+                <span class="font-mono text-[11px] font-bold text-secondary">S08 – S14</span>
+              </div>
+              <div id="groupSBGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION E: .177 AIR PISTOL 10M (ISSF) [S15-S28] -->
+        <section
+          class="event-group bg-surface-container-lowest border border-outline-variant/50 rounded-2xl shadow-sm overflow-hidden"
+          data-group="SC">
+          <div
+            class="bg-gradient-to-r from-[#223c63] to-[#4b6791] text-white px-space-lg py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-16 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-mono font-extrabold text-xs text-[#f8ca6f] shrink-0">
+                S15–28</div>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm font-bold text-white">.177 Air Pistol 10M (ISSF)</h2>
+                <p class="font-body-sm text-body-sm text-[#d5e3ff]">ISSF Categories • S15 – S28 • 14 Events (7 Men + 7 Women)</p>
+              </div>
+            </div>
+            <span
+              class="self-start sm:self-auto px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-white">
+              23 &amp; 24 Jan 2027 • ISSF
+            </span>
+          </div>
+          <div class="p-space-lg flex flex-col gap-space-lg">
+            <div class="div-subblock" data-div="men">
+              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
+                <span
+                  class="font-label-md uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Men — .177 Air Pistol 10M (ISSF) (7 Events)
+                </span>
+                <span class="font-mono text-[11px] font-bold text-secondary">S15 – S21</span>
+              </div>
+              <div id="groupSCGridMen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
+            </div>
+            <div class="div-subblock" data-div="women">
+              <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2 mb-3">
+                <span
+                  class="font-label-md uppercase tracking-wider text-primary-container font-extrabold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                  Women — .177 Air Pistol 10M (ISSF) (7 Events)
+                </span>
+                <span class="font-mono text-[11px] font-bold text-secondary">S22 – S28</span>
+              </div>
+              <div id="groupSCGridWomen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md"></div>
             </div>
           </div>
         </section>
@@ -604,8 +701,10 @@
     let activeGroup = 'all';
     let activeDiv = 'all';
 
-    function renderReadOnlyCategoryCard(wg, cat, num) {
-      const code = `${wg.codePrefix}${num}`;
+    function renderReadOnlyCategoryCard(wg, cat) {
+      const code = MSECPortal.getBrochureEventCode
+        ? MSECPortal.getBrochureEventCode(wg, cat.slug, cat.gender)
+        : `${wg.codePrefix}${cat.slug}`;
       const tier = MSECPortal.getPricingTier();
       const isMen = cat.divCode === 'men';
       const divBadgeClass = isMen
@@ -641,13 +740,17 @@
       `;
     }
 
-    function renderAll42Categories() {
-      const menCats = MSECPortal.getCategoriesByGender('Male');
-      const womenCats = MSECPortal.getCategoriesByGender('Female');
+    function renderAllCategories() {
+      const orderMap = { 'senior': 1, 'junior': 2, 'youth': 3, 'sub-youth': 4, 'master': 5, 'senior-master': 6, 'super-master': 7 };
+      const sortBrochure = (list) => list.slice().sort((a, b) => (orderMap[a.slug] || 99) - (orderMap[b.slug] || 99));
+      const menCats = sortBrochure(MSECPortal.getCategoriesByGender('Male'));
+      const womenCats = sortBrochure(MSECPortal.getCategoriesByGender('Female'));
       const groupTargets = {
         A: { men: 'groupAGridMen', women: 'groupAGridWomen' },
         B: { men: 'groupBGridMen', women: 'groupBGridWomen' },
-        C: { men: 'groupCGridMen', women: 'groupCGridWomen' }
+        C: { men: 'groupCGridMen', women: 'groupCGridWomen' },
+        SB: { men: 'groupSBGridMen', women: 'groupSBGridWomen' },
+        SC: { men: 'groupSCGridMen', women: 'groupSCGridWomen' }
       };
 
       (MSECPortal.WEAPON_GROUPS || []).forEach((wg) => {
@@ -656,10 +759,10 @@
         const menEl = document.getElementById(targets.men);
         const womenEl = document.getElementById(targets.women);
         if (menEl) {
-          menEl.innerHTML = menCats.map((cat, idx) => renderReadOnlyCategoryCard(wg, cat, idx + 1)).join('');
+          menEl.innerHTML = menCats.map((cat) => renderReadOnlyCategoryCard(wg, cat)).join('');
         }
         if (womenEl) {
-          womenEl.innerHTML = womenCats.map((cat, idx) => renderReadOnlyCategoryCard(wg, cat, idx + 8)).join('');
+          womenEl.innerHTML = womenCats.map((cat) => renderReadOnlyCategoryCard(wg, cat)).join('');
         }
       });
     }
@@ -740,11 +843,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderAll42Categories();
+      renderAllCategories();
 
       const params = new URLSearchParams(window.location.search);
       const grp = params.get('group');
-      if (grp && ['A', 'B', 'C'].includes(grp)) {
+      if (grp && ['A', 'B', 'C', 'SB', 'SC'].includes(grp)) {
         const btn = document.querySelector(`.grp-pill[data-group="${grp}"]`);
         if (btn) setGroupFilter(grp, btn);
       } else {

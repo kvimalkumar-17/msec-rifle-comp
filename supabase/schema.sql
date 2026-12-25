@@ -247,9 +247,9 @@ begin
       v_code := upper(trim(coalesce(v_item->>'code', '')));
       v_group := upper(trim(coalesce(v_item->>'group', '')));
       v_text := lower(coalesce(v_item->>'weaponLabel', '') || ' ' || coalesce(v_item->>'title', '') || ' ' || coalesce(v_item->>'shortTitle', ''));
-      if v_group = 'A' or v_text like '%open sight%' or v_code ~ '^(OSAR|NOR)[0-9]*\y' then
+      if v_group = 'A' or v_text like '%open sight%' or v_code ~ '^(OSAR|NOR)[0-9]*\y' or v_code ~ '^NR0*(29|3[0-9]|4[0-2])\y' then
         v_has_open := true;
-      elsif v_group = 'B' or v_text like '%peep sight%' or v_code ~ '^(PSAR|NPR|NR)[0-9]*\y' then
+      elsif v_group in ('B', 'SB') or v_text like '%peep sight%' or v_code ~ '^(PSAR|NPR)[0-9]*\y' or v_code ~ '^NR0*([1-9]|1[0-4])\y' or v_code ~ '^S0*([1-9]|1[0-4])\y' then
         v_has_peep := true;
       end if;
     end loop;
@@ -259,9 +259,9 @@ begin
     foreach v_token in array regexp_split_to_array(upper(p_disciplines), '[•,]')
     loop
       v_token := trim(v_token);
-      if v_token ~ '^(OSAR|NOR)\s*[0-9]*\y' then
+      if v_token ~ '^(OSAR|NOR)\s*[0-9]*\y' or v_token ~ '^NR0*(29|3[0-9]|4[0-2])\y' then
         v_has_open := true;
-      elsif v_token ~ '^(PSAR|NPR|NR)\s*[0-9]*\y' then
+      elsif v_token ~ '^(PSAR|NPR)\s*[0-9]*\y' or v_token ~ '^NR0*([1-9]|1[0-4])\y' or v_token ~ '^S0*([1-9]|1[0-4])\y' then
         v_has_peep := true;
       end if;
     end loop;
@@ -307,8 +307,14 @@ begin
     raise exception 'UID is required';
   end if;
 
-  if v_is_issf then
-    raise exception 'ISSF-qualified shooters must register via paper application and cannot use online registration.';
+  if v_is_issf and jsonb_typeof(coalesce(v_events, '[]'::jsonb)) = 'array' then
+    if exists (
+      select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+      where upper(trim(coalesce(ev->>'code', ''))) ~ '^(NR|PSAR|AP|OSAR)[0-9]*\y'
+         or lower(coalesce(ev->>'title', '') || ' ' || coalesce(ev->>'weaponLabel', '')) like '%(nr)%'
+    ) then
+      raise exception 'Athletes participating in ISSF cannot enter NR category matches.';
+    end if;
   end if;
 
   if v_lunch and v_lunch_count < 1 then
@@ -500,6 +506,7 @@ begin
       when public.registrations.payment_status = 'verified' then public.registrations.per_event_fee
       else excluded.per_event_fee
     end,
+    is_issf_qualified = excluded.is_issf_qualified,
     is_issf_qualified = excluded.is_issf_qualified,
     lunch_required = excluded.lunch_required,
     lunch_count = excluded.lunch_count,

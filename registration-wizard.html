@@ -367,9 +367,9 @@
 
             <!-- Eligible Category Auto-Lookup Engine + 42 Events Cart -->
 
-            <!-- Form Grid Row 1: Participant Name + 12-Digit Aadhaar Number -->
+            <!-- Form Grid Row 1: Participant Name + 12-Digit Aadhaar Number + ISSF -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
+              <div class="md:col-span-5 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="participantName">
                   Participant Full Name <span class="text-error font-bold">*</span>
                   <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(As per Govt ID)</span>
@@ -384,7 +384,7 @@
                 <span id="participantNameLockHint" class="hidden text-[11px] font-semibold text-primary"></span>
               </div>
 
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
+              <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="aadhaarNumber">
                   12-Digit Aadhaar Number <span class="text-error font-bold">*</span>
                 </label>
@@ -394,6 +394,22 @@
                   oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12); handleAadhaarCheck(this.value)"
                   placeholder="12-digit Aadhaar Number" required type="text">
                 <span id="aadhaarAutoFetchHint" class="hidden text-[11px] font-semibold"></span>
+              </div>
+
+              <div class="md:col-span-3 flex flex-col gap-space-xs">
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="issfSelect">
+                  ISSF <span class="text-error font-bold">*</span>
+                </label>
+                <div class="relative">
+                  <select
+                    class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
+                    id="issfSelect" onchange="handleIssfChange(this.value)" required>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                  <span
+                    class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                </div>
               </div>
             </div>
 
@@ -1033,6 +1049,7 @@
       if (noticeText) noticeText.textContent = MSECPortal.SIGHT_RESTRICTION_MESSAGE;
 
       if (catSelect) {
+        const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
         const addedCodes = new Set((events || []).map((ev) => String(ev.code || '').toUpperCase()));
         const priorCodes = new Set(((prior && prior.selectedEvents) || []).map((ev) => String(ev.code || '').toUpperCase()));
         Array.from(catSelect.options).forEach((opt) => {
@@ -1041,11 +1058,15 @@
           if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent;
           const codeUpper = String(ev.code || '').toUpperCase();
           const wType = MSECPortal.classifyEventWeaponType(ev);
-          const isBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep');
+          const cType = MSECPortal.classifyEventCategoryType ? MSECPortal.classifyEventCategoryType(ev) : 'NR';
+          const isIssfBlocked = isIssfSelected && cType === 'NR';
+          const isBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep') || isIssfBlocked;
           const isAlreadyAdded = addedCodes.has(codeUpper) || priorCodes.has(codeUpper);
           opt.disabled = isBlocked || isAlreadyAdded;
           if (isAlreadyAdded) {
             opt.textContent = `${opt.dataset.baseLabel} (Added ✓)`;
+          } else if (isIssfBlocked) {
+            opt.textContent = `${opt.dataset.baseLabel} (Disabled — ISSF Only)`;
           } else if (isBlocked) {
             opt.textContent = `${opt.dataset.baseLabel} (Disabled — Sight Rule)`;
           } else {
@@ -1181,7 +1202,16 @@
         if (!silentIfEmpty) MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
         return true;
       }
+      const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
       const combinedWithPrior = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, [...currentEvents, ev]) : [...currentEvents, ev];
+      if (MSECPortal.validateIssfCombination) {
+        const issfCheck = MSECPortal.validateIssfCombination(combinedWithPrior, isIssfSelected);
+        if (!issfCheck.ok) {
+          syncCategorySelectRestrictions(false);
+          if (!silentIfEmpty) MSECPortal.showToast(issfCheck.message, 'error');
+          return false;
+        }
+      }
       const sightCheck = MSECPortal.validateSightCombination(combinedWithPrior);
       if (!sightCheck.ok) {
         syncCategorySelectRestrictions(true);
@@ -1283,9 +1313,27 @@
       return parsed;
     }
 
+    function handleIssfChange(val) {
+      const isIssf = String(val || '').toLowerCase() === 'yes';
+      let removedCount = 0;
+      MSECPortal.updateState((st) => {
+        if (st.athlete) st.athlete.isIssfQualified = isIssf;
+        if (isIssf && Array.isArray(st.selectedEvents) && MSECPortal.classifyEventCategoryType) {
+          const beforeLen = st.selectedEvents.length;
+          st.selectedEvents = st.selectedEvents.filter((ev) => MSECPortal.classifyEventCategoryType(ev) === 'ISSF');
+          removedCount = beforeLen - st.selectedEvents.length;
+        }
+      });
+      calculateShooterCategory();
+      if (removedCount > 0) {
+        MSECPortal.showToast('Removed NR categories because ISSF shooters can participate only in ISSF matches.', 'info');
+      }
+    }
+
     function calculateShooterCategory() {
       const dobString = document.getElementById("dobInput").value;
       const gender = document.getElementById("genderSelect").value;
+      const isIssfSelected = ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
       const titleEl = document.getElementById("categoryTitle");
       const badgeEl = document.getElementById("badgeCategory");
       const catSelect = document.getElementById("categorySelect");
@@ -1319,7 +1367,7 @@
       }
 
       titleEl.innerHTML = `Calculated Age (as on 20 Jan 2027): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
-      badgeEl.innerText = `NR / ${res.matchedName}`;
+      badgeEl.innerText = `${isIssfSelected ? 'ISSF' : 'NR / ISSF'} • ${res.matchedName}`;
 
       if (res.under12) {
         eligibleEventMap = {};
@@ -1328,8 +1376,8 @@
         return res;
       }
 
-      // Build ONLY NRAI-eligible weapon disciplines (Open Sight, Peep Sight, Air Pistol)
-      const events = MSECPortal.getEligibleWeaponEvents(dobString, gender);
+      // Build eligible weapon disciplines (ISSF only if ISSF=Yes; both NR & ISSF if ISSF=No)
+      const events = MSECPortal.getEligibleWeaponEvents(dobString, gender, undefined, { isIssfQualified: isIssfSelected });
       eligibleEventMap = {};
       events.forEach((ev) => { eligibleEventMap[ev.code] = ev; });
 
@@ -1544,7 +1592,7 @@
       'assocName', 'coachName', 'lunchCountInput'
     ];
     const RETURNING_LOCKED_SELECT_IDS = [
-      'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
+      'issfSelect', 'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
       'compDistrict', 'clubSelect', 'lunchRequiredSelect'
     ];
 
@@ -1636,6 +1684,8 @@
         if (nameEl) nameEl.value = canonicalName;
         setParticipantNameLock(true, canonicalUid);
       }
+      const issfEl = document.getElementById('issfSelect');
+      if (issfEl) issfEl.value = existingApp.isIssfQualified ? 'yes' : 'no';
       if (existingApp.gender) {
         const gEl = document.getElementById('genderSelect');
         if (gEl) gEl.value = existingApp.gender;
@@ -1697,6 +1747,7 @@
         if (canonicalName) s.athlete.name = canonicalName;
         if (existingApp.gender) s.athlete.gender = existingApp.gender;
         if (existingApp.dobIso) s.athlete.dob = existingApp.dobIso;
+        s.athlete.isIssfQualified = Boolean(existingApp.isIssfQualified);
         if (existingApp.email) s.athlete.email = existingApp.email;
         if (existingApp.phone) s.athlete.phone = existingApp.phone;
         if (existingApp.whatsapp || existingApp.phone) s.athlete.whatsapp = existingApp.whatsapp || existingApp.phone;
@@ -1920,7 +1971,9 @@
         st.athlete.email = (base && base.email !== undefined && base.email !== '') ? base.email : emailVal;
         st.athlete.gender = (base && base.gender) ? base.gender : genderVal;
         st.athlete.dob = (base && base.dobIso) ? base.dobIso : dobVal;
-        st.athlete.isIssfQualified = false;
+        st.athlete.isIssfQualified = (base && typeof base.isIssfQualified === 'boolean')
+          ? base.isIssfQualified
+          : ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
         st.athlete.lunchRequired = (base && typeof base.lunchRequired === 'boolean') ? base.lunchRequired : wantsLunch;
         st.athlete.lunchCount = (base && typeof base.lunchRequired === 'boolean')
           ? (base.lunchRequired ? Math.max(1, parseInt(base.lunchCount, 10) || 1) : 0)
@@ -2055,6 +2108,19 @@
           ? currentSt._returningBaseApp.selectedEvents
           : [];
         const mergedSightEvents = MSECPortal.mergeUniqueEvents(priorEvents, currentSt.selectedEvents);
+        const isIssfSelectedNow = (currentSt.athlete && typeof currentSt.athlete.isIssfQualified === 'boolean')
+          ? currentSt.athlete.isIssfQualified
+          : ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
+        if (MSECPortal.validateIssfCombination) {
+          const issfCheck = MSECPortal.validateIssfCombination(mergedSightEvents, isIssfSelectedNow);
+          if (!issfCheck.ok) {
+            syncCategorySelectRestrictions(false);
+            scrollToStep("sec-personal");
+            MSECPortal.showToast(issfCheck.message, "error");
+            setBtnBusy(false);
+            return;
+          }
+        }
         const sightCheck = MSECPortal.validateSightCombination(mergedSightEvents);
         if (!sightCheck.ok) {
           syncCategorySelectRestrictions(true);
@@ -2190,6 +2256,9 @@
         });
       }
 
+      if (document.getElementById("issfSelect")) {
+        document.getElementById("issfSelect").value = a.isIssfQualified ? 'yes' : 'no';
+      }
       if (a.name) document.getElementById("participantName").value = a.name;
       if (a.email) document.getElementById("participantEmail").value = a.email;
       if (a.gender) document.getElementById("genderSelect").value = a.gender;

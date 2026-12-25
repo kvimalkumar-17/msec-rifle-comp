@@ -1065,7 +1065,7 @@
         competitionDistrict: st.athlete.competitionDistrict || '',
         city: st.athlete.city || '',
         pincode: st.athlete.pincode || '',
-        isIssfQualified: false,
+        isIssfQualified: Boolean(st.athlete && st.athlete.isIssfQualified),
         lunchRequired: Boolean(st.athlete.lunchRequired),
         lunchCount: st.athlete.lunchRequired ? Math.max(1, parseInt(st.athlete.lunchCount, 10) || 1) : 0,
         feeTier: totals.feeTier,
@@ -1237,6 +1237,13 @@
         return;
       }
 
+      if (MSECPortal.validateIssfCombination) {
+        const issfCheck = MSECPortal.validateIssfCombination(st.selectedEvents || [], Boolean(st.athlete && st.athlete.isIssfQualified));
+        if (!issfCheck.ok) {
+          MSECPortal.showToast(issfCheck.message, 'error');
+          return;
+        }
+      }
       const sightCheck = MSECPortal.validateSightCombination(st.selectedEvents || []);
       if (!sightCheck.ok) {
         MSECPortal.showToast(sightCheck.message, 'error');
