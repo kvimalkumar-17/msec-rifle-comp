@@ -337,45 +337,45 @@
 
     <div id="adminAuthorizedContent" class="hidden">
       <!-- Top Admin Console Header -->
-      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-lg px-gutter">
-        <div class="max-w-7xl mx-auto space-y-4">
+      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-lg px-4 lg:px-6">
+        <div class="max-w-[1440px] mx-auto space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
               <span
-                class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-1.5">
-                <span class="material-symbols-outlined text-body-sm text-primary">admin_panel_settings</span>
+                class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded text-xs font-semibold mb-1.5">
+                <span class="material-symbols-outlined text-[15px] text-primary">admin_panel_settings</span>
                 <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
               </span>
               <h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
                 Admin Dashboard
               </h1>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               <button type="button" id="adminRefreshBtn" onclick="refreshAdminData(false)"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[16px]">sync</span>
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px]">sync</span>
                 <span>Refresh</span>
               </button>
               <button type="button" onclick="openAdminCredentialsModal()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[16px]">manage_accounts</span>
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
                 <span>Username &amp; Password</span>
               </button>
               <button type="button" onclick="handleAdminSignOut()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container text-xs font-bold transition-colors">
-                <span class="material-symbols-outlined text-[16px]">logout</span>
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container text-sm font-bold transition-colors">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
                 <span>Sign Out</span>
               </button>
             </div>
           </div>
 
           <!-- Unified Executive Quick Tools Row -->
-          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-outline-variant/30">
+          <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-outline-variant/30">
             <!-- 3-Dash Statistics Selector Menu -->
             <div id="statsMenuWrapper" class="relative">
               <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[17px]">menu</span>
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px]">menu</span>
                 <span id="statsMenuActiveLabel">Statistics</span>
               </button>
               <div id="statsDropdownMenu"
@@ -422,20 +422,20 @@
             </div>
 
             <button type="button" id="toggleFeeReportBtn" onclick="toggleFeeReportSection()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
-              <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[18px]">calendar_month</span>
               <span>Date-Wise Fees</span>
             </button>
             <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
-              <span class="material-symbols-outlined text-[16px]">emoji_events</span>
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[18px]">emoji_events</span>
               <span>Result Publication</span>
               <span id="navResultReleasePill"
-                class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
+                class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-container text-secondary">Draft</span>
             </button>
             <a href="participant-status.html"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high text-xs font-semibold transition-colors">
-              <span class="material-symbols-outlined text-[16px]">query_stats</span>
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high text-sm font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[18px]">query_stats</span>
               <span>Participant Tracker</span>
             </a>
           </div>
@@ -446,7 +446,7 @@
       </section>
 
       <!-- Main Dashboard Workspace -->
-      <div class="max-w-7xl mx-auto px-gutter py-space-lg space-y-space-lg">
+      <div class="max-w-[1440px] mx-auto px-4 lg:px-6 py-space-lg space-y-space-lg">
         <!-- Subtle Dismissible Schema Sync Banner (shown only if Supabase SQL columns are missing) -->
         <div id="adminSchemaNoticeBanner"
           class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-space-md py-3 flex flex-wrap items-center justify-between gap-2 text-body-sm">
@@ -950,19 +950,19 @@
             </div>
           </div>
 
-          <!-- Table (Clean desktop fit without awkward horizontal scrolling) -->
+          <!-- Table (Readable typography + clean desktop fit without horizontal page shift) -->
           <div class="overflow-x-auto">
-            <table class="w-full lg:table-fixed text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
+            <table class="w-full lg:table-fixed text-left border-collapse text-sm" id="scrutinyTable">
               <thead>
                 <tr
-                  class="bg-surface-container text-on-surface-variant font-label-md text-[10.5px] uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
-                  <th class="py-2.5 px-2.5 font-semibold w-[16%]">S.No &amp; UID</th>
-                  <th class="py-2.5 px-2.5 font-semibold w-[20%]">Details &amp; Events</th>
-                  <th class="py-2.5 px-2.5 font-semibold w-[13%]">Passport Photo</th>
-                  <th class="py-2.5 px-2.5 font-semibold w-[13%]">Aadhaar Card</th>
-                  <th class="py-2.5 px-2.5 font-semibold w-[15%]">Payment Proof</th>
-                  <th class="py-2.5 px-2.5 font-semibold w-[12%]">Optional Cert</th>
-                  <th class="py-2.5 px-2.5 font-semibold text-right w-[11%]">Actions</th>
+                  class="bg-surface-container text-on-surface-variant text-xs font-bold uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
+                  <th class="py-3 px-3 font-bold w-[16%]">S.No &amp; UID</th>
+                  <th class="py-3 px-3 font-bold w-[20%]">Details &amp; Events</th>
+                  <th class="py-3 px-3 font-bold w-[13%]">Passport Photo</th>
+                  <th class="py-3 px-3 font-bold w-[13%]">Aadhaar Card</th>
+                  <th class="py-3 px-3 font-bold w-[15%]">Payment Proof</th>
+                  <th class="py-3 px-3 font-bold w-[11%]">Optional Cert</th>
+                  <th class="py-3 px-3 font-bold text-right w-[12%]">Actions</th>
                 </tr>
               </thead>
               <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
@@ -2029,28 +2029,28 @@
       const isApp = docState.reviewStatus === 'approved';
       const isRej = docState.reviewStatus === 'rejected';
       const statusBadge = isApp
-        ? `<span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-bold text-[10px]">Approved</span>`
+        ? `<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-bold text-xs shrink-0">Approved</span>`
         : isRej
-          ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-[10px]">Pending</span>`;
+          ? `<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-bold text-xs shrink-0">Rejected</span>`
+          : `<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold text-xs shrink-0">Pending</span>`;
 
       const uidEsc = escapeHtml(uid);
       const docEsc = escapeHtml(docKey);
       return `
-        <div class="space-y-1.5 min-w-0">
-          <div class="flex items-center justify-between gap-1 min-w-0">
-            <span class="text-[11px] font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(docObj.name)}">${escapeHtml(docObj.name)}</span>
+        <div class="space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 min-w-0">
+            <span class="text-xs font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(docObj.name)}">${escapeHtml(docObj.name)}</span>
             ${statusBadge}
           </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', false)" class="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[13px]">visibility</span>View
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', false)" class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">visibility</span>View
             </button>
-            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', true)" class="px-1.5 py-0.5 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[13px]">download</span>Save
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', true)" class="px-2.5 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-xs font-bold inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">download</span>Save
             </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+          <div class="flex flex-wrap items-center gap-2.5 pt-0.5 text-xs">
             <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-primary">
               <input type="radio" name="${radioName}" value="approved" ${isApp ? 'checked' : ''} onchange="saveInlineDocDecision('${uidEsc}', '${docEsc}', 'approved')" class="accent-primary">
               <span>Approved</span>
@@ -2246,13 +2246,13 @@
     function renderPaymentScreenshotCellHtml(app, pInfo) {
       const hasAnyProof = Boolean(pInfo.hasProof || app.paymentProofPath || app.paymentProofName || (app.utr && app.utr !== 'Pending') || app.registrationCompleted);
       const statusBadge = pInfo.isVerified
-        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">Verified</span>`
+        ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-xs shrink-0">Verified</span>`
         : pInfo.code === 'rejected'
-          ? `<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-bold text-[10px]">Rejected</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Pending</span>`;
+          ? `<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-bold text-xs shrink-0">Rejected</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs shrink-0">Pending</span>`;
       const utrs = String(app.utr || '').split(/\s*\|\s*/).map((u) => u.trim()).filter((u) => u && u !== 'Pending' && u !== 'Submitted with Screenshot Proof');
       const utrListHtml = utrs.length
-        ? `<div class="space-y-0.5 pt-0.5">${utrs.map((u, ui) => `<div class="text-[11px] font-mono text-secondary break-all">${utrs.length > 1 ? `<span class="font-bold text-primary">#${ui + 1}:</span> ` : ''}${escapeHtml(u)}</div>`).join('')}</div>`
+        ? `<div class="space-y-0.5 pt-0.5">${utrs.map((u, ui) => `<div class="text-xs font-mono text-secondary break-all">${utrs.length > 1 ? `<span class="font-bold text-primary">#${ui + 1}:</span> ` : ''}${escapeHtml(u)}</div>`).join('')}</div>`
         : '';
 
       if (!hasAnyProof) {
@@ -2263,29 +2263,29 @@
       const proofDisplayName = app.paymentProofName || (app.registrationCompleted ? 'Payment Screenshot (Drive)' : 'Payment Proof');
       const isMultiRegPayment = String(app.receiptNo || '').includes(',') || String(app.utr || '').includes('|');
       const multiBadgeHtml = isMultiRegPayment
-        ? `<div class="text-[10px] font-bold text-primary bg-primary-fixed/50 border border-primary/30 rounded px-1.5 py-0.5 inline-flex items-center gap-1">New Screenshot Added</div>`
+        ? `<div class="text-xs font-bold text-primary bg-primary-fixed/50 border border-primary/30 rounded px-2 py-0.5 inline-flex items-center gap-1">New Screenshot Added</div>`
         : '';
       return `
-        <div class="space-y-1.5 min-w-0">
+        <div class="space-y-2 min-w-0">
           ${multiBadgeHtml}
-          <div class="flex items-center justify-between gap-1 min-w-0">
-            <span class="text-[11px] font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(proofDisplayName)}">${escapeHtml(proofDisplayName)}</span>
+          <div class="flex items-center justify-between gap-1.5 min-w-0">
+            <span class="text-xs font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(proofDisplayName)}">${escapeHtml(proofDisplayName)}</span>
             ${statusBadge}
           </div>
           ${utrListHtml}
-          <div class="flex flex-wrap items-center gap-1">
-            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', false)" class="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[13px]">visibility</span>View
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', false)" class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">visibility</span>View
             </button>
-            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', true)" class="px-1.5 py-0.5 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[13px]">download</span>Save
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', true)" class="px-2.5 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-xs font-bold inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">download</span>Save
             </button>
           </div>
-          <div class="flex items-center gap-1 pt-0.5 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
             ${pInfo.isVerified
-          ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">verified</span>Verified</span>`
-          : `<button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'verified', true)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold">Verify</button>
-                 <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'rejected', true)" class="px-2 py-0.5 rounded bg-error-container/50 hover:bg-error-container text-error border border-error/20 font-bold">Reject</button>`
+          ? `<span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">verified</span>Verified</span>`
+          : `<button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'verified', true)" class="px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold">Verify</button>
+                 <button type="button" onclick="verifyPaymentDecision('${uidEsc}', 'rejected', true)" class="px-2.5 py-1 rounded bg-error-container/50 hover:bg-error-container text-error border border-error/20 font-bold">Reject</button>`
         }
           </div>
         </div>
@@ -2389,11 +2389,11 @@
                 const isNewPendingEv = secondRegInfo.hasPending && evBatchIdx > 1 && ev.batchApproved === false;
                 const evOrd = evBatchIdx === 2 ? '2nd Entry' : evBatchIdx === 3 ? '3rd Entry' : `Entry #${evBatchIdx}`;
                 const badgeTag = isNewPendingEv
-                  ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 text-[9px] font-extrabold uppercase">${escapeHtml(evOrd)} Pending</span>`
-                  : (evBatchIdx > 1 ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-bold uppercase">${escapeHtml(evOrd)} Approved</span>` : '');
-                return `<div class="text-[11px] px-2 py-0.5 rounded ${isNewPendingEv ? 'bg-amber-50 border border-amber-300' : 'bg-surface-container-low border border-outline-variant/40'} text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}${badgeTag}</div>`;
+                  ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10.5px] font-extrabold uppercase">${escapeHtml(evOrd)} Pending</span>`
+                  : (evBatchIdx > 1 ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10.5px] font-bold uppercase">${escapeHtml(evOrd)} Approved</span>` : '');
+                return `<div class="text-xs leading-snug px-2.5 py-1 rounded ${isNewPendingEv ? 'bg-amber-50 border border-amber-300' : 'bg-surface-container-low border border-outline-variant/40'} text-on-surface"><strong>${ei + 1}.</strong> ${escapeHtml(ev.code || '')} — ${escapeHtml(ev.shortTitle || ev.title || '')}${badgeTag}</div>`;
               }).join('')}</div>`
-              : `<div class="text-[11px] text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
+              : `<div class="text-xs text-secondary">${escapeHtml(app.disciplines || '')}</div>`;
 
             const feeTierLabel = app.feeTier === 'late' ? 'Late ₹1,500' : 'Normal ₹500';
             const evCount = eventsList.length || app.optedCategoryCount || 1;
@@ -2403,57 +2403,57 @@
               ? `${participantCounter}.${subIdx + 1}`
               : `${participantCounter}`;
             const snoCls = subIdx > 0
-              ? 'px-1.5 py-0.5 rounded bg-surface-container-high text-primary border border-primary/30 font-mono text-[11px] font-bold'
-              : 'px-1.5 py-0.5 rounded bg-primary text-on-primary font-mono text-[11px] font-bold';
+              ? 'px-2 py-0.5 rounded bg-surface-container-high text-primary border border-primary/30 font-mono text-xs font-bold'
+              : 'px-2 py-0.5 rounded bg-primary text-on-primary font-mono text-xs font-bold';
             const rowDividerCls = isMultiGroup && subIdx < groupApps.length - 1
               ? 'border-b border-dashed border-outline-variant/70'
               : '';
             const secondRegRowNoticeHtml = secondRegInfo.hasPending
-              ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">notifications_active</span>${escapeHtml(pendingEntryLabel)} Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
+              ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[11px] font-extrabold uppercase"><span class="material-symbols-outlined text-[14px]">notifications_active</span>${escapeHtml(pendingEntryLabel)} Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
               : '';
 
             rowsHtml.push(`
               <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}" data-second-reg="${secondRegInfo.hasPending ? 'true' : 'false'}">
-                <td class="py-3 px-2.5 space-y-1 break-words min-w-0">
-                  <div class="flex flex-wrap items-center gap-1">
+                <td class="py-3.5 px-3 space-y-1.5 break-words min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="${snoCls}">#${snoText}</span>
-                    <span class="font-mono font-extrabold text-primary text-[12.5px] break-all">${escapeHtml(app.uid)}</span>
+                    <span class="font-mono font-extrabold text-primary text-[14px] break-all">${escapeHtml(app.uid)}</span>
                   </div>
-                  <div class="text-[13px] font-bold text-on-surface uppercase pt-0.5 break-words">${escapeHtml(app.name)}</div>
-                  <div class="font-mono text-[11px] text-secondary break-all">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                  <div class="text-[15px] font-bold text-on-surface uppercase pt-0.5 break-words leading-snug">${escapeHtml(app.name)}</div>
+                  <div class="font-mono text-xs text-secondary break-all">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
                   ${secondRegRowNoticeHtml}
                 </td>
-                <td class="py-3 px-2.5 break-words min-w-0">
-                  <div class="space-y-1.5">
-                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                      <span class="material-symbols-outlined text-[14px]">picture_as_pdf</span>
+                <td class="py-3.5 px-3 break-words min-w-0">
+                  <div class="space-y-2">
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                       <span>Reg Details</span>
                     </button>
-                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                      <span class="material-symbols-outlined text-[13px]">download</span>
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2.5 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[15px]">download</span>
                       <span>Download PDF</span>
                     </button>
                     ${stackedCatsHtml}
                   </div>
                 </td>
-                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
-                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
-                <td class="py-3 px-2.5 min-w-0">${renderPaymentScreenshotCellHtml(app, pInfo)}</td>
-                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
-                <td class="py-3 px-2.5 text-right min-w-0">
-                  <div class="flex flex-col items-stretch gap-1.5">
+                <td class="py-3.5 px-3 min-w-0">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
+                <td class="py-3.5 px-3 min-w-0">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
+                <td class="py-3.5 px-3 min-w-0">${renderPaymentScreenshotCellHtml(app, pInfo)}</td>
+                <td class="py-3.5 px-3 min-w-0">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
+                <td class="py-3.5 px-3 text-right min-w-0">
+                  <div class="flex flex-col items-stretch gap-2">
                     ${isApproved
-                ? `<div class="w-full px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold inline-flex items-center justify-center gap-1">
-                          <span class="material-symbols-outlined text-[15px]">verified</span>
+                ? `<div class="w-full px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold inline-flex items-center justify-center gap-1">
+                          <span class="material-symbols-outlined text-[16px]">verified</span>
                           <span>Approved</span>
                         </div>`
                 : (docEval.allSubmittedDocsApproved && pInfo.isVerified && !docEval.hasRejected)
-                  ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
-                            <span class="material-symbols-outlined text-[15px]">task_alt</span>
+                  ? `<button type="button" onclick="approveParticipantRegistration('${escapeHtml(app.uid)}', false)" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1 transition-all">
+                            <span class="material-symbols-outlined text-[16px]">task_alt</span>
                             <span>${secondRegInfo.hasPending ? `Approve ${escapeHtml(pendingEntryLabel)}` : 'Approve'}</span>
                           </button>`
-                  : `<button type="button" disabled title="Approve unlocks after all uploaded documents are Approved and Payment is Verified" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 font-label-sm font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed">
-                            <span class="material-symbols-outlined text-[14px]">lock</span>
+                  : `<button type="button" disabled title="Approve unlocks after all uploaded documents are Approved and Payment is Verified" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary border border-outline-variant/60 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed">
+                            <span class="material-symbols-outlined text-[15px]">lock</span>
                             <span>${docEval.missingCompulsory
                     ? 'Missing Doc'
                     : (!docEval.allSubmittedDocsApproved && !pInfo.isVerified)
@@ -2464,19 +2464,19 @@
                   }</span>
                           </button>`
               }
-                    <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-all">
-                      <span class="material-symbols-outlined text-[14px]">save</span>
+                    <button type="button" onclick="updateRowDecisions('${escapeHtml(app.uid)}')" class="w-full px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-bold inline-flex items-center justify-center gap-1 transition-all">
+                      <span class="material-symbols-outlined text-[15px]">save</span>
                       <span>Save Docs</span>
                     </button>
                     <div class="grid grid-cols-3 gap-1">
-                      <button onclick="openViewUser('${escapeHtml(app.uid)}')" type="button" title="View Details &amp; Approval Status" class="px-1.5 py-1 rounded border border-outline-variant hover:bg-surface-container text-secondary text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
-                        <span class="material-symbols-outlined text-[13px]">visibility</span><span>View</span>
+                      <button onclick="openViewUser('${escapeHtml(app.uid)}')" type="button" title="View Details &amp; Approval Status" class="px-1.5 py-1.5 rounded border border-outline-variant hover:bg-surface-container text-secondary text-xs font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">visibility</span><span>View</span>
                       </button>
-                      <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-1.5 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
-                        <span class="material-symbols-outlined text-[13px]">edit</span><span>Edit</span>
+                      <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-1.5 py-1.5 rounded border border-outline-variant hover:bg-surface-container text-primary text-xs font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">edit</span><span>Edit</span>
                       </button>
-                      <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-1.5 py-1 rounded border border-error/40 text-error hover:bg-error-container text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
-                        <span class="material-symbols-outlined text-[13px]">delete</span><span>Del</span>
+                      <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-1.5 py-1.5 rounded border border-error/40 text-error hover:bg-error-container text-xs font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[14px]">delete</span><span>Del</span>
                       </button>
                     </div>
                   </div>
