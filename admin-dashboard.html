@@ -785,11 +785,14 @@
               <p id="adminUndoBannerDesc" class="font-body-sm text-xs text-emerald-900">Deleted registrations can be retrieved back into the database.</p>
             </div>
           </div>
-          <button type="button" onclick="openUndoDeleteModal()"
-            class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
-            <span class="material-symbols-outlined text-[16px]">undo</span>
-            <span>Undo / Retrieve Records</span>
-          </button>
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-950 font-mono text-xs font-extrabold" id="adminUndoCountdownPill">20s</span>
+            <button type="button" onclick="openUndoDeleteModal()"
+              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]">undo</span>
+              <span>Undo / Retrieve Records</span>
+            </button>
+          </div>
         </div>
 
         <section
@@ -3493,8 +3496,9 @@
         return;
       }
       renderQueue();
-      refreshUndoBackupBanner();
-      MSECPortal.showToast(`Record ${uid} deleted. Click "Undo / Retrieve" anytime to restore it.`, 'warning');
+      startUndoAutoCloseCountdown();
+      await refreshUndoBackupBanner();
+      MSECPortal.showToast(`Record ${uid} deleted. Click "Undo / Retrieve" within 20 seconds to restore it.`, 'warning');
     }
 
     function openDeleteAllModal() {
@@ -3534,8 +3538,9 @@
         populateResultCategoryOptions();
         renderAdminResultsSection();
         renderQueue();
-        refreshUndoBackupBanner();
-        MSECPortal.showToast(`Deleted all records (${res.deletedRegistrations || 0}). Click "Undo / Retrieve" to restore them if needed.`, 'warning');
+        startUndoAutoCloseCountdown();
+        await refreshUndoBackupBanner();
+        MSECPortal.showToast(`Deleted all records (${res.deletedRegistrations || 0}). Click "Undo / Retrieve" within 20 seconds to restore.`, 'warning');
       } catch (err) {
         closeModal('deleteAllModal');
         MSECPortal.showToast('Unexpected error while deleting all records.', 'error');
@@ -3543,11 +3548,75 @@
     }
 
     let latestUndoBackupInfo = null;
+    let undoAutoCloseTimerId = null;
+    const UNDO_EXPIRES_STORAGE_KEY = 'msec_admin_undo_expires_ms';
+
+    function getStoredUndoExpiresMs() {
+      try {
+        const raw = sessionStorage.getItem(UNDO_EXPIRES_STORAGE_KEY);
+        return raw ? Number(raw) : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function setStoredUndoExpiresMs(ms) {
+      try {
+        if (ms > 0) sessionStorage.setItem(UNDO_EXPIRES_STORAGE_KEY, String(ms));
+        else sessionStorage.removeItem(UNDO_EXPIRES_STORAGE_KEY);
+      } catch (e) { }
+    }
+
+    function hideUndoControls() {
+      const btn = document.getElementById('adminUndoDeleteBtn');
+      const banner = document.getElementById('adminUndoBanner');
+      if (btn) btn.classList.add('hidden');
+      if (banner) banner.classList.add('hidden');
+      if (undoAutoCloseTimerId) {
+        clearInterval(undoAutoCloseTimerId);
+        undoAutoCloseTimerId = null;
+      }
+    }
+
+    function startUndoAutoCloseCountdown() {
+      const expiresAt = Date.now() + 20000;
+      setStoredUndoExpiresMs(expiresAt);
+      runUndoAutoCloseTicker();
+    }
+
+    function runUndoAutoCloseTicker() {
+      if (undoAutoCloseTimerId) {
+        clearInterval(undoAutoCloseTimerId);
+        undoAutoCloseTimerId = null;
+      }
+      const updateUiTick = () => {
+        if (!latestUndoBackupInfo || !latestUndoBackupInfo.hasBackup) {
+          hideUndoControls();
+          return;
+        }
+        const expiresAt = getStoredUndoExpiresMs();
+        const remMs = expiresAt - Date.now();
+        if (!expiresAt || remMs <= 0) {
+          setStoredUndoExpiresMs(0);
+          hideUndoControls();
+          return;
+        }
+        const secsLeft = Math.max(1, Math.ceil(remMs / 1000));
+        const cnt = latestUndoBackupInfo.count || 0;
+        const btn = document.getElementById('adminUndoDeleteBtn');
+        const btnLbl = document.getElementById('adminUndoDeleteBtnLabel');
+        const banner = document.getElementById('adminUndoBanner');
+        const pill = document.getElementById('adminUndoCountdownPill');
+        if (btn) btn.classList.remove('hidden');
+        if (btnLbl) btnLbl.textContent = `Undo / Retrieve (${cnt}) • ${secsLeft}s`;
+        if (banner) banner.classList.remove('hidden');
+        if (pill) pill.textContent = `${secsLeft}s`;
+      };
+      updateUiTick();
+      undoAutoCloseTimerId = setInterval(updateUiTick, 1000);
+    }
 
     async function refreshUndoBackupBanner() {
-      const btn = document.getElementById('adminUndoDeleteBtn');
-      const btnLbl = document.getElementById('adminUndoDeleteBtnLabel');
-      const banner = document.getElementById('adminUndoBanner');
       const bannerDesc = document.getElementById('adminUndoBannerDesc');
       if (!MSECPortal.getDeletedBackupStatusAsync) return;
       const status = await MSECPortal.getDeletedBackupStatusAsync().catch(() => ({ ok: false, hasBackup: false }));
@@ -3555,15 +3624,25 @@
       if (latestUndoBackupInfo) {
         const cnt = latestUndoBackupInfo.count || 0;
         const rCnt = latestUndoBackupInfo.resultsCount || 0;
-        if (btn) btn.classList.remove('hidden');
-        if (btnLbl) btnLbl.textContent = `Undo / Retrieve (${cnt})`;
-        if (banner) banner.classList.remove('hidden');
         if (bannerDesc) {
           bannerDesc.textContent = `${cnt} deleted registration${cnt === 1 ? '' : 's'}${rCnt > 0 ? ` and ${rCnt} prize result${rCnt === 1 ? '' : 's'}` : ''} can be retrieved back into the database.`;
         }
+        let expiresAt = getStoredUndoExpiresMs();
+        if (!expiresAt && latestUndoBackupInfo.createdAt) {
+          const createdMs = Date.parse(latestUndoBackupInfo.createdAt);
+          if (!isNaN(createdMs) && createdMs + 20000 > Date.now()) {
+            expiresAt = createdMs + 20000;
+            setStoredUndoExpiresMs(expiresAt);
+          }
+        }
+        if (expiresAt > Date.now()) {
+          runUndoAutoCloseTicker();
+        } else {
+          hideUndoControls();
+        }
       } else {
-        if (btn) btn.classList.add('hidden');
-        if (banner) banner.classList.add('hidden');
+        setStoredUndoExpiresMs(0);
+        hideUndoControls();
       }
     }
 
@@ -3600,6 +3679,8 @@
         await refreshUndoBackupBanner();
         return;
       }
+      setStoredUndoExpiresMs(0);
+      hideUndoControls();
       populateAdminEventFilterOptions();
       populateResultCategoryOptions();
       renderAdminResultsSection();

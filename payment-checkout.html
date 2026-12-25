@@ -560,11 +560,12 @@
                 </div>
               </div>
 
-              <!-- Scrutiny Undertaking Checkbox -->
-              <label
-                class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/40 cursor-pointer">
-                <input id="scrutinyAgreeCheck" checked type="checkbox" class="mt-0.5 rounded accent-primary">
-                <span class="font-body-sm text-body-sm text-on-surface-variant">
+              <!-- Scrutiny Undertaking Checkbox (Manual confirmation required) -->
+              <label for="scrutinyAgreeCheck"
+                class="flex items-start gap-3 p-4 rounded-xl bg-primary-fixed/35 border-2 border-primary/40 hover:border-primary shadow-sm cursor-pointer transition-colors">
+                <input id="scrutinyAgreeCheck" type="checkbox"
+                  class="w-5 h-5 mt-0.5 rounded border-2 border-primary accent-primary shrink-0 cursor-pointer">
+                <span class="text-sm sm:text-[15px] font-semibold text-[#0b2854] leading-relaxed">
                   I certify that all personal details, DOB records, and weapon categories are accurate under NRAI rules,
                   and I understand my Competitor Card unlocks after Admin verifies my registration and payment proof.
                 </span>
@@ -670,7 +671,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261230"></script>
+  <script src="js/portal.js?v=20261231"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1265,9 +1266,10 @@
         MSECPortal.showToast('Please upload your payment proof screenshot first.', 'error');
         return;
       }
-      const agree = document.getElementById('scrutinyAgreeCheck').checked;
-      if (!agree) {
-        MSECPortal.showToast('Please accept the NRAI Scrutiny Undertaking before continuing.', 'warning');
+      const agreeEl = document.getElementById('scrutinyAgreeCheck');
+      if (!agreeEl || !agreeEl.checked) {
+        if (agreeEl) agreeEl.focus();
+        MSECPortal.showToast('Please tick the certification checkbox to confirm your details before submitting.', 'warning');
         return;
       }
 
