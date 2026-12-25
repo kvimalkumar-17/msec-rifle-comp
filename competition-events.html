@@ -738,7 +738,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261231"></script>
+  <script src="js/portal.js?v=20261232"></script>
   <script>
     let activeCat = 'all';
     let activeGroup = 'all';
@@ -773,7 +773,7 @@
           </div>
 
           <div class="pt-2.5 border-t border-outline-variant/40 flex items-center justify-between text-xs">
-            <span class="font-bold text-on-surface">Fee: <strong class="text-primary">₹${tier.perEventFee}</strong></span>
+            <span class="font-bold text-on-surface">Fee: <strong class="text-primary">₹${tier.perEventFee || MSECPortal.COMPETITION_CONFIG.normalFee}</strong></span>
           </div>
         </article>
       `;
