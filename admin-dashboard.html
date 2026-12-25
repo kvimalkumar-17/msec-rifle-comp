@@ -147,7 +147,7 @@
   </script>
 </head>
 
-<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col overflow-x-hidden">
   <!-- Top Institutional Crest Header & Accreditation Banner -->
   <div class="w-full bg-gradient-to-b from-white via-[#fafcff] to-[#eff4ff] border-b border-[#003f8a]/15">
     <div class="h-1 w-full bg-gradient-to-r from-[#003f8a] via-[#c6932b] to-[#003f8a]"></div>
@@ -193,76 +193,88 @@
     </div>
   </div>
 
-  <!-- Horizontal Navigation -->
+  <!-- World-Class Executive Navigation Bar -->
   <header
-    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(11,40,84,0.07)] border-b border-outline-variant/40">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
-      <div class="flex items-center gap-space-md">
-        <div class="flex xl:hidden items-center gap-2">
+    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,40,84,0.08)] border-b border-[#003f8a]/15">
+    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-sm">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <img src="assets/club-shield.png" alt="MSEC Air Rifle Club"
+          class="w-9 h-9 object-contain shrink-0 drop-shadow-sm">
+        <div class="flex flex-col leading-none">
           <span
-            class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Admin
-            Dashboard</span>
+            class="font-['Noto_Serif',Georgia,serif] text-[13px] sm:text-[14px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
+            AIR RIFLE CLUB</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a6200] mt-0.5">Championship 2027</span>
         </div>
-        <a href="index.html" class="hidden xl:flex items-center gap-2.5 pr-space-sm shrink-0 group">
-          <img src="assets/club-shield.png" alt="MSEC Air Rifle Club" class="w-9 h-9 object-contain shrink-0">
-          <div class="flex flex-col leading-none">
-            <span
-              class="font-['Noto_Serif',Georgia,serif] text-[13px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
-              AIR RIFLE CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-[#8a6200] mt-0.5">2027 Championship</span>
-          </div>
-        </a>
-      </div>
+      </a>
 
-      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+      <nav
+        class="hidden lg:flex items-center gap-1 bg-[#f0f5ff] p-1 rounded-full border border-[#003f8a]/15 shadow-inner">
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="home" href="index.html">Home</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="about-club" href="about-club.html">About Club</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
-        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
-          class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="hidden px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="registration-wizard" href="registration-wizard.html">Register</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          href="index.html#further-contact">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-space-md shrink-0">
-        <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap"
-            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
-          <div class="relative group admin-portal-wrapper">
-            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
-              class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm bg-primary text-on-primary border border-primary hover:bg-primary-container transition-all rounded shadow-sm whitespace-nowrap">
-              <span>Admin Portal</span>
-              <span class="material-symbols-outlined text-body-sm">expand_more</span>
-            </button>
-            <div
-              class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
-              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
-                Portal</div>
-              <a aria-current="page"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-semibold"
-                data-path="admin-dashboard" href="admin-login.html">
-                <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
-                <span>Admin Dashboard</span>
-              </a>
-            </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a class="inline-flex items-center justify-center gap-1 font-label-md text-xs sm:text-[13px] font-bold px-3.5 sm:px-4 py-2 bg-gradient-to-r from-[#003f8a] to-[#2457a7] hover:from-[#0b2854] hover:to-[#003f8a] text-white rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap"
+          data-path="registration-wizard" href="registration-wizard.html">
+          <span>Register Now</span>
+          <span class="material-symbols-outlined text-[16px] hidden sm:inline">arrow_forward</span>
+        </a>
+        <div class="hidden sm:block relative group admin-portal-wrapper">
+          <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
+            class="inline-flex items-center justify-center gap-1 font-label-md text-[13px] font-bold px-3.5 py-2 bg-[#0f2b54] text-white border border-[#0f2b54] hover:bg-[#003f8a] rounded-full shadow-sm transition-all whitespace-nowrap">
+            <span>Admin Portal</span>
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div
+            class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#003f8a]/15 rounded-xl shadow-xl p-1.5 z-50">
+            <a aria-current="page"
+              class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-[#0f2b54] text-white font-body-md text-body-md font-bold transition-colors"
+              data-path="admin-dashboard" href="admin-login.html">
+              <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
+              <span>Admin Dashboard</span>
+            </a>
           </div>
         </div>
         <button aria-label="Toggle navigation menu"
           onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')"
-          class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#003f8a]/25 bg-[#f0f5ff] text-[#0b2854] hover:bg-[#dce9ff] transition-colors"
           type="button">
-          <span class="material-symbols-outlined text-headline-sm">menu</span>
+          <span class="material-symbols-outlined text-[20px]">menu</span>
         </button>
       </div>
     </div>
 
+    <nav aria-label="Mobile Quick Navigation"
+      class="lg:hidden border-t border-[#003f8a]/10 bg-[#f7faff] px-gutter py-1.5 flex items-center gap-1.5 overflow-x-auto">
+      <a data-path="home" href="index.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Home</a>
+      <a data-path="competition-and-events" href="competition-events.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Explore Events</a>
+      <a data-path="registration-wizard" href="registration-wizard.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Register</a>
+      <a data-path="participant-status" href="participant-status.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Participant Status</a>
+      <a data-path="about-club" href="about-club.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">About Club</a>
+      <a href="index.html#further-contact"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Contact</a>
+    </nav>
+
     <div id="mobileNavMenu"
-      class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      class="hidden lg:hidden border-t border-outline-variant/40 bg-white px-gutter py-3 shadow-lg">
       <nav class="flex flex-col gap-1">
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="home" href="index.html">Home</a>
@@ -271,28 +283,28 @@
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
         <a class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
-          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
-          class="hidden px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          href="index.html#further-contact">For Further Contact</a>
       </nav>
-      <div class="mt-3 pt-3 border-t border-outline-variant/40">
-        <div class="px-3 pb-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
-          Portal</div>
-        <div class="flex flex-col gap-1">
-          <a aria-current="page"
-            class="px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-bold flex items-center gap-2 shadow-sm"
-            data-path="admin-dashboard" href="admin-login.html">
-            <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
-            <span>Admin Dashboard</span>
-          </a>
-        </div>
+      <div class="mt-3 pt-3 border-t border-outline-variant/40 flex flex-col gap-2">
+        <a aria-current="page"
+          class="px-3 py-2.5 rounded-lg bg-[#0f2b54] text-white font-title-md text-body-md font-bold flex items-center justify-between shadow-sm"
+          data-path="admin-dashboard" href="admin-login.html">
+          <span class="flex items-center gap-2"><span class="material-symbols-outlined text-body-md">admin_panel_settings</span><span>Admin Dashboard</span></span>
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+        </a>
+        <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2.5 bg-gradient-to-r from-[#003f8a] to-[#2457a7] text-white rounded-lg shadow-sm"
+          data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
       </div>
     </div>
   </header>
 
-  <main class="w-full bg-surface flex-1">
+  <main class="w-full bg-surface flex-1 overflow-x-hidden">
     <!-- Restricted Gate (shown when not logged in as Admin) -->
     <section id="adminRestrictedGate" class="hidden max-w-xl mx-auto px-gutter py-space-xl my-space-xl">
       <div
@@ -325,12 +337,12 @@
 
     <div id="adminAuthorizedContent" class="hidden">
       <!-- Top Admin Console Header -->
-      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-xl px-gutter">
-        <div class="max-w-7xl mx-auto">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-lg px-gutter">
+        <div class="max-w-7xl mx-auto space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
               <span
-                class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-space-xs">
+                class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest border border-outline-variant/50 text-secondary rounded font-label-md text-label-md font-semibold mb-1.5">
                 <span class="material-symbols-outlined text-body-sm text-primary">admin_panel_settings</span>
                 <span id="adminSessionBadge">Range Scrutiny Board &amp; Database Management Console</span>
               </span>
@@ -338,94 +350,98 @@
                 Admin Dashboard
               </h1>
             </div>
-            <div class="flex flex-wrap items-center gap-space-sm shrink-0">
-              <!-- 3-Dash Statistics Selector Menu -->
-              <div id="statsMenuWrapper" class="relative">
-                <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
-                  class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                  <span class="material-symbols-outlined text-title-md">menu</span>
-                  <span id="statsMenuActiveLabel">Statistics</span>
-                </button>
-                <div id="statsDropdownMenu"
-                  class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-xl p-1.5 z-40">
-                  <div class="px-3 py-1.5 text-label-sm uppercase tracking-wider text-outline font-bold">Select
-                    Statistics View</div>
-                  <button type="button" data-stat-opt="registrations" onclick="selectStatisticView('registrations')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">assignment</span>
-                    <span>Total Registrations (UIDs)</span>
-                  </button>
-                  <button type="button" data-stat-opt="participants" onclick="selectStatisticView('participants')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">groups</span>
-                    <span>Total Participants (Aadhaar)</span>
-                  </button>
-                  <button type="button" data-stat-opt="categories" onclick="selectStatisticView('categories')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">target</span>
-                    <span>Open / Peep / Pistol Categories</span>
-                  </button>
-                  <button type="button" data-stat-opt="clubs" onclick="selectStatisticView('clubs')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">apartment</span>
-                    <span>No. of Clubs</span>
-                  </button>
-                  <button type="button" data-stat-opt="fees" onclick="selectStatisticView('fees')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">account_balance_wallet</span>
-                    <span>Fee &amp; Approval Summary</span>
-                  </button>
-                  <div class="my-1 border-t border-outline-variant/40"></div>
-                  <button type="button" data-stat-opt="all" onclick="selectStatisticView('all')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-primary hover:bg-surface-container font-body-sm font-bold transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-primary">analytics</span>
-                    <span>Show All Statistics</span>
-                  </button>
-                  <button type="button" data-stat-opt="none" onclick="selectStatisticView('none')"
-                    class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-secondary hover:bg-surface-container font-body-sm font-medium transition-colors">
-                    <span class="material-symbols-outlined text-body-md text-secondary">visibility_off</span>
-                    <span>Hide Statistics Panel</span>
-                  </button>
-                </div>
-              </div>
-
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" id="adminRefreshBtn" onclick="refreshAdminData(false)"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">sync</span>
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px]">sync</span>
                 <span>Refresh</span>
               </button>
-              <button type="button" id="toggleFeeReportBtn" onclick="toggleFeeReportSection()"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">calendar_month</span>
-                <span>Date-Wise Fees</span>
-              </button>
-              <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">emoji_events</span>
-                <span>Result Publication</span>
-                <span id="navResultReleasePill"
-                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
-              </button>
-              <a href="participant-status.html"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high font-label-lg font-semibold transition-colors">
-                <span class="material-symbols-outlined text-body-md">query_stats</span>
-                <span>Participant Tracker</span>
-              </a>
               <button type="button" onclick="openAdminCredentialsModal()"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container font-label-lg font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-body-md">manage_accounts</span>
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px]">manage_accounts</span>
                 <span>Username &amp; Password</span>
               </button>
               <button type="button" onclick="handleAdminSignOut()"
-                class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container font-label-lg font-bold transition-colors">
-                <span class="material-symbols-outlined text-body-md">logout</span>
-                <span>Admin Sign Out</span>
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container text-xs font-bold transition-colors">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
 
+          <!-- Unified Executive Quick Tools Row -->
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-outline-variant/30">
+            <!-- 3-Dash Statistics Selector Menu -->
+            <div id="statsMenuWrapper" class="relative">
+              <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[17px]">menu</span>
+                <span id="statsMenuActiveLabel">Statistics</span>
+              </button>
+              <div id="statsDropdownMenu"
+                class="hidden absolute left-0 top-full mt-2 w-72 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-xl p-1.5 z-40">
+                <div class="px-3 py-1.5 text-label-sm uppercase tracking-wider text-outline font-bold">Select
+                  Statistics View</div>
+                <button type="button" data-stat-opt="registrations" onclick="selectStatisticView('registrations')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">assignment</span>
+                  <span>Total Registrations (UIDs)</span>
+                </button>
+                <button type="button" data-stat-opt="participants" onclick="selectStatisticView('participants')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">groups</span>
+                  <span>Total Participants (Aadhaar)</span>
+                </button>
+                <button type="button" data-stat-opt="categories" onclick="selectStatisticView('categories')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">target</span>
+                  <span>Open / Peep / Pistol Categories</span>
+                </button>
+                <button type="button" data-stat-opt="clubs" onclick="selectStatisticView('clubs')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">apartment</span>
+                  <span>No. of Clubs</span>
+                </button>
+                <button type="button" data-stat-opt="fees" onclick="selectStatisticView('fees')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">account_balance_wallet</span>
+                  <span>Fee &amp; Approval Summary</span>
+                </button>
+                <div class="my-1 border-t border-outline-variant/40"></div>
+                <button type="button" data-stat-opt="all" onclick="selectStatisticView('all')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-primary hover:bg-surface-container font-body-sm font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-primary">analytics</span>
+                  <span>Show All Statistics</span>
+                </button>
+                <button type="button" data-stat-opt="none" onclick="selectStatisticView('none')"
+                  class="stat-menu-item w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-secondary hover:bg-surface-container font-body-sm font-medium transition-colors">
+                  <span class="material-symbols-outlined text-body-md text-secondary">visibility_off</span>
+                  <span>Hide Statistics Panel</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" id="toggleFeeReportBtn" onclick="toggleFeeReportSection()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+              <span>Date-Wise Fees</span>
+            </button>
+            <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs font-bold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[16px]">emoji_events</span>
+              <span>Result Publication</span>
+              <span id="navResultReleasePill"
+                class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-secondary">Draft</span>
+            </button>
+            <a href="participant-status.html"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high text-xs font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[16px]">query_stats</span>
+              <span>Participant Tracker</span>
+            </a>
+          </div>
+
           <!-- Dynamic Selected Statistics Display Panel (Opened from 3-Dash Menu) -->
-          <div id="statsSelectedPanel" class="hidden mt-space-lg"></div>
+          <div id="statsSelectedPanel" class="hidden mt-space-md"></div>
         </div>
       </section>
 
@@ -572,8 +588,6 @@
                 </button>
               </div>
             </div>
-
-            <div id="feeReportDatePills" class="flex flex-wrap gap-2"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
               <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40">
@@ -936,19 +950,19 @@
             </div>
           </div>
 
-          <!-- Table -->
+          <!-- Table (Clean desktop fit without awkward horizontal scrolling) -->
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
+            <table class="w-full lg:table-fixed text-left border-collapse font-body-sm text-body-sm" id="scrutinyTable">
               <thead>
                 <tr
-                  class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
-                  <th class="py-space-sm px-space-md font-semibold min-w-[205px]">S.No &amp; Registration UID</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[165px]">Registration Details (PDF)</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Passport Photo</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Aadhaar Card (PDF)</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[190px]">Payment Screenshot</th>
-                  <th class="py-space-sm px-space-md font-semibold min-w-[175px]">Optional Certificate</th>
-                  <th class="py-space-sm px-space-md font-semibold text-right min-w-[130px]">Update &amp; Actions</th>
+                  class="bg-surface-container text-on-surface-variant font-label-md text-[10.5px] uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
+                  <th class="py-2.5 px-2.5 font-semibold w-[16%]">S.No &amp; UID</th>
+                  <th class="py-2.5 px-2.5 font-semibold w-[20%]">Details &amp; Events</th>
+                  <th class="py-2.5 px-2.5 font-semibold w-[13%]">Passport Photo</th>
+                  <th class="py-2.5 px-2.5 font-semibold w-[13%]">Aadhaar Card</th>
+                  <th class="py-2.5 px-2.5 font-semibold w-[15%]">Payment Proof</th>
+                  <th class="py-2.5 px-2.5 font-semibold w-[12%]">Optional Cert</th>
+                  <th class="py-2.5 px-2.5 font-semibold text-right w-[11%]">Actions</th>
                 </tr>
               </thead>
               <tbody id="scrutinyTableBody" class="divide-y divide-surface-container"></tbody>
@@ -2023,20 +2037,20 @@
       const uidEsc = escapeHtml(uid);
       const docEsc = escapeHtml(docKey);
       return `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-semibold text-on-surface truncate max-w-[125px]" title="${escapeHtml(docObj.name)}">${escapeHtml(docObj.name)}</span>
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-1 min-w-0">
+            <span class="text-[11px] font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(docObj.name)}">${escapeHtml(docObj.name)}</span>
             ${statusBadge}
           </div>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[14px]">visibility</span>View
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', false)" class="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[13px]">visibility</span>View
             </button>
-            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[14px]">download</span>Save
+            <button type="button" onclick="handleUploadedDocAction('${uidEsc}', '${docEsc}', true)" class="px-1.5 py-0.5 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[13px]">download</span>Save
             </button>
           </div>
-          <div class="flex items-center gap-2.5 pt-0.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
             <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-primary">
               <input type="radio" name="${radioName}" value="approved" ${isApp ? 'checked' : ''} onchange="saveInlineDocDecision('${uidEsc}', '${docEsc}', 'approved')" class="accent-primary">
               <span>Approved</span>
@@ -2252,19 +2266,19 @@
         ? `<div class="text-[10px] font-bold text-primary bg-primary-fixed/50 border border-primary/30 rounded px-1.5 py-0.5 inline-flex items-center gap-1">New Screenshot Added</div>`
         : '';
       return `
-        <div class="space-y-1.5">
+        <div class="space-y-1.5 min-w-0">
           ${multiBadgeHtml}
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-semibold text-on-surface truncate max-w-[125px]" title="${escapeHtml(proofDisplayName)}">${escapeHtml(proofDisplayName)}</span>
+          <div class="flex items-center justify-between gap-1 min-w-0">
+            <span class="text-[11px] font-semibold text-on-surface truncate min-w-0 flex-1" title="${escapeHtml(proofDisplayName)}">${escapeHtml(proofDisplayName)}</span>
             ${statusBadge}
           </div>
           ${utrListHtml}
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', false)" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[14px]">visibility</span>View
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', false)" class="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[13px]">visibility</span>View
             </button>
-            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', true)" class="px-2 py-1 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
-              <span class="material-symbols-outlined text-[14px]">download</span>Save
+            <button type="button" onclick="handlePaymentProofAction('${uidEsc}', true)" class="px-1.5 py-0.5 rounded border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center gap-0.5">
+              <span class="material-symbols-outlined text-[13px]">download</span>Save
             </button>
           </div>
           <div class="flex items-center gap-1 pt-0.5 text-[11px]">
@@ -2400,34 +2414,34 @@
 
             rowsHtml.push(`
               <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}" data-second-reg="${secondRegInfo.hasPending ? 'true' : 'false'}">
-                <td class="py-space-md px-space-md space-y-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
+                <td class="py-3 px-2.5 space-y-1 break-words min-w-0">
+                  <div class="flex flex-wrap items-center gap-1">
                     <span class="${snoCls}">#${snoText}</span>
-                    <span class="font-mono font-extrabold text-primary text-[14px]">${escapeHtml(app.uid)}</span>
+                    <span class="font-mono font-extrabold text-primary text-[12.5px] break-all">${escapeHtml(app.uid)}</span>
                   </div>
-                  <div class="font-title-md font-bold text-on-surface uppercase pt-0.5">${escapeHtml(app.name)}</div>
-                  <div class="font-mono text-xs text-secondary">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                  <div class="text-[13px] font-bold text-on-surface uppercase pt-0.5 break-words">${escapeHtml(app.name)}</div>
+                  <div class="font-mono text-[11px] text-secondary break-all">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
                   ${secondRegRowNoticeHtml}
                 </td>
-                <td class="py-space-md px-space-md">
+                <td class="py-3 px-2.5 break-words min-w-0">
                   <div class="space-y-1.5">
-                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                      <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
-                      <span>Registration Details</span>
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', false)" class="w-full px-2 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[14px]">picture_as_pdf</span>
+                      <span>Reg Details</span>
                     </button>
-                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2.5 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center justify-center gap-1 transition-colors">
-                      <span class="material-symbols-outlined text-[14px]">download</span>
+                    <button type="button" onclick="openRegistrationPdf('${escapeHtml(app.uid)}', true)" class="w-full px-2 py-1 rounded-lg border border-outline-variant/60 hover:bg-surface-container text-secondary text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-[13px]">download</span>
                       <span>Download PDF</span>
                     </button>
                     ${stackedCatsHtml}
                   </div>
                 </td>
-                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
-                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
-                <td class="py-space-md px-space-md">${renderPaymentScreenshotCellHtml(app, pInfo)}</td>
-                <td class="py-space-md px-space-md">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
-                <td class="py-space-md px-space-md text-right whitespace-nowrap">
-                  <div class="flex flex-col items-end gap-1.5">
+                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'photo', docs.photo, docEval.photo, false)}</td>
+                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'aadhar', docs.aadhar, docEval.aadhar, false)}</td>
+                <td class="py-3 px-2.5 min-w-0">${renderPaymentScreenshotCellHtml(app, pInfo)}</td>
+                <td class="py-3 px-2.5 min-w-0">${renderDocCellHtml(app.uid, 'birthCert', docs.birthCert, docEval.optionalCert, true)}</td>
+                <td class="py-3 px-2.5 text-right min-w-0">
+                  <div class="flex flex-col items-stretch gap-1.5">
                     ${isApproved
                 ? `<div class="w-full px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 font-label-sm font-extrabold inline-flex items-center justify-center gap-1">
                           <span class="material-symbols-outlined text-[15px]">verified</span>
@@ -2454,15 +2468,15 @@
                       <span class="material-symbols-outlined text-[14px]">save</span>
                       <span>Save Docs</span>
                     </button>
-                    <div class="inline-flex items-center gap-1">
-                      <button onclick="openViewUser('${escapeHtml(app.uid)}')" type="button" title="View Details &amp; Approval Status" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-secondary font-label-sm font-bold inline-flex items-center gap-0.5">
-                        <span class="material-symbols-outlined text-[14px]">visibility</span>View
+                    <div class="grid grid-cols-3 gap-1">
+                      <button onclick="openViewUser('${escapeHtml(app.uid)}')" type="button" title="View Details &amp; Approval Status" class="px-1.5 py-1 rounded border border-outline-variant hover:bg-surface-container text-secondary text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[13px]">visibility</span><span>View</span>
                       </button>
-                      <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary font-label-sm font-bold inline-flex items-center gap-0.5">
-                        <span class="material-symbols-outlined text-[14px]">edit</span>Edit
+                      <button onclick="openEditUser('${escapeHtml(app.uid)}')" type="button" title="Edit Record" class="px-1.5 py-1 rounded border border-outline-variant hover:bg-surface-container text-primary text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[13px]">edit</span><span>Edit</span>
                       </button>
-                      <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-2 py-1 rounded border border-error/40 text-error hover:bg-error-container font-label-sm font-bold inline-flex items-center gap-0.5">
-                        <span class="material-symbols-outlined text-[14px]">delete</span>Del
+                      <button onclick="openDeleteUser('${escapeHtml(app.uid)}')" type="button" title="Delete Record" class="px-1.5 py-1 rounded border border-error/40 text-error hover:bg-error-container text-[10.5px] font-bold inline-flex items-center justify-center gap-0.5">
+                        <span class="material-symbols-outlined text-[13px]">delete</span><span>Del</span>
                       </button>
                     </div>
                   </div>
@@ -4029,7 +4043,7 @@
           sel.innerHTML = `<option value="">No Dates Available</option>`;
         } else {
           sel.innerHTML = dateGroups.map((g) =>
-            `<option value="${escapeHtml(g.key)}">${escapeHtml(g.label)} (${g.entries.length} reg${g.entries.length === 1 ? '' : 's'} • ${MSECPortal.formatINR(g.total)})</option>`
+            `<option value="${escapeHtml(g.key)}">${escapeHtml(g.label)} &bull; ${g.entries.length} &bull; ${MSECPortal.formatINR(g.total)}</option>`
           ).join('');
           sel.value = dateGroups.some((g) => g.key === prevKey) ? prevKey : dateGroups[dateGroups.length - 1].key;
         }
@@ -4038,10 +4052,8 @@
       const activeGroup = dateGroups.find((g) => g.key === selectedKey) || null;
 
       if (pillsEl) {
-        pillsEl.innerHTML = dateGroups.map((g) => {
-          const isActive = g.key === selectedKey;
-          return `<button type="button" onclick="selectFeeReportDatePill('${escapeHtml(g.key)}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${isActive ? 'bg-primary text-on-primary border-primary shadow-sm' : 'bg-surface-container-lowest text-primary border-outline-variant hover:bg-surface-container'}">${escapeHtml(g.label)} &bull; ${g.entries.length} &bull; ${MSECPortal.formatINR(g.total)}</button>`;
-        }).join('');
+        pillsEl.innerHTML = '';
+        pillsEl.classList.add('hidden');
       }
 
       const countLbl = document.getElementById('feeSummaryCountLabel');

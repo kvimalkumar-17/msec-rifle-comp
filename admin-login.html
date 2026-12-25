@@ -193,76 +193,88 @@
     </div>
   </div>
 
-  <!-- Horizontal Navigation -->
+  <!-- World-Class Executive Navigation Bar -->
   <header
-    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(11,40,84,0.07)] border-b border-outline-variant/40">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md">
-      <div class="flex items-center gap-space-md">
-        <div class="flex xl:hidden items-center gap-2">
+    class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,40,84,0.08)] border-b border-[#003f8a]/15">
+    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-sm">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <img src="assets/club-shield.png" alt="MSEC Air Rifle Club"
+          class="w-9 h-9 object-contain shrink-0 drop-shadow-sm">
+        <div class="flex flex-col leading-none">
           <span
-            class="inline-flex items-center px-2.5 py-1 rounded-md bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm">Admin
-            Login</span>
+            class="font-['Noto_Serif',Georgia,serif] text-[13px] sm:text-[14px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
+            AIR RIFLE CLUB</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a6200] mt-0.5">Championship 2027</span>
         </div>
-        <a href="index.html" class="hidden xl:flex items-center gap-2.5 pr-space-sm shrink-0 group">
-          <img src="assets/club-shield.png" alt="MSEC Air Rifle Club" class="w-9 h-9 object-contain shrink-0">
-          <div class="flex flex-col leading-none">
-            <span
-              class="font-['Noto_Serif',Georgia,serif] text-[13px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
-              AIR RIFLE CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-[#8a6200] mt-0.5">2027 Championship</span>
-          </div>
-        </a>
-      </div>
+      </a>
 
-      <nav class="hidden xl:flex items-center gap-space-xs bg-primary px-space-sm py-space-xs rounded-lg shadow-sm">
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+      <nav
+        class="hidden lg:flex items-center gap-1 bg-[#f0f5ff] p-1 rounded-full border border-[#003f8a]/15 shadow-inner">
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="home" href="index.html">Home</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="about-club" href="about-club.html">About Club</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="competition-and-events" href="competition-events.html">Explore the Events</a>
-        <a class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a><a
-          class="hidden font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
-          data-path="registration-wizard" href="registration-wizard.html">Registration Wizard</a>
-        <a class="font-body-md text-body-md text-on-primary/90 hover:text-on-primary hover:bg-primary-container/60 transition-colors px-space-sm py-1.5 rounded-md whitespace-nowrap"
+        <a class="hidden px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="user-dashboard" href="user-dashboard.html">My Dashboard</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          data-path="registration-wizard" href="registration-wizard.html">Register</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
           data-path="participant-status" href="participant-status.html">Participant Status</a>
+        <a class="px-3.5 py-1.5 rounded-full text-[#1e3a5f] hover:bg-white hover:text-[#003f8a] font-label-md text-[13px] font-semibold whitespace-nowrap transition-all"
+          href="index.html#further-contact">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-space-md shrink-0">
-        <div class="hidden sm:flex items-center gap-space-sm">
-          <a class="inline-flex items-center justify-center font-label-lg text-label-lg px-space-md py-space-sm bg-primary-container text-on-primary hover:bg-primary transition-all rounded shadow-sm whitespace-nowrap"
-            data-path="registration-wizard" href="registration-wizard.html">Register Now</a>
-          <div class="relative group admin-portal-wrapper">
-            <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
-              class="inline-flex items-center justify-center gap-1.5 font-label-lg text-label-lg px-space-md py-space-sm bg-primary text-on-primary border border-primary hover:bg-primary-container transition-all rounded shadow-sm whitespace-nowrap">
-              <span>Admin Portal</span>
-              <span class="material-symbols-outlined text-body-sm">expand_more</span>
-            </button>
-            <div
-              class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-56 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-lg p-1.5 z-50">
-              <div class="px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-wider text-outline font-bold">Admin
-                Portal</div>
-              <a aria-current="page"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-body-md font-semibold"
-                href="admin-login.html">
-                <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
-                <span>Admin Dashboard</span>
-              </a>
-            </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a class="inline-flex items-center justify-center gap-1 font-label-md text-xs sm:text-[13px] font-bold px-3.5 sm:px-4 py-2 bg-gradient-to-r from-[#003f8a] to-[#2457a7] hover:from-[#0b2854] hover:to-[#003f8a] text-white rounded-full shadow-sm hover:shadow transition-all whitespace-nowrap"
+          data-path="registration-wizard" href="registration-wizard.html">
+          <span>Register Now</span>
+          <span class="material-symbols-outlined text-[16px] hidden sm:inline">arrow_forward</span>
+        </a>
+        <div class="hidden sm:block relative group admin-portal-wrapper">
+          <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
+            class="inline-flex items-center justify-center gap-1 font-label-md text-[13px] font-bold px-3.5 py-2 bg-[#0f2b54] text-white border border-[#0f2b54] hover:bg-[#003f8a] rounded-full shadow-sm transition-all whitespace-nowrap">
+            <span>Admin Portal</span>
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div
+            class="admin-portal-menu hidden group-hover:block absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#003f8a]/15 rounded-xl shadow-xl p-1.5 z-50">
+            <a aria-current="page"
+              class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-[#0f2b54] text-white font-body-md text-body-md font-bold transition-colors"
+              href="admin-login.html">
+              <span class="material-symbols-outlined text-body-md">admin_panel_settings</span>
+              <span>Admin Dashboard</span>
+            </a>
           </div>
         </div>
         <button aria-label="Toggle navigation menu"
           onclick="document.getElementById('mobileNavMenu').classList.toggle('hidden')"
-          class="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#003f8a]/25 bg-[#f0f5ff] text-[#0b2854] hover:bg-[#dce9ff] transition-colors"
           type="button">
-          <span class="material-symbols-outlined text-headline-sm">menu</span>
+          <span class="material-symbols-outlined text-[20px]">menu</span>
         </button>
       </div>
     </div>
 
+    <nav aria-label="Mobile Quick Navigation"
+      class="lg:hidden border-t border-[#003f8a]/10 bg-[#f7faff] px-gutter py-1.5 flex items-center gap-1.5 overflow-x-auto">
+      <a data-path="home" href="index.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Home</a>
+      <a data-path="competition-and-events" href="competition-events.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Explore Events</a>
+      <a data-path="registration-wizard" href="registration-wizard.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Register</a>
+      <a data-path="participant-status" href="participant-status.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Participant Status</a>
+      <a data-path="about-club" href="about-club.html"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">About Club</a>
+      <a href="index.html#further-contact"
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Contact</a>
+    </nav>
+
     <div id="mobileNavMenu"
-      class="hidden xl:hidden border-t border-outline-variant/40 bg-surface-container-lowest px-gutter py-3 shadow-md">
+      class="hidden lg:hidden border-t border-outline-variant/40 bg-white px-gutter py-3 shadow-lg">
       <nav class="flex flex-col gap-1">
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           href="index.html">Home</a>
@@ -274,6 +286,8 @@
           href="registration-wizard.html">Registration Wizard</a>
         <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
           href="participant-status.html">Participant Status</a>
+        <a class="px-3 py-2.5 rounded-lg text-on-surface hover:bg-surface-container font-body-md text-body-md font-medium transition-colors"
+          href="index.html#further-contact">For Further Contact</a>
       </nav>
     </div>
   </header>
