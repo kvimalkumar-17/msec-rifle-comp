@@ -859,7 +859,7 @@
                   <option value="Sub Youth">Sub Youth</option>
                   <option value="Youth">Youth</option>
                   <option value="Junior">Juniors</option>
-                  <option value="Senior">Seniors</option>
+                  <option value="Senior">Men / Women (Above 21)</option>
                   <option value="Master">Masters</option>
                   <option value="Senior Master">Senior Masters</option>
                   <option value="Super Master">Super Masters</option>
@@ -991,14 +991,14 @@
               <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
               <option value="Youth Men">Youth - Men (Below 18)</option>
               <option value="Junior Men">Juniors - Men (Below 21)</option>
-              <option value="Senior Men">Seniors - Men (Above 21)</option>
+              <option value="Men">Men (Above 21)</option>
               <option value="Masters Men">Masters - Men (45–59)</option>
               <option value="Senior Masters Men">Senior Masters - Men (60–69)</option>
               <option value="Super Masters Men">Super Masters - Men (70+)</option>
               <option value="Sub Youth Women">Sub Youth - Women (Below 16)</option>
               <option value="Youth Women">Youth - Women (Below 18)</option>
               <option value="Junior Women">Juniors - Women (Below 21)</option>
-              <option value="Senior Women">Seniors - Women (Above 21)</option>
+              <option value="Women">Women (Above 21)</option>
               <option value="Masters Women">Masters - Women (45–59)</option>
               <option value="Senior Masters Women">Senior Masters - Women (60–69)</option>
               <option value="Super Masters Women">Super Masters - Women (70+)</option>
@@ -2909,7 +2909,10 @@
         const matchesDistrict = distVal === 'all' || normDist === distVal || app.competitionDistrict === distVal || app.district === distVal;
         const matchesGender = genderVal === 'all' || String(app.gender || '').toLowerCase() === genderVal.toLowerCase();
         const catBlob = `${app.category || ''} ${app.categoryFull || ''}`.toLowerCase();
-        const matchesCat = catVal === 'all' || catBlob.includes(catVal.toLowerCase());
+        const matchesCat = catVal === 'all'
+          || (catVal === 'Senior'
+            ? (catBlob.includes('senior') && !catBlob.includes('senior master')) || /\b(men|women)\b/.test(catBlob) && !/(sub[\s-]*youth|youth|junior|master)/.test(catBlob)
+            : catBlob.includes(catVal.toLowerCase()));
         const matchesNrIssf = nrIssfVal === 'all' || (MSECPortal.appMatchesNrIssfFilter ? MSECPortal.appMatchesNrIssfFilter(app, nrIssfVal) : true);
         const evCodes = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
         const evCodeTokens = evCodes.toUpperCase().split(/[\s•,|]+/).filter(Boolean);
@@ -3162,7 +3165,10 @@
       document.getElementById('editEmail').value = app.email || '';
       const rawEditDob = MSECPortal.formatDisplayDob(app.dobIso || app.dob || '');
       document.getElementById('editDob').value = rawEditDob === 'Not set' ? '' : rawEditDob;
-      document.getElementById('editCategory').value = app.category || 'Youth Men';
+      const rawCat = String(app.category || 'Youth Men').trim();
+      const mappedCat = rawCat === 'Senior Men' ? 'Men' : (rawCat === 'Senior Women' ? 'Women' : rawCat);
+      const editCatEl = document.getElementById('editCategory');
+      editCatEl.value = Array.from(editCatEl.options).some((o) => o.value === mappedCat) ? mappedCat : 'Youth Men';
       document.getElementById('editClub').value = app.club || '';
       const distInput = document.getElementById('editDistrict');
       if (distInput) distInput.value = app.district || '';

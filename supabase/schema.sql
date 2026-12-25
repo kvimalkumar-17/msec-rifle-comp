@@ -315,6 +315,14 @@ begin
     ) then
       raise exception 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
     end if;
+  elsif (not v_is_issf) and jsonb_typeof(coalesce(v_events, '[]'::jsonb)) = 'array' then
+    if exists (
+      select 1 from jsonb_array_elements(coalesce(v_events, '[]'::jsonb)) as ev
+      where upper(trim(coalesce(ev->>'code', ''))) ~ '^S0*(?:[1-9]|1[0-9]|2[0-8])$'
+         or lower(coalesce(ev->>'title', '') || ' ' || coalesce(ev->>'weaponLabel', '')) like '%(issf)%'
+    ) then
+      raise exception 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
+    end if;
   end if;
 
   if jsonb_typeof(coalesce(v_events, '[]'::jsonb)) = 'array' then

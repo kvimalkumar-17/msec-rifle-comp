@@ -67,7 +67,7 @@
     contacts: [
       { role: 'President, MSEC Air Rifle Club', name: 'Dr. S. Arivazhagan', org: 'MSEC Air Rifle Club', mobile: '' },
       { role: 'Director of Competition', name: 'Mr. S. Velshankar', org: 'Hon. Secretary, The Madurai Rifle Club', mobile: '' },
-      { role: 'Director, Mepco Sports Academy', name: 'K. Devaraju', org: 'Mepco Sports Academy, Sivakasi', mobile: '' },
+      { role: 'Director, Mepco Sports Academy', name: 'Dr. K. Devaraju', org: 'Mepco Sports Academy, Sivakasi', mobile: '' },
       { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038', email: 'msecairrifle@mepcoeng.ac.in' },
       { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674', email: 'msecairrifle@mepcoeng.ac.in' }
     ],
@@ -245,6 +245,7 @@
     eligibleCats.forEach((cat) => {
       WEAPON_GROUPS.forEach((wg) => {
         if (isIssfOnly && wg.categoryType !== 'ISSF') return;
+        if (!isIssfOnly && wg.categoryType !== 'NR') return;
         const code = getBrochureEventCode(wg, cat.slug, gender);
         events.push({
           code,
@@ -305,11 +306,12 @@
       const suffix = g === 'Male' ? 'Men' : 'Women';
       const divCode = g === 'Male' ? 'men' : 'women';
       AGE_BRACKETS.forEach((b) => {
+        const isSeniorBracket = b.slug === 'senior';
         list.push({
           slug: b.slug,
-          name: `${b.label} ${suffix}`,
-          circularName: `${b.circularLabel} - ${suffix}`,
-          baseLabel: b.label,
+          name: isSeniorBracket ? suffix : `${b.label} ${suffix}`,
+          circularName: isSeniorBracket ? suffix : `${b.circularLabel} - ${suffix}`,
+          baseLabel: isSeniorBracket ? 'Men / Women' : b.label,
           gender: g,
           divCode,
           ageLabel: b.ageLabel,
@@ -431,7 +433,10 @@
 
     const matchedBracket = AGE_BRACKETS.find((b) => b.slug === matchedSlug) || null;
     const suffix = (gender || '').toLowerCase() === 'female' ? 'Women' : ((gender || '').toLowerCase() === 'male' ? 'Men' : 'Men & Women');
-    const matchedName = matchedBracket ? `${matchedBracket.label} ${suffix}` : `Under-10 (Scrutiny Required)`;
+    const isSeniorMatched = Boolean(matchedBracket && matchedBracket.slug === 'senior');
+    const matchedName = matchedBracket
+      ? (isSeniorMatched ? suffix : `${matchedBracket.label} ${suffix}`)
+      : `Under-10 (Scrutiny Required)`;
     const eligibleSlugs = ELIGIBLE_BRACKET_MAP[matchedSlug] || [];
 
     const availableCategories = getCategoriesByGender(gender).map((cat) => {
@@ -451,7 +456,7 @@
       eligibleSlugs,
       eligibleCategories: availableCategories.filter((c) => c.isEligible),
       fullDescription: matchedBracket
-        ? `${matchedBracket.label} ${suffix} (${matchedBracket.ageLabel}) [${matchedBracket.bornLabel}]`
+        ? `${matchedName} (${matchedBracket.ageLabel}) [${matchedBracket.bornLabel}]`
         : 'Under-10 (Special Scrutiny Approval Required)',
       availableCategories
     };
@@ -1385,11 +1390,13 @@
     let hasIssfPistol = false;
     let hasNrOpen = false;
     const invalidNr = [];
+    const invalidIssf = [];
 
     list.forEach((ev) => {
       const wType = classifyEventWeaponType(ev);
       const cType = classifyEventCategoryType(ev);
       if (cType === 'NR') invalidNr.push(ev);
+      else if (cType === 'ISSF') invalidIssf.push(ev);
       if (wType === 'peep') {
         if (cType === 'ISSF') hasIssfPeep = true;
         else hasNrPeep = true;
@@ -1410,6 +1417,20 @@
         ok: false,
         message: ISSF_RESTRICTION_MESSAGE,
         invalidCodes: invalidNr.map((e) => e.code).filter(Boolean),
+        conflictingWeapons,
+        hasNrPeep,
+        hasIssfPeep,
+        hasNrPistol,
+        hasIssfPistol,
+        hasNrOpen
+      };
+    }
+
+    if (isIssfQualified === false && invalidIssf.length > 0) {
+      return {
+        ok: false,
+        message: ISSF_RESTRICTION_MESSAGE,
+        invalidCodes: invalidIssf.map((e) => e.code).filter(Boolean),
         conflictingWeapons,
         hasNrPeep,
         hasIssfPeep,
@@ -2950,6 +2971,7 @@
         const suffix = gender === 'Female' ? 'Women' : 'Men';
         orderedBrackets.forEach((b) => {
           const code = getBrochureEventCode(wg, b.slug, gender);
+          const bracketLabel = b.slug === 'senior' ? suffix : `${b.circularLabel} - ${suffix}`;
           list.push({
             code,
             group: wg.group,
@@ -2957,10 +2979,10 @@
             weaponType: wg.weaponType,
             weaponLabel: wg.label,
             gender,
-            bracketLabel: `${b.circularLabel} - ${suffix}`,
-            title: `${wg.label} — ${b.circularLabel} - ${suffix}`,
-            label: `${wg.label} — ${b.circularLabel} - ${suffix} (${code})`,
-            shortLabel: `${wg.shortPrefix} ${b.circularLabel} - ${suffix}`
+            bracketLabel,
+            title: `${wg.label} — ${bracketLabel}`,
+            label: `${wg.label} — ${bracketLabel} (${code})`,
+            shortLabel: `${wg.shortPrefix} ${bracketLabel}`
           });
         });
       });
@@ -3442,7 +3464,7 @@
 
   function resolveLegacyCategoryFallback(codeNorm, fallbackLabel) {
     const raw = String(fallbackLabel || codeNorm || '').trim();
-    const brackets = ['Sub Youth', 'Youth', 'Juniors', 'Seniors', 'Masters', 'Senior Masters', 'Super Masters'];
+    const brackets = ['Sub Youth', 'Youth', 'Juniors', '', 'Masters', 'Senior Masters', 'Super Masters'];
     const m = codeNorm.match(/^(PSAR|OSAR|AP)(\d+)$/);
     if (m) {
       const idx = parseInt(m[2], 10);
@@ -3450,7 +3472,7 @@
       const bLabel = brackets[(isWomen ? idx - 8 : idx - 1)] || '';
       const genderLabel = isWomen ? 'Women' : 'Men';
       const wLabel = m[1] === 'PSAR' ? '10M Air Rifle Peep Sight (NR)' : (m[1] === 'OSAR' ? '10M Open Sight Air Rifle (NR)' : '10M Air Pistol (NR)');
-      return bLabel ? `${wLabel} — ${bLabel} - ${genderLabel}` : wLabel;
+      return bLabel ? `${wLabel} — ${bLabel} - ${genderLabel}` : `${wLabel} — ${genderLabel}`;
     }
     return raw;
   }
@@ -3849,10 +3871,10 @@
             },
             {
               code: 'PSAR11',
-              title: '10M Air Rifle (NR) — Seniors - Women',
-              shortTitle: '10M Air Rifle NR (Peep Sight) Seniors - Women',
+              title: '10M Air Rifle (NR) — Women',
+              shortTitle: '10M Air Rifle NR (Peep Sight) Women',
               subtitle: 'Above 21 years Step-Up',
-              categoryLabel: 'Senior Women',
+              categoryLabel: 'Women',
               dates: '23 & 24 Jan 2027',
               fee: 500,
               spotFee: 1500,
@@ -3860,7 +3882,7 @@
             }
           ],
           disciplines: 'PSAR10 • PSAR11',
-          disciplineDesc: '10M Air Rifle NR (Peep Sight) Juniors - Women, Seniors - Women',
+          disciplineDesc: '10M Air Rifle NR (Peep Sight) Juniors - Women, Women',
           amount: 1000,
           feeTier: 'normal',
           perEventFee: 500,

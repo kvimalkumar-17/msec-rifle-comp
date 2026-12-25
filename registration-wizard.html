@@ -495,8 +495,7 @@
                   class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-body-sm text-emerald-950 font-medium">
                 </div>
                 <div id="wizardEventCart" class="space-y-1.5 text-body-sm text-secondary">
-                  Select Gender &amp; DOB above, then click any eligible category (Peep Sight / Air Pistol / Open Sight)
-                  in the dropdown — it will be selected and added automatically to your cart under your single UID.
+                  No categories selected yet.
                 </div>
               </div>
             </div>
@@ -1074,17 +1073,20 @@
           const wType = MSECPortal.classifyEventWeaponType(ev);
           const cType = MSECPortal.classifyEventCategoryType ? MSECPortal.classifyEventCategoryType(ev) : 'NR';
           const isIssfSelectedBlocked = isIssfSelected && cType === 'NR';
+          const isNrSelectedBlocked = !isIssfSelected && cType === 'ISSF';
           const isNrIssfEventConflict = !isIssfSelected && (
             (wType === 'peep' && ((issfCheck.hasNrPeep && cType === 'ISSF') || (issfCheck.hasIssfPeep && cType === 'NR'))) ||
             (wType === 'pistol' && ((issfCheck.hasNrPistol && cType === 'ISSF') || (issfCheck.hasIssfPistol && cType === 'NR')))
           );
           const isSightBlocked = (check.hasPeep && wType === 'open') || (check.hasOpen && wType === 'peep');
           const isAlreadyAdded = addedCodes.has(codeUpper) || priorCodes.has(codeUpper);
-          opt.disabled = isAlreadyAdded || isIssfSelectedBlocked || isNrIssfEventConflict || isSightBlocked;
+          opt.disabled = isAlreadyAdded || isIssfSelectedBlocked || isNrSelectedBlocked || isNrIssfEventConflict || isSightBlocked;
           if (isAlreadyAdded) {
             opt.textContent = `${opt.dataset.baseLabel} (Added ✓)`;
           } else if (isIssfSelectedBlocked) {
             opt.textContent = `${opt.dataset.baseLabel} (Disabled — ISSF Only)`;
+          } else if (isNrSelectedBlocked) {
+            opt.textContent = `${opt.dataset.baseLabel} (Disabled — NR Only)`;
           } else if (isNrIssfEventConflict) {
             opt.textContent = `${opt.dataset.baseLabel} (Disabled — NR/ISSF Rule)`;
           } else if (isSightBlocked) {
@@ -1175,7 +1177,7 @@
       }
       const wrap = document.getElementById('wizardEventCart');
       if (events.length === 0) {
-        wrap.innerHTML = 'Select Gender &amp; DOB above, then click any eligible category (Peep Sight / Air Pistol / Open Sight) in the dropdown — it will be selected and added automatically to your cart under your single UID.';
+        wrap.innerHTML = 'No categories selected yet.';
         syncCategorySelectRestrictions(false);
         return;
       }
@@ -1338,15 +1340,21 @@
       let removedCount = 0;
       MSECPortal.updateState((st) => {
         if (st.athlete) st.athlete.isIssfQualified = isIssf;
-        if (isIssf && Array.isArray(st.selectedEvents) && MSECPortal.classifyEventCategoryType) {
+        if (Array.isArray(st.selectedEvents) && MSECPortal.classifyEventCategoryType) {
           const beforeLen = st.selectedEvents.length;
-          st.selectedEvents = st.selectedEvents.filter((ev) => MSECPortal.classifyEventCategoryType(ev) === 'ISSF');
+          const targetType = isIssf ? 'ISSF' : 'NR';
+          st.selectedEvents = st.selectedEvents.filter((ev) => MSECPortal.classifyEventCategoryType(ev) === targetType);
           removedCount = beforeLen - st.selectedEvents.length;
         }
       });
       calculateShooterCategory();
       if (removedCount > 0) {
-        MSECPortal.showToast('Removed NR categories because ISSF shooters can participate only in ISSF matches.', 'info');
+        MSECPortal.showToast(
+          isIssf
+            ? 'Removed NR categories because ISSF shooters can participate only in ISSF matches.'
+            : 'Removed ISSF categories because NR shooters can participate only in NR matches.',
+          'info'
+        );
       }
     }
 
@@ -1386,8 +1394,8 @@
         return res;
       }
 
-      titleEl.innerHTML = `Calculated Age (as on 20 Jan 2027): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
-      badgeEl.innerText = `${isIssfSelected ? 'ISSF' : 'NR / ISSF'} • ${res.matchedName}`;
+      titleEl.innerHTML = `Calculated Age (Cut-Off Date: 20 Jan 2027): <strong>${res.years} yrs ${res.months} mos</strong> (${gender}) &bull; Primary Bracket: <strong>${res.matchedName}</strong>`;
+      badgeEl.innerText = `${isIssfSelected ? 'ISSF' : 'NR'} • ${res.matchedName}`;
 
       if (res.under12) {
         eligibleEventMap = {};
@@ -1902,10 +1910,10 @@
       const otherClubs = MSECPortal.CLUB_CATALOG.filter((c) => c.district !== district);
       let html = `<option value="">Select Club / Shooting Range...</option>`;
       if (localClubs.length) {
-        html += `<optgroup label="${district} District &amp; Host Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="${district} District Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       if (otherClubs.length) {
-        html += `<optgroup label="Invited Championship Clubs (Brochure)">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="Clubs">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       html += `<option value="__OTHER__">+ Other (Add New Club / Shooting Range Name)</option>`;
       sel.innerHTML = html;

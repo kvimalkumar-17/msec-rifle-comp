@@ -451,8 +451,9 @@
 
                     <div id="regLockCountdown"
                       class="bg-[#f4f7ff] border border-[#003f8a]/15 rounded-xl p-3">
-                      <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary mb-2">
-                        <span id="regCdLabel">Closes In</span>
+                      <div class="flex items-center gap-2 mb-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0"></span>
+                        <span id="regCdLabel" class="text-sm sm:text-base font-black uppercase tracking-[0.18em] text-emerald-800">OPEN</span>
                       </div>
                       <div class="grid grid-cols-4 gap-2 text-center">
                         <div class="bg-white rounded-xl py-2.5 border border-outline-variant/30 shadow-sm">
@@ -534,148 +535,15 @@
         </div>
       </section>
 
-      <!-- Competition Overview & Disciplines -->
+      <!-- Competition Overview & Age Eligibility Guide -->
       <section class="w-full bg-surface py-space-xl px-gutter" id="events-catalogue">
         <div class="max-w-7xl mx-auto">
-          <div class="mb-space-lg flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div>
-              <span class="font-label-sm text-label-sm uppercase font-bold tracking-widest text-primary">70 Official
-                Match Events • NR (NR01–NR42) &amp; ISSF (S01–S28)</span>
-              <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1">Official Disciplines &amp;
-                Entry Fees</h2>
-            </div>
-            <a href="competition-events.html"
-              class="inline-flex items-center gap-1.5 font-label-lg text-primary font-bold hover:underline shrink-0">
-              <span>Explore the Events &amp; Complete Brochure</span>
-              <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
-            </a>
-          </div>
-
-          <!-- Discipline Cards -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-stretch">
-            <!-- Card 1: 10M Peep Sight Air Rifle -->
-            <div
-              class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
-              <div class="h-1.5 w-full bg-primary-container"></div>
-              <div class="p-space-md flex-1 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="font-label-sm text-label-sm text-primary font-bold">NR01–NR14 &bull; S01–S14</span>
-                    <span class="font-label-sm text-label-sm text-secondary font-mono">NR &amp; ISSF</span>
-                  </div>
-                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">10M Peep Sight Air
-                    Rifle</h3>
-                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Dates:</span>
-                      <strong class="text-on-surface">23 &amp; 24 Jan 2027</strong>
-                    </div>
-                    <div class="py-1.5 bg-surface-container-low px-2 rounded space-y-0.5">
-                      <div class="font-bold text-on-surface">28 Events (14 NR + 14 ISSF)</div>
-                      <ul class="list-disc list-inside text-primary font-semibold space-y-0.5">
-                        <li>NR: NR01–NR07 (Men) &bull; NR08–NR14 (Women)</li>
-                        <li>ISSF: S01–S07 (Men) &bull; S08–S14 (Women)</li>
-                      </ul>
-                    </div>
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Entry Fee (incl. GST):</span>
-                      <span class="font-bold text-on-surface home-fee-rate">₹500 / event (Late ₹1,500)</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="pt-space-md mt-space-md">
-                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors"
-                    data-path="registration-wizard" href="registration-wizard.html?group=B">
-                    REGISTER NOW <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 2: 10M Air Pistol -->
-            <div
-              class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
-              <div class="h-1.5 w-full bg-secondary"></div>
-              <div class="p-space-md flex-1 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="font-label-sm text-label-sm text-primary font-bold">NR15–NR28 &bull; S15–S28</span>
-                    <span class="font-label-sm text-label-sm text-secondary font-mono">NR &amp; ISSF</span>
-                  </div>
-                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">10M Air Pistol</h3>
-                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Dates:</span>
-                      <strong class="text-on-surface">23 &amp; 24 Jan 2027</strong>
-                    </div>
-                    <div class="py-1.5 bg-surface-container-low px-2 rounded space-y-0.5">
-                      <div class="font-bold text-on-surface">28 Events (14 NR + 14 ISSF)</div>
-                      <ul class="list-disc list-inside text-primary font-semibold space-y-0.5">
-                        <li>NR: NR15–NR21 (Men) &bull; NR22–NR28 (Women)</li>
-                        <li>ISSF: S15–S21 (Men) &bull; S22–S28 (Women)</li>
-                      </ul>
-                    </div>
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Entry Fee (incl. GST):</span>
-                      <span class="font-bold text-on-surface home-fee-rate">₹500 / event (Late ₹1,500)</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="pt-space-md mt-space-md">
-                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors"
-                    data-path="registration-wizard" href="registration-wizard.html?group=C">
-                    REGISTER NOW <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 3: 10M Open Sight Air Rifle (NR) -->
-            <div
-              class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
-              <div class="h-1.5 w-full bg-primary"></div>
-              <div class="p-space-md flex-1 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="font-label-sm text-label-sm text-primary font-bold">NR29–NR42</span>
-                    <span class="font-label-sm text-label-sm text-secondary font-mono">10M NR</span>
-                  </div>
-                  <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-sm">10M Open Sight Air
-                    Rifle (NR)</h3>
-                  <div class="mt-space-md space-y-space-xs text-body-sm font-body-sm">
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Dates:</span>
-                      <strong class="text-on-surface">23 &amp; 24 Jan 2027</strong>
-                    </div>
-                    <div class="py-1.5 bg-surface-container-low px-2 rounded space-y-0.5">
-                      <div class="font-bold text-on-surface">14 Events (7 Men + 7 Women)</div>
-                      <ul class="list-disc list-inside text-primary font-semibold space-y-0.5">
-                        <li>Men: NR29 – NR35</li>
-                        <li>Women: NR36 – NR42</li>
-                      </ul>
-                    </div>
-                    <div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
-                      <span class="text-on-surface-variant">Entry Fee (incl. GST):</span>
-                      <span class="font-bold text-on-surface home-fee-rate">₹500 / event (Late ₹1,500)</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="pt-space-md mt-space-md">
-                  <a class="w-full inline-flex items-center justify-center gap-1 py-space-xs px-space-sm rounded bg-surface-container hover:bg-primary-container hover:text-on-primary font-label-md text-label-md font-bold text-primary transition-colors"
-                    data-path="registration-wizard" href="registration-wizard.html?group=A">
-                    REGISTER NOW <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Official Age Eligibility Guide (Reference Date: 20 January 2027) -->
+          <!-- Official Age Eligibility Guide (Cut-Off Date: 20 January 2027) -->
           <div id="age-eligibility-guide"
-            class="mt-space-lg bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-md sm:p-space-lg space-y-space-sm">
+            class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-sm p-space-md sm:p-space-lg space-y-space-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-title-md text-title-md font-bold text-on-surface">Official Age Eligibility Guide</h3>
-              <span class="text-xs font-bold text-primary">Reference Date: 20 January 2027</span>
+              <span class="px-3 py-1 rounded-lg bg-primary/10 border border-primary/25 text-sm sm:text-base font-extrabold text-primary">Cut-Off Date (Reference Date): 20 January 2027</span>
             </div>
             <div class="overflow-x-auto border border-outline-variant/40 rounded-lg">
               <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
@@ -687,19 +555,19 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-container">
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Sub-Youth (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 16 years</td><td class="py-2 px-3 text-primary text-xs">Youth, Junior &amp; Senior</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Youth (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 18 years</td><td class="py-2 px-3 text-primary text-xs">Junior &amp; Senior</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Junior (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 21 years</td><td class="py-2 px-3 text-primary text-xs">Senior</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Senior (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Above the age of 21 years</td><td class="py-2 px-3 text-secondary text-xs">Primary Senior Category</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Between the age of 45 years to 59 years</td><td class="py-2 px-3 text-primary text-xs">Senior</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Senior Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Between the age of 60 years to 69 years</td><td class="py-2 px-3 text-primary text-xs">Masters &amp; Senior</td></tr>
-                  <tr><td class="py-2 px-3 font-bold text-on-surface">Super Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Age of 70 years and above</td><td class="py-2 px-3 text-primary text-xs">Senior Masters, Masters &amp; Senior</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Sub-Youth (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 16 years</td><td class="py-2 px-3 text-primary text-xs">Youth, Junior &amp; Men / Women</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Youth (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 18 years</td><td class="py-2 px-3 text-primary text-xs">Junior &amp; Men / Women</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Junior (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Below the age of 21 years</td><td class="py-2 px-3 text-primary text-xs">Men / Women</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Men / Women</td><td class="py-2 px-3 text-secondary text-xs">Above the age of 21 years</td><td class="py-2 px-3 text-secondary text-xs">Primary Men / Women Category</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Between the age of 45 years to 59 years</td><td class="py-2 px-3 text-primary text-xs">Men / Women</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Senior Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Between the age of 60 years to 69 years</td><td class="py-2 px-3 text-primary text-xs">Masters &amp; Men / Women</td></tr>
+                  <tr><td class="py-2 px-3 font-bold text-on-surface">Super Masters (Men / Women)</td><td class="py-2 px-3 text-secondary text-xs">Age of 70 years and above</td><td class="py-2 px-3 text-primary text-xs">Senior Masters, Masters &amp; Men / Women</td></tr>
                 </tbody>
               </table>
             </div>
-            <div class="text-xs text-secondary space-y-1">
+            <div class="text-xs sm:text-sm text-secondary space-y-1">
               <p>Additional category entries require an extra event fee.</p>
-              <p><strong>Age Reference Date:</strong> DOB-based category eligibility is evaluated as on <strong>20 January 2027</strong>, subject to the applicable NRAI Match Book Rule 11.</p>
+              <p><strong class="text-on-surface">Age Cut-Off Date:</strong> DOB-based category eligibility is evaluated strictly as on the cut-off date of <strong class="text-primary">20 January 2027</strong>, subject to the applicable NRAI Match Book Rule 11.</p>
             </div>
           </div>
 
@@ -738,19 +606,6 @@
               <!-- Section 1: Competition Overview & Entry Fee / Bank Details -->
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
                 <div class="lg:col-span-6 space-y-space-md">
-                  <div class="rounded-xl bg-surface-container-low/70 border border-outline-variant/40 p-space-md space-y-2.5">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-primary border-b border-outline-variant/30 pb-1.5 flex items-center gap-1.5">
-                      <span class="material-symbols-outlined text-[17px]">stadium</span>
-                      <span>Competition Details</span>
-                    </h4>
-                    <ul class="space-y-2 text-xs sm:text-sm text-on-surface-variant leading-snug">
-                      <li><strong class="text-on-surface">Dates:</strong> 23 &amp; 24 January 2027 (Saturday &amp; Sunday)</li>
-                      <li><strong class="text-on-surface">Venue:</strong> MSEC Air Rifle Shooting Range, Mepco Schlenk Engineering College (Autonomous), Sivakasi</li>
-                      <li><strong class="text-on-surface">Participating Districts:</strong> Virudhunagar, Tirunelveli, Thoothukudi, Tenkasi and Kanniyakumari</li>
-                      <li><strong class="text-on-surface">Competition Format:</strong> 70 individual events across NR Categories (<span class="font-mono">NR01–NR42</span>) and ISSF Categories (<span class="font-mono">S01–S28</span>) in 10M Peep Sight Air Rifle, 10M Air Pistol, and 10M Open Sight Air Rifle.</li>
-                    </ul>
-                  </div>
-
                   <div class="rounded-xl bg-surface-container-low/70 border border-outline-variant/40 p-space-md space-y-2.5">
                     <h4 class="text-xs font-extrabold uppercase tracking-wider text-primary border-b border-outline-variant/30 pb-1.5 flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-[17px]">payments</span>
@@ -912,7 +767,7 @@
                   </div>
                   <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-outline-variant/40">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-secondary">Director, Mepco Sports Academy</span>
-                    <strong class="block text-on-surface font-bold mt-1">K. Devaraju</strong>
+                    <strong class="block text-on-surface font-bold mt-1">Dr. K. Devaraju</strong>
                     <span class="text-secondary text-xs">Mepco Sports Academy, Sivakasi</span>
                   </div>
                 </div>
@@ -1037,14 +892,14 @@
             pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span> LATE FEE: ₹1,500';
             if (headingEl) headingEl.textContent = '23 Jan 2027 • 9:30 PM IST';
             if (subEl) subEl.innerHTML = '<span class="material-symbols-outlined text-sm">schedule</span> Late Entry Fee Active (₹1,500/event incl. GST)';
-            if (cdLabel) cdLabel.textContent = 'Late Entry Closes In';
+            if (cdLabel) cdLabel.textContent = 'LATE ENTRY OPEN';
           } else {
             if (topBar) topBar.className = 'h-2 w-full bg-gradient-to-r from-emerald-500 via-[#2457a7] to-[#7c9fd4]';
             pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold tracking-wide';
             pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> ${regMode === 'open' ? 'OPEN (ADMIN) • ₹500' : 'NORMAL FEE: ₹500'}`;
             if (headingEl) headingEl.textContent = '20 Jan 2027 • 5:00 PM IST';
             if (subEl) subEl.innerHTML = '<span class="material-symbols-outlined text-sm">schedule</span> Online Entry Deadline (IST)';
-            if (cdLabel) cdLabel.textContent = 'Normal Entry Window Closes In';
+            if (cdLabel) cdLabel.textContent = 'OPEN';
           }
           const rDays = Math.floor(effectiveDiff / 86400000);
           const rHours = Math.floor((effectiveDiff % 86400000) / 3600000);
