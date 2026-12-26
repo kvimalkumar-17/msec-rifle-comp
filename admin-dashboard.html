@@ -1819,16 +1819,17 @@
       }
 
       const proofPath = String(app.paymentProofPath || '').trim();
-      const useDriveExplicit = typeof proofIndex === 'number' || proofPath.startsWith('drive:');
-      let res = (!useDriveExplicit && (pInfo.hasProof || proofPath))
+      const useDriveOnly = typeof proofIndex === 'number' || !proofPath || proofPath.startsWith('drive:');
+      // Check fast local cache (Memory / IndexedDB) first when proofIndex is not explicitly specified
+      let res = (typeof proofIndex !== 'number' && (pInfo.hasProof || proofPath))
         ? await MSECPortal.fetchPaymentProofBlobAsync(app)
         : { ok: false };
 
       let proofCount = 0;
       let resolvedIdx = typeof proofIndex === 'number' ? proofIndex : 0;
 
-      // Only query Google Drive if Supabase Storage / cache failed or Drive was explicitly stored/indexed
-      if (!res.ok || !res.blob) {
+      // Fetch from Google Drive (primary remote storage for payment proofs) & cache locally for instant re-view
+      if (!res.ok || !res.blob || useDriveOnly && !(res.source === 'memory' || res.source === 'indexeddb')) {
         const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -1842,12 +1843,20 @@
           resolvedIdx = driveRes.proofIndex || 0;
           res = { ok: true, blob: driveRes.blob, name: driveRes.fileName, source: 'drive' };
           if (typeof proofIndex !== 'number' && MSECPortal.cachePaymentProofInMemory) {
-            MSECPortal.cachePaymentProofInMemory(`uid:${String(app.uid).toUpperCase()}::${proofPath}`, {
+            const memEntry = {
               uid: String(app.uid).toUpperCase(),
               blob: driveRes.blob,
               name: driveRes.fileName,
               source: 'drive'
-            });
+            };
+            if (proofPath) MSECPortal.cachePaymentProofInMemory(`path:${proofPath}`, memEntry);
+            MSECPortal.cachePaymentProofInMemory(`uid:${String(app.uid).toUpperCase()}::${proofPath}`, memEntry);
+            if (MSECPortal.savePaymentProofBlobLocally && proofPath) {
+              MSECPortal.savePaymentProofBlobLocally(proofPath, driveRes.blob, {
+                name: driveRes.fileName || app.paymentProofName || 'payment-proof.png',
+                mimeType: driveRes.blob.type || app.paymentProofMimeType || 'image/jpeg'
+              }).catch(() => { });
+            }
           }
         }
       }
