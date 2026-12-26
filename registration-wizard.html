@@ -397,18 +397,22 @@
               </div>
 
               <div class="md:col-span-3 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="issfSelect">
-                  ISSF <span class="text-error font-bold">*</span>
-                </label>
-                <div class="relative">
-                  <select
-                    class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
-                    id="issfSelect" onchange="handleIssfChange(this.value)" required>
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                  </select>
-                  <span
-                    class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                <span class="font-label-lg text-label-lg font-semibold text-on-surface">
+                  Event <span class="text-error font-bold">*</span>
+                </span>
+                <div class="h-10 grid grid-cols-2 gap-2">
+                  <label id="eventTypeNrLabel" for="eventTypeNrCheck"
+                    class="flex items-center justify-center gap-2 px-3 rounded border border-primary bg-primary-fixed/35 cursor-pointer font-body-md text-body-md font-bold text-primary shadow-sm select-none transition-colors">
+                    <input id="eventTypeNrCheck" type="checkbox" checked onchange="handleEventTypeTick('nr', this.checked)"
+                      class="w-4 h-4 rounded border-outline-variant accent-primary cursor-pointer">
+                    <span>NR</span>
+                  </label>
+                  <label id="eventTypeIssfLabel" for="eventTypeIssfCheck"
+                    class="flex items-center justify-center gap-2 px-3 rounded border border-outline-variant/60 bg-surface hover:bg-surface-container-low cursor-pointer font-body-md text-body-md font-bold text-on-surface shadow-sm select-none transition-colors">
+                    <input id="eventTypeIssfCheck" type="checkbox" onchange="handleEventTypeTick('issf', this.checked)"
+                      class="w-4 h-4 rounded border-outline-variant accent-primary cursor-pointer">
+                    <span>ISSF</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -1033,7 +1037,7 @@
       const prior = (st._returningBaseApp && st._returningBaseApp.uid === st.uid) ? st._returningBaseApp : null;
       const combinedEvents = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, events) : events;
       const check = MSECPortal.validateSightCombination(combinedEvents);
-      const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
+      const isIssfSelected = getWizardIssfSelected();
       const issfCheck = MSECPortal.validateIssfCombination
         ? MSECPortal.validateIssfCombination(combinedEvents, isIssfSelected)
         : { ok: true, hasNrPeep: false, hasIssfPeep: false, hasNrPistol: false, hasIssfPistol: false };
@@ -1191,7 +1195,7 @@
         if (!silentIfEmpty) MSECPortal.showToast(`${ev.code} is already in your cart.`, 'info');
         return true;
       }
-      const isIssfSelected = ((document.getElementById('issfSelect') && document.getElementById('issfSelect').value) === 'yes');
+      const isIssfSelected = getWizardIssfSelected();
       const combinedWithPrior = prior ? MSECPortal.mergeUniqueEvents(prior.selectedEvents, [...currentEvents, ev]) : [...currentEvents, ev];
       if (MSECPortal.validateIssfCombination) {
         const issfCheck = MSECPortal.validateIssfCombination(combinedWithPrior, isIssfSelected);
@@ -1302,20 +1306,61 @@
       return parsed;
     }
 
-    function handleIssfChange(val) {
-      const isIssf = String(val || '').toLowerCase() === 'yes';
+    function syncEventTypeBoxStyles() {
+      const nrEl = document.getElementById("eventTypeNrCheck");
+      const issfEl = document.getElementById("eventTypeIssfCheck");
+      const nrLbl = document.getElementById("eventTypeNrLabel");
+      const issfLbl = document.getElementById("eventTypeIssfLabel");
+      const activeCls = "flex items-center justify-center gap-2 px-3 rounded border border-primary bg-primary-fixed/35 cursor-pointer font-body-md text-body-md font-bold text-primary shadow-sm select-none transition-colors";
+      const idleCls = "flex items-center justify-center gap-2 px-3 rounded border border-outline-variant/60 bg-surface hover:bg-surface-container-low cursor-pointer font-body-md text-body-md font-bold text-on-surface shadow-sm select-none transition-colors";
+      if (nrLbl && nrEl) nrLbl.className = nrEl.checked ? activeCls : idleCls;
+      if (issfLbl && issfEl) issfLbl.className = issfEl.checked ? activeCls : idleCls;
+    }
+
+    function getWizardEventTypeSelected() {
+      const issfEl = document.getElementById("eventTypeIssfCheck");
+      const nrEl = document.getElementById("eventTypeNrCheck");
+      if (issfEl && issfEl.checked) return 'ISSF';
+      if (nrEl && nrEl.checked) return 'NR';
+      return '';
+    }
+
+    function getWizardIssfSelected() {
+      return getWizardEventTypeSelected() === 'ISSF';
+    }
+
+    function setWizardEventTypeSelection(isIssf) {
+      const nrEl = document.getElementById("eventTypeNrCheck");
+      const issfEl = document.getElementById("eventTypeIssfCheck");
+      if (nrEl) nrEl.checked = !Boolean(isIssf);
+      if (issfEl) issfEl.checked = Boolean(isIssf);
+      syncEventTypeBoxStyles();
+    }
+
+    function handleEventTypeTick(which, isChecked) {
+      const nrEl = document.getElementById("eventTypeNrCheck");
+      const issfEl = document.getElementById("eventTypeIssfCheck");
+      if (which === 'issf' && isChecked) {
+        if (nrEl) nrEl.checked = false;
+      } else if (which === 'nr' && isChecked) {
+        if (issfEl) issfEl.checked = false;
+      }
+      syncEventTypeBoxStyles();
+      const mode = getWizardEventTypeSelected();
+      const isIssf = mode === 'ISSF';
       let removedCount = 0;
       MSECPortal.updateState((st) => {
         if (st.athlete) st.athlete.isIssfQualified = isIssf;
         if (Array.isArray(st.selectedEvents) && MSECPortal.classifyEventCategoryType) {
           const beforeLen = st.selectedEvents.length;
-          const targetType = isIssf ? 'ISSF' : 'NR';
-          st.selectedEvents = st.selectedEvents.filter((ev) => MSECPortal.classifyEventCategoryType(ev) === targetType);
+          st.selectedEvents = mode
+            ? st.selectedEvents.filter((ev) => MSECPortal.classifyEventCategoryType(ev) === mode)
+            : [];
           removedCount = beforeLen - st.selectedEvents.length;
         }
       });
       calculateShooterCategory();
-      if (removedCount > 0) {
+      if (removedCount > 0 && mode) {
         MSECPortal.showToast(
           isIssf
             ? 'Removed NR categories because ISSF shooters can participate only in ISSF matches.'
@@ -1325,13 +1370,28 @@
       }
     }
 
+    function handleIssfChange(val) {
+      const isIssf = String(val || '').toLowerCase() === 'yes';
+      setWizardEventTypeSelection(isIssf);
+      handleEventTypeTick(isIssf ? 'issf' : 'nr', true);
+    }
+
     function calculateShooterCategory() {
       const dobString = document.getElementById("dobInput").value;
       const gender = document.getElementById("genderSelect").value;
-      const isIssfSelected = ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
+      const eventMode = getWizardEventTypeSelected();
+      const isIssfSelected = eventMode === 'ISSF';
       const titleEl = document.getElementById("categoryTitle");
       const badgeEl = document.getElementById("badgeCategory");
       const catSelect = document.getElementById("categorySelect");
+
+      if (!eventMode) {
+        eligibleEventMap = {};
+        catSelect.innerHTML = `<option value="">Tick NR or ISSF Event above first...</option>`;
+        titleEl.textContent = "Select NR or ISSF Event above to list eligible categories";
+        badgeEl.textContent = "Select NR / ISSF";
+        return null;
+      }
 
       if (!dobString) {
         eligibleEventMap = {};
@@ -1587,7 +1647,7 @@
       'assocName', 'coachName', 'lunchCountInput'
     ];
     const RETURNING_LOCKED_SELECT_IDS = [
-      'issfSelect', 'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
+      'eventTypeNrCheck', 'eventTypeIssfCheck', 'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
       'compDistrict', 'clubSelect', 'lunchRequiredSelect'
     ];
 
@@ -1679,8 +1739,7 @@
         if (nameEl) nameEl.value = canonicalName;
         setParticipantNameLock(true, canonicalUid);
       }
-      const issfEl = document.getElementById('issfSelect');
-      if (issfEl) issfEl.value = existingApp.isIssfQualified ? 'yes' : 'no';
+      setWizardEventTypeSelection(Boolean(existingApp.isIssfQualified));
       if (existingApp.gender) {
         const gEl = document.getElementById('genderSelect');
         if (gEl) gEl.value = existingApp.gender;
@@ -1968,7 +2027,7 @@
         st.athlete.dob = (base && base.dobIso) ? base.dobIso : dobVal;
         st.athlete.isIssfQualified = (base && typeof base.isIssfQualified === 'boolean')
           ? base.isIssfQualified
-          : ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
+          : getWizardIssfSelected();
         st.athlete.lunchRequired = (base && typeof base.lunchRequired === 'boolean') ? base.lunchRequired : wantsLunch;
         st.athlete.lunchCount = (base && typeof base.lunchRequired === 'boolean')
           ? (base.lunchRequired ? Math.max(1, parseInt(base.lunchCount, 10) || 1) : 0)
@@ -2081,6 +2140,13 @@
           return;
         }
 
+        if (!getWizardEventTypeSelected()) {
+          scrollToStep("sec-personal");
+          MSECPortal.showToast("Please tick NR or ISSF under Event.", "error");
+          setBtnBusy(false);
+          return;
+        }
+
         let currentSt = MSECPortal.getState();
         if (!currentSt.selectedEvents || currentSt.selectedEvents.length === 0) {
           addSelectedEventToCart(true);
@@ -2105,7 +2171,7 @@
         const mergedSightEvents = MSECPortal.mergeUniqueEvents(priorEvents, currentSt.selectedEvents);
         const isIssfSelectedNow = (currentSt.athlete && typeof currentSt.athlete.isIssfQualified === 'boolean')
           ? currentSt.athlete.isIssfQualified
-          : ((document.getElementById("issfSelect") && document.getElementById("issfSelect").value) === 'yes');
+          : getWizardIssfSelected();
         if (MSECPortal.validateIssfCombination) {
           const issfCheck = MSECPortal.validateIssfCombination(mergedSightEvents, isIssfSelectedNow);
           if (!issfCheck.ok) {
@@ -2265,9 +2331,7 @@
         });
       }
 
-      if (document.getElementById("issfSelect")) {
-        document.getElementById("issfSelect").value = a.isIssfQualified ? 'yes' : 'no';
-      }
+      setWizardEventTypeSelection(Boolean(a.isIssfQualified));
       if (a.name) document.getElementById("participantName").value = a.name;
       if (a.email) document.getElementById("participantEmail").value = a.email;
       if (a.gender) document.getElementById("genderSelect").value = a.gender;
