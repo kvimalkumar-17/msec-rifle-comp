@@ -364,8 +364,8 @@
   // 7 Statutory NRAI Rule 11 Age Brackets (Age reference date: 20 January 2027)
   const AGE_BRACKETS = [
     { slug: 'sub-youth', label: 'Sub Youth', circularLabel: 'Sub Youth', ageLabel: 'Below the age of 16 years', bornLabel: 'Born after 20 Jan 2011', minAge: 10, maxAge: 15 },
-    { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below the age of 18 years', bornLabel: 'Born 21 Jan 2009 – 20 Jan 2011', minAge: 16, maxAge: 17 },
-    { slug: 'junior', label: 'Junior', circularLabel: 'Juniors', ageLabel: 'Below the age of 21 years', bornLabel: 'Born 21 Jan 2006 – 20 Jan 2009', minAge: 18, maxAge: 20 },
+    { slug: 'youth', label: 'Youth', circularLabel: 'Youth', ageLabel: 'Below the age of 19 years', bornLabel: 'Born 21 Jan 2008 – 20 Jan 2011', minAge: 16, maxAge: 18 },
+    { slug: 'junior', label: 'Junior', circularLabel: 'Juniors', ageLabel: 'Below the age of 21 years', bornLabel: 'Born 21 Jan 2006 – 20 Jan 2008', minAge: 19, maxAge: 20 },
     { slug: 'senior', label: 'Senior', circularLabel: 'Seniors', ageLabel: 'Above the age of 21 years', bornLabel: 'Born 21 Jan 1982 – 20 Jan 2006', minAge: 21, maxAge: 44 },
     { slug: 'master', label: 'Masters', circularLabel: 'Masters', ageLabel: 'Between the age of 45 years to 59 years', bornLabel: 'Born 21 Jan 1967 – 20 Jan 1982', minAge: 45, maxAge: 59 },
     { slug: 'senior-master', label: 'Senior Masters', circularLabel: 'Senior Masters', ageLabel: 'Between the age of 60 years to 69 years', bornLabel: 'Born 21 Jan 1957 – 20 Jan 1967', minAge: 60, maxAge: 69 },
@@ -499,7 +499,7 @@
     let matchedSlug = 'super-master';
     if (years < 10) matchedSlug = 'under-10';
     else if (years < 16) matchedSlug = 'sub-youth';
-    else if (years < 18) matchedSlug = 'youth';
+    else if (years < 19) matchedSlug = 'youth';
     else if (years < 21) matchedSlug = 'junior';
     else if (years >= 21 && years <= 44) matchedSlug = 'senior';
     else if (years >= 45 && years <= 59) matchedSlug = 'master';
@@ -2107,6 +2107,14 @@
     const cleanAadhaar = normalizeAadhaar(app.aadhaarNumber || '');
     if (cleanAadhaar.length !== 12) return '';
     return `/api/drive/file?mode=card_photo&uid=${encodeURIComponent(String(app.uid).toUpperCase())}&aadhaar=${encodeURIComponent(cleanAadhaar)}`;
+  }
+
+  function getReceiptPhotoUrl(app) {
+    if (!app || !app.uid) return '';
+    if (window.location && window.location.protocol === 'file:') return '';
+    const cleanAadhaar = normalizeAadhaar(app.aadhaarNumber || '');
+    if (cleanAadhaar.length !== 12) return '';
+    return `/api/drive/file?mode=receipt_photo&uid=${encodeURIComponent(String(app.uid).toUpperCase())}&aadhaar=${encodeURIComponent(cleanAadhaar)}`;
   }
 
   async function uploadGeneratedDocToDrive(appRecord, docKey, fallbackError) {
@@ -3990,7 +3998,7 @@
           coachName: 'Range Scrutiny Demo Coach',
           category: 'Youth Men',
           categorySlug: 'youth',
-          categoryFull: 'Youth Men (16 to 18 Years) [Born 2008–2010]',
+          categoryFull: 'Youth Men (Below 19 Years) [Born 2008–2011]',
           dob: '15/05/2009',
           dobIso: '2009-05-15',
           phone: '9876543210',
@@ -4032,7 +4040,7 @@
               code: 'OSAR2',
               title: '10M Open Sight — Youth - Men',
               shortTitle: '10M Open Sight Youth - Men',
-              subtitle: 'Below 18 years (Born 2009–2010) • Range A-2',
+              subtitle: 'Below 19 years (Born 2008–2011) • Range A-2',
               categoryLabel: 'Youth Men',
               dates: '23 & 24 Jan 2027',
               fee: 500,
@@ -4043,7 +4051,7 @@
               code: 'AP2',
               title: '10M Air Pistol (NR) — Youth - Men',
               shortTitle: '10M Air Pistol NR Youth - Men',
-              subtitle: 'Below 18 years (Born 2009–2010)',
+              subtitle: 'Below 19 years (Born 2008–2011)',
               categoryLabel: 'Youth Men',
               dates: '23 & 24 Jan 2027',
               fee: 500,
@@ -4596,9 +4604,9 @@
 
   const PDF_LOGO_CACHE = { crestLogo: '', clubLogo: '', promise: null };
 
-  function loadAssetAsPngDataUrl(src) {
+  function loadAssetAsPngDataUrl(src, maxDimension = 180) {
     return new Promise((resolve) => {
-      if (typeof Image === 'undefined' || typeof document === 'undefined') {
+      if (!src || typeof Image === 'undefined' || typeof document === 'undefined') {
         resolve('');
         return;
       }
@@ -4606,9 +4614,9 @@
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         try {
-          const maxDim = 180;
-          const nw = img.naturalWidth || 180;
-          const nh = img.naturalHeight || 180;
+          const maxDim = Math.max(80, Number(maxDimension) || 180);
+          const nw = img.naturalWidth || maxDim;
+          const nh = img.naturalHeight || maxDim;
           const scale = Math.min(1, maxDim / Math.max(nw, nh));
           const w = Math.max(1, Math.round(nw * scale));
           const h = Math.max(1, Math.round(nh * scale));
@@ -4627,6 +4635,36 @@
       img.onerror = () => resolve('');
       img.src = src;
     });
+  }
+
+  async function loadReceiptPhotoDataUrl(app) {
+    if (!app) return '';
+    const directSrc = app.photoDataUrl || (app.docs && app.docs.photo && app.docs.photo.dataUrl) || '';
+    if (directSrc) {
+      const normalized = await loadAssetAsPngDataUrl(directSrc, 320);
+      if (normalized) return normalized;
+    }
+    if (app.uid) {
+      try {
+        const localRec = await getRegistrationDocBlobLocally(app.uid, 'photo');
+        if (localRec && localRec.blob) {
+          const dataUrl = await blobToDataUrlAsync(localRec.blob);
+          const normalized = await loadAssetAsPngDataUrl(dataUrl, 320);
+          if (normalized) return normalized;
+        }
+      } catch (e) { }
+    }
+    const remoteUrl = getReceiptPhotoUrl(app) || getApprovedCardPhotoUrl(app);
+    if (remoteUrl) {
+      try {
+        const loaded = await Promise.race([
+          loadAssetAsPngDataUrl(remoteUrl, 320),
+          new Promise((resolve) => setTimeout(() => resolve(''), 4500))
+        ]);
+        if (loaded) return loaded;
+      } catch (e) { }
+    }
+    return '';
   }
 
   function loadOfficialPdfLogos() {
@@ -4757,7 +4795,7 @@
       // Single clean institutional letterhead (logos appear once only, compressed <= 15KB each)
       let curY = drawOfficialPdfLetterhead(doc, logos, 12);
 
-      // Navy Header Band with dynamic height so title never overflows or overlaps
+      // Navy Header Band with centered title & dynamic height
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       const subtitleLines = doc.splitTextToSize(`${COMPETITION_CONFIG.title}  •  ${COMPETITION_CONFIG.matchDatesLabel}`, 172);
@@ -4767,14 +4805,14 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
-      doc.text(docTitle, 19, curY + 7.2);
+      doc.text(docTitle, 105, curY + 7.2, { align: 'center' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(219, 234, 254);
-      doc.text(subtitleLines, 19, curY + 12.2);
+      doc.text(subtitleLines, 105, curY + 12.2, { align: 'center' });
       curY += bannerH + 5;
 
-      // Clean Status Banner (no border clutter)
+      // Clean Status Banner (centered, no border clutter)
       if (isVerifiedReceipt) {
         doc.setFillColor(220, 252, 231);
         doc.setTextColor(20, 83, 45);
@@ -4785,30 +4823,44 @@
       doc.roundedRect(14, curY, 182, 10, 2, 2, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
-      doc.text(`STATUS: ${statusLabel}`, 19, curY + 6.5);
+      doc.text(`STATUS: ${statusLabel}`, 105, curY + 6.5, { align: 'center' });
 
       let y = curY + 15;
+      const photoW = 30;
+      const photoH = 37;
+      const photoX = 166;
+      const photoY = y;
+      const photoEndY = photoY + photoH + 2;
+      const compactMode = (allCategories.length + paidEvents.length) > 6;
       let rowIndex = 0;
 
-      // Borderless alternating shaded rows (zero divider lines, zero overlapping text)
+      // Borderless alternating shaded rows (zero divider lines, zero overlapping text or photo)
       const drawCleanRow = (label, val) => {
+        const besidePhoto = y < photoEndY;
+        const rowW = besidePhoto ? 148 : 182;
+        const labelMaxW = besidePhoto ? 42 : 50;
+        const valX = besidePhoto ? 63 : 74;
+        const valMaxW = besidePhoto ? 95 : 114;
+
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8.2);
-        const labelLines = doc.splitTextToSize(String(label).toUpperCase(), 50);
+        const labelLines = doc.splitTextToSize(String(label).toUpperCase(), labelMaxW);
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
-        const valLines = doc.splitTextToSize(String(val || 'N/A'), 114);
+        const valLines = doc.splitTextToSize(String(val || 'N/A'), valMaxW);
 
         const rowLines = Math.max(labelLines.length, valLines.length);
-        const rowH = Math.max(8.5, rowLines * 4.8 + 4.2);
+        const rowH = compactMode
+          ? Math.max(7.6, rowLines * 4.4 + 3.4)
+          : Math.max(8.5, rowLines * 4.8 + 4.2);
 
         if (rowIndex % 2 === 0) {
           doc.setFillColor(248, 250, 252);
-          doc.rect(14, y, 182, rowH, 'F');
+          doc.rect(14, y, rowW, rowH, 'F');
         }
 
-        const textTop = y + 5.6;
+        const textTop = y + (compactMode ? 5.1 : 5.6);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8.2);
         doc.setTextColor(71, 85, 105);
@@ -4817,7 +4869,7 @@
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.setTextColor(11, 28, 48);
-        doc.text(valLines, 74, textTop);
+        doc.text(valLines, valX, textTop);
 
         y += rowH;
         rowIndex += 1;
@@ -4849,15 +4901,31 @@
         drawCleanRow('Verified By', (app && app.paymentVerifiedBy) || 'MSEC Scrutiny Admin');
       }
 
-      y += 8;
+      y = Math.max(y, photoEndY + 2) + 8;
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(8.2);
       doc.setTextColor(100, 116, 139);
       const footNote = isVerifiedReceipt
         ? 'Verified Official Payment Receipt — MSEC Air Rifle Club, Sivakasi (under the auspices of Tamil Nadu Shooting Association).'
         : 'System-generated Payment Receipt upon registration & payment screenshot submission. Subject to Admin verification.';
-      doc.text(doc.splitTextToSize(footNote, 180), 14, y);
-      drawOfficialPdfWatermark(doc, logos);
+      doc.text(doc.splitTextToSize(footNote, 180), 14, Math.min(y, 282));
+      drawOfficialPdfWatermark(doc, logos, { y: 120, size: 112 });
+
+      // Draw opaque white-backed Passport Photo frame AFTER watermark so watermark sits strictly behind photo
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(195, 198, 211);
+      doc.setLineWidth(0.45);
+      doc.roundedRect(photoX, photoY, photoW, photoH, 2.5, 2.5, 'FD');
+      const receiptPhoto = (app && app.photoDataUrl) || '';
+      if (receiptPhoto) {
+        addPdfImageAuto(doc, receiptPhoto, photoX + 0.8, photoY + 0.8, photoW - 1.6, photoH - 1.6);
+      } else {
+        doc.setTextColor(115, 119, 131);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.text('PASSPORT', photoX + photoW / 2, photoY + photoH / 2 - 1.5, { align: 'center' });
+        doc.text('PHOTO', photoX + photoW / 2, photoY + photoH / 2 + 2.5, { align: 'center' });
+      }
 
       return {
         blob: doc.output('blob'),
@@ -4913,8 +4981,12 @@
       showToast('Please upload your payment proof screenshot first.', 'warning');
       return { ok: false };
     }
-    const logos = await loadOfficialPdfLogos();
-    const built = buildPaymentDocumentPdfBlob(app, requestedType, logos);
+    const [logos, photoDataUrl] = await Promise.all([
+      loadOfficialPdfLogos(),
+      loadReceiptPhotoDataUrl(app)
+    ]);
+    const pdfApp = photoDataUrl ? Object.assign({}, app, { photoDataUrl }) : app;
+    const built = buildPaymentDocumentPdfBlob(pdfApp, requestedType, logos);
     const url = URL.createObjectURL(built.blob);
     const a = document.createElement('a');
     a.href = url;
@@ -4981,6 +5053,8 @@
     getPaymentStatusInfo,
     downloadPaymentDocumentPdf,
     loadOfficialPdfLogos,
+    getApprovedCardPhotoUrl,
+    getReceiptPhotoUrl,
     drawOfficialPdfLetterhead,
     drawOfficialPdfWatermark,
     getWinnerPhotoSrc,

@@ -6,6 +6,7 @@ const {
   fetchDriveFileBytes,
   verifyAdminWithSupabase,
   verifyApprovedCardPhotoAccess,
+  verifyReceiptPhotoAccess,
   verifyReleasedWinnerPhotoAccess,
   normalizeAadhaar
 } = require('../../lib/drive-client');
@@ -59,13 +60,15 @@ module.exports = async (req, res) => {
         return res.status(200).send(bytes);
       }
 
-      if (mode !== 'card_photo') {
+      if (mode !== 'card_photo' && mode !== 'receipt_photo') {
         return res.status(403).json({ ok: false, error: 'Direct public document download is not permitted.' });
       }
 
-      const verified = await verifyApprovedCardPhotoAccess(uid, aadhaar);
+      const verified = mode === 'receipt_photo'
+        ? await verifyReceiptPhotoAccess(uid, aadhaar)
+        : await verifyApprovedCardPhotoAccess(uid, aadhaar);
       if (!verified) {
-        return res.status(403).json({ ok: false, error: 'Competitor card photo is not approved or not found.' });
+        return res.status(403).json({ ok: false, error: 'Participant photo is not approved or not found.' });
       }
 
       const folderName = buildParticipantFolderName(verified.name, verified.aadhaar, verified.uid);

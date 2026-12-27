@@ -1203,6 +1203,7 @@
 
     let preUploadDocsPromise = null;
     let preUploadedDocsState = { uid: '', uploadedKeys: new Set(), driveUnavailable: false };
+    let checkoutSessionPhotoDataUrl = '';
 
     async function encodeStoredDocForDrive(uid, dk, docMeta) {
       let docDataUrl = (docMeta && docMeta.dataUrl) || '';
@@ -1211,6 +1212,9 @@
         if (storedDoc && storedDoc.blob && MSECPortal.blobToDataUrlAsync) {
           docDataUrl = await MSECPortal.blobToDataUrlAsync(storedDoc.blob).catch(() => '');
         }
+      }
+      if (dk === 'photo' && docDataUrl) {
+        checkoutSessionPhotoDataUrl = docDataUrl;
       }
       return docDataUrl
         ? { docKey: dk, fileName: (docMeta && docMeta.name) || '', mimeType: (docMeta && docMeta.mimeType) || '', dataUrl: docDataUrl }
@@ -1560,6 +1564,8 @@
           {},
           baseRecord,
           {
+            aadhaarNumber: baseRecord.aadhaarNumber || (st && st.athlete && st.athlete.aadhaarNumber) || '',
+            photoDataUrl: checkoutSessionPhotoDataUrl || (baseRecord.docs && baseRecord.docs.photo && baseRecord.docs.photo.dataUrl) || '',
             selectedEvents: mergedSelectedEvents,
             lastPaymentEvents: resolvedPaidEvents,
             lastPaymentAmount: sessionPaidAmount || baseRecord.lastPaymentAmount || baseRecord.amount
@@ -1570,6 +1576,8 @@
         : {
           uid: st.uid,
           name: st.athlete.name,
+          aadhaarNumber: (st && st.athlete && st.athlete.aadhaarNumber) || '',
+          photoDataUrl: checkoutSessionPhotoDataUrl || (st && st.athlete && st.athlete.docs && st.athlete.docs.photo && st.athlete.docs.photo.dataUrl) || '',
           district: st.athlete.district,
           competitionDistrict: st.athlete.competitionDistrict,
           club: st.athlete.clubName,
@@ -1695,6 +1703,15 @@
           ? URL.createObjectURL(localProof.blob)
           : '';
         renderProofPreview({ name: existingProofName, size: existingProofSize, mimeType: existingProofMime }, previewUrl);
+      }
+
+      if (st && st.athlete && st.athlete.docs && st.athlete.docs.photo && st.athlete.docs.photo.dataUrl) {
+        checkoutSessionPhotoDataUrl = st.athlete.docs.photo.dataUrl;
+      } else if (st && st.uid && MSECPortal.getRegistrationDocBlobLocally && MSECPortal.blobToDataUrlAsync) {
+        MSECPortal.getRegistrationDocBlobLocally(st.uid, 'photo')
+          .then((rec) => (rec && rec.blob ? MSECPortal.blobToDataUrlAsync(rec.blob) : ''))
+          .then((du) => { if (du) checkoutSessionPhotoDataUrl = du; })
+          .catch(() => { });
       }
 
       updateConfirmationPanelState(st, appRecord);

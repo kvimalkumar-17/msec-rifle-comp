@@ -906,8 +906,8 @@
 
               <!-- Body Structure (Matching Reference Card): Left Participant Photo, Right Name / UID / Age / DOB -->
               <div class="p-space-lg grid grid-cols-1 sm:grid-cols-12 gap-space-lg items-center flex-1">
-                <div class="sm:col-span-4 flex flex-col items-center">
-                  <div class="w-28 h-36 rounded-xl bg-surface-container-low border-2 border-outline-variant/60 flex flex-col items-center justify-center text-secondary overflow-hidden shadow-inner">
+                <div class="sm:col-span-4 flex flex-col items-center relative z-10">
+                  <div class="w-28 h-36 rounded-xl bg-white border-2 border-outline-variant/60 flex flex-col items-center justify-center text-secondary overflow-hidden shadow-inner relative z-10">
                     ${card.photoDataUrl
             ? `<img src="${card.photoDataUrl}" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
             : `<span class="material-symbols-outlined text-[48px] text-primary/70">person</span><span class="font-label-sm text-label-sm uppercase font-bold text-outline mt-1">Photo</span>`
@@ -1229,27 +1229,6 @@
         const photoX = pageX + 10;
         const photoW = 42;
         const photoH = 52;
-        doc.setFillColor(248, 250, 252);
-        doc.setDrawColor(195, 198, 211);
-        doc.setLineWidth(0.45);
-        doc.roundedRect(photoX, secY, photoW, photoH, 2.5, 2.5, 'FD');
-
-        if (participantPhoto) {
-          doc.addImage(participantPhoto, 'JPEG', photoX + 1, secY + 1, photoW - 2, photoH - 2);
-        } else {
-          doc.setTextColor(115, 119, 131);
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(9);
-          doc.text('PASSPORT PHOTO', photoX + photoW / 2, secY + photoH / 2 + 1, { align: 'center' });
-        }
-
-        // UID pill directly under photo
-        doc.setFillColor(0, 63, 138);
-        doc.roundedRect(photoX, secY + photoH + 4, photoW, 10, 2, 2, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.text(String(card.uid || ''), photoX + photoW / 2, secY + photoH + 10.4, { align: 'center' });
 
         // Right-side clean borderless rows (no clutter lines, no text overlap)
         const infoX = photoX + photoW + 10;
@@ -1328,8 +1307,31 @@
         doc.text('Issued electronically by MSEC Air Rifle Club, Mepco Schlenk Engineering College, Sivakasi.', pageX + pageW / 2, pageY + pageH - 8, { align: 'center' });
 
         if (MSECPortal.drawOfficialPdfWatermark) {
-          MSECPortal.drawOfficialPdfWatermark(doc, { crestLogo, clubLogo });
+          MSECPortal.drawOfficialPdfWatermark(doc, { crestLogo, clubLogo }, { y: 88, size: 112 });
         }
+
+        // Draw opaque white-backed photo box + UID pill AFTER watermark so watermark sits cleanly behind photo without overlapping it
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(195, 198, 211);
+        doc.setLineWidth(0.45);
+        doc.roundedRect(photoX, secY, photoW, photoH, 2.5, 2.5, 'FD');
+
+        if (participantPhoto) {
+          doc.addImage(participantPhoto, 'JPEG', photoX + 1, secY + 1, photoW - 2, photoH - 2);
+        } else {
+          doc.setTextColor(115, 119, 131);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9);
+          doc.text('PASSPORT PHOTO', photoX + photoW / 2, secY + photoH / 2 + 1, { align: 'center' });
+        }
+
+        // UID pill directly under photo
+        doc.setFillColor(0, 63, 138);
+        doc.roundedRect(photoX, secY + photoH + 4, photoW, 10, 2, 2, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(String(card.uid || ''), photoX + photoW / 2, secY + photoH + 10.4, { align: 'center' });
 
         doc.save(filename);
       } else {
