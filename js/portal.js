@@ -570,7 +570,7 @@
     placeOfBirth: '',
     nraiId: '',
     aadhaarNumber: '',
-    isIssfQualified: false,
+    isIssfQualified: null,
     lunchRequired: false,
     lunchCount: 0,
     nationality: 'INDIAN',

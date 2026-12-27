@@ -412,8 +412,8 @@
                 </span>
                 <div class="h-10 grid grid-cols-2 gap-2">
                   <label id="eventTypeNrLabel" for="eventTypeNrCheck"
-                    class="flex items-center justify-center gap-2 px-3 rounded border border-primary bg-primary-fixed/35 cursor-pointer font-body-md text-body-md font-bold text-primary shadow-sm select-none transition-colors">
-                    <input id="eventTypeNrCheck" type="checkbox" checked
+                    class="flex items-center justify-center gap-2 px-3 rounded border border-outline-variant/60 bg-surface hover:bg-surface-container-low cursor-pointer font-body-md text-body-md font-bold text-on-surface shadow-sm select-none transition-colors">
+                    <input id="eventTypeNrCheck" type="checkbox"
                       onchange="handleEventTypeTick('nr', this.checked)"
                       class="w-4 h-4 rounded border-outline-variant accent-primary cursor-pointer">
                     <span>NR</span>
@@ -590,22 +590,6 @@
                   <span
                     class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
-              </div>
-            </div>
-
-            <!-- Conditional Spouse Name Field -->
-            <div class="hidden grid-cols-1 md:grid-cols-12 gap-space-md transition-all" id="spouseContainer">
-              <div class="md:col-span-6 flex flex-col gap-space-xs">
-                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="spouseName">
-                  Spouse Name <span class="text-error font-bold">*</span>
-                </label>
-                <input
-                  class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md uppercase shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
-                  id="spouseName" placeholder="Full name of spouse as per records" type="text">
-              </div>
-              <div class="md:col-span-6 flex items-center p-space-sm bg-surface-container rounded-lg">
-                <span class="font-body-sm text-body-sm text-secondary">In compliance with National Shooting Code section
-                  4A regarding dependent registrations.</span>
               </div>
             </div>
 
@@ -1338,11 +1322,17 @@
       return getWizardEventTypeSelected() === 'ISSF';
     }
 
-    function setWizardEventTypeSelection(isIssf) {
+    function setWizardEventTypeSelection(selection) {
       const nrEl = document.getElementById("eventTypeNrCheck");
       const issfEl = document.getElementById("eventTypeIssfCheck");
-      if (nrEl) nrEl.checked = !Boolean(isIssf);
-      if (issfEl) issfEl.checked = Boolean(isIssf);
+      if (selection === null || selection === undefined || selection === '') {
+        if (nrEl) nrEl.checked = false;
+        if (issfEl) issfEl.checked = false;
+      } else {
+        const isIssf = selection === true || String(selection).toLowerCase() === 'issf';
+        if (nrEl) nrEl.checked = !isIssf;
+        if (issfEl) issfEl.checked = isIssf;
+      }
       syncEventTypeBoxStyles();
     }
 
@@ -1492,13 +1482,11 @@
     function handleMaritalChange(status) {
       const spouseBox = document.getElementById("spouseContainer");
       const spouseInput = document.getElementById("spouseName");
-      if (status === "Married") {
-        spouseBox.classList.remove("hidden");
-        spouseBox.classList.add("grid");
-        spouseInput.required = true;
-      } else {
+      if (spouseBox) {
         spouseBox.classList.add("hidden");
         spouseBox.classList.remove("grid");
+      }
+      if (spouseInput) {
         spouseInput.required = false;
         spouseInput.value = "";
       }
@@ -1762,7 +1750,7 @@
         document.getElementById('lunchRequiredSelect').value = 'no';
         handleLunchPrefChange(true);
       }
-      setWizardEventTypeSelection(false);
+      setWizardEventTypeSelection(null);
       calculateShooterCategory();
 
       const resetDocUi = (dk, nameId, sizeId, badgeId) => {
@@ -2168,7 +2156,7 @@
         st.athlete.motherName = (base && base.motherName) ? String(base.motherName).toUpperCase() : document.getElementById("motherName").value.trim().toUpperCase();
         st.athlete.fatherName = (base && base.fatherName) ? String(base.fatherName).toUpperCase() : document.getElementById("fatherName").value.trim().toUpperCase();
         st.athlete.maritalStatus = (base && base.maritalStatus) ? base.maritalStatus : document.getElementById("maritalStatus").value;
-        st.athlete.spouseName = (base && base.spouseName !== undefined && base.spouseName !== '') ? String(base.spouseName).toUpperCase() : document.getElementById("spouseName").value.trim().toUpperCase();
+        st.athlete.spouseName = (base && base.spouseName !== undefined && base.spouseName !== '') ? String(base.spouseName).toUpperCase() : '';
         st.athlete.placeOfBirth = (base && base.placeOfBirth) ? String(base.placeOfBirth).toUpperCase() : document.getElementById("placeOfBirth").value.trim().toUpperCase();
         st.athlete.nraiId = (base && base.nraiId !== undefined && base.nraiId !== '') ? base.nraiId : document.getElementById("nraiId").value.trim();
         st.athlete.aadhaarNumber = document.getElementById("aadhaarNumber").value.replace(/\D/g, '').slice(0, 12);
@@ -2491,7 +2479,7 @@
         });
       }
 
-      setWizardEventTypeSelection(Boolean(a.isIssfQualified));
+      setWizardEventTypeSelection((a.isIssfQualified === true || (a.isIssfQualified === false && Array.isArray(st.selectedEvents) && st.selectedEvents.length > 0)) ? a.isIssfQualified : null);
       if (a.name) document.getElementById("participantName").value = a.name;
       if (a.email) document.getElementById("participantEmail").value = a.email;
       if (a.gender) document.getElementById("genderSelect").value = a.gender;
@@ -2510,7 +2498,7 @@
         document.getElementById("maritalStatus").value = a.maritalStatus;
         handleMaritalChange(a.maritalStatus);
       }
-      if (a.spouseName) document.getElementById("spouseName").value = a.spouseName;
+      if (a.spouseName) { const spEl = document.getElementById("spouseName"); if (spEl) spEl.value = a.spouseName; }
       if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
       if (a.nraiId) document.getElementById("nraiId").value = a.nraiId;
       if (a.aadhaarNumber) document.getElementById("aadhaarNumber").value = a.aadhaarNumber;
