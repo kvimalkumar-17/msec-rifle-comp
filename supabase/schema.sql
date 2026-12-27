@@ -414,17 +414,7 @@ begin
   end if;
   v_trusted_amount := v_event_count * v_per_event_fee;
 
-  if v_utr <> '' and upper(v_utr) <> 'PENDING' then
-    if exists (
-      select 1 from public.registrations r
-      where upper(r.uid) <> v_uid
-        and upper(trim(r.utr)) = upper(v_utr)
-        and trim(r.utr) <> ''
-        and upper(trim(r.utr)) <> 'PENDING'
-    ) then
-      raise exception 'This Transaction Reference / UTR is already linked to another registration.';
-    end if;
-  end if;
+  -- Multiple transactions or shared bulk transfers from the same bank account are allowed; Admin verifies every uploaded payment proof.
 
   select coalesce(max(registration_order), 0) + 1 into v_next_order from public.registrations;
 

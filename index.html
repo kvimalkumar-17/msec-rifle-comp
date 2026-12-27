@@ -1317,16 +1317,16 @@
             </thead>
             <tbody class="divide-y divide-outline-variant/30">
               ${visibleWinners.map((w) => {
-           onst winnerPhotoUrl = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc(w, true)) || w.photoDataUrl || '';
-           onst winnerInitials = escapeHomeHtml(String(w.name || 'S').trim().slice(0, 2).toUpperCase());
-           eturn `
+                const winnerPhotoUrl = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc(w, true)) || w.photoDataUrl || '';
+                const winnerInitials = escapeHomeHtml(String(w.name || 'S').trim().slice(0, 2).toUpperCase());
+                return `
                 <tr>
                   <td class="py-2.5 px-4 font-bold text-on-surface uppercase">
                     <div class="flex items-center gap-3">
                       <div class="w-10 h-12 rounded-lg bg-surface-container border border-outline-variant/50 overflow-hidden flex items-center justify-center shrink-0">
                         ${winnerPhotoUrl
-                `<img src="${winnerPhotoUrl}" alt="${escapeHomeHtml(w.name)}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-xs font-extrabold text-primary\\'>${winnerInitials}</span>'">`
-                `<span class="text-xs font-extrabold text-primary">${winnerInitials}</span>`}
+                          ? `<img src="${winnerPhotoUrl}" alt="${escapeHomeHtml(w.name)}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\\'text-xs font-extrabold text-primary\\'>${winnerInitials}</span>'">`
+                          : `<span class="text-xs font-extrabold text-primary">${winnerInitials}</span>`}
                       </div>
                       <span class="leading-snug">${escapeHomeHtml(w.name)}</span>
                     </div>
@@ -1335,7 +1335,7 @@
                   <td class="py-2.5 px-4 text-on-surface">${escapeHomeHtml(w.categoryLabel || w.weaponLabel || w.categoryCode)}</td>
                   <td class="py-2.5 px-4 text-right whitespace-nowrap">${prizeBadge(w.position)}</td>
                 </tr>`;
-         ).join('')}
+              }).join('')}
             </tbody>
           </table>
         `
