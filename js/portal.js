@@ -853,6 +853,8 @@
     apps.forEach((a) => {
       const u = String(a && a.uid ? a.uid : '').trim().toUpperCase();
       if (!u) return;
+      const aAadhaar = normalizeAadhaar(a && a.aadhaarNumber);
+      if (cleanAadhaar.length === 12 && aAadhaar === cleanAadhaar) return;
       if (currentUpper && u === currentUpper && !a.registrationCompleted) return;
       usedUids.add(u);
     });
@@ -865,11 +867,19 @@
 
     if (!usedUids.has(baseUid.toUpperCase())) return baseUid;
 
-    let counter = 2;
-    while (usedUids.has(`${baseUid}-${counter}`.toUpperCase())) {
-      counter++;
+    // Preserve uniform MSEC-<DIST>-<DIGITS> UID format (no -2 suffix for ISSF or collisions)
+    for (let len = 4; len <= Math.min(6, cleanAadhaar.length); len += 1) {
+      const candUid = `MSEC-${distCode}-${cleanAadhaar.slice(-len)}`;
+      if (!usedUids.has(candUid.toUpperCase())) return candUid;
     }
-    return `${baseUid}-${counter}`;
+
+    const baseNum = parseInt(last3, 10) || 100;
+    for (let offset = 1; offset <= 899; offset += 1) {
+      const nextNum = String((baseNum + offset) % 1000).padStart(3, '0');
+      const candUid = `MSEC-${distCode}-${nextNum}`;
+      if (!usedUids.has(candUid.toUpperCase())) return candUid;
+    }
+    return baseUid;
   }
 
   function generateRandomUid(existingApps) {
@@ -5025,8 +5035,10 @@
     getAdminDashboardStats,
     appMatchesNrIssfFilter,
     appMatchesReportFilter,
+    deduplicateParticipantsFromApps,
     getFilteredParticipantsForReport,
     getClubWiseParticipantsBreakdown,
+    DISTRICT_CODES,
     getAllCompetitionCategories,
     lookupParticipantByUid,
     PRIZE_POINTS,

@@ -2886,9 +2886,17 @@
               doc.text(nl, 25.5, y + 5.2 + nIdx * 3.9);
             });
 
+            const formattedPhone = String(p.phone || 'Not Provided').slice(0, 14);
+            const dtShort = formatExportRegDateTime(p.createdAt);
             doc.setFont('courier', 'bold');
             doc.setFontSize(7.6);
-            doc.text(String(p.phone || 'Not Provided').slice(0, 14), 57.5, y + 5.4);
+            doc.text(formattedPhone, 57.5, y + 5.2);
+            if (dtShort && dtShort !== '-') {
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(6.5);
+              doc.setTextColor(67, 95, 137);
+              doc.text(doc.splitTextToSize(dtShort, 22)[0], 57.5, y + 8.8);
+            }
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.3);
@@ -3002,11 +3010,148 @@
       }
     }
 
+    function formatExportRegDateTime(rawOrEpoch, fallbackLabel) {
+      if (!rawOrEpoch && !fallbackLabel) return '-';
+      const parsedMs = typeof rawOrEpoch === 'number' ? rawOrEpoch : Date.parse(String(rawOrEpoch || ''));
+      if (!isNaN(parsedMs) && parsedMs > 0) {
+        try {
+          const formatted = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          }).format(new Date(parsedMs));
+          return `${formatted} IST`;
+        } catch (e) { }
+      }
+      return String(rawOrEpoch || fallbackLabel || '-');
+    }
+
+    function getAdminFilteredApplicationsOrdered(overrideFilterKey, overrideClubVal) {
+      const apps = (MSECPortal.getApplications && MSECPortal.getApplications()) || [];
+      const reportKey = overrideFilterKey !== undefined ? overrideFilterKey : ((document.getElementById('reportFilter') && document.getElementById('reportFilter').value) || 'overall');
+      const clubVal = overrideClubVal !== undefined ? overrideClubVal : ((document.getElementById('clubFilterSelect') && document.getElementById('clubFilterSelect').value) || '__ALL__');
+      const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
+      const distVal = (document.getElementById('districtFilter') && document.getElementById('districtFilter').value) || 'all';
+      const genderVal = (document.getElementById('genderFilter') && document.getElementById('genderFilter').value) || 'all';
+      const catVal = (document.getElementById('categoryFilter') && document.getElementById('categoryFilter').value) || 'all';
+      const eventVal = (document.getElementById('eventFilter') && document.getElementById('eventFilter').value) || 'all';
+      const payVal = (document.getElementById('paymentFilter') && document.getElementById('paymentFilter').value) || 'all';
+      const statusVal = (document.getElementById('statusFilter') && document.getElementById('statusFilter').value) || 'all';
+      const regDateVal = (document.getElementById('regDateFilter') && document.getElementById('regDateFilter').value) || 'all';
+      const q = ((document.getElementById('adminSearch') && document.getElementById('adminSearch').value) || '').trim().toLowerCase();
+      const queryTerms = q ? q.split(/\s+/).filter(Boolean) : [];
+      const catNeedle = catVal.toLowerCase().replace(/[-_]+/g, ' ').trim();
+      const eventTarget = eventVal.toUpperCase().replace(/\s+/g, '');
+      const sortDir = ((document.getElementById('regSortOrder') && document.getElementById('regSortOrder').value) === 'oldest') ? 'oldest' : 'newest';
+
+      const getEpoch = (a) => {
+        for (const raw of [a && a.createdAt, a && a.paymentProofUploadedAt, a && a.paymentTimestamp]) {
+          if (!raw) continue;
+          const ms = Date.parse(String(raw));
+          if (!isNaN(ms)) return ms;
+        }
+        return 0;
+      };
+
+      const filtered = apps.filter((app) => {
+        if (!MSECPortal.appMatchesReportFilter(app, reportKey, clubVal, nrIssfVal)) return false;
+        const dInfo = typeof getAppRegistrationDateInfo === 'function' ? getAppRegistrationDateInfo(app) : { key: 'undated' };
+        if (regDateVal !== 'all' && dInfo.key !== regDateVal) return false;
+        const normDist = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || '');
+        if (distVal !== 'all' && normDist !== distVal && app.competitionDistrict !== distVal && app.district !== distVal) return false;
+        if (genderVal !== 'all' && String(app.gender || '').toLowerCase() !== genderVal.toLowerCase()) return false;
+        if (catVal !== 'all') {
+          const partEventTexts = (MSECPortal.getParticipantCategories ? MSECPortal.getParticipantCategories(app) : []).map((c) => `${c.code || ''} ${c.category || ''}`);
+          const catSources = [app.category || '', app.categoryFull || '', app.categorySlug || '', ...partEventTexts];
+          const matchesCat = catSources.some((txt) => {
+            const clean = String(txt || '').toLowerCase().replace(/[-_]+/g, ' ').trim();
+            if (!clean) return false;
+            if (catVal === 'Sub Youth') return /\bsub youth\b/.test(clean);
+            if (catVal === 'Youth') return /\byouth\b/.test(clean) && !/\bsub youth\b/.test(clean);
+            if (catVal === 'Junior') return /\bjunior(?:s)?\b/.test(clean);
+            if (catVal === 'Senior') return (/\bsenior\b/.test(clean) && !/\bsenior master(?:s)?\b/.test(clean)) || (/\b(men|women)\b/.test(clean) && !/\b(sub youth|youth|junior|master|masters)\b/.test(clean));
+            if (catVal === 'Master') return /\bmaster(?:s)?\b/.test(clean) && !/\b(senior|super)\s+master(?:s)?\b/.test(clean);
+            if (catVal === 'Senior Master') return /\bsenior\s+master(?:s)?\b/.test(clean);
+            if (catVal === 'Super Master') return /\bsuper\s+master(?:s)?\b/.test(clean);
+            return clean.includes(catNeedle);
+          });
+          if (!matchesCat) return false;
+        }
+        if (eventVal !== 'all') {
+          const evCodesRaw = (app.selectedEvents || []).map((e) => e.code).join(' ') + ' ' + (app.disciplines || '');
+          const evCodeTokens = evCodesRaw.toUpperCase().split(/[•,|]+|\s{2,}|\s+(?=[A-Z]+\d+)/).map((c) => c.replace(/\s+/g, '')).filter(Boolean);
+          if (!evCodeTokens.includes(eventTarget)) return false;
+        }
+        const pInfo = MSECPortal.getPaymentStatusInfo(app);
+        if (payVal !== 'all' && pInfo.code !== payVal) return false;
+        const docEval = MSECPortal.evaluateDocumentVerification(app);
+        const secondRegInfo = MSECPortal.hasPendingAdditionalRegistration ? MSECPortal.hasPendingAdditionalRegistration(app) : { hasPending: false };
+        const isApproved = app.status === 'approved' && docEval.canGenerateCards && !secondRegInfo.hasPending;
+        const isFlagged = app.status === 'flagged' || docEval.hasRejected;
+        const rowStatusAttr = isApproved ? 'approved' : (isFlagged ? 'flagged' : 'pending');
+        if (statusVal !== 'all' && rowStatusAttr !== statusVal) return false;
+        if (queryTerms.length > 0) {
+          const appEventsText = (app.selectedEvents || []).map((e) => `${e.code || ''} ${e.title || ''} ${e.shortTitle || ''} ${e.weaponLabel || ''}`).join(' ');
+          const searchBlob = [app.uid, app.name, app.aadhaarNumber, app.phone, app.whatsapp, app.email, app.club, app.assocName, app.coachName, app.district, app.competitionDistrict, app.city, app.category, app.categoryFull, app.disciplines, app.utr, app.paymentProofName, appEventsText].filter(Boolean).join(' ').toLowerCase();
+          if (!queryTerms.every((t) => searchBlob.includes(t))) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const ta = getEpoch(a);
+        const tb = getEpoch(b);
+        const oa = Number(a && a.registrationOrder ? a.registrationOrder : 0);
+        const ob = Number(b && b.registrationOrder ? b.registrationOrder : 0);
+        const ida = Number((a && a.id) || 0);
+        const idb = Number((b && b.id) || 0);
+        if (sortDir === 'oldest') {
+          if (ta !== tb && ta > 0 && tb > 0) return ta - tb;
+          if (oa !== ob) return oa - ob;
+          return ida - idb;
+        }
+        if (tb !== ta) return tb - ta;
+        if (ob !== oa) return ob - oa;
+        return idb - ida;
+      });
+
+      const participants = MSECPortal.deduplicateParticipantsFromApps
+        ? MSECPortal.deduplicateParticipantsFromApps(filtered)
+        : [];
+      const regDateLabel = regDateVal !== 'all'
+        ? ((document.getElementById('regDateFilter') && document.getElementById('regDateFilter').selectedOptions && document.getElementById('regDateFilter').selectedOptions[0] && document.getElementById('regDateFilter').selectedOptions[0].textContent) || regDateVal)
+        : '';
+      return { applications: filtered, participants, regDateVal, regDateLabel, sortDir };
+    }
+
+    function getFilteredClubBreakdownOrdered() {
+      const ctx = getAdminFilteredApplicationsOrdered('overall', '__ALL__');
+      const clubMap = new Map();
+      ctx.applications.forEach((app) => {
+        const rawClub = String(app.club || '').trim();
+        const clubLabel = rawClub && rawClub !== 'Pending' ? rawClub : 'Unspecified Club';
+        const key = clubLabel.toLowerCase();
+        if (!clubMap.has(key)) clubMap.set(key, { club: clubLabel, applications: [] });
+        clubMap.get(key).applications.push(app);
+      });
+      return Array.from(clubMap.values())
+        .map((entry) => ({
+          club: entry.club,
+          applications: entry.applications,
+          participants: MSECPortal.deduplicateParticipantsFromApps ? MSECPortal.deduplicateParticipantsFromApps(entry.applications) : []
+        }))
+        .sort((a, b) => a.club.localeCompare(b.club));
+    }
+
     function populateClubFilterOptions() {
-      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const clubs = getFilteredClubBreakdownOrdered();
       const sel = document.getElementById('clubFilterSelect');
       const prev = sel.value || '__ALL__';
-      let opts = `<option value="__ALL__">All Clubs (Separate PDFs)</option>`;
+      let opts = `<option value="__ALL__">All Clubs (Separate PDFs / Excel)</option>`;
       clubs.forEach((c) => {
         opts += `<option value="${escapeHtml(c.club)}">${escapeHtml(c.club)} (${c.participants.length})</option>`;
       });
@@ -3019,7 +3164,7 @@
 
       const btnList = document.getElementById('clubWiseButtonsList');
       if (clubs.length === 0) {
-        btnList.innerHTML = `<span class="text-xs text-secondary">No clubs found.</span>`;
+        btnList.innerHTML = `<span class="text-xs text-secondary">No clubs found for active Date / Filter selection.</span>`;
       } else {
         btnList.innerHTML = clubs.map((c, idx) => `
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/50 text-xs">
@@ -3034,11 +3179,13 @@
     }
 
     function exportSingleClubPdf(clubIndex, mode) {
-      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const clubs = getFilteredClubBreakdownOrdered();
       const target = clubs[clubIndex];
       if (!target) return;
+      const ctx = getAdminFilteredApplicationsOrdered();
+      const dateTag = ctx.regDateLabel ? ` (${ctx.regDateLabel})` : '';
       openOrDownloadParticipantsPdf(
-        `Club Wise Participants — ${target.club}`,
+        `Club Wise Participants — ${target.club}${dateTag}`,
         target.participants,
         mode,
         `Club-${target.club}-Participants`
@@ -3046,22 +3193,24 @@
     }
 
     function downloadAllClubsSeparately() {
-      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const clubs = getFilteredClubBreakdownOrdered();
       if (clubs.length === 0) {
         MSECPortal.showToast('No clubs available to export.', 'warning');
         return;
       }
+      const ctx = getAdminFilteredApplicationsOrdered();
+      const dateTag = ctx.regDateLabel ? ` (${ctx.regDateLabel})` : '';
       clubs.forEach((c, idx) => {
         setTimeout(() => {
           openOrDownloadParticipantsPdf(
-            `Club Wise Participants — ${c.club}`,
+            `Club Wise Participants — ${c.club}${dateTag}`,
             c.participants,
             'download',
             `Club-${c.club}-Participants`
           );
         }, idx * 250);
       });
-      MSECPortal.showToast(`Generating ${clubs.length} separate club PDF file${clubs.length === 1 ? '' : 's'}...`, 'success');
+      MSECPortal.showToast(`Generating ${clubs.length} separate club PDF file${clubs.length === 1 ? '' : 's'} (Date & Time ordered)...`, 'success');
     }
 
     function downloadExcelWorkbook(filenameBase, sheetRows, sheetName) {
@@ -3115,13 +3264,13 @@
           'Categories Count': cats.length,
           'Participating Categories': catDetails,
           'Status': String(p.status || 'pending').toUpperCase(),
-          'Registered At (IST)': String(p.createdAt || '-')
+          'Registered At (IST)': formatExportRegDateTime(p.createdAt)
         };
       });
     }
 
     function exportSingleClubExcel(clubIndex) {
-      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const clubs = getFilteredClubBreakdownOrdered();
       const target = clubs[clubIndex];
       if (!target) return;
       downloadExcelWorkbook(
@@ -3132,7 +3281,7 @@
     }
 
     function downloadAllClubsExcelSeparately() {
-      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const clubs = getFilteredClubBreakdownOrdered();
       if (clubs.length === 0) {
         MSECPortal.showToast('No clubs available to export.', 'warning');
         return;
@@ -3143,7 +3292,7 @@
         clubs.forEach((c) => {
           const rows = buildParticipantExcelRows(c.participants);
           const ws = window.XLSX.utils.json_to_sheet(rows);
-          ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 28 }, { wch: 16 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 12 }, { wch: 46 }, { wch: 13 }, { wch: 24 }];
+          ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 28 }, { wch: 16 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 12 }, { wch: 46 }, { wch: 13 }, { wch: 26 }];
           let sName = String(c.club || 'Club').replace(/[\\/?*[\]:]/g, '').trim().slice(0, 28) || 'Club';
           let suffix = 2;
           while (usedNames.has(sName.toLowerCase())) {
@@ -3153,7 +3302,7 @@
           window.XLSX.utils.book_append_sheet(wb, ws, sName);
         });
         window.XLSX.writeFile(wb, 'MSEC-Club-Wise-Participants-2027.xlsx');
-        MSECPortal.showToast(`Downloaded MSEC-Club-Wise-Participants-2027.xlsx (${clubs.length} club tabs)`, 'success');
+        MSECPortal.showToast(`Downloaded MSEC-Club-Wise-Participants-2027.xlsx (${clubs.length} club tabs • Date & Time ordered)`, 'success');
         return;
       }
       clubs.forEach((c, idx) => {
@@ -3169,12 +3318,14 @@
         downloadAllClubsExcelSeparately();
         return;
       }
-      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
-      if (report.participants.length === 0) {
-        MSECPortal.showToast('No participants matched this filter.', 'warning');
+      const ctx = getAdminFilteredApplicationsOrdered(filterKey, clubVal);
+      if (ctx.participants.length === 0) {
+        MSECPortal.showToast('No participants matched this Date / Filter selection.', 'warning');
         return;
       }
-      downloadExcelWorkbook(report.title, buildParticipantExcelRows(report.participants), 'Participants');
+      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
+      const title = ctx.regDateLabel ? `${report.title} (${ctx.regDateLabel})` : report.title;
+      downloadExcelWorkbook(title, buildParticipantExcelRows(ctx.participants), 'Participants');
     }
 
     function exportFilteredParticipantsPdf(mode) {
@@ -3183,7 +3334,7 @@
       const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
 
       if (filterKey === 'club_wise' && clubVal === '__ALL__') {
-        const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+        const clubs = getFilteredClubBreakdownOrdered();
         if (clubs.length === 0) {
           MSECPortal.showToast('No club records found to export.', 'warning');
           return;
@@ -3192,7 +3343,6 @@
           downloadAllClubsSeparately();
           return;
         }
-        // For Print when All Clubs selected, print first or ask user via club buttons if multiple
         if (clubs.length === 1) {
           exportSingleClubPdf(0, 'print');
         } else {
@@ -3202,12 +3352,14 @@
         return;
       }
 
-      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
-      if (report.participants.length === 0) {
-        MSECPortal.showToast('No participants matched this filter.', 'warning');
+      const ctx = getAdminFilteredApplicationsOrdered(filterKey, clubVal);
+      if (ctx.participants.length === 0) {
+        MSECPortal.showToast('No participants matched this Date / Filter selection.', 'warning');
         return;
       }
-      openOrDownloadParticipantsPdf(report.title, report.participants, mode, report.title);
+      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
+      const title = ctx.regDateLabel ? `${report.title} — ${ctx.regDateLabel}` : report.title;
+      openOrDownloadParticipantsPdf(title, ctx.participants, mode, title);
     }
 
     function handleReportFilterChange() {
@@ -4328,6 +4480,8 @@
       const groups = new Map();
       const allEntries = [];
       let grandTotal = 0;
+      const sortOrderEl = document.getElementById('regSortOrder');
+      const sortDir = (sortOrderEl && sortOrderEl.value) === 'oldest' ? 'oldest' : 'newest';
 
       apps.forEach((app) => {
         const batches = MSECPortal.getRegistrationPaymentBatches
@@ -4335,7 +4489,10 @@
           : [{ batchIndex: 1, entryNumber: 1, entryLabel: '1st Entry', codesText: String(app.disciplines || ''), amount: Number(app.amount || 0), dateIso: app.createdAt || app.paymentTimestamp || '' }];
         const hasMultipleBatches = batches.length > 1;
         batches.forEach((b) => {
-          const dInfo = getAppRegistrationDateInfo(b.dateIso || b.dateLabel || app);
+          const rawDt = b.dateIso || app.paymentProofUploadedAt || app.createdAt || app.paymentTimestamp || '';
+          const dInfo = getAppRegistrationDateInfo(rawDt || b.dateLabel || app);
+          const parsedEpoch = Date.parse(String(rawDt || '')) || Date.parse(String(app.createdAt || '')) || 0;
+          const dateTimeLabel = formatExportRegDateTime(parsedEpoch || rawDt, dInfo.label);
           const amount = Number(b.amount || 0);
           const entry = {
             uid: String(app.uid || '').toUpperCase(),
@@ -4346,6 +4503,8 @@
             codesText: b.codesText || String(app.disciplines || ''),
             dateKey: dInfo.key,
             dateLabel: dInfo.label,
+            dateTimeLabel,
+            epoch: parsedEpoch,
             amount,
             order: Number(app.registrationOrder || 0)
           };
@@ -4360,10 +4519,30 @@
         });
       });
 
-      const dateGroups = Array.from(groups.values()).sort((a, b) => a.key.localeCompare(b.key));
-      dateGroups.forEach((g) => g.entries.sort((a, b) => a.order - b.order || a.batchIndex - b.batchIndex || a.uid.localeCompare(b.uid)));
-      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.order - b.order || a.batchIndex - b.batchIndex || a.uid.localeCompare(b.uid));
-      return { dateGroups, allEntries, grandTotal };
+      const compareFeeEntries = (a, b) => {
+        if (sortDir === 'oldest') {
+          if (a.dateKey !== b.dateKey) return a.dateKey.localeCompare(b.dateKey);
+          if (a.epoch !== b.epoch && a.epoch > 0 && b.epoch > 0) return a.epoch - b.epoch;
+          return a.order - b.order || a.batchIndex - b.batchIndex || a.uid.localeCompare(b.uid);
+        }
+        if (a.dateKey !== b.dateKey) {
+          if (a.dateKey === 'undated') return 1;
+          if (b.dateKey === 'undated') return -1;
+          return b.dateKey.localeCompare(a.dateKey);
+        }
+        if (b.epoch !== a.epoch) return b.epoch - a.epoch;
+        return b.order - a.order || b.batchIndex - a.batchIndex || b.uid.localeCompare(a.uid);
+      };
+
+      const dateGroups = Array.from(groups.values()).sort((a, b) => {
+        if (sortDir === 'oldest') return a.key.localeCompare(b.key);
+        if (a.key === 'undated') return 1;
+        if (b.key === 'undated') return -1;
+        return b.key.localeCompare(a.key);
+      });
+      dateGroups.forEach((g) => g.entries.sort(compareFeeEntries));
+      allEntries.sort(compareFeeEntries);
+      return { dateGroups, allEntries, grandTotal, sortDir };
     }
 
     function selectFeeReportDatePill(dateKey) {
@@ -4391,7 +4570,7 @@
           sel.innerHTML = dateGroups.map((g) =>
             `<option value="${escapeHtml(g.key)}">${escapeHtml(g.label)} &bull; ${g.entries.length} &bull; ${MSECPortal.formatINR(g.total)}</option>`
           ).join('');
-          sel.value = dateGroups.some((g) => g.key === prevKey) ? prevKey : dateGroups[dateGroups.length - 1].key;
+          sel.value = dateGroups.some((g) => g.key === prevKey) ? prevKey : dateGroups[0].key;
         }
       }
       const selectedKey = sel ? sel.value : '';
@@ -4438,7 +4617,7 @@
                 <div class="font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</div>
                 ${e.codesText ? `<div class="text-[11px] text-secondary">${escapeHtml(e.codesText)}</div>` : ''}
               </td>
-              <td class="py-2.5 px-4 text-secondary">${escapeHtml(e.dateLabel)}</td>
+              <td class="py-2.5 px-4 text-secondary text-xs whitespace-nowrap">${escapeHtml(e.dateTimeLabel || e.dateLabel)}</td>
               <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
             </tr>`;
           }).join('');
@@ -4458,10 +4637,11 @@
           <th class="py-2.5 px-4 font-semibold w-16">S.No</th>
           <th class="py-2.5 px-4 font-semibold">UID &amp; Entry</th>
           <th class="py-2.5 px-4 font-semibold">Name &amp; Events</th>
+          <th class="py-2.5 px-4 font-semibold">Date &amp; Time (IST)</th>
           <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
         </tr>`;
         tbody.innerHTML = rows.length === 0
-          ? `<tr><td colspan="4" class="py-6 text-center text-secondary">No registrations found for this date.</td></tr>`
+          ? `<tr><td colspan="5" class="py-6 text-center text-secondary">No registrations found for this date.</td></tr>`
           : rows.map((e, i) => {
             const entryBadgeCls = e.batchIndex > 1
               ? 'bg-amber-100 text-amber-950 border border-amber-300'
@@ -4476,11 +4656,12 @@
                 <div class="font-semibold text-on-surface uppercase">${escapeHtml(e.name)}</div>
                 ${e.codesText ? `<div class="text-[11px] text-secondary">${escapeHtml(e.codesText)}</div>` : ''}
               </td>
+              <td class="py-2.5 px-4 text-secondary text-xs whitespace-nowrap">${escapeHtml(e.dateTimeLabel || e.dateLabel)}</td>
               <td class="py-2.5 px-4 text-right font-bold tabular-nums text-on-surface">${MSECPortal.formatINR(e.amount)}</td>
             </tr>`;
           }).join('');
         tfoot.innerHTML = `<tr class="bg-primary-fixed/40 border-t-2 border-primary/40 font-extrabold text-primary">
-          <td colspan="3" class="py-3 px-4 text-right uppercase tracking-wider">Total Amount (${activeGroup ? escapeHtml(activeGroup.label) : '-'})</td>
+          <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider">Total Amount (${activeGroup ? escapeHtml(activeGroup.label) : '-'})</td>
           <td class="py-3 px-4 text-right text-title-md tabular-nums">${MSECPortal.formatINR(dayTotal)}</td>
         </tr>`;
       }
@@ -4527,12 +4708,12 @@
         doc.rect(14, y, 182, 8.5, 'S');
         doc.setTextColor(0, 63, 138);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.text('S.NO', 17, y + 5.7);
-        doc.text('UID', 30, y + 5.7);
-        doc.text('NAME', 66, y + 5.7);
-        if (isOverall) doc.text('DATE', 132, y + 5.7);
-        doc.text('AMOUNT (INR)', 192, y + 5.7, { align: 'right' });
+        doc.setFontSize(8.5);
+        doc.text('S.NO', 16, y + 5.7);
+        doc.text('UID', 28, y + 5.7);
+        doc.text('NAME', 62, y + 5.7);
+        doc.text('DATE & TIME (IST)', 121, y + 5.7);
+        doc.text('AMOUNT (INR)', 193, y + 5.7, { align: 'right' });
         y += 8.5;
       };
 
@@ -4551,19 +4732,19 @@
         doc.rect(14, y, 182, 8.5, 'S');
         doc.setTextColor(11, 28, 48);
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.text(String(idx + 1), 17, y + 5.7);
+        doc.setFontSize(8.5);
+        doc.text(String(idx + 1), 16, y + 5.7);
         doc.setFont('courier', 'bold');
-        doc.text(String(e.uid || '-'), 30, y + 5.7);
+        doc.text(String(e.uid || '-'), 28, y + 5.7);
         doc.setFont('helvetica', 'bold');
         const entrySuffix = e.batchIndex > 1 ? ` (${e.entryLabel})` : '';
-        doc.text(doc.splitTextToSize(`${String(e.name || '-').toUpperCase()}${entrySuffix}`, isOverall ? 62 : 95)[0], 66, y + 5.7);
-        if (isOverall) {
-          doc.setFont('helvetica', 'normal');
-          doc.text(String(e.dateLabel || '-'), 132, y + 5.7);
-        }
+        doc.text(doc.splitTextToSize(`${String(e.name || '-').toUpperCase()}${entrySuffix}`, 56)[0], 62, y + 5.7);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.8);
+        doc.text(doc.splitTextToSize(String(e.dateTimeLabel || e.dateLabel || '-'), 43)[0], 121, y + 5.7);
         doc.setFont('helvetica', 'bold');
-        doc.text(`Rs. ${Number(e.amount || 0).toFixed(2)}`, 192, y + 5.7, { align: 'right' });
+        doc.setFontSize(8.5);
+        doc.text(`Rs. ${Number(e.amount || 0).toFixed(2)}`, 193, y + 5.7, { align: 'right' });
         y += 8.5;
       });
 
@@ -4632,7 +4813,7 @@
           'Phone Number': String(matchedApp.phone || 'Not Provided'),
           'Club Name': String(matchedApp.club || 'Not Provided'),
           'Categories': String(e.codesText || '-'),
-          'Date (IST)': String(e.dateLabel || '-'),
+          'Date & Time (IST)': String(e.dateTimeLabel || e.dateLabel || '-'),
           'Amount (INR)': Number(e.amount || 0)
         };
       });
@@ -4644,7 +4825,7 @@
         'Phone Number': '',
         'Club Name': '',
         'Categories': `${entries.length} Entries`,
-        'Date (IST)': isOverall ? 'All Dates' : ((activeGroup && activeGroup.label) || '-'),
+        'Date & Time (IST)': isOverall ? 'All Dates' : ((activeGroup && activeGroup.label) || '-'),
         'Amount (INR)': Number(totalAmount || 0)
       });
       const fileSlug = isOverall
