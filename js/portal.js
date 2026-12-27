@@ -1769,27 +1769,8 @@
     }
     perf.mark(trace, 'memoryMiss');
 
-    // 2. Parallel IndexedDB lookup instead of sequential IDB opens
-    const idbKeys = Array.from(new Set([proofPath, cleanUid ? `uid:${cleanUid}` : ''].filter(Boolean)));
-    if (idbKeys.length > 0) {
-      const idbResults = await Promise.all(idbKeys.map((k) => getPaymentProofBlobLocally(k)));
-      for (const localEntry of idbResults) {
-        if (localEntry && localEntry.blob) {
-          const entry = {
-            uid: cleanUid,
-            blob: localEntry.blob,
-            name: app.paymentProofName || localEntry.name,
-            source: 'indexeddb'
-          };
-          if (proofPath) cachePaymentProofInMemory(`path:${proofPath}`, entry);
-          if (cleanUid) cachePaymentProofInMemory(`uid:${cleanUid}::${proofPath}`, entry);
-          perf.mark(trace, 'idbHit');
-          const perfStats = perf.end(trace, { source: 'indexeddb', ok: true });
-          return { ok: true, blob: localEntry.blob, name: entry.name, source: 'indexeddb', perf: perfStats };
-        }
-      }
-    }
-    perf.mark(trace, 'idbMiss');
+    // 2. Fetch directly from cloud (never serve stale browser IndexedDB proof blobs)
+    perf.mark(trace, 'cloudLookup');
 
     // 3. Direct Supabase private bucket fetch using exact DB path + in-flight deduplication + cache writeback
     if (isStoragePath && SUPABASE_CONFIG.isConfigured() && typeof fetch === 'function') {
@@ -1821,11 +1802,6 @@
           const memEntry = { uid: cleanUid, blob, name: resolvedName, source: 'supabase' };
           cachePaymentProofInMemory(`path:${proofPath}`, memEntry);
           if (cleanUid) cachePaymentProofInMemory(`uid:${cleanUid}::${proofPath}`, memEntry);
-          // Persist in IndexedDB in the background so reload/re-open stays instant
-          savePaymentProofBlobLocally(proofPath, blob, {
-            name: resolvedName,
-            mimeType: blob.type || app.paymentProofMimeType || 'image/jpeg'
-          }).catch(() => { });
           return { ok: true, blob, name: resolvedName, source: 'supabase', fetchMs, blobMs };
         })();
         inFlightProofDownloads.set(inflightKey, downloadPromise);
@@ -2194,11 +2170,7 @@
     const res = await supabaseRpc('get_participant_status_by_aadhaar', { p_aadhaar: clean });
     if (res.ok && Array.isArray(res.data)) {
       if (res.data.length > 0) {
-        const localApps = getApplications();
-        const mapped = res.data.map((row) => {
-          const localMatch = localApps.find((a) => String(a.uid || '').toUpperCase() === String(row.uid || '').toUpperCase());
-          return mapSupabaseRowToApp(row, localMatch);
-        });
+        const mapped = res.data.map((row) => mapSupabaseRowToApp(row, null));
         if (mapped[0] && mapped[0].uid) {
           const canonicalUid = String(mapped[0].uid).trim().toUpperCase();
           updateState((s) => {
@@ -2206,39 +2178,22 @@
             s._remoteAadhaarApps = s._remoteAadhaarApps || {};
             s._remoteAadhaarUidMap[clean] = canonicalUid;
             s._remoteAadhaarApps[clean] = deepClone(mapped[0]);
-            if (Array.isArray(s.applications)) {
-              mapped.forEach((mApp) => {
-                const mUid = String(mApp.uid || '').trim().toUpperCase();
-                const idx = s.applications.findIndex((a) => String((a && a.uid) || '').trim().toUpperCase() === mUid);
-                if (idx >= 0) s.applications[idx] = Object.assign({}, s.applications[idx], deepClone(mApp));
-                else s.applications.push(deepClone(mApp));
-              });
-            }
           });
         }
         return { ok: true, aadhaar: clean, applications: mapped };
       }
 
-      // Authoritative 0-row response from Supabase: purge stale cached records for this Aadhaar so deleted dummy data never resurfaces
+      // Authoritative 0-row response from Supabase: purge any stale draft mapping for this Aadhaar
       updateState((s) => {
         if (s._remoteAadhaarApps) delete s._remoteAadhaarApps[clean];
         if (s._remoteAadhaarUidMap) delete s._remoteAadhaarUidMap[clean];
         if (s._returningBaseApp && normalizeAadhaar(s._returningBaseApp.aadhaarNumber) === clean) {
           s._returningBaseApp = null;
         }
-        if (Array.isArray(s.applications)) {
-          s.applications = s.applications.filter((a) => {
-            if (a && a.isDemoLocalhost) return true;
-            return normalizeAadhaar(a && a.aadhaarNumber) !== clean;
-          });
-        }
       });
       return { ok: true, aadhaar: clean, applications: [], fromSupabaseEmpty: true };
     }
-    if (!isLocalhost5500Origin() && window.location.protocol !== 'file:' && SUPABASE_CONFIG.isConfigured()) {
-      return { ok: false, error: res.error || 'Could not reach database to verify Aadhaar. Please try again.' };
-    }
-    return lookupApplicationsByAadhaar(clean);
+    return { ok: false, error: res.error || 'Could not reach Supabase database to verify Aadhaar. Please try again.' };
   }
 
   let inFlightAdminLoginPromise = null;
@@ -2359,10 +2314,8 @@
       }).catch(() => ({ ok: true }))
     ]);
     if (!res.ok) {
-      return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: getApplications() };
+      return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: [] };
     }
-    const stNow = getState();
-    const localApps = Array.isArray(stNow.applications) ? stNow.applications : [];
     const remoteRows = Array.isArray(res.data) ? res.data : [];
     const schemaNeedsMigration = (sightProbe && !sightProbe.ok && sightProbe.status === 400) || remoteRows.some((r) => r && (
       !Object.prototype.hasOwnProperty.call(r, 'payment_status') ||
@@ -2372,16 +2325,10 @@
     const mapped = remoteRows.map((row) => {
       const uNorm = String(row.uid || '').trim().toUpperCase();
       if (uNorm) remoteUidSet.add(uNorm);
-      const localMatch = localApps.find((a) => String(a.uid || '').trim().toUpperCase() === uNorm);
-      return mapSupabaseRowToApp(row, localMatch);
+      return mapSupabaseRowToApp(row, null);
     });
 
-    // Only keep localhost-only synthetic demo records during local localhost preview; live Admin Dashboard shows authoritative Supabase records only.
-    const preservedDemoApps = isLocalhost5500Origin()
-      ? localApps.filter((a) => a && a.isDemoLocalhost && !remoteUidSet.has(String(a.uid || '').trim().toUpperCase()))
-      : [];
-
-    const merged = mapped.concat(preservedDemoApps).sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
+    const merged = mapped.slice().sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
     updateState((s) => {
       s.applications = merged;
       s._remoteTakenUids = Array.from(remoteUidSet);
@@ -2527,26 +2474,17 @@
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
     const uidNorm = String(uid || '').trim().toUpperCase();
-    const existingLocal = getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm);
-    const prevResults = getResultsState(false);
-    const matchedResEntries = (prevResults.entries || []).filter((e) => String(e.uid || '').trim().toUpperCase() === uidNorm);
     const res = await supabaseRpc('admin_delete_registration', {
       p_admin_id: admin.adminId || admin.username,
       p_password: admin._authPass,
       p_uid: uidNorm
     });
-    if ((res && res.ok) || (existingLocal && existingLocal.isDemoLocalhost)) {
-      if (existingLocal) {
-        saveLocalUndoBackup('single', [existingLocal], {
-          released: Boolean(prevResults.released),
-          releasedAt: prevResults.releasedAt || '',
-          entries: matchedResEntries
-        });
-      }
+    if (res && res.ok) {
+      clearLocalUndoBackup();
       deleteApplication(uidNorm);
       return { ok: true, uid: uidNorm };
     }
-    return { ok: false, error: (res && res.error) || 'Failed to delete registration from database.' };
+    return { ok: false, error: (res && res.error) || 'Failed to delete registration from Supabase database.' };
   }
 
   async function clearAllPaymentProofsIndexedDb() {
@@ -2597,8 +2535,6 @@
 
     const adminId = admin.adminId || admin.username;
     const pass = admin._authPass;
-    const preDeleteApps = getApplications();
-    const preDeleteResults = getResultsState(false);
 
     let res = await supabaseRpc('admin_delete_all_registrations', {
       p_admin_id: adminId,
@@ -2646,7 +2582,7 @@
       return { ok: false, error: res.error || 'Failed to delete all database records.' };
     }
 
-    saveLocalUndoBackup('delete_all', preDeleteApps, preDeleteResults);
+    clearLocalUndoBackup();
     clearAllLocalApplicationsState();
     await clearAllPaymentProofsIndexedDb();
     return {
@@ -2660,10 +2596,7 @@
 
   async function getDeletedBackupStatusAsync() {
     const admin = requireAdminAuth();
-    const localBackup = getLocalUndoBackup();
-    const localCount = (localBackup && Array.isArray(localBackup.apps)) ? localBackup.apps.length : 0;
-    const localResCount = (localBackup && localBackup.results && Array.isArray(localBackup.results.entries)) ? localBackup.results.entries.length : 0;
-
+    clearLocalUndoBackup();
     if (admin && admin._authPass) {
       const rpcRes = await supabaseRpc('admin_get_latest_deleted_snapshot', {
         p_admin_id: admin.adminId || admin.username,
@@ -2682,20 +2615,6 @@
         };
       }
     }
-
-    if (localCount > 0 || localResCount > 0) {
-      return {
-        ok: true,
-        hasBackup: true,
-        source: 'local',
-        snapshotId: null,
-        kind: (localBackup && localBackup.kind) || 'delete_all',
-        count: localCount,
-        resultsCount: localResCount,
-        createdAt: (localBackup && localBackup.createdAt) || ''
-      };
-    }
-
     return { ok: true, hasBackup: false, count: 0, resultsCount: 0 };
   }
 
@@ -2706,7 +2625,7 @@
     const adminId = admin.adminId || admin.username;
     const pass = admin._authPass;
 
-    // 1. Prefer authoritative server snapshot restore when available
+    // Cloud snapshot restore from Supabase only
     const rpcRes = await supabaseRpc('admin_restore_deleted_snapshot', {
       p_admin_id: adminId,
       p_password: pass,
@@ -2724,59 +2643,13 @@
       };
     }
 
-    // 2. Fallback restore from local pre-delete backup snapshot
-    const localBackup = getLocalUndoBackup();
-    if (!localBackup || !Array.isArray(localBackup.apps) || localBackup.apps.length === 0) {
-      return { ok: false, error: (rpcRes && rpcRes.error) || 'No deleted backup found to retrieve.' };
-    }
-
-    updateState((s) => { s._deletedUids = []; });
-    let restoredRegs = 0;
-    for (const app of localBackup.apps) {
-      if (!app || !app.uid) continue;
-      updateApplication(app.uid, app);
-      const syncRes = await syncRegistrationToSupabase(app);
-      if (syncRes && syncRes.ok) {
-        await updateAdminApplicationAsync(app.uid, {
-          status: app.status || 'pending',
-          paymentStatus: app.paymentStatus || 'pending_verification',
-          paymentVerifiedAt: app.paymentVerifiedAt || '',
-          paymentVerifiedBy: app.paymentVerifiedBy || '',
-          paymentRejectionReason: app.paymentRejectionReason || '',
-          selectedEvents: Array.isArray(app.selectedEvents) ? app.selectedEvents : [],
-          relayWindow: app.relayWindow || 'Tentative',
-          utr: app.utr || '',
-          docs: app.docs || undefined
-        });
-        restoredRegs += 1;
-      }
-    }
-
-    let restoredResults = 0;
-    const backupEntries = (localBackup.results && Array.isArray(localBackup.results.entries)) ? localBackup.results.entries : [];
-    for (const ent of backupEntries) {
-      if (!ent) continue;
-      const rSave = await saveAdminResultAsync(ent);
-      if (rSave && rSave.ok) restoredResults += 1;
-    }
-    if (localBackup.results && localBackup.results.released) {
-      await setAdminResultsReleasedAsync(true);
-    }
-
-    clearLocalUndoBackup();
-    await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
-    return {
-      ok: true,
-      source: 'local',
-      restoredRegistrations: restoredRegs || localBackup.apps.length,
-      restoredResults
-    };
+    return { ok: false, error: (rpcRes && rpcRes.error) || 'No Supabase deleted snapshot found to retrieve.' };
   }
 
   async function fetchPublicResultsAsync() {
     const settingsRes = await supabaseSelect('results_settings?select=released,released_at&limit=1');
     if (!settingsRes.ok || !Array.isArray(settingsRes.data) || settingsRes.data.length === 0) {
-      return getResultsState(true);
+      return { released: false, releasedAt: '', entries: [] };
     }
     const cfg = settingsRes.data[0];
     if (!cfg.released) {
@@ -2825,7 +2698,7 @@
       p_password: admin._authPass
     });
     if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) {
-      return getResultsState(false);
+      return { released: false, releasedAt: '', entries: [] };
     }
     const row = res.data[0];
     const localApps = getApplications();

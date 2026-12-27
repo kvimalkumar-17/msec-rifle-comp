@@ -152,9 +152,9 @@
   <div class="w-full bg-gradient-to-b from-white via-[#fafcff] to-[#eff4ff] border-b border-[#003f8a]/15">
     <div class="h-1 w-full bg-gradient-to-r from-[#003f8a] via-[#c6932b] to-[#003f8a]"></div>
     <div
-      class="max-w-7xl mx-auto py-4 sm:py-5 px-gutter grid grid-cols-2 md:grid-cols-[auto_1fr_auto] items-center gap-y-3 gap-x-4 md:gap-x-8">
+      class="max-w-7xl mx-auto py-3 sm:py-5 px-3 sm:px-gutter grid grid-cols-2 md:grid-cols-[auto_1fr_auto] items-center gap-y-2.5 sm:gap-y-3 gap-x-3 sm:gap-x-4 md:gap-x-8">
       <a href="index.html"
-        class="order-1 justify-self-start md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl p-1.5 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
+        class="order-1 justify-self-start md:justify-self-auto w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-2xl p-1 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
         <img alt="Mepco Schlenk Engineering College Institutional Crest" class="w-full h-full object-contain"
           src="assets/msec-crest.png">
       </a>
@@ -187,7 +187,7 @@
         </div>
       </div>
       <a href="about-club.html"
-        class="order-2 md:order-3 justify-self-end md:justify-self-auto w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl p-1.5 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
+        class="order-2 md:order-3 justify-self-end md:justify-self-auto w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-2xl p-1 sm:p-2 bg-white ring-1 ring-[#003f8a]/15 hover:ring-[#c6932b]/60 shadow-[0_4px_16px_rgba(0,63,138,0.08)] flex items-center justify-center overflow-hidden shrink-0 transition-all">
         <img alt="MSEC Air Rifle Club Logo" class="w-full h-full object-contain" src="assets/club-shield.png">
       </a>
     </div>
@@ -196,8 +196,8 @@
   <!-- World-Class Executive Navigation Bar -->
   <header
     class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,40,84,0.08)] border-b border-[#003f8a]/15">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-2 xl:gap-space-sm">
-      <a href="index.html" class="flex items-center gap-2 shrink-0 group">
+    <div class="h-16 w-full max-w-7xl mx-auto px-3 sm:px-gutter flex items-center justify-between gap-2 xl:gap-space-sm">
+      <a href="index.html" class="flex items-center gap-2 min-w-0 shrink group">
         <img src="assets/club-shield.png" alt="MSEC Air Rifle Club"
           class="w-8 h-8 xl:w-9 xl:h-9 object-contain shrink-0 drop-shadow-sm">
         <div class="flex flex-col leading-none">
@@ -337,7 +337,7 @@
 
     <div id="adminAuthorizedContent" class="hidden">
       <!-- Top Admin Console Header -->
-      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-space-lg px-4 lg:px-6">
+      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-4 sm:py-space-lg px-3 sm:px-4 lg:px-6">
         <div class="max-w-[1440px] mx-auto space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
@@ -350,19 +350,19 @@
                 Admin Dashboard
               </h1>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0">
               <button type="button" id="adminRefreshBtn" onclick="refreshAdminData(false)"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">sync</span>
                 <span>Refresh</span>
               </button>
               <button type="button" onclick="openAdminCredentialsModal()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
                 <span>Username &amp; Password</span>
               </button>
               <button type="button" onclick="handleAdminSignOut()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container text-sm font-bold transition-colors">
+                class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-error/40 bg-surface-container-lowest text-error hover:bg-error-container text-xs sm:text-sm font-bold transition-colors">
                 <span class="material-symbols-outlined text-[18px]">logout</span>
                 <span>Sign Out</span>
               </button>
@@ -370,11 +370,11 @@
           </div>
 
           <!-- Unified Executive Quick Tools Row -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-outline-variant/30">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-3 border-t border-outline-variant/30">
             <!-- 3-Dash Statistics Selector Menu -->
             <div id="statsMenuWrapper" class="relative">
               <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">menu</span>
                 <span id="statsMenuActiveLabel">Statistics</span>
               </button>
@@ -422,19 +422,19 @@
             </div>
 
             <button type="button" id="toggleFeeReportBtn" onclick="toggleFeeReportSection()"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
               <span class="material-symbols-outlined text-[18px]">calendar_month</span>
               <span>Date-Wise Fees</span>
             </button>
             <button type="button" id="toggleResultPubBtn" onclick="toggleResultPublicationSection()"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-sm font-bold shadow-sm transition-colors">
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
               <span class="material-symbols-outlined text-[18px]">emoji_events</span>
               <span>Result Publication</span>
               <span id="navResultReleasePill"
                 class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-container text-secondary">Draft</span>
             </button>
             <a href="participant-status.html"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high text-sm font-semibold transition-colors">
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-secondary hover:bg-surface-container-high text-xs sm:text-sm font-semibold transition-colors">
               <span class="material-symbols-outlined text-[18px]">query_stats</span>
               <span>Participant Tracker</span>
             </a>
@@ -446,7 +446,7 @@
       </section>
 
       <!-- Main Dashboard Workspace -->
-      <div class="max-w-[1440px] mx-auto px-4 lg:px-6 py-space-lg space-y-space-lg">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-space-lg space-y-4 sm:space-y-space-lg">
         <!-- Subtle Dismissible Schema Sync Banner (shown only if Supabase SQL columns are missing) -->
         <div id="adminSchemaNoticeBanner"
           class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-space-md py-3 flex flex-wrap items-center justify-between gap-2 text-body-sm">
@@ -473,7 +473,7 @@
               <p class="font-body-sm text-secondary">Live lunch count calculated across all registered participants.</p>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-space-sm text-center sm:text-left">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-space-sm text-center sm:text-left">
             <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200">
               <span class="block text-[11px] font-bold uppercase text-emerald-800">Yes</span>
               <strong id="adminLunchYesCount" class="font-headline-sm font-extrabold text-emerald-900">0</strong>
@@ -509,7 +509,7 @@
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
             <button type="button" id="regGateBtnOpen" onclick="handleAdminRegModeChange('open')"
               class="px-3.5 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container font-label-md font-bold transition-colors">
               Force Open
@@ -539,7 +539,7 @@
                   overall grand total, and download official PDFs.</p>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
               <button type="button" onclick="exportFeeReportPdf('date', 'download')"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">download</span>
@@ -632,7 +632,7 @@
                   from Participant Home Page until you click Release.</p>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
               <button type="button" onclick="handleReleaseResults(true)"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">campaign</span>
@@ -1819,7 +1819,7 @@
 
       const proofPath = String(app.paymentProofPath || '').trim();
       const useDriveOnly = typeof proofIndex === 'number' || !proofPath || proofPath.startsWith('drive:');
-      // Check fast local cache (Memory / IndexedDB) first when proofIndex is not explicitly specified
+      // Check in-session memory cache first, otherwise always fetch fresh from Google Drive / Supabase Cloud
       let res = (typeof proofIndex !== 'number' && (pInfo.hasProof || proofPath))
         ? await MSECPortal.fetchPaymentProofBlobAsync(app)
         : { ok: false };
@@ -1827,8 +1827,8 @@
       let proofCount = Number((res && res.proofCount) || 0);
       let resolvedIdx = typeof proofIndex === 'number' ? proofIndex : Number((res && res.proofIndex) || 0);
 
-      // Fetch from Google Drive (primary remote storage for payment proofs) & cache locally for instant re-view
-      if (!res.ok || !res.blob || useDriveOnly && !(res.source === 'memory' || res.source === 'indexeddb')) {
+      // Fetch directly from Google Drive (cloud storage) & keep in page memory only for active session
+      if (!res.ok || !res.blob || useDriveOnly && res.source !== 'memory') {
         const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -1852,12 +1852,6 @@
             };
             if (proofPath) MSECPortal.cachePaymentProofInMemory(`path:${proofPath}`, memEntry);
             MSECPortal.cachePaymentProofInMemory(`uid:${String(app.uid).toUpperCase()}::${proofPath}`, memEntry);
-            if (MSECPortal.savePaymentProofBlobLocally && proofPath) {
-              MSECPortal.savePaymentProofBlobLocally(proofPath, driveRes.blob, {
-                name: driveRes.fileName || app.paymentProofName || 'payment-proof.png',
-                mimeType: driveRes.blob.type || app.paymentProofMimeType || 'image/jpeg'
-              }).catch(() => { });
-            }
           }
         }
       }
@@ -4736,14 +4730,10 @@
       populateAdminEventFilterOptions();
       populateResultCategoryOptions();
 
-      const cachedApps = MSECPortal.getApplications();
-      if (Array.isArray(cachedApps) && cachedApps.length > 0) {
-        renderQueue();
-      } else {
-        const tbody = document.getElementById('scrutinyTableBody');
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7" class="p-space-lg text-center text-secondary font-body-md"><span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md text-primary animate-spin">sync</span><span>Loading registrations from Supabase...</span></span></td></tr>`;
-        }
+      // Always load live registrations straight from Supabase Cloud (never display stale localStorage cache)
+      const tbody = document.getElementById('scrutinyTableBody');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-space-lg text-center text-secondary font-body-md"><span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md text-primary animate-spin">sync</span><span>Loading live registrations from Supabase...</span></span></td></tr>`;
       }
 
       try {
