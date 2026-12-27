@@ -4625,15 +4625,31 @@
       if (btnAuto) btnAuto.className = `px-3.5 py-2 rounded-lg font-label-md font-bold transition-colors ${mode === 'auto' ? 'bg-primary text-white shadow-sm' : 'border border-primary/40 text-primary hover:bg-surface-container'}`;
     }
 
-    function handleAdminRegModeChange(mode) {
-      const res = MSECPortal.setRegistrationMode(mode);
-      renderAdminRegGateControl();
-      MSECPortal.showToast(
-        res.mode === 'locked'
-          ? 'Registration locked portal-wide by Admin.'
-          : (res.mode === 'open' ? 'Registration opened portal-wide by Admin.' : `Registration set to Auto Cutoff (${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}).`),
-        res.locked ? 'warning' : 'success'
-      );
+    async function handleAdminRegModeChange(mode) {
+      const btns = ['regGateBtnOpen', 'regGateBtnLock', 'regGateBtnAuto'].map((id) => document.getElementById(id)).filter(Boolean);
+      btns.forEach((b) => { b.disabled = true; });
+      try {
+        const res = MSECPortal.setAdminRegistrationModeAsync
+          ? await MSECPortal.setAdminRegistrationModeAsync(mode)
+          : Object.assign({ ok: true }, MSECPortal.setRegistrationMode(mode));
+        renderAdminRegGateControl();
+        if (!res.ok) {
+          if (res.needsSql) {
+            const banner = document.getElementById('adminSchemaNoticeBanner');
+            if (banner) banner.classList.remove('hidden');
+          }
+          MSECPortal.showToast(res.error || 'Could not save Registration Gate status to database.', 'error');
+          return;
+        }
+        MSECPortal.showToast(
+          res.mode === 'locked'
+            ? 'Registration LOCKED portal-wide for all users!'
+            : (res.mode === 'open' ? 'Registration OPENED portal-wide for all users!' : `Registration set to Auto Cutoff (${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}).`),
+          res.locked ? 'warning' : 'success'
+        );
+      } finally {
+        btns.forEach((b) => { b.disabled = false; });
+      }
     }
 
     function handleAdminSignOut() {
@@ -4691,7 +4707,11 @@
           return rRes;
         });
 
-        await Promise.allSettled([appsTask, resultsTask, refreshUndoBackupBanner()]);
+        const regModeTask = MSECPortal.fetchRegistrationModeAsync
+          ? MSECPortal.fetchRegistrationModeAsync().then(() => { renderAdminRegGateControl(); })
+          : Promise.resolve();
+
+        await Promise.allSettled([appsTask, resultsTask, regModeTask, refreshUndoBackupBanner()]);
         lastAdminSyncMs = Date.now();
         if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: true });
       } finally {

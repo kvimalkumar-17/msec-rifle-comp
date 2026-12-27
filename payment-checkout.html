@@ -1613,12 +1613,26 @@
       MSECPortal.downloadPaymentDocumentPdf(appRecord, 'receipt');
     }
 
+    function enforceCheckoutRegistrationLockGate() {
+      if (!MSECPortal.isRegistrationLocked()) return false;
+      const lockedMsg = MSECPortal.getRegistrationMode() === 'locked'
+        ? 'Registration is currently locked by Admin.'
+        : `Registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`;
+      const cMain = document.getElementById('checkoutMain');
+      if (cMain) cMain.classList.add('hidden');
+      MSECPortal.showToast(lockedMsg, 'error');
+      setTimeout(() => window.location.replace('index.html'), 900);
+      return true;
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
-      if (MSECPortal.isRegistrationLocked()) {
-        MSECPortal.showToast(`Registration closed on ${MSECPortal.COMPETITION_CONFIG.regDeadlineLabel}.`, 'error');
-        setTimeout(() => window.location.replace('index.html'), 900);
-        return;
+      if (MSECPortal.fetchRegistrationModeAsync) {
+        await MSECPortal.fetchRegistrationModeAsync(2500).catch(() => { });
       }
+      if (enforceCheckoutRegistrationLockGate()) return;
+      window.addEventListener('msec-reg-mode-changed', () => {
+        enforceCheckoutRegistrationLockGate();
+      });
       const st = MSECPortal.ensureRegistrationDraft();
       document.getElementById('checkoutMain').classList.remove('hidden');
 

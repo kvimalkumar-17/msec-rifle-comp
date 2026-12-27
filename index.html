@@ -888,6 +888,9 @@
       function pad(n) {
         return String(Math.max(0, Math.floor(n))).padStart(2, '0');
       }
+      const lockBoxInit = document.getElementById('regLockCountdown');
+      const initialLockBoxHtml = lockBoxInit ? lockBoxInit.innerHTML : '';
+      const initialLockBoxClass = lockBoxInit ? lockBoxInit.className : '';
 
       function tick() {
         const now = Date.now();
@@ -931,6 +934,10 @@
             ? 'Registration is currently paused / locked by Admin Control.'
             : `All online entries closed (${cfg.regDeadlineLabel}).`;
         } else {
+          if (lockBox && initialLockBoxHtml && !document.getElementById('regCdDays')) {
+            lockBox.className = initialLockBoxClass;
+            lockBox.innerHTML = initialLockBoxHtml;
+          }
           const targetIso = pricing.tier === 'late' ? cfg.lateDeadlineIso : cfg.normalDeadlineIso;
           const targetMs = new Date(targetIso || cfg.regDeadlineIso).getTime();
           const effectiveDiff = Math.max(0, targetMs - now);
@@ -965,6 +972,12 @@
 
       tick();
       setInterval(tick, 1000);
+      window.addEventListener('msec-reg-mode-changed', tick);
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.MSECPortal && MSECPortal.fetchRegistrationModeAsync) {
+          MSECPortal.fetchRegistrationModeAsync(2500).then(tick).catch(() => {});
+        }
+      });
     })();
 
     function escapeHomeHtml(str) {

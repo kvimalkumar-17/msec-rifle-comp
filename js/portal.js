@@ -85,7 +85,12 @@
     }
   };
 
+  let cachedRemoteRegMode = null;
+
   function getRegistrationMode() {
+    if (cachedRemoteRegMode && ['auto', 'open', 'locked'].includes(cachedRemoteRegMode)) {
+      return cachedRemoteRegMode;
+    }
     const mode = String((getState() && getState().registrationOverride) || 'auto').toLowerCase();
     return ['auto', 'open', 'locked'].includes(mode) ? mode : 'auto';
   }
@@ -94,10 +99,79 @@
     const clean = ['auto', 'open', 'locked'].includes(String(mode || '').toLowerCase())
       ? String(mode).toLowerCase()
       : 'auto';
+    cachedRemoteRegMode = clean;
     updateState((s) => {
       s.registrationOverride = clean;
     });
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('msec-reg-mode-changed', { detail: { mode: clean, locked: isRegistrationLocked() } }));
+    }
     return { mode: clean, locked: isRegistrationLocked() };
+  }
+
+  async function fetchRegistrationModeAsync(timeoutMs) {
+    if (!SUPABASE_CONFIG.isConfigured() || typeof fetch !== 'function' || (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:')) {
+      return { ok: false, mode: getRegistrationMode(), locked: isRegistrationLocked() };
+    }
+    try {
+      const ms = typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 3500;
+      const res = await fetchWithTimeout(`${SUPABASE_CONFIG.url}/rest/v1/results_settings?select=registration_mode&limit=1`, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          apikey: SUPABASE_CONFIG.publishableKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`
+        }
+      }, ms);
+      if (!res.ok) {
+        return { ok: false, mode: getRegistrationMode(), locked: isRegistrationLocked() };
+      }
+      const rows = await res.json().catch(() => []);
+      const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (row && typeof row.registration_mode === 'string') {
+        const clean = ['auto', 'open', 'locked'].includes(row.registration_mode.toLowerCase())
+          ? row.registration_mode.toLowerCase()
+          : 'auto';
+        const prev = getRegistrationMode();
+        cachedRemoteRegMode = clean;
+        updateState((s) => { s.registrationOverride = clean; });
+        if (clean !== prev && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('msec-reg-mode-changed', { detail: { mode: clean, locked: isRegistrationLocked() } }));
+        }
+        return { ok: true, mode: clean, locked: isRegistrationLocked() };
+      }
+    } catch (e) { }
+    return { ok: false, mode: getRegistrationMode(), locked: isRegistrationLocked() };
+  }
+
+  async function setAdminRegistrationModeAsync(mode) {
+    const clean = ['auto', 'open', 'locked'].includes(String(mode || '').toLowerCase())
+      ? String(mode).toLowerCase()
+      : 'auto';
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, mode: getRegistrationMode(), locked: isRegistrationLocked(), error: 'Admin session expired. Please sign in again.' };
+    }
+    const res = await supabaseRpc('admin_set_registration_mode', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_mode: clean
+    });
+    if (!res.ok) {
+      const errMsg = String(res.error || '');
+      const needsSql = res.status === 404 || /Could not find the function|registration_mode/i.test(errMsg);
+      return {
+        ok: false,
+        needsSql,
+        mode: getRegistrationMode(),
+        locked: isRegistrationLocked(),
+        error: needsSql
+          ? 'Run updated supabase/schema.sql in Supabase SQL Editor to enable global portal-wide Lock/Open sync.'
+          : (errMsg || 'Could not update registration gate mode in Supabase.')
+      };
+    }
+    const saved = setRegistrationMode(clean);
+    return { ok: true, mode: saved.mode, locked: saved.locked };
   }
 
   function getPricingTier(nowMs) {
@@ -1819,6 +1893,16 @@
   async function preflightRegistrationDbAsync(appRecord) {
     if (!appRecord || !SUPABASE_CONFIG.isConfigured() || window.location.protocol === 'file:') {
       return { ok: true };
+    }
+    await fetchRegistrationModeAsync(2500);
+    if (isRegistrationLocked()) {
+      return {
+        ok: false,
+        locked: true,
+        error: getRegistrationMode() === 'locked'
+          ? 'Registration is currently LOCKED by Admin. Submissions are paused.'
+          : `Online registration closed on ${COMPETITION_CONFIG.regDeadlineLabel}.`
+      };
     }
     const localSight = validateSightCombination(appRecord.selectedEvents || []);
     if (!localSight.ok) return { ok: false, error: localSight.message };
@@ -4441,12 +4525,17 @@
       if (!link.closest('nav')) {
         link.setAttribute('href', target);
       }
-      if (isRegistrationLocked()) {
-        link.addEventListener('click', (e) => {
+      link.addEventListener('click', (e) => {
+        if (isRegistrationLocked()) {
           e.preventDefault();
-          showToast(`Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}.`, 'warning');
-        });
-      }
+          showToast(
+            getRegistrationMode() === 'locked'
+              ? 'Registration is currently locked by Admin.'
+              : `Registration locked on ${COMPETITION_CONFIG.regDeadlineLabel}.`,
+            'warning'
+          );
+        }
+      });
     });
 
     // Admin Dashboard link goes to admin-login.html unless logged in as Admin
@@ -4960,6 +5049,8 @@
     EMPTY_ATHLETE,
     getRegistrationMode,
     setRegistrationMode,
+    fetchRegistrationModeAsync,
+    setAdminRegistrationModeAsync,
     getPricingTier,
     isRegistrationLocked,
     openRangeModal,
@@ -5085,10 +5176,12 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       wireGlobalNavigation();
+      fetchRegistrationModeAsync();
       loadOfficialPdfLogos();
     });
   } else {
     wireGlobalNavigation();
+    fetchRegistrationModeAsync();
     loadOfficialPdfLogos();
   }
 })();

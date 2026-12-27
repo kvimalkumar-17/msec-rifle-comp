@@ -178,11 +178,14 @@ create table if not exists public.results_settings (
   id integer primary key default 1 check (id = 1),
   released boolean not null default false,
   released_at text not null default '',
+  registration_mode text not null default 'auto',
   updated_at timestamptz not null default now()
 );
 
-insert into public.results_settings (id, released, released_at)
-values (1, false, '')
+alter table public.results_settings add column if not exists registration_mode text not null default 'auto';
+
+insert into public.results_settings (id, released, released_at, registration_mode)
+values (1, false, '', 'auto')
 on conflict (id) do nothing;
 
 create table if not exists public.result_entries (
@@ -315,9 +318,20 @@ declare
   v_has_existing boolean := false;
   v_next_order integer;
   v_row public.registrations;
+  v_reg_mode text := 'auto';
 begin
   if v_uid = '' then
     raise exception 'UID is required';
+  end if;
+
+  select coalesce(rs.registration_mode, 'auto') into v_reg_mode
+  from public.results_settings rs
+  where rs.id = 1
+  limit 1;
+  v_reg_mode := lower(trim(coalesce(v_reg_mode, 'auto')));
+
+  if v_reg_mode = 'locked' then
+    raise exception 'Online registration is currently locked by Admin.';
   end if;
 
   if v_is_issf and jsonb_typeof(coalesce(v_events, '[]'::jsonb)) = 'array' then
@@ -372,7 +386,7 @@ begin
   select * into v_existing from public.registrations where upper(uid) = v_uid limit 1;
   v_has_existing := found;
 
-  if now() > v_late_cutoff and not (v_has_existing and v_existing.payment_status = 'verified') then
+  if v_reg_mode <> 'open' and now() > v_late_cutoff and not (v_has_existing and v_existing.payment_status = 'verified') then
     raise exception 'Online and late registration closed on 23 January 2027 at 9:30 PM IST.';
   end if;
 
@@ -1219,6 +1233,32 @@ begin
 end;
 $$;
 
+create or replace function public.admin_set_registration_mode(p_admin_id text, p_password text, p_mode text)
+returns public.results_settings
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_mode text := lower(trim(coalesce(p_mode, 'auto')));
+  v_row public.results_settings;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  if v_mode not in ('auto', 'open', 'locked') then
+    raise exception 'Invalid registration mode. Must be auto, open, or locked.';
+  end if;
+  insert into public.results_settings (id, released, released_at, registration_mode, updated_at)
+  values (1, false, '', v_mode, now())
+  on conflict (id) do update set
+    registration_mode = excluded.registration_mode,
+    updated_at = now()
+  returning * into v_row;
+  return v_row;
+end;
+$$;
+
 grant execute on function public.upsert_registration(jsonb) to anon, authenticated;
 grant execute on function public.get_participant_status_by_aadhaar(text) to anon, authenticated;
 grant execute on function public.get_payment_status_by_uid(text) to anon, authenticated;
@@ -1235,3 +1275,4 @@ grant execute on function public.admin_list_results(text, text) to anon, authent
 grant execute on function public.admin_save_result(text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_result(text, text, text) to anon, authenticated;
 grant execute on function public.admin_set_results_released(text, text, boolean, text) to anon, authenticated;
+grant execute on function public.admin_set_registration_mode(text, text, text) to anon, authenticated;
