@@ -339,12 +339,12 @@
               <span>Documents</span>
             </button>
             <span class="hidden lg:block flex-1 h-px bg-outline-variant/40"></span>
-            <a href="payment-checkout.html"
+            <button type="button" onclick="validateAndAdvance()"
               class="col-span-2 sm:col-span-1 justify-center lg:justify-start flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-surface-container text-secondary font-label-md font-semibold whitespace-nowrap shrink-0 transition-colors">
               <span
                 class="w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center text-[11px] shrink-0">5</span>
               <span>Payment Checkout</span>
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -2359,14 +2359,33 @@
         }
 
         const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
-        const hasPhoto = Boolean(docs.photo && (docs.photo.size || (docs.photo.name && docs.photo.name !== 'Not uploaded yet')));
-        const hasAadhar = Boolean(docs.aadhar && (docs.aadhar.size || (docs.aadhar.name && docs.aadhar.name !== 'Not uploaded yet')));
+        const isReturningShooter = Boolean(currentSt._returningBaseApp && String(currentSt._returningBaseApp.uid || '').toUpperCase() === String(currentSt.uid || '').toUpperCase());
+        const docHasValidMeta = (dk) => Boolean(docs[dk] && docs[dk].name && docs[dk].name !== 'Not uploaded yet' && docs[dk].name !== 'No file selected' && (docs[dk].size || docs[dk].dataUrl));
+        const hasDocActualFile = async (dk) => {
+          if (pendingDriveFiles[dk] && pendingDriveFiles[dk].file) return true;
+          if (docs[dk] && docs[dk].dataUrl) return true;
+          if (isReturningShooter && currentSt._returningBaseApp.docs && currentSt._returningBaseApp.docs[dk]) {
+            const rDoc = currentSt._returningBaseApp.docs[dk];
+            if (rDoc.name && rDoc.name !== 'Not uploaded yet' && rDoc.size) return true;
+          }
+          if (MSECPortal.getRegistrationDocBlobLocally) {
+            const uList = Array.from(new Set([currentSt.uid, 'DRAFT'].filter(Boolean)));
+            for (const u of uList) {
+              const stored = await MSECPortal.getRegistrationDocBlobLocally(u, dk).catch(() => null);
+              if (stored && stored.blob && stored.blob.size > 0) return true;
+            }
+          }
+          return false;
+        };
+        const [photoBlobOk, aadharBlobOk] = await Promise.all([hasDocActualFile('photo'), hasDocActualFile('aadhar')]);
+        const hasPhoto = docHasValidMeta('photo') && photoBlobOk;
+        const hasAadhar = docHasValidMeta('aadhar') && aadharBlobOk;
         if (!hasPhoto || !hasAadhar) {
           const missing = [];
           if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
           if (!hasAadhar) missing.push("Aadhar Card (JPG/PNG/PDF, max 1 MB)");
           scrollToStep("sec-documents");
-          MSECPortal.showToast(`Please upload compulsory document(s): ${missing.join(" and ")}.`, "error");
+          MSECPortal.showToast(`Mandatory files required before next page: ${missing.join(" and ")}.`, "error");
           setBtnBusy(false);
           return;
         }

@@ -1293,6 +1293,37 @@
       return preUploadDocsPromise;
     }
 
+    async function verifyMandatoryRegDocsReadyAsync(st) {
+      const a = (st && st.athlete) || {};
+      const docs = a.docs || {};
+      const isReturning = Boolean(st && st._returningBaseApp && st._returningBaseApp.uid && String(st._returningBaseApp.uid).toUpperCase() === String(st.uid || '').toUpperCase() && st._returningBaseApp.registrationCompleted);
+      const checkDocKey = async (dk) => {
+        const meta = docs[dk];
+        const metaOk = Boolean(meta && meta.name && meta.name !== 'Not uploaded yet' && meta.name !== 'No file selected' && (meta.size || meta.dataUrl));
+        if (!metaOk) return false;
+        if (meta.dataUrl) return true;
+        if (isReturning && st._returningBaseApp.docs && st._returningBaseApp.docs[dk]) {
+          const rDoc = st._returningBaseApp.docs[dk];
+          if (rDoc.name && rDoc.name !== 'Not uploaded yet' && rDoc.size) return true;
+        }
+        if (MSECPortal.getRegistrationDocBlobLocally && st && st.uid) {
+          for (const u of Array.from(new Set([st.uid, 'DRAFT']))) {
+            const stored = await MSECPortal.getRegistrationDocBlobLocally(u, dk).catch(() => null);
+            if (stored && stored.blob && stored.blob.size > 0) return true;
+          }
+        }
+        return false;
+      };
+      const [hasPhoto, hasAadhar] = await Promise.all([checkDocKey('photo'), checkDocKey('aadhar')]);
+      if (!hasPhoto || !hasAadhar) {
+        const missing = [];
+        if (!hasPhoto) missing.push('Passport Size Photo');
+        if (!hasAadhar) missing.push('Aadhaar Card');
+        return { ok: false, hasPhoto, hasAadhar, missing };
+      }
+      return { ok: true, hasPhoto: true, hasAadhar: true, missing: [] };
+    }
+
     async function triggerPaymentSubmission() {
       if (isSubmittingPayment) return;
       if (MSECPortal.isRegistrationLocked()) {
@@ -1324,12 +1355,17 @@
         MSECPortal.showToast(distCheck.error, 'error');
         return;
       }
+      const docsGate = await verifyMandatoryRegDocsReadyAsync(st);
+      if (!docsGate.ok) {
+        MSECPortal.showToast(`Mandatory documents missing: ${docsGate.missing.join(' and ')}. Upload them in the Registration Form first.`, 'error');
+        return;
+      }
       const totals = MSECPortal.calculateTotals(st);
       if (!st.selectedEvents || st.selectedEvents.length === 0 || totals.grandTotal <= 0) {
         MSECPortal.showToast('Please select at least one eligible category before submitting payment.', 'warning');
         return;
       }
-      const hasExistingProof = Boolean((st.payment && (st.payment.proofPath || st.payment.proofName)) || (existingApp && (existingApp.paymentProofPath || existingApp.paymentProofName)));
+      const hasExistingProof = Boolean((st.payment && st.payment.submitted && (st.payment.proofPath || st.payment.proofName)) || (existingApp && (existingApp.paymentProofPath || existingApp.paymentProofName)));
       if (!selectedProofFile && !hasExistingProof) {
         showProofValidationError('Payment proof screenshot is mandatory. Please upload your bank transfer confirmation screenshot before submitting.');
         MSECPortal.showToast('Please upload your payment proof screenshot first.', 'error');
@@ -1630,6 +1666,19 @@
         enforceCheckoutRegistrationLockGate();
       });
       const st = MSECPortal.ensureRegistrationDraft();
+      const eventsNow = Array.isArray(st && st.selectedEvents) ? st.selectedEvents : [];
+      const cleanAadhaarInit = MSECPortal.normalizeAadhaar((st && st.athlete && st.athlete.aadhaarNumber) || '');
+      if (!(st && st.payment && st.payment.submitted)) {
+        const docsGateInit = await verifyMandatoryRegDocsReadyAsync(st);
+        if (eventsNow.length === 0 || cleanAadhaarInit.length !== 12 || !docsGateInit.ok) {
+          const reasonMsg = !docsGateInit.ok
+            ? `Mandatory files required (${docsGateInit.missing.join(' & ')}). Complete Step 1–4 before Payment Checkout.`
+            : 'Please complete the Registration Form and upload Photo & Aadhaar before Payment Checkout.';
+          MSECPortal.showToast(reasonMsg, 'warning');
+          setTimeout(() => window.location.replace('registration-wizard.html'), 700);
+          return;
+        }
+      }
       document.getElementById('checkoutMain').classList.remove('hidden');
 
       const pricing = MSECPortal.getPricingTier();

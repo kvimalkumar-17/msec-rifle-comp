@@ -858,6 +858,11 @@
                   <span class="material-symbols-outlined text-body-md">table_view</span>
                   <span>Export Excel</span>
                 </button>
+                <button type="button" id="adminApproveAllBtn" onclick="openApproveAllModal()"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md">done_all</span>
+                  <span>Approve All</span>
+                </button>
                 <button type="button" id="adminUndoDeleteBtn" onclick="openUndoDeleteModal()"
                   class="hidden h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-emerald-600/50 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-label-md font-bold transition-colors">
                   <span class="material-symbols-outlined text-body-md">undo</span>
@@ -1203,6 +1208,29 @@
         <button type="button" onclick="confirmDeleteUser()"
           class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90">Confirm
           Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPROVE ALL REGISTRATIONS CONFIRMATION MODAL -->
+  <div id="approveAllModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-emerald-600/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-200 text-emerald-950 flex items-center gap-3">
+        <span class="material-symbols-outlined text-headline-sm text-emerald-700">done_all</span>
+        <h3 class="font-headline-sm font-bold">Approve All Pending Registrations?</h3>
+      </div>
+      <div class="p-6 space-y-3 text-body-sm text-on-surface-variant">
+        <p>This will verify payments, approve uploaded documents, and unlock Official Payment Receipts &amp; Competitor Cards for <strong id="approveAllCountLabel" class="text-emerald-800">0 pending registrations</strong>.</p>
+        <p id="approveAllSkipNote" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></p>
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('approveAllModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" id="confirmApproveAllBtn" onclick="confirmApproveAllUsers()"
+          class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">Approve
+          All</button>
       </div>
     </div>
   </div>
@@ -4041,6 +4069,134 @@
       startUndoAutoCloseCountdown();
       await refreshUndoBackupBanner();
       MSECPortal.showToast(`Record ${uid} deleted. Click "Undo / Retrieve" within 20 seconds to restore it.`, 'warning');
+    }
+
+    function getApproveAllEligibleApps() {
+      const apps = MSECPortal.getApplications() || [];
+      const ready = [];
+      let skippedMissingDocs = 0;
+      apps.forEach((app) => {
+        if (!app || !app.uid) return;
+        const docEval = MSECPortal.evaluateDocumentVerification(app);
+        const pInfo = MSECPortal.getPaymentStatusInfo(app);
+        const secondReg = MSECPortal.hasPendingAdditionalRegistration
+          ? MSECPortal.hasPendingAdditionalRegistration(app)
+          : { hasPending: false };
+        const needsApproval = Boolean(
+          app.status !== 'approved' ||
+          !pInfo.isVerified ||
+          !docEval.allSubmittedDocsApproved ||
+          secondReg.hasPending
+        );
+        if (!needsApproval) return;
+        if (docEval.missingCompulsory) {
+          skippedMissingDocs += 1;
+          return;
+        }
+        ready.push(app);
+      });
+      return { ready, skippedMissingDocs };
+    }
+
+    function openApproveAllModal() {
+      const { ready, skippedMissingDocs } = getApproveAllEligibleApps();
+      if (ready.length === 0) {
+        MSECPortal.showToast(
+          skippedMissingDocs > 0
+            ? `No eligible registrations to approve (${skippedMissingDocs} missing compulsory Photo/Aadhaar).`
+            : 'All registrations are already approved!',
+          'info'
+        );
+        return;
+      }
+      const countEl = document.getElementById('approveAllCountLabel');
+      const skipEl = document.getElementById('approveAllSkipNote');
+      const confirmBtn = document.getElementById('confirmApproveAllBtn');
+      if (countEl) countEl.textContent = `${ready.length} pending registration${ready.length === 1 ? '' : 's'}`;
+      if (skipEl) {
+        if (skippedMissingDocs > 0) {
+          skipEl.textContent = `${skippedMissingDocs} registration${skippedMissingDocs === 1 ? '' : 's'} missing compulsory Photo/Aadhaar will be skipped.`;
+          skipEl.classList.remove('hidden');
+        } else {
+          skipEl.textContent = '';
+          skipEl.classList.add('hidden');
+        }
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = `Approve All (${ready.length})`;
+      }
+      openModal('approveAllModal');
+    }
+
+    async function confirmApproveAllUsers() {
+      const { ready, skippedMissingDocs } = getApproveAllEligibleApps();
+      const confirmBtn = document.getElementById('confirmApproveAllBtn');
+      if (ready.length === 0) {
+        closeModal('approveAllModal');
+        MSECPortal.showToast('All registrations are already approved!', 'info');
+        return;
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = `Approving (0/${ready.length})...`;
+      }
+      const session = MSECPortal.getSession ? MSECPortal.getSession() : {};
+      const verifierName = (session && session.admin && (session.admin.name || session.admin.username)) || 'MSEC Scrutiny Admin';
+      const verifiedAtLabel = (typeof MSECPortal.formatNowIst === 'function')
+        ? MSECPortal.formatNowIst()
+        : new Date().toLocaleString('en-IN');
+
+      let approvedCount = 0;
+      let failedCount = 0;
+      const CHUNK_SIZE = 5;
+      try {
+        for (let i = 0; i < ready.length; i += CHUNK_SIZE) {
+          const chunk = ready.slice(i, i + CHUNK_SIZE);
+          const results = await Promise.all(chunk.map((app) => {
+            const pInfo = MSECPortal.getPaymentStatusInfo(app);
+            const nextDocs = JSON.parse(JSON.stringify(app.docs || {}));
+            ['photo', 'aadhar', 'birthCert'].forEach((dk) => {
+              const d = nextDocs[dk];
+              if (d && (d.size || (d.name && d.name !== 'Not uploaded yet'))) {
+                d.reviewStatus = 'approved';
+                d.status = 'Approved';
+              }
+            });
+            const maxBatch = getMaxBatchIndex(app);
+            const patch = {
+              status: 'approved',
+              docs: nextDocs,
+              paymentStatus: 'verified',
+              paymentVerifiedAt: (pInfo.isVerified && app.paymentVerifiedAt) ? app.paymentVerifiedAt : verifiedAtLabel,
+              paymentVerifiedBy: (pInfo.isVerified && app.paymentVerifiedBy) ? app.paymentVerifiedBy : verifierName,
+              paymentRejectionReason: '',
+              selectedEvents: markAllEventBatchesApproved(app),
+              relayWindow: `BATCH_STATE:PAY${maxBatch}:APP${maxBatch}`
+            };
+            return MSECPortal.updateAdminApplicationAsync(app.uid, patch).catch((err) => ({ ok: false, error: err && err.message }));
+          }));
+          results.forEach((r) => {
+            if (r && r.ok) approvedCount += 1;
+            else failedCount += 1;
+          });
+          if (confirmBtn) {
+            confirmBtn.textContent = `Approving (${Math.min(i + chunk.length, ready.length)}/${ready.length})...`;
+          }
+        }
+        closeModal('approveAllModal');
+        renderQueue();
+        if (failedCount > 0) {
+          MSECPortal.showToast(`Approved ${approvedCount} registration(s); ${failedCount} failed. Please retry.`, 'warning');
+        } else {
+          const skipSuffix = skippedMissingDocs > 0 ? ` (${skippedMissingDocs} missing Photo/Aadhaar skipped)` : '';
+          MSECPortal.showToast(`Approved all ${approvedCount} registration(s) & unlocked Competitor Cards!${skipSuffix}`, 'success');
+        }
+      } catch (err) {
+        closeModal('approveAllModal');
+        renderQueue();
+        MSECPortal.showToast('Unexpected error while approving all registrations.', 'error');
+      }
     }
 
     function openDeleteAllModal() {
