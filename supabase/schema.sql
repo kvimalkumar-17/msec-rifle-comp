@@ -788,12 +788,15 @@ begin
 
   update public.registrations set
     name = coalesce(nullif(upper(trim(p_patch->>'name')), ''), name),
+    gender = coalesce(nullif(p_patch->>'gender', ''), gender),
     phone = coalesce(p_patch->>'phone', phone),
     email = coalesce(p_patch->>'email', email),
     dob = coalesce(p_patch->>'dob', dob),
     dob_iso = coalesce(nullif(p_patch->>'dob_iso', '')::date, dob_iso),
     age_years = coalesce(nullif(p_patch->>'age_years', '')::integer, age_years),
     category = coalesce(p_patch->>'category', category),
+    category_slug = coalesce(nullif(p_patch->>'category_slug', ''), category_slug),
+    category_full = coalesce(nullif(p_patch->>'category_full', ''), category_full),
     club = coalesce(p_patch->>'club', club),
     district = coalesce(p_patch->>'district', district),
     competition_district = coalesce(nullif(p_patch->>'competition_district', ''), competition_district),

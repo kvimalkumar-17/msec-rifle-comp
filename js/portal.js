@@ -2377,6 +2377,9 @@
       if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
       if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
     }
+    if (patch && patch.gender !== undefined) dbPatch.gender = patch.gender;
+    if (patch && patch.categorySlug !== undefined) dbPatch.category_slug = patch.categorySlug;
+    if (patch && patch.categoryFull !== undefined) dbPatch.category_full = patch.categoryFull;
     if (patch && patch.dobIso !== undefined) dbPatch.dob_iso = patch.dobIso;
     if (patch && patch.selectedEvents !== undefined) dbPatch.selected_events = patch.selectedEvents;
     if (patch && patch.optedCategoryCount !== undefined) dbPatch.opted_category_count = Number(patch.optedCategoryCount);
@@ -3109,17 +3112,28 @@
       const aadhaarClean = normalizeAadhaar(app.aadhaarNumber);
       const key = aadhaarClean || String(app.uid || '').trim().toUpperCase();
       if (!key) return;
+      const appPhone = String(app.phone || app.whatsapp || '').trim();
+      const appClub = String(app.club || '').trim();
       if (!map.has(key)) {
         map.set(key, {
           name: String(app.name || 'Participant').trim().toUpperCase(),
           aadhaar: aadhaarClean || String(app.aadhaarNumber || 'Not Provided'),
           uid: app.uid || '',
-          club: app.club || 'Not Provided',
+          phone: appPhone || 'Not Provided',
+          club: appClub && appClub !== 'Pending' ? appClub : 'Not Provided',
+          compDistrict: app.competitionDistrict || app.district || '',
+          status: app.status || 'pending',
+          createdAt: app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '',
           categories: [],
           _catSeen: new Set()
         });
       }
       const entry = map.get(key);
+      if ((!entry.phone || entry.phone === 'Not Provided') && appPhone) entry.phone = appPhone;
+      if ((!entry.club || entry.club === 'Not Provided') && appClub && appClub !== 'Pending') entry.club = appClub;
+      if (!entry.createdAt && (app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp)) {
+        entry.createdAt = app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '';
+      }
       getParticipantCategories(app).forEach((cat) => {
         const cKey = String(cat.code || cat.category || '').trim().toUpperCase();
         if (!cKey || entry._catSeen.has(cKey)) return;
@@ -3135,7 +3149,11 @@
         name: entry.name,
         aadhaar: entry.aadhaar,
         uid: entry.uid,
+        phone: entry.phone,
         club: entry.club,
+        compDistrict: entry.compDistrict,
+        status: entry.status,
+        createdAt: entry.createdAt,
         categories: cats,
         categoryCount: cats.length,
         categoryCodesText: codes.join(', '),

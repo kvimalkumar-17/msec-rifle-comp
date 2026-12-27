@@ -540,15 +540,25 @@
               </div>
             </div>
             <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
-              <button type="button" onclick="exportFeeReportPdf('date', 'download')"
+                <button type="button" onclick="exportFeeReportPdf('date', 'download')"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">download</span>
                 <span>Download Date PDF</span>
+              </button>
+              <button type="button" onclick="exportFeeReportExcel('date')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-label-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">table_view</span>
+                <span>Date Excel</span>
               </button>
               <button type="button" onclick="exportFeeReportPdf('overall', 'download')"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container font-label-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">summarize</span>
                 <span>Download Overall PDF</span>
+              </button>
+              <button type="button" onclick="exportFeeReportExcel('overall')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest text-emerald-900 hover:bg-emerald-50 font-label-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-body-md">table_view</span>
+                <span>Overall Excel</span>
               </button>
               <button type="button" onclick="toggleFeeReportSection(false)" aria-label="Close Fee Report"
                 class="w-8 h-8 rounded-lg hover:bg-on-primary/15 flex items-center justify-center text-on-primary">
@@ -843,6 +853,11 @@
                   <span class="material-symbols-outlined text-body-md">download</span>
                   <span>Download PDF</span>
                 </button>
+                <button type="button" onclick="exportFilteredParticipantsExcel()"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold shadow-sm transition-colors">
+                  <span class="material-symbols-outlined text-body-md">table_view</span>
+                  <span>Export Excel</span>
+                </button>
                 <button type="button" id="adminUndoDeleteBtn" onclick="openUndoDeleteModal()"
                   class="hidden h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-emerald-600/50 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-label-md font-bold transition-colors">
                   <span class="material-symbols-outlined text-body-md">undo</span>
@@ -860,13 +875,20 @@
             <div id="clubWiseExportBar"
               class="hidden p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/50 space-y-space-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate PDFs
-                  (Name, Categories &amp; Aadhaar)</span>
-                <button type="button" onclick="downloadAllClubsSeparately()"
-                  class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
-                  <span class="material-symbols-outlined text-[15px]">folder_zip</span>
-                  <span>Download All Clubs Separately</span>
-                </button>
+                <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Club-Wise Separate Exports
+                  (Name, Phone, Club, Categories &amp; Aadhaar)</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="downloadAllClubsSeparately()"
+                    class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">folder_zip</span>
+                    <span>Download All Clubs PDFs</span>
+                  </button>
+                  <button type="button" onclick="downloadAllClubsExcelSeparately()"
+                    class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-label-sm font-bold hover:bg-emerald-800 inline-flex items-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">table_view</span>
+                    <span>Download All Clubs Excel</span>
+                  </button>
+                </div>
               </div>
               <div id="clubWiseButtonsList" class="flex flex-wrap gap-2 pt-1"></div>
             </div>
@@ -944,6 +966,15 @@
                   <option value="pending">Not Approved (Pending)</option>
                   <option value="approved">Approved (Card Generated)</option>
                   <option value="flagged">Not Approved (Rejected)</option>
+                </select>
+                <select id="regDateFilter" onchange="filterQueue()"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-secondary">
+                  <option value="all">All Reg Dates</option>
+                </select>
+                <select id="regSortOrder" onchange="renderQueue(); filterQueue();"
+                  class="h-9 px-2.5 rounded-lg bg-surface border border-primary/40 text-xs font-bold text-primary">
+                  <option value="newest" selected>Order: Latest First</option>
+                  <option value="oldest">Order: Oldest First (#1)</option>
                 </select>
               </div>
             </div>
@@ -1034,14 +1065,23 @@
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editGender">Gender *</label>
+            <select id="editGender" onchange="syncEditModalDobCategories(true)"
+              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+              <option value="Male">Male (Men / Boys)</option>
+              <option value="Female">Female (Women / Girls)</option>
+            </select>
+          </div>
+          <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth
-              (DD/MM/YYYY)</label>
+              (DD/MM/YYYY) *</label>
             <input id="editDob" type="text" placeholder="DD/MM/YYYY" maxlength="10" required
+              oninput="syncEditModalDobCategories(true)"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Category
-              Bracket</label>
+            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Eligible Category
+              (Based on DOB)</label>
             <select id="editCategory"
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
               <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
@@ -1059,6 +1099,7 @@
               <option value="Senior Masters Women">Senior Masters - Women (60–69)</option>
               <option value="Super Masters Women">Super Masters - Women (70+)</option>
             </select>
+            <div id="editDobCategoryHint" class="text-[11px] font-semibold text-primary mt-1"></div>
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editClub">Club / Institution</label>
@@ -1085,9 +1126,10 @@
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g.
-              PSAR2 &bull; AP2)</label>
+              NR02 &bull; NR16)</label>
             <input id="editDisciplines" type="text" required
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            <div id="editDisciplinesHint" class="text-[11px] text-secondary mt-1"></div>
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
@@ -1375,6 +1417,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="js/portal.js?v=20261232"></script>
   <script>
     let pendingDeleteUid = null;
@@ -2312,17 +2355,77 @@
           groupMap.get(groupKey).push(app);
         });
 
-        // Sort strictly in exact registration order (1st registered to latest)
+        // Sort by Registration Date & Time (Latest First by default, or Oldest First if selected)
+        const sortOrderEl = document.getElementById('regSortOrder');
+        const sortDir = (sortOrderEl && sortOrderEl.value) === 'oldest' ? 'oldest' : 'newest';
+        const getAppEpoch = (app) => {
+          const candidates = [app && app.createdAt, app && app.paymentProofUploadedAt, app && app.paymentTimestamp];
+          for (const raw of candidates) {
+            if (!raw) continue;
+            const parsed = Date.parse(String(raw));
+            if (!isNaN(parsed)) return parsed;
+          }
+          return 0;
+        };
+        const formatIstDateTimeShort = (app) => {
+          const epoch = getAppEpoch(app);
+          const dateInfo = typeof getAppRegistrationDateInfo === 'function'
+            ? getAppRegistrationDateInfo(app)
+            : { key: 'undated', label: 'Undated' };
+          if (epoch > 0) {
+            try {
+              const dtStr = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              }).format(new Date(epoch));
+              return { key: dateInfo.key, display: `${dtStr} IST` };
+            } catch (e) { }
+          }
+          const rawFallback = String((app && (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt)) || '').trim();
+          return { key: dateInfo.key, display: rawFallback || dateInfo.label || 'Undated' };
+        };
         const sortByRegistrationOrder = (a, b) => {
+          const ta = getAppEpoch(a);
+          const tb = getAppEpoch(b);
           const oa = Number(a && a.registrationOrder ? a.registrationOrder : 0);
           const ob = Number(b && b.registrationOrder ? b.registrationOrder : 0);
-          if (oa !== ob) return oa - ob;
-          const ta = Date.parse((a && a.createdAt) || '') || 0;
-          const tb = Date.parse((b && b.createdAt) || '') || 0;
-          if (ta !== tb) return ta - tb;
-          return Number((a && a.id) || 0) - Number((b && b.id) || 0);
+          const ida = Number((a && a.id) || 0);
+          const idb = Number((b && b.id) || 0);
+          if (sortDir === 'oldest') {
+            if (ta !== tb && ta > 0 && tb > 0) return ta - tb;
+            if (oa !== ob) return oa - ob;
+            return ida - idb;
+          }
+          if (tb !== ta) return tb - ta;
+          if (ob !== oa) return ob - oa;
+          return idb - ida;
         };
         const strictlyOrderedApps = apps.slice().sort(sortByRegistrationOrder);
+
+        // Populate distinct Registration Dates filter dropdown dynamically
+        const regDateFilterEl = document.getElementById('regDateFilter');
+        if (regDateFilterEl) {
+          const prevDateVal = regDateFilterEl.value || 'all';
+          const dateCounts = new Map();
+          strictlyOrderedApps.forEach((ap) => {
+            const dInfo = typeof getAppRegistrationDateInfo === 'function' ? getAppRegistrationDateInfo(ap) : { key: 'undated', label: 'Undated' };
+            if (!dateCounts.has(dInfo.key)) dateCounts.set(dInfo.key, { key: dInfo.key, label: dInfo.label, count: 0 });
+            dateCounts.get(dInfo.key).count += 1;
+          });
+          const sortedDates = Array.from(dateCounts.values()).sort((x, y) => {
+            if (x.key === 'undated') return 1;
+            if (y.key === 'undated') return -1;
+            return y.key.localeCompare(x.key);
+          });
+          regDateFilterEl.innerHTML = '<option value="all">All Reg Dates</option>' +
+            sortedDates.map((d) => `<option value="${escapeHtml(d.key)}">${escapeHtml(d.label)} (${d.count})</option>`).join('');
+          regDateFilterEl.value = Array.from(regDateFilterEl.options).some((o) => o.value === prevDateVal) ? prevDateVal : 'all';
+        }
 
         let participantCounter = 0;
         const rowsHtml = [];
@@ -2416,8 +2519,9 @@
               ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[11px] font-extrabold uppercase"><span class="material-symbols-outlined text-[14px]">notifications_active</span>${escapeHtml(pendingEntryLabel)} Pending (${escapeHtml(secondRegInfo.pendingCodes.join(', ') || 'New')})</div>`
               : '';
 
+            const regDtMeta = formatIstDateTimeShort(app);
             rowsHtml.push(`
-              <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}" data-second-reg="${secondRegInfo.hasPending ? 'true' : 'false'}">
+              <tr class="${groupBg} ${rowDividerCls} hover:bg-surface-container-low transition-colors align-top divide-x divide-outline-variant/30" data-status="${rowStatusAttr}" data-pay="${escapeHtml(pInfo.code)}" data-uid="${escapeHtml(app.uid)}" data-group-key="${escapeHtml(groupKey)}" data-reg-date="${escapeHtml(regDtMeta.key)}" data-second-reg="${secondRegInfo.hasPending ? 'true' : 'false'}">
                 <td class="py-3.5 px-3 space-y-1.5 break-words min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="${snoCls}">#${snoText}</span>
@@ -2425,6 +2529,11 @@
                   </div>
                   <div class="text-[15px] font-bold text-on-surface uppercase pt-0.5 break-words leading-snug">${escapeHtml(app.name)}</div>
                   <div class="font-mono text-xs text-secondary break-all">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
+                  <div class="text-[11px] text-secondary break-all">Phone: <strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-[10.5px] font-semibold text-primary">
+                    <span class="material-symbols-outlined text-[12px]">schedule</span>
+                    <span>${escapeHtml(regDtMeta.display)}</span>
+                  </div>
                   ${secondRegRowNoticeHtml}
                 </td>
                 <td class="py-3.5 px-3 break-words min-w-0">
@@ -2710,18 +2819,20 @@
           doc.text(`Total Participants: ${list.length}`, 14, y);
           y += 5;
 
-          // Table Header (S.No, Participant Name, Participating Categories, Aadhaar Number)
+          // Table Header (S.No, Name, Phone, Club, Categories, Aadhaar)
           doc.setFillColor(229, 238, 255);
           doc.rect(14, y, 182, 9, 'F');
           doc.setDrawColor(195, 198, 211);
           doc.rect(14, y, 182, 9, 'S');
           doc.setTextColor(0, 63, 138);
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(8.5);
-          doc.text('S.NO', 16, y + 5.8);
-          doc.text('PARTICIPANT NAME', 29, y + 5.8);
-          doc.text('PARTICIPATING CATEGORIES', 77, y + 5.8);
-          doc.text('AADHAAR NUMBER', 164, y + 5.8);
+          doc.setFontSize(7.6);
+          doc.text('S.NO', 15.5, y + 5.8);
+          doc.text('NAME', 25.5, y + 5.8);
+          doc.text('PHONE', 57.5, y + 5.8);
+          doc.text('CLUB', 81.5, y + 5.8);
+          doc.text('CATEGORIES', 112.5, y + 5.8);
+          doc.text('AADHAAR NO.', 165.5, y + 5.8);
           y += 9;
         };
 
@@ -2737,14 +2848,17 @@
         } else {
           list.forEach((p, idx) => {
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8);
+            doc.setFontSize(7.4);
             const rawCatLines = formatParticipantCategoryLines(p);
             const wrappedCatLines = [];
             rawCatLines.forEach((ln) => {
-              const splitLn = doc.splitTextToSize(ln, 82);
+              const splitLn = doc.splitTextToSize(ln, 50);
               wrappedCatLines.push(...splitLn);
             });
-            const rowH = Math.max(10, wrappedCatLines.length * 4.1 + 4);
+            const nameLines = doc.splitTextToSize(String(p.name || '-').toUpperCase(), 29).slice(0, 3);
+            const clubLines = doc.splitTextToSize(String(p.club || 'Not Provided'), 28).slice(0, 3);
+            const maxLineCount = Math.max(nameLines.length, clubLines.length, wrappedCatLines.length, 1);
+            const rowH = Math.max(10, maxLineCount * 3.9 + 4);
             if (y + rowH > 276) {
               doc.addPage();
               y = 10;
@@ -2756,31 +2870,44 @@
             }
             doc.setDrawColor(215, 220, 230);
             doc.rect(14, y, 182, rowH, 'S');
-            doc.line(27, y, 27, y + rowH);
-            doc.line(75, y, 75, y + rowH);
-            doc.line(161, y, 161, y + rowH);
+            doc.line(24, y, 24, y + rowH);
+            doc.line(56, y, 56, y + rowH);
+            doc.line(80, y, 80, y + rowH);
+            doc.line(111, y, 111, y + rowH);
+            doc.line(164, y, 164, y + rowH);
 
             doc.setTextColor(11, 28, 48);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9);
-            doc.text(String(idx + 1), 16, y + 5.8);
+            doc.setFontSize(8.2);
+            doc.text(String(idx + 1), 15.5, y + 5.5);
 
-            const nameLines = doc.splitTextToSize(String(p.name || '-').toUpperCase(), 45).slice(0, 2);
+            doc.setFontSize(7.5);
             nameLines.forEach((nl, nIdx) => {
-              doc.text(nl, 29, y + 5.8 + nIdx * 4.3);
+              doc.text(nl, 25.5, y + 5.2 + nIdx * 3.9);
+            });
+
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(7.6);
+            doc.text(String(p.phone || 'Not Provided').slice(0, 14), 57.5, y + 5.4);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.3);
+            doc.setTextColor(45, 58, 79);
+            clubLines.forEach((clb, cbi) => {
+              doc.text(clb, 81.5, y + 5.2 + cbi * 3.9);
             });
 
             wrappedCatLines.forEach((cl, cIdx) => {
               doc.setFont('helvetica', cIdx === 0 ? 'bold' : 'normal');
-              doc.setFontSize(cIdx === 0 ? 8 : 7.8);
+              doc.setFontSize(cIdx === 0 ? 7.4 : 7.2);
               doc.setTextColor(cIdx === 0 ? 0 : 30, cIdx === 0 ? 63 : 41, cIdx === 0 ? 138 : 59);
-              doc.text(cl, 77, y + 5.3 + cIdx * 4.1);
+              doc.text(cl, 112.5, y + 5.1 + cIdx * 3.9);
             });
 
             doc.setTextColor(11, 28, 48);
             doc.setFont('courier', 'bold');
-            doc.setFontSize(8.5);
-            doc.text(String(p.aadhaar || 'Not Provided'), 163, y + 5.8);
+            doc.setFontSize(7.8);
+            doc.text(String(p.aadhaar || 'Not Provided'), 165.5, y + 5.4);
             y += rowH;
           });
         }
@@ -2796,15 +2923,15 @@
         return doc.output('blob');
       }
 
-      // Offline PDF fallback (Name, Categories & Aadhaar Number)
+      // Offline PDF fallback (Name, Phone, Club, Categories & Aadhaar Number)
       const lines = [
         `MSEC 10M AIR RIFLE CLUB - ${String(reportTitle || 'PARTICIPANTS').toUpperCase()}`,
         `Total Participants: ${list.length}`,
-        'S.No | Name | Categories | Aadhaar',
+        'S.No | Name | Phone | Club | Categories | Aadhaar',
         ...list.slice(0, 35).map((p, i) => {
           const cats = Array.isArray(p && p.categories) ? p.categories : [];
           const catStr = cats.length ? `${cats.length} (${cats.map((c) => c.code || c.category).join(', ')})` : 'N/A';
-          return `${i + 1}. ${String(p.name || '-').toUpperCase()} | ${catStr} | ${p.aadhaar || 'N/A'}`;
+          return `${i + 1}. ${String(p.name || '-').toUpperCase()} | ${p.phone || 'N/A'} | ${p.club || 'N/A'} | ${catStr} | ${p.aadhaar || 'N/A'}`;
         })
       ];
       let stream = '';
@@ -2852,7 +2979,7 @@
 
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name, Categories & Aadhaar`;
+      document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name, Phone, Club, Categories & Aadhaar`;
       document.getElementById('docPreviewTitle').textContent = reportTitle;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
@@ -2900,6 +3027,7 @@
             <span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold">${c.participants.length}</span>
             <button type="button" onclick="exportSingleClubPdf(${idx}, 'print')" title="Print Club PDF" class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary font-bold hover:bg-primary">Print</button>
             <button type="button" onclick="exportSingleClubPdf(${idx}, 'download')" title="Download Club PDF" class="px-1.5 py-0.5 rounded border border-outline-variant text-primary font-bold hover:bg-surface-container">PDF</button>
+            <button type="button" onclick="exportSingleClubExcel(${idx})" title="Download Club Excel" class="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-bold hover:bg-emerald-800">Excel</button>
           </div>
         `).join('');
       }
@@ -2934,6 +3062,119 @@
         }, idx * 250);
       });
       MSECPortal.showToast(`Generating ${clubs.length} separate club PDF file${clubs.length === 1 ? '' : 's'}...`, 'success');
+    }
+
+    function downloadExcelWorkbook(filenameBase, sheetRows, sheetName) {
+      const rows = Array.isArray(sheetRows) ? sheetRows : [];
+      if (rows.length === 0) {
+        MSECPortal.showToast('No records available to export.', 'warning');
+        return;
+      }
+      const safeBase = String(filenameBase || 'MSEC-Export')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 72) || 'MSEC-Export';
+      if (window.XLSX && window.XLSX.utils) {
+        const ws = window.XLSX.utils.json_to_sheet(rows);
+        const cols = Object.keys(rows[0]).map((k) => {
+          const maxLen = Math.max(k.length, ...rows.map((r) => String(r[k] == null ? '' : r[k]).split('\n')[0].length));
+          return { wch: Math.min(48, Math.max(12, maxLen + 3)) };
+        });
+        ws['!cols'] = cols;
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, String(sheetName || 'Participants').slice(0, 31));
+        window.XLSX.writeFile(wb, `${safeBase}.xlsx`);
+        MSECPortal.showToast(`Downloaded ${safeBase}.xlsx`, 'success');
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csvEsc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const csvLines = [headers.map(csvEsc).join(','), ...rows.map((r) => headers.map((h) => csvEsc(r[h])).join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${safeBase}.csv`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      MSECPortal.showToast(`Downloaded ${safeBase}.csv`, 'success');
+    }
+
+    function buildParticipantExcelRows(participants) {
+      return (Array.isArray(participants) ? participants : []).map((p, i) => {
+        const cats = Array.isArray(p && p.categories) ? p.categories : [];
+        const catDetails = cats.length > 0
+          ? cats.map((c) => (c.code ? `${c.code} — ${c.category}` : c.category)).join('; ')
+          : (p.categoryCodesText || 'N/A');
+        return {
+          'S.No': i + 1,
+          'UID': String(p.uid || '-'),
+          'Participant Name': String(p.name || '-').toUpperCase(),
+          'Phone Number': String(p.phone || 'Not Provided'),
+          'Club Name': String(p.club || 'Not Provided'),
+          'Competition District': String(p.compDistrict || '-'),
+          'Aadhaar Number': String(p.aadhaar || 'Not Provided'),
+          'Categories Count': cats.length,
+          'Participating Categories': catDetails,
+          'Status': String(p.status || 'pending').toUpperCase(),
+          'Registered At (IST)': String(p.createdAt || '-')
+        };
+      });
+    }
+
+    function exportSingleClubExcel(clubIndex) {
+      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      const target = clubs[clubIndex];
+      if (!target) return;
+      downloadExcelWorkbook(
+        `Club-${target.club}-Participants`,
+        buildParticipantExcelRows(target.participants),
+        target.club
+      );
+    }
+
+    function downloadAllClubsExcelSeparately() {
+      const clubs = MSECPortal.getClubWiseParticipantsBreakdown();
+      if (clubs.length === 0) {
+        MSECPortal.showToast('No clubs available to export.', 'warning');
+        return;
+      }
+      if (window.XLSX && window.XLSX.utils) {
+        const wb = window.XLSX.utils.book_new();
+        const usedNames = new Set();
+        clubs.forEach((c) => {
+          const rows = buildParticipantExcelRows(c.participants);
+          const ws = window.XLSX.utils.json_to_sheet(rows);
+          ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 28 }, { wch: 16 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 12 }, { wch: 46 }, { wch: 13 }, { wch: 24 }];
+          let sName = String(c.club || 'Club').replace(/[\\/?*[\]:]/g, '').trim().slice(0, 28) || 'Club';
+          let suffix = 2;
+          while (usedNames.has(sName.toLowerCase())) {
+            sName = `${sName.slice(0, 25)}_${suffix++}`;
+          }
+          usedNames.add(sName.toLowerCase());
+          window.XLSX.utils.book_append_sheet(wb, ws, sName);
+        });
+        window.XLSX.writeFile(wb, 'MSEC-Club-Wise-Participants-2027.xlsx');
+        MSECPortal.showToast(`Downloaded MSEC-Club-Wise-Participants-2027.xlsx (${clubs.length} club tabs)`, 'success');
+        return;
+      }
+      clubs.forEach((c, idx) => {
+        setTimeout(() => exportSingleClubExcel(idx), idx * 250);
+      });
+    }
+
+    function exportFilteredParticipantsExcel() {
+      const filterKey = document.getElementById('reportFilter').value;
+      const clubVal = document.getElementById('clubFilterSelect').value || '__ALL__';
+      const nrIssfVal = (document.getElementById('nrIssfFilter') && document.getElementById('nrIssfFilter').value) || 'all';
+      if (filterKey === 'club_wise' && clubVal === '__ALL__') {
+        downloadAllClubsExcelSeparately();
+        return;
+      }
+      const report = MSECPortal.getFilteredParticipantsForReport(filterKey, clubVal, nrIssfVal);
+      if (report.participants.length === 0) {
+        MSECPortal.showToast('No participants matched this filter.', 'warning');
+        return;
+      }
+      downloadExcelWorkbook(report.title, buildParticipantExcelRows(report.participants), 'Participants');
     }
 
     function exportFilteredParticipantsPdf(mode) {
@@ -3102,8 +3343,11 @@
         const evCodeTokens = evCodesRaw.toUpperCase().split(/[•,|]+|\s{2,}|\s+(?=[A-Z]+\d+)/).map((c) => c.replace(/\s+/g, '')).filter(Boolean);
         const matchesEvent = eventVal === 'all' || evCodeTokens.includes(eventTarget);
         const matchesPay = payVal === 'all' || rowPay === payVal;
+        const regDateVal = (document.getElementById('regDateFilter') && document.getElementById('regDateFilter').value) || 'all';
+        const rowRegDate = row.getAttribute('data-reg-date') || 'undated';
+        const matchesRegDate = regDateVal === 'all' || rowRegDate === regDateVal;
 
-        const visible = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesNrIssf && matchesEvent && matchesPay;
+        const visible = matchesQuery && matchesStatus && matchesReport && matchesDistrict && matchesGender && matchesCat && matchesNrIssf && matchesEvent && matchesPay && matchesRegDate;
         if (visible) visibleCount += 1;
         row.style.display = visible ? '' : 'none';
         if (visible && groupKey) visibleGroups.add(groupKey);
@@ -3157,6 +3401,8 @@
       setVal('nrIssfFilter', 'all');
       setVal('paymentFilter', 'all');
       setVal('statusFilter', 'all');
+      setVal('regDateFilter', 'all');
+      setVal('regSortOrder', 'newest');
       const clubSel = document.getElementById('clubFilterSelect');
       const clubBar = document.getElementById('clubWiseExportBar');
       if (clubSel) clubSel.classList.add('hidden');
@@ -3373,6 +3619,51 @@
       openModal('viewUserModal');
     }
 
+    function syncEditModalDobCategories(preserveCurrent) {
+      const dobInputEl = document.getElementById('editDob');
+      const genderEl = document.getElementById('editGender');
+      const catEl = document.getElementById('editCategory');
+      const hintEl = document.getElementById('editDobCategoryHint');
+      const discHintEl = document.getElementById('editDisciplinesHint');
+      if (!dobInputEl || !catEl || !MSECPortal.parseAndValidateDob) return;
+      const genderVal = (genderEl && genderEl.value) || 'Male';
+      const dobStr = String(dobInputEl.value || '').trim();
+      const prevCat = String(catEl.value || '').trim();
+      const check = MSECPortal.parseAndValidateDob(dobStr, { gender: genderVal });
+      if (!check || !check.ok || !check.calc) {
+        if (hintEl) {
+          hintEl.className = 'text-[11px] font-semibold text-error mt-1';
+          hintEl.textContent = dobStr ? (check && check.error ? check.error : 'Enter valid DD/MM/YYYY DOB.') : 'Enter DOB (DD/MM/YYYY) to compute eligible categories.';
+        }
+        if (discHintEl) discHintEl.textContent = '';
+        return;
+      }
+      const calc = check.calc;
+      const eligibleCats = Array.isArray(calc.eligibleCategories) ? calc.eligibleCategories : [];
+      if (eligibleCats.length > 0) {
+        catEl.innerHTML = eligibleCats.map((c) => {
+          const tag = c.isMatched ? ' ★ (Primary Age Bracket)' : ' (Permitted Step-Up)';
+          return `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml(c.ageLabel)})${tag}</option>`;
+        }).join('');
+        if (preserveCurrent && eligibleCats.some((c) => c.name === prevCat)) {
+          catEl.value = prevCat;
+        } else {
+          catEl.value = eligibleCats.find((c) => c.isMatched)?.name || eligibleCats[0].name;
+        }
+      }
+      if (hintEl) {
+        hintEl.className = 'text-[11px] font-semibold text-primary mt-1';
+        hintEl.textContent = `Age on 20 Jan 2027: ${calc.years} yrs • Primary: ${calc.matchedName} • Eligible: ${eligibleCats.map((c) => c.name).join(', ')}`;
+      }
+      if (discHintEl && MSECPortal.getCategoriesForParticipant) {
+        const catsForMatch = MSECPortal.getCategoriesForParticipant(check.dobIso, genderVal, null) || [];
+        const previewCodes = catsForMatch.map((x) => x.code).slice(0, 12);
+        discHintEl.textContent = previewCodes.length
+          ? `Eligible match codes for this DOB & Gender: ${previewCodes.join(', ')}${catsForMatch.length > 12 ? '…' : ''}`
+          : '';
+      }
+    }
+
     function openEditUser(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
@@ -3382,12 +3673,21 @@
       document.getElementById('editName').value = app.name || '';
       document.getElementById('editPhone').value = app.phone || '';
       document.getElementById('editEmail').value = app.email || '';
+      const genderSel = document.getElementById('editGender');
+      if (genderSel) {
+        const gNorm = String(app.gender || '').toLowerCase() === 'female' ? 'Female' : 'Male';
+        genderSel.value = gNorm;
+      }
       const rawEditDob = MSECPortal.formatDisplayDob(app.dobIso || app.dob || '');
       document.getElementById('editDob').value = rawEditDob === 'Not set' ? '' : rawEditDob;
       const rawCat = String(app.category || 'Youth Men').trim();
       const mappedCat = rawCat === 'Senior Men' ? 'Men' : (rawCat === 'Senior Women' ? 'Women' : rawCat);
       const editCatEl = document.getElementById('editCategory');
       editCatEl.value = Array.from(editCatEl.options).some((o) => o.value === mappedCat) ? mappedCat : 'Youth Men';
+      syncEditModalDobCategories(true);
+      if (Array.from(editCatEl.options).some((o) => o.value === mappedCat)) {
+        editCatEl.value = mappedCat;
+      }
       document.getElementById('editClub').value = app.club || '';
       const distInput = document.getElementById('editDistrict');
       if (distInput) distInput.value = app.district || '';
@@ -3466,11 +3766,19 @@
           return;
         }
       }
+      const editGenderVal = (document.getElementById('editGender') && document.getElementById('editGender').value) || ((prevApp && prevApp.gender) || 'Male');
       const dobCheck = MSECPortal.parseAndValidateDob(document.getElementById('editDob').value.trim(), {
-        gender: (prevApp && prevApp.gender) ? prevApp.gender : ''
+        gender: editGenderVal
       });
       if (!dobCheck.ok) {
         MSECPortal.showToast(dobCheck.error || 'Please enter a valid Date of Birth in DD/MM/YYYY format.', 'error');
+        return;
+      }
+      const chosenEditCat = document.getElementById('editCategory').value;
+      const eligibleList = (dobCheck.calc && Array.isArray(dobCheck.calc.eligibleCategories)) ? dobCheck.calc.eligibleCategories : [];
+      const chosenCatObj = eligibleList.find((c) => c.name === chosenEditCat);
+      if (eligibleList.length > 0 && !chosenCatObj) {
+        MSECPortal.showToast(`Selected category "${chosenEditCat}" is not eligible for DOB ${dobCheck.dobDisplay}. Pick an eligible category from the dropdown.`, 'error');
         return;
       }
       const editedDiscText = document.getElementById('editDisciplines').value.trim();
@@ -3517,12 +3825,15 @@
       const maxBatchEdited = nextSelectedEvents.reduce((mx, ev) => Math.max(mx, Number((ev && ev.batchIndex) || 1)), 1);
       const patch = {
         name: document.getElementById('editName').value.trim().toUpperCase(),
+        gender: editGenderVal,
         phone: document.getElementById('editPhone').value.trim(),
         email: document.getElementById('editEmail').value.trim(),
         dob: dobCheck.dobDisplay,
         dobIso: dobCheck.dobIso,
         ageYears: (dobCheck.calc && typeof dobCheck.calc.years === 'number') ? dobCheck.calc.years : undefined,
-        category: document.getElementById('editCategory').value,
+        category: chosenEditCat,
+        categorySlug: (chosenCatObj && chosenCatObj.slug) || (dobCheck.calc && dobCheck.calc.matchedSlug) || '',
+        categoryFull: (chosenCatObj && `${chosenCatObj.name} (${chosenCatObj.ageLabel})`) || chosenEditCat,
         club: document.getElementById('editClub').value.trim(),
         district: document.getElementById('editDistrict').value.trim(),
         competitionDistrict: document.getElementById('editCompDistrict').value,
@@ -4295,8 +4606,51 @@
         const a = document.createElement('a');
         a.href = url; a.download = fileSlug; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 3000);
-        MSECPortal.showToast(`Downloaded ${fileSlug}`, 'success');
+      MSECPortal.showToast(`Downloaded ${fileSlug}`, 'success');
       }
+    }
+
+    function exportFeeReportExcel(scope) {
+      const { dateGroups, allEntries, grandTotal } = getFeeReportGroupedData();
+      const isOverall = scope === 'overall';
+      const sel = document.getElementById('feeReportDateSelect');
+      const activeGroup = dateGroups.find((g) => g.key === (sel && sel.value)) || null;
+      const entries = isOverall ? allEntries : (activeGroup ? activeGroup.entries : []);
+      const totalAmount = isOverall ? grandTotal : (activeGroup ? activeGroup.total : 0);
+      if (entries.length === 0) {
+        MSECPortal.showToast('No registrations available to export for this fee report.', 'warning');
+        return;
+      }
+      const appsByUid = new Map((MSECPortal.getApplications() || []).map((a) => [String(a.uid || '').toUpperCase(), a]));
+      const rows = entries.map((e, idx) => {
+        const matchedApp = appsByUid.get(String(e.uid || '').toUpperCase()) || {};
+        return {
+          'S.No': idx + 1,
+          'UID': String(e.uid || '-'),
+          'Entry': e.entryLabel || '1st Entry',
+          'Participant Name': String(e.name || '-').toUpperCase(),
+          'Phone Number': String(matchedApp.phone || 'Not Provided'),
+          'Club Name': String(matchedApp.club || 'Not Provided'),
+          'Categories': String(e.codesText || '-'),
+          'Date (IST)': String(e.dateLabel || '-'),
+          'Amount (INR)': Number(e.amount || 0)
+        };
+      });
+      rows.push({
+        'S.No': '',
+        'UID': '',
+        'Entry': '',
+        'Participant Name': isOverall ? 'OVERALL TOTAL AMOUNT' : 'DATE TOTAL AMOUNT',
+        'Phone Number': '',
+        'Club Name': '',
+        'Categories': `${entries.length} Entries`,
+        'Date (IST)': isOverall ? 'All Dates' : ((activeGroup && activeGroup.label) || '-'),
+        'Amount (INR)': Number(totalAmount || 0)
+      });
+      const fileSlug = isOverall
+        ? 'MSEC-Overall-Fee-Report'
+        : `MSEC-Fee-Report-${String((activeGroup && activeGroup.key) || 'date')}`;
+      downloadExcelWorkbook(fileSlug, rows, isOverall ? 'Overall Fees' : 'Date Fees');
     }
 
     function toggleResultPublicationSection(forceState) {

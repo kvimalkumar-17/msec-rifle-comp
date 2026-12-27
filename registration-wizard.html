@@ -1632,6 +1632,7 @@
     }
 
     let isReturningDetailsLocked = false;
+    let lastAutoFilledAadhaar = '';
     const RETURNING_LOCKED_INPUT_IDS = [
       'participantName', 'participantEmail', 'phoneNumber', 'whatsappNumber',
       'motherName', 'fatherName', 'spouseName', 'placeOfBirth', 'nraiId',
@@ -1706,8 +1707,78 @@
       setReturningRegistrationLock(locked, canonicalUid, null);
     }
 
+    function clearAutoFilledAadhaarDetails() {
+      const currentAadhaarVal = (document.getElementById('aadhaarNumber') && document.getElementById('aadhaarNumber').value) || '';
+      const cleanCurAadhaar = MSECPortal.normalizeAadhaar(currentAadhaarVal);
+      lastAutoFilledAadhaar = '';
+      lastLookedUpAadhaar = '';
+      setReturningRegistrationLock(false, '', null);
+
+      const clearTextIds = [
+        'participantName', 'participantEmail', 'phoneNumber', 'whatsappNumber',
+        'motherName', 'fatherName', 'spouseName', 'placeOfBirth', 'nraiId',
+        'resDistrict', 'resCity', 'resAddress', 'resPincode', 'clubName',
+        'assocName', 'coachName', 'lunchCountInput', 'dobInput'
+      ];
+      clearTextIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (document.getElementById('genderSelect')) document.getElementById('genderSelect').value = '';
+      if (document.getElementById('maritalStatus')) {
+        document.getElementById('maritalStatus').value = 'Unmarried';
+        handleMaritalChange('Unmarried');
+      }
+      if (document.getElementById('samePhoneCheck')) {
+        document.getElementById('samePhoneCheck').checked = true;
+        toggleSamePhone(document.getElementById('samePhoneCheck'));
+      }
+      if (document.getElementById('compDistrict')) {
+        document.getElementById('compDistrict').value = 'Virudhunagar';
+        populateClubsForDistrict('Virudhunagar', '');
+      }
+      if (document.getElementById('lunchRequiredSelect')) {
+        document.getElementById('lunchRequiredSelect').value = 'no';
+        handleLunchPrefChange(true);
+      }
+      setWizardEventTypeSelection(false);
+      calculateShooterCategory();
+
+      const resetDocUi = (dk, nameId, sizeId, badgeId) => {
+        if (pendingDriveFiles[dk]) return;
+        const nEl = document.getElementById(nameId);
+        const sEl = document.getElementById(sizeId);
+        const bEl = document.getElementById(badgeId);
+        if (nEl) nEl.textContent = 'Not uploaded yet';
+        if (sEl) sEl.textContent = dk === 'birthCert' ? 'Optional ID Proof' : 'Compulsory';
+        if (bEl) bEl.textContent = 'Pending';
+      };
+      resetDocUi('photo', 'docPhotoName', 'docPhotoSize', 'docPhotoBadge');
+      resetDocUi('aadhar', 'docAadharName', 'docAadharSize', 'docAadharBadge');
+      resetDocUi('birthCert', 'docBirthName', 'docBirthSize', 'docBirthBadge');
+
+      MSECPortal.updateState((s) => {
+        s.uid = '';
+        s._returningBaseApp = null;
+        s.selectedEvents = [];
+        s.athlete = Object.assign({}, MSECPortal.EMPTY_ATHLETE || {}, {
+          aadhaarNumber: cleanCurAadhaar,
+          competitionDistrict: 'Virudhunagar',
+          state: 'Tamil Nadu',
+          docs: {
+            photo: pendingDriveFiles.photo ? (s.athlete && s.athlete.docs && s.athlete.docs.photo) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' },
+            birthCert: pendingDriveFiles.birthCert ? (s.athlete && s.athlete.docs && s.athlete.docs.birthCert) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' },
+            aadhar: pendingDriveFiles.aadhar ? (s.athlete && s.athlete.docs && s.athlete.docs.aadhar) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' }
+          }
+        });
+      });
+      updateLiveDistrictAadhaarUid();
+      renderWizardCart();
+    }
+
     function applyExistingAadhaarMatch(existingApp, notifyUser) {
       if (!existingApp || !existingApp.uid) return;
+      lastAutoFilledAadhaar = MSECPortal.normalizeAadhaar(existingApp.aadhaarNumber || (document.getElementById('aadhaarNumber') && document.getElementById('aadhaarNumber').value) || '');
       const canonicalUid = String(existingApp.uid).trim().toUpperCase();
       const canonicalName = String(existingApp.name || '').trim().toUpperCase();
       const currentSt = MSECPortal.getState();
@@ -1881,9 +1952,12 @@
 
     function handleAadhaarCheck(aadhaar) {
       syncPersonalExtraField('aadhaarNumber', aadhaar);
-      updateLiveDistrictAadhaarUid();
       const clean = MSECPortal.normalizeAadhaar(aadhaar);
       const aadhaarHintEl = document.getElementById('aadhaarAutoFetchHint');
+      if (lastAutoFilledAadhaar && clean !== lastAutoFilledAadhaar) {
+        clearAutoFilledAadhaarDetails();
+      }
+      updateLiveDistrictAadhaarUid();
       if (clean.length < 12) {
         lastLookedUpAadhaar = '';
         setParticipantNameLock(false, '');
