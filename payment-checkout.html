@@ -1693,7 +1693,22 @@
         }
       }
 
-      const appRecord = isReturningCheckoutDraft ? null : (dbRecord || localCheckoutApp);
+      let effectiveReturningDraft = isReturningCheckoutDraft;
+      if (!effectiveReturningDraft && dbRecord && dbRecord.registrationCompleted && Array.isArray(st.selectedEvents) && st.selectedEvents.length > 0) {
+        const existingDbCodes = new Set((dbRecord.selectedEvents || []).map((ev) => String(ev.code || '').toUpperCase()));
+        if (st.selectedEvents.some((ev) => !existingDbCodes.has(String(ev.code || '').toUpperCase()))) {
+          effectiveReturningDraft = true;
+          MSECPortal.updateState((s) => {
+            s._returningBaseApp = JSON.parse(JSON.stringify(dbRecord));
+            if (s.payment) {
+              s.payment.submitted = false;
+              s.payment.lastSubmittedRecord = null;
+            }
+          });
+        }
+      }
+
+      const appRecord = effectiveReturningDraft ? null : (dbRecord || localCheckoutApp);
       const existingProofName = (appRecord && appRecord.paymentProofName) || (st.payment && st.payment.proofName) || '';
       const existingProofSize = (appRecord && appRecord.paymentProofSize) || (st.payment && st.payment.proofSize) || '';
       const existingProofMime = (appRecord && appRecord.paymentProofMimeType) || (st.payment && st.payment.proofMimeType) || '';

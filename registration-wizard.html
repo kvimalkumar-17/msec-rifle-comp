@@ -1782,6 +1782,30 @@
         s.uid = '';
         s._returningBaseApp = null;
         s.selectedEvents = [];
+        s.payment = Object.assign(
+          {},
+          (MSECPortal.DEFAULT_STATE && MSECPortal.DEFAULT_STATE.payment) || {},
+          {
+            receiptNo: 'RCPT-MSEC-2027-000',
+            orderRef: '#MSEC-2027-REG-000',
+            submitted: false,
+            status: 'pending',
+            paymentStatus: 'pending_verification',
+            utr: '',
+            timestamp: '',
+            proofPath: '',
+            proofName: '',
+            proofSize: '',
+            proofMimeType: '',
+            proofUploadedAt: '',
+            verifiedAt: '',
+            verifiedBy: '',
+            rejectionReason: '',
+            lastAmount: 0,
+            lastEvents: [],
+            lastSubmittedRecord: null
+          }
+        );
         s.athlete = Object.assign({}, MSECPortal.EMPTY_ATHLETE || {}, {
           aadhaarNumber: cleanCurAadhaar,
           competitionDistrict: 'Virudhunagar',
@@ -1909,19 +1933,31 @@
         }
         if (existingApp.registrationCompleted) {
           s._returningBaseApp = JSON.parse(JSON.stringify(existingApp));
-          if (!s.payment.submitted) {
-            s.payment.status = 'pending';
-            s.payment.paymentStatus = 'pending_verification';
-            s.payment.utr = '';
-            s.payment.timestamp = '';
-            s.payment.proofName = '';
-            s.payment.proofSize = '';
-            s.payment.proofPath = '';
-            s.payment.proofUploadedAt = '';
-            s.payment.verifiedAt = '';
-            s.payment.verifiedBy = '';
-            s.payment.rejectionReason = '';
-          }
+          s.payment = Object.assign(
+            {},
+            (MSECPortal.DEFAULT_STATE && MSECPortal.DEFAULT_STATE.payment) || {},
+            {
+              mode: (s.payment && s.payment.mode) || 'Bank Transfer (UPI / IMPS / NEFT)',
+              receiptNo: `RCPT-MSEC-2027-${canonicalUid.slice(-3)}`,
+              orderRef: `#MSEC-2027-REG-${canonicalUid.slice(-3)}`,
+              submitted: false,
+              status: 'pending',
+              paymentStatus: 'pending_verification',
+              utr: '',
+              timestamp: '',
+              proofPath: '',
+              proofName: '',
+              proofSize: '',
+              proofMimeType: '',
+              proofUploadedAt: '',
+              verifiedAt: '',
+              verifiedBy: '',
+              rejectionReason: '',
+              lastAmount: 0,
+              lastEvents: [],
+              lastSubmittedRecord: null
+            }
+          );
           const priorCodes = new Set((existingApp.selectedEvents || []).map((ev) => String(ev.code || '').toUpperCase()));
           if (priorCodes.size > 0 && Array.isArray(s.selectedEvents)) {
             s.selectedEvents = s.selectedEvents.filter((ev) => !priorCodes.has(String(ev.code || '').toUpperCase()));
@@ -2146,6 +2182,34 @@
         st.athlete.assocName = (base && base.assocName !== undefined && base.assocName !== '') ? base.assocName : document.getElementById("assocName").value.trim();
         st.athlete.coachName = (base && base.coachName !== undefined && base.coachName !== '') ? base.coachName : document.getElementById("coachName").value.trim();
 
+        if ((st._returningBaseApp && st._returningBaseApp.uid === uid) || (st.payment && st.payment.submitted)) {
+          st.payment = Object.assign(
+            {},
+            (MSECPortal.DEFAULT_STATE && MSECPortal.DEFAULT_STATE.payment) || {},
+            {
+              mode: (st.payment && st.payment.mode) || 'Bank Transfer (UPI / IMPS / NEFT)',
+              receiptNo: `RCPT-MSEC-2027-${String(uid || '000').slice(-3)}`,
+              orderRef: `#MSEC-2027-REG-${String(uid || '000').slice(-3)}`,
+              submitted: false,
+              status: 'pending',
+              paymentStatus: 'pending_verification',
+              utr: '',
+              timestamp: '',
+              proofPath: '',
+              proofName: '',
+              proofSize: '',
+              proofMimeType: '',
+              proofUploadedAt: '',
+              verifiedAt: '',
+              verifiedBy: '',
+              rejectionReason: '',
+              lastAmount: 0,
+              lastEvents: [],
+              lastSubmittedRecord: null
+            }
+          );
+        }
+
         // Keep draft only in st.uid / st.athlete / st.selectedEvents until payment proof is uploaded & full submit is clicked.
         if (Array.isArray(st._deletedUids)) {
           const curUid = String(uid || '').trim().toUpperCase();
@@ -2307,8 +2371,8 @@
         }
 
         const docs = (currentSt.athlete && currentSt.athlete.docs) || {};
-        const hasPhoto = Boolean(docs.photo && docs.photo.size);
-        const hasAadhar = Boolean(docs.aadhar && docs.aadhar.size);
+        const hasPhoto = Boolean(docs.photo && (docs.photo.size || (docs.photo.name && docs.photo.name !== 'Not uploaded yet')));
+        const hasAadhar = Boolean(docs.aadhar && (docs.aadhar.size || (docs.aadhar.name && docs.aadhar.name !== 'Not uploaded yet')));
         if (!hasPhoto || !hasAadhar) {
           const missing = [];
           if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
@@ -2399,7 +2463,7 @@
         enforceWizardRegistrationLockGate();
       });
       let st = MSECPortal.ensureRegistrationDraft();
-      if (st.uid && MSECPortal.isRegistrationCompleted(st.uid)) {
+      if ((st.uid && MSECPortal.isRegistrationCompleted(st.uid)) || (st.payment && (st.payment.submitted || st.payment.lastSubmittedRecord))) {
         st = MSECPortal.startFreshRegistrationDraft();
       }
       document.getElementById("wizardMain").classList.remove("hidden");
