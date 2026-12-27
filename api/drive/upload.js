@@ -1,6 +1,7 @@
 const {
   uploadParticipantDocument,
   uploadParticipantDocumentsBatch,
+  rollbackDriveUpload,
   normalizeAadhaar
 } = require('../../lib/drive-client');
 
@@ -21,6 +22,15 @@ module.exports = async (req, res) => {
 
   try {
     const body = await readJsonBody(req);
+    if (body && body.action === 'rollback') {
+      const rb = await rollbackDriveUpload({
+        fileIds: body.fileIds,
+        folderId: body.folderId,
+        isNewFolder: Boolean(body.isNewFolder)
+      });
+      return res.status(200).json(rb);
+    }
+
     const uid = String(body.uid || '').trim().toUpperCase();
     const name = String(body.name || '').trim();
     const aadhaar = normalizeAadhaar(body.aadhaar);
@@ -45,6 +55,7 @@ module.exports = async (req, res) => {
         batch: true,
         folderId: batchResult.folderId,
         folderName: batchResult.folderName,
+        isNewFolder: Boolean(batchResult.isNewFolder),
         files: batchResult.files
       });
     }

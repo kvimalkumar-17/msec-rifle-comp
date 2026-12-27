@@ -1682,7 +1682,15 @@
       if (mem && mem.blob && (!cleanUid || !mem.uid || mem.uid === cleanUid)) {
         perf.mark(trace, 'memoryCacheHit', { source: 'memory' });
         const perfStats = perf.end(trace, { source: 'memory', ok: true });
-        return { ok: true, blob: mem.blob, name: app.paymentProofName || mem.name, source: 'memory', perf: perfStats };
+        return {
+          ok: true,
+          blob: mem.blob,
+          name: app.paymentProofName || mem.name,
+          source: 'memory',
+          proofCount: Number(mem.proofCount || 0),
+          proofIndex: Number(mem.proofIndex || 0),
+          perf: perfStats
+        };
       }
     }
     perf.mark(trace, 'memoryMiss');
@@ -1806,6 +1814,56 @@
       return { code: 'verified', label: 'VERIFIED', isVerified: true, hasProof: true };
     }
     return { code: 'pending_verification', label: 'PENDING VERIFICATION', isVerified: false, hasProof };
+  }
+
+  async function preflightRegistrationDbAsync(appRecord) {
+    if (!appRecord || !SUPABASE_CONFIG.isConfigured() || window.location.protocol === 'file:') {
+      return { ok: true };
+    }
+    const localSight = validateSightCombination(appRecord.selectedEvents || []);
+    if (!localSight.ok) return { ok: false, error: localSight.message };
+    const localIssf = validateIssfCombination(appRecord.selectedEvents || [], Boolean(appRecord.isIssfQualified));
+    if (!localIssf.ok) return { ok: false, error: localIssf.message };
+    const res = await supabaseRpc('validate_sight_selection', {
+      p_events: Array.isArray(appRecord.selectedEvents) ? appRecord.selectedEvents : [],
+      p_disciplines: appRecord.disciplines || ''
+    });
+    if (!res.ok) {
+      const errMsg = String(res.error || '');
+      if (/Peep Sight.*Open Sight/i.test(errMsg)) {
+        return {
+          ok: false,
+          schemaOutdated: true,
+          error: 'Database SQL rules in Supabase are outdated (`supabase/schema.sql` must be executed in Supabase SQL Editor for 2027 NR29–42 / ISSF events). Nothing was saved to Drive or Database.'
+        };
+      }
+      if (res.status !== 404) {
+        return { ok: false, error: errMsg || 'Database validation failed.' };
+      }
+    }
+    return { ok: true };
+  }
+
+  async function rollbackDriveUploadAsync({ fileIds, folderId, isNewFolder }) {
+    const ids = Array.isArray(fileIds) ? fileIds.filter(Boolean) : [];
+    if ((ids.length === 0 && !folderId) || typeof fetch !== 'function' || window.location.protocol === 'file:') {
+      return { ok: false, skipped: true };
+    }
+    try {
+      const res = await fetchWithTimeout('/api/drive/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'rollback',
+          fileIds: ids,
+          folderId: folderId || '',
+          isNewFolder: Boolean(isNewFolder)
+        })
+      }, 15000);
+      return await res.json().catch(() => ({ ok: res.ok }));
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Rollback failed' };
+    }
   }
 
   async function syncRegistrationToSupabase(appRecord) {
@@ -2093,6 +2151,9 @@
       });
       return { ok: true, aadhaar: clean, applications: [], fromSupabaseEmpty: true };
     }
+    if (!isLocalhost5500Origin() && window.location.protocol !== 'file:' && SUPABASE_CONFIG.isConfigured()) {
+      return { ok: false, error: res.error || 'Could not reach database to verify Aadhaar. Please try again.' };
+    }
     return lookupApplicationsByAadhaar(clean);
   }
 
@@ -2203,18 +2264,23 @@
   async function fetchAdminApplicationsAsync() {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Admin session expired. Please sign in again.', applications: [] };
-    const res = await supabaseRpc('admin_list_registrations', {
-      p_admin_id: admin.adminId || admin.username,
-      p_password: admin._authPass
-    });
+    const [res, sightProbe] = await Promise.all([
+      supabaseRpc('admin_list_registrations', {
+        p_admin_id: admin.adminId || admin.username,
+        p_password: admin._authPass
+      }),
+      supabaseRpc('validate_sight_selection', {
+        p_events: [{ code: 'NR29', group: 'A', weaponLabel: '.177 Open Sight Air Rifle 10M (NR)' }],
+        p_disciplines: 'NR29'
+      }).catch(() => ({ ok: true }))
+    ]);
     if (!res.ok) {
       return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: getApplications() };
     }
     const stNow = getState();
     const localApps = Array.isArray(stNow.applications) ? stNow.applications : [];
-    const deletedSet = new Set((stNow._deletedUids || []).map((u) => String(u || '').trim().toUpperCase()));
     const remoteRows = Array.isArray(res.data) ? res.data : [];
-    const schemaNeedsMigration = remoteRows.some((r) => r && (
+    const schemaNeedsMigration = (sightProbe && !sightProbe.ok && sightProbe.status === 400) || remoteRows.some((r) => r && (
       !Object.prototype.hasOwnProperty.call(r, 'payment_status') ||
       !Object.prototype.hasOwnProperty.call(r, 'lunch_count')
     ));
@@ -2226,17 +2292,12 @@
       return mapSupabaseRowToApp(row, localMatch);
     });
 
-    // Preserve unsynced local registrations (e.g. pending checkout or offline submit) instead of wiping them
-    const unsyncedCompleted = [];
-    const preservedLocalApps = localApps.filter((a) => {
-      const uNorm = String((a && a.uid) || '').trim().toUpperCase();
-      if (!uNorm || remoteUidSet.has(uNorm) || deletedSet.has(uNorm)) return false;
-      const hasSubmittedContent = Boolean(a.registrationCompleted || (Array.isArray(a.selectedEvents) && a.selectedEvents.length > 0 && a.name && a.name !== 'Shooter'));
-      if (hasSubmittedContent && a.registrationCompleted) unsyncedCompleted.push(a);
-      return hasSubmittedContent;
-    });
+    // Only keep localhost-only synthetic demo records during local localhost preview; live Admin Dashboard shows authoritative Supabase records only.
+    const preservedDemoApps = isLocalhost5500Origin()
+      ? localApps.filter((a) => a && a.isDemoLocalhost && !remoteUidSet.has(String(a.uid || '').trim().toUpperCase()))
+      : [];
 
-    const merged = mapped.concat(preservedLocalApps).sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
+    const merged = mapped.concat(preservedDemoApps).sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
     updateState((s) => {
       s.applications = merged;
       s._remoteTakenUids = Array.from(remoteUidSet);
@@ -2259,12 +2320,7 @@
       }
     });
 
-    // Best-effort background sync for any completed local records not yet in Supabase
-    if (unsyncedCompleted.length > 0) {
-      Promise.allSettled(unsyncedCompleted.map((app) => syncRegistrationToSupabase(app))).catch(() => { });
-    }
-
-    return { ok: true, applications: merged, schemaNeedsMigration, localPreservedCount: preservedLocalApps.length };
+    return { ok: true, applications: merged, schemaNeedsMigration, localPreservedCount: 0 };
   }
 
   async function updateAdminApplicationAsync(uid, patch) {
@@ -2292,6 +2348,7 @@
     }
     if (patch && patch.dobIso !== undefined) dbPatch.dob_iso = patch.dobIso;
     if (patch && patch.selectedEvents !== undefined) dbPatch.selected_events = patch.selectedEvents;
+    if (patch && patch.optedCategoryCount !== undefined) dbPatch.opted_category_count = Number(patch.optedCategoryCount);
     if (patch && patch.ageYears !== undefined && patch.ageYears !== '') dbPatch.age_years = Number(patch.ageYears);
     if (patch && patch.relayWindow !== undefined) dbPatch.relay_window = patch.relayWindow;
     if (patch && patch.paymentStatus !== undefined) dbPatch.payment_status = patch.paymentStatus;
@@ -4960,6 +5017,8 @@
     lookupVerifiedApplication,
     lookupApplicationsByAadhaar,
     lookupApplicationsByAadhaarAsync,
+    preflightRegistrationDbAsync,
+    rollbackDriveUploadAsync,
     syncRegistrationToSupabase,
     fetchPaymentStatusByUidAsync,
     uploadDocumentToDrive,

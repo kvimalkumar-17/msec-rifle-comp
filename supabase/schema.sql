@@ -552,7 +552,6 @@ begin
       else excluded.per_event_fee
     end,
     is_issf_qualified = excluded.is_issf_qualified,
-    is_issf_qualified = excluded.is_issf_qualified,
     lunch_required = excluded.lunch_required,
     lunch_count = excluded.lunch_count,
     utr = case
@@ -778,11 +777,14 @@ begin
     phone = coalesce(p_patch->>'phone', phone),
     email = coalesce(p_patch->>'email', email),
     dob = coalesce(p_patch->>'dob', dob),
+    dob_iso = coalesce(nullif(p_patch->>'dob_iso', '')::date, dob_iso),
+    age_years = coalesce(nullif(p_patch->>'age_years', '')::integer, age_years),
     category = coalesce(p_patch->>'category', category),
     club = coalesce(p_patch->>'club', club),
     district = coalesce(p_patch->>'district', district),
     competition_district = coalesce(nullif(p_patch->>'competition_district', ''), competition_district),
     selected_events = coalesce(p_patch->'selected_events', selected_events),
+    opted_category_count = coalesce((p_patch->>'opted_category_count')::integer, opted_category_count),
     disciplines = coalesce(p_patch->>'disciplines', disciplines),
     amount = coalesce((p_patch->>'amount')::numeric, amount),
     fee_tier = coalesce(p_patch->>'fee_tier', fee_tier),
