@@ -1664,7 +1664,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261236"></script>
+  <script src="js/portal.js?v=20261237"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -2601,11 +2601,14 @@
           groupMap.get(groupKey).push(app);
         });
 
-        // Sort by Registration Date & Time (Latest First by default, or Oldest First if selected)
+        // Sort by Latest Submission Date & Time (new registrations AND 2nd/3rd entries move to top when Newest First)
         const sortOrderEl = document.getElementById('regSortOrder');
         const sortDir = (sortOrderEl && sortOrderEl.value) === 'oldest' ? 'oldest' : 'newest';
         const getAppEpoch = (app) => {
-          const candidates = [app && app.createdAt, app && app.paymentProofUploadedAt, app && app.paymentTimestamp];
+          if (MSECPortal.getLatestSubmissionTimestamp) {
+            return MSECPortal.getLatestSubmissionTimestamp(app).epoch || 0;
+          }
+          const candidates = [app && app.paymentProofUploadedAt, app && app.paymentTimestamp, app && app.createdAt];
           for (const raw of candidates) {
             if (!raw) continue;
             const parsed = Date.parse(String(raw));
@@ -2614,7 +2617,8 @@
           return 0;
         };
         const formatIstDateTimeShort = (app) => {
-          const epoch = getAppEpoch(app);
+          const tsObj = MSECPortal.getLatestSubmissionTimestamp ? MSECPortal.getLatestSubmissionTimestamp(app) : { epoch: getAppEpoch(app), isoOrRaw: '' };
+          const epoch = tsObj.epoch || 0;
           const dateInfo = typeof getAppRegistrationDateInfo === 'function'
             ? getAppRegistrationDateInfo(app)
             : { key: 'undated', label: 'Undated' };
@@ -2632,7 +2636,7 @@
               return { key: dateInfo.key, display: `${dtStr} IST` };
             } catch (e) { }
           }
-          const rawFallback = String((app && (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt)) || '').trim();
+          const rawFallback = String(tsObj.isoOrRaw || (app && (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt)) || '').trim();
           return { key: dateInfo.key, display: rawFallback || dateInfo.label || 'Undated' };
         };
         const sortByRegistrationOrder = (a, b) => {
@@ -3302,7 +3306,10 @@
       const sortDir = ((document.getElementById('regSortOrder') && document.getElementById('regSortOrder').value) === 'oldest') ? 'oldest' : 'newest';
 
       const getEpoch = (a) => {
-        for (const raw of [a && a.createdAt, a && a.paymentProofUploadedAt, a && a.paymentTimestamp]) {
+        if (MSECPortal.getLatestSubmissionTimestamp) {
+          return MSECPortal.getLatestSubmissionTimestamp(a).epoch || 0;
+        }
+        for (const raw of [a && a.paymentProofUploadedAt, a && a.paymentTimestamp, a && a.createdAt]) {
           if (!raw) continue;
           const ms = Date.parse(String(raw));
           if (!isNaN(ms)) return ms;
@@ -5247,7 +5254,7 @@
 
     function getAppRegistrationDateInfo(appOrIso, fallbackTs) {
       const raw = (appOrIso && typeof appOrIso === 'object')
-        ? (appOrIso.createdAt || appOrIso.paymentProofUploadedAt || appOrIso.paymentTimestamp || '')
+        ? ((MSECPortal.getLatestSubmissionTimestamp && MSECPortal.getLatestSubmissionTimestamp(appOrIso).isoOrRaw) || appOrIso.paymentProofUploadedAt || appOrIso.paymentTimestamp || appOrIso.createdAt || '')
         : (appOrIso || fallbackTs || '');
       const rawStr = String(raw || '').trim();
       if (!rawStr) return { key: 'undated', label: 'Undated' };

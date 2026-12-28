@@ -3284,6 +3284,8 @@
       const appPhone = String(app.phone || '').trim();
       const appWhatsapp = String(app.whatsapp || app.phone || '').trim();
       const appClub = String(app.club || '').trim();
+      const latestTs = getLatestSubmissionTimestamp(app);
+      const appCreatedAt = latestTs.isoOrRaw || app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '';
       if (!map.has(key)) {
         map.set(key, {
           name: String(app.name || 'Participant').trim().toUpperCase(),
@@ -3294,7 +3296,8 @@
           club: appClub && appClub !== 'Pending' ? appClub : 'Not Provided',
           compDistrict: app.competitionDistrict || app.district || '',
           status: app.status || 'pending',
-          createdAt: app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '',
+          createdAt: appCreatedAt,
+          _latestEpoch: latestTs.epoch || 0,
           categories: [],
           _catSeen: new Set()
         });
@@ -3305,8 +3308,9 @@
         entry.whatsapp = String(app.whatsapp || appWhatsapp).trim();
       }
       if ((!entry.club || entry.club === 'Not Provided') && appClub && appClub !== 'Pending') entry.club = appClub;
-      if (!entry.createdAt && (app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp)) {
-        entry.createdAt = app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '';
+      if ((latestTs.epoch > (entry._latestEpoch || 0)) || (!entry.createdAt && appCreatedAt)) {
+        entry.createdAt = appCreatedAt;
+        entry._latestEpoch = latestTs.epoch || 0;
       }
       getParticipantCategories(app).forEach((cat) => {
         const cKey = String(cat.code || cat.category || '').trim().toUpperCase();
@@ -4456,6 +4460,65 @@
     return parts ? parts.display : raw;
   }
 
+  function parseFlexibleTimestampMs(rawVal) {
+    const raw = String(rawVal || '').trim();
+    if (!raw) return 0;
+    const direct = Date.parse(raw);
+    if (!isNaN(direct)) return direct;
+    // Parse IST display format such as "28 Dec 2026, 12:15 pm IST"
+    const mIst = raw.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+    if (mIst) {
+      const monthIdxMap = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+      const mIdx = monthIdxMap[mIst[2].slice(0, 3).toLowerCase()];
+      if (mIdx !== undefined) {
+        const day = parseInt(mIst[1], 10);
+        const year = parseInt(mIst[3], 10);
+        let hr = mIst[4] ? parseInt(mIst[4], 10) : 0;
+        const min = mIst[5] ? parseInt(mIst[5], 10) : 0;
+        const sec = mIst[6] ? parseInt(mIst[6], 10) : 0;
+        const ampm = (mIst[7] || '').toLowerCase();
+        if (ampm === 'pm' && hr < 12) hr += 12;
+        if (ampm === 'am' && hr === 12) hr = 0;
+        const utcMs = Date.UTC(year, mIdx, day, hr, min, sec) - (330 * 60000);
+        if (!isNaN(utcMs)) return utcMs;
+      }
+    }
+    return 0;
+  }
+
+  function getLatestSubmissionTimestamp(app) {
+    if (!app) return { epoch: 0, isoOrRaw: '' };
+    const candidates = [];
+    const pushCand = (val) => {
+      const str = String(val || '').trim();
+      if (!str) return;
+      const ms = parseFlexibleTimestampMs(str);
+      candidates.push({ ms, str });
+    };
+    if (Array.isArray(app.selectedEvents)) {
+      app.selectedEvents.forEach((ev) => {
+        if (!ev) return;
+        pushCand(ev.batchDateIso);
+        pushCand(ev.batchDateLabel);
+      });
+    }
+    pushCand(app.paymentProofUploadedAt);
+    pushCand(app.paymentTimestamp);
+    pushCand(app.createdAt);
+
+    let bestMs = 0;
+    let bestStr = '';
+    candidates.forEach((c) => {
+      if (c.ms > bestMs) {
+        bestMs = c.ms;
+        bestStr = c.str;
+      } else if (!bestStr && c.str) {
+        bestStr = c.str;
+      }
+    });
+    return { epoch: bestMs, isoOrRaw: bestStr };
+  }
+
   function formatNowIst() {
     return new Date().toLocaleString('en-IN', {
       day: '2-digit',
@@ -5306,6 +5369,8 @@
     parseAndValidateDob,
     getMaxAllowedDobIso,
     toIsoDateString,
+    parseFlexibleTimestampMs,
+    getLatestSubmissionTimestamp,
     formatNowIst,
     calculateTotals,
     showToast,

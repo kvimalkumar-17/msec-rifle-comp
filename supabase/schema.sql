@@ -507,6 +507,11 @@ begin
     coalesce(p_payload->>'optional_cert_status', 'not_uploaded_optional')
   )
   on conflict (uid) do update set
+    registration_order = case
+      when nullif(excluded.payment_proof_path, '') is not null and excluded.payment_proof_path is distinct from public.registrations.payment_proof_path
+        then greatest(coalesce((select max(r2.registration_order) from public.registrations r2), 0) + 1, public.registrations.registration_order)
+      else public.registrations.registration_order
+    end,
     name = excluded.name,
     gender = excluded.gender,
     dob = excluded.dob,
