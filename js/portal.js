@@ -2906,6 +2906,94 @@
     };
   }
 
+  async function deleteAdminApplicationsByGenderAsync(targetGender) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+
+    const rawG = String(targetGender || '').trim().toLowerCase();
+    const normGender = (rawG === 'male' || rawG === 'men' || rawG === 'm')
+      ? 'Male'
+      : ((rawG === 'female' || rawG === 'women' || rawG === 'f') ? 'Female' : '');
+    if (!normGender) {
+      return { ok: false, error: 'Please choose Male or Female to delete.' };
+    }
+
+    const adminId = admin.adminId || admin.username;
+    const pass = admin._authPass;
+    let deletedUids = [];
+    let deletedRegs = 0;
+    let deletedRes = 0;
+    let fallbackUsed = false;
+
+    const rpcRes = await supabaseRpc('admin_delete_registrations_by_gender', {
+      p_admin_id: adminId,
+      p_password: pass,
+      p_gender: normGender
+    });
+
+    const isMissingFn = !rpcRes.ok && (rpcRes.status === 404 || /Could not find the function/i.test(rpcRes.error || ''));
+    if (isMissingFn) {
+      fallbackUsed = true;
+      const listRes = await supabaseRpc('admin_list_registrations', {
+        p_admin_id: adminId,
+        p_password: pass
+      });
+      if (!listRes.ok) {
+        return { ok: false, error: listRes.error || 'Could not fetch live database rows to delete.' };
+      }
+      const targetRows = (Array.isArray(listRes.data) ? listRes.data : []).filter(
+        (r) => String((r && r.gender) || '').trim().toLowerCase() === normGender.toLowerCase()
+      );
+      deletedUids = Array.from(new Set(targetRows.map((r) => String((r && r.uid) || '').trim().toUpperCase()).filter(Boolean)));
+      for (let i = 0; i < deletedUids.length; i += 5) {
+        const chunk = deletedUids.slice(i, i + 5);
+        const resChunk = await Promise.all(chunk.map((u) => supabaseRpc('admin_delete_registration', {
+          p_admin_id: adminId,
+          p_password: pass,
+          p_uid: u
+        })));
+        const bad = resChunk.find((r) => !r || !r.ok);
+        if (bad) {
+          return { ok: false, error: bad.error || `Failed to delete ${normGender} records from database.` };
+        }
+      }
+      deletedRegs = deletedUids.length;
+    } else if (!rpcRes.ok) {
+      return { ok: false, error: rpcRes.error || `Failed to delete ${normGender} records from database.` };
+    } else {
+      const d = rpcRes.data || {};
+      deletedRegs = Number(d.deleted_registrations || 0);
+      deletedRes = Number(d.deleted_results || 0);
+      deletedUids = Array.isArray(d.deleted_uids)
+        ? d.deleted_uids.map((u) => String(u || '').trim().toUpperCase()).filter(Boolean)
+        : [];
+    }
+
+    clearLocalUndoBackup();
+    for (const u of deletedUids) {
+      deleteApplication(u);
+      await clearRegistrationDocBlobsLocally(u);
+    }
+
+    let driveRes = { ok: true, updatedCount: 0, skippedLocal: true };
+    if (deletedUids.length > 0) {
+      driveRes = await callAdminDriveSyncAction('trash_participant_folder', { uids: deletedUids }).catch(() => ({ ok: false }));
+    }
+
+    await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+
+    return {
+      ok: true,
+      gender: normGender,
+      deletedRegistrations: deletedRegs,
+      deletedResults: deletedRes,
+      deletedUids,
+      fallbackUsed,
+      driveTrashedCount: (driveRes && driveRes.data && driveRes.data.updatedCount) || 0,
+      driveSyncOk: Boolean(driveRes && (driveRes.ok || driveRes.skippedLocal))
+    };
+  }
+
   async function getDeletedBackupStatusAsync() {
     const admin = requireAdminAuth();
     clearLocalUndoBackup();
@@ -5482,6 +5570,7 @@
     updateAdminApplicationAsync,
     deleteAdminApplicationAsync,
     deleteAllAdminApplicationsAsync,
+    deleteAdminApplicationsByGenderAsync,
     getDeletedBackupStatusAsync,
     restoreDeletedBackupAsync,
     fetchPublicResultsAsync,

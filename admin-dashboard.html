@@ -890,6 +890,11 @@
                   <span class="material-symbols-outlined text-body-md">undo</span>
                   <span id="adminUndoDeleteBtnLabel">Undo / Retrieve</span>
                 </button>
+                <button type="button" id="adminDeleteByGenderBtn" onclick="openDeleteByGenderModal()"
+                  class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-error/40 bg-surface-container-lowest hover:bg-error-container text-error font-label-md font-bold transition-colors">
+                  <span class="material-symbols-outlined text-body-md">wc</span>
+                  <span>Delete Male / Female</span>
+                </button>
                 <button type="button" id="adminDeleteAllBtn" onclick="openDeleteAllModal()"
                   class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-error/50 bg-surface-container-lowest hover:bg-error-container text-error font-label-md font-bold transition-colors">
                   <span class="material-symbols-outlined text-body-md">delete_sweep</span>
@@ -1504,6 +1509,49 @@
     </div>
   </div>
 
+  <!-- DELETE BY GENDER (MALE ONLY / FEMALE ONLY) MODAL -->
+  <div id="deleteByGenderModal"
+    class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-surface-container-lowest border-2 border-error/50 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-error-container text-on-error-container flex items-center gap-3">
+        <span class="material-symbols-outlined text-headline-sm">wc</span>
+        <h3 class="font-headline-sm font-bold">Delete Male / Female Records Only</h3>
+      </div>
+      <div class="p-6 space-y-3 text-body-sm text-on-surface-variant">
+        <p class="font-semibold text-on-surface">Choose which gender group to remove from Supabase Database &amp; Google Drive:</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="delGenderBtnMale" onclick="selectDeleteGenderTarget('Male')"
+            class="p-3 rounded-xl border-2 border-outline-variant/60 bg-surface hover:border-error/60 text-left transition-colors">
+            <div class="font-label-md font-extrabold text-on-surface">Male / Men Only</div>
+            <div id="delGenderCountMale" class="text-xs font-bold text-primary mt-0.5">0 records</div>
+          </button>
+          <button type="button" id="delGenderBtnFemale" onclick="selectDeleteGenderTarget('Female')"
+            class="p-3 rounded-xl border-2 border-outline-variant/60 bg-surface hover:border-error/60 text-left transition-colors">
+            <div class="font-label-md font-extrabold text-on-surface">Female / Women Only</div>
+            <div id="delGenderCountFemale" class="text-xs font-bold text-primary mt-0.5">0 records</div>
+          </button>
+        </div>
+        <p id="deleteGenderSummaryNote" class="text-xs text-secondary bg-surface-container-low rounded-lg p-2.5 border border-outline-variant/40">
+          Select Male or Female above. Only the selected group and their prize results will be deleted; the other group remains untouched.
+        </p>
+        <div id="deleteGenderConfirmWrap" class="hidden space-y-1.5">
+          <p class="font-semibold text-on-surface">Type <code id="deleteGenderRequiredCode"
+              class="px-1.5 py-0.5 rounded bg-surface-container font-mono font-bold text-error">DELETE MALE</code> below to confirm:</p>
+          <input id="deleteGenderConfirmInput" type="text" autocomplete="off" placeholder="Type confirmation text"
+            oninput="updateDeleteByGenderButtonState()"
+            class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface font-mono font-bold text-on-surface uppercase focus:outline-none focus:ring-2 focus:ring-error">
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('deleteByGenderModal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
+        <button type="button" id="confirmDeleteByGenderBtn" onclick="confirmDeleteByGenderUsers()" disabled
+          class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">Delete Selected</button>
+      </div>
+    </div>
+  </div>
+
   <!-- UNDO / RETRIEVE DELETED RECORDS MODAL -->
   <div id="undoDeleteModal"
     class="fixed inset-0 z-[107] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
@@ -1686,7 +1734,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261242"></script>
+  <script src="js/portal.js?v=20261243"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -5196,6 +5244,123 @@
       } catch (err) {
         closeModal('deleteAllModal');
         MSECPortal.showToast('Unexpected error while deleting all records.', 'error');
+      }
+    }
+
+    let selectedDeleteGender = '';
+
+    function selectDeleteGenderTarget(genderVal) {
+      selectedDeleteGender = genderVal === 'Female' ? 'Female' : (genderVal === 'Male' ? 'Male' : '');
+      const apps = MSECPortal.getApplications() || [];
+      const targetCount = selectedDeleteGender
+        ? apps.filter((a) => String((a && a.gender) || '').trim().toLowerCase() === selectedDeleteGender.toLowerCase()).length
+        : 0;
+      const otherGender = selectedDeleteGender === 'Male' ? 'Female' : 'Male';
+      const btnMale = document.getElementById('delGenderBtnMale');
+      const btnFemale = document.getElementById('delGenderBtnFemale');
+      if (btnMale) {
+        btnMale.className = selectedDeleteGender === 'Male'
+          ? 'p-3 rounded-xl border-2 border-error bg-error-container/40 text-left transition-colors'
+          : 'p-3 rounded-xl border-2 border-outline-variant/60 bg-surface hover:border-error/60 text-left transition-colors';
+      }
+      if (btnFemale) {
+        btnFemale.className = selectedDeleteGender === 'Female'
+          ? 'p-3 rounded-xl border-2 border-error bg-error-container/40 text-left transition-colors'
+          : 'p-3 rounded-xl border-2 border-outline-variant/60 bg-surface hover:border-error/60 text-left transition-colors';
+      }
+      const noteEl = document.getElementById('deleteGenderSummaryNote');
+      const wrapEl = document.getElementById('deleteGenderConfirmWrap');
+      const codeEl = document.getElementById('deleteGenderRequiredCode');
+      const inpEl = document.getElementById('deleteGenderConfirmInput');
+      const confirmBtn = document.getElementById('confirmDeleteByGenderBtn');
+      const reqPhrase = selectedDeleteGender === 'Female' ? 'DELETE FEMALE' : 'DELETE MALE';
+      if (selectedDeleteGender) {
+        if (noteEl) {
+          noteEl.innerHTML = `<strong class="text-error">${targetCount} ${escapeHtml(selectedDeleteGender)}</strong> registration${targetCount === 1 ? '' : 's'} will be deleted from Supabase &amp; moved to Google Drive Trash. <strong>${escapeHtml(otherGender)}</strong> records will NOT be touched.`;
+        }
+        if (wrapEl) wrapEl.classList.remove('hidden');
+        if (codeEl) codeEl.textContent = reqPhrase;
+        if (inpEl) {
+          inpEl.placeholder = `Type ${reqPhrase}`;
+          inpEl.value = '';
+          if (targetCount > 0) setTimeout(() => inpEl.focus(), 40);
+        }
+        if (confirmBtn) confirmBtn.textContent = `Delete ${selectedDeleteGender} (${targetCount})`;
+      } else {
+        if (wrapEl) wrapEl.classList.add('hidden');
+        if (confirmBtn) confirmBtn.textContent = 'Delete Selected';
+      }
+      updateDeleteByGenderButtonState();
+    }
+
+    function updateDeleteByGenderButtonState() {
+      const inp = document.getElementById('deleteGenderConfirmInput');
+      const btn = document.getElementById('confirmDeleteByGenderBtn');
+      if (!btn || !selectedDeleteGender) {
+        if (btn) btn.disabled = true;
+        return;
+      }
+      const apps = MSECPortal.getApplications() || [];
+      const count = apps.filter((a) => String((a && a.gender) || '').trim().toLowerCase() === selectedDeleteGender.toLowerCase()).length;
+      const reqPhrase = selectedDeleteGender === 'Female' ? 'DELETE FEMALE' : 'DELETE MALE';
+      btn.disabled = count === 0 || !inp || inp.value.trim().toUpperCase() !== reqPhrase;
+    }
+
+    function openDeleteByGenderModal() {
+      const apps = MSECPortal.getApplications() || [];
+      const maleCnt = apps.filter((a) => String((a && a.gender) || '').trim().toLowerCase() === 'male').length;
+      const femaleCnt = apps.filter((a) => String((a && a.gender) || '').trim().toLowerCase() === 'female').length;
+      const mEl = document.getElementById('delGenderCountMale');
+      const fEl = document.getElementById('delGenderCountFemale');
+      if (mEl) mEl.textContent = `${maleCnt} record${maleCnt === 1 ? '' : 's'}`;
+      if (fEl) fEl.textContent = `${femaleCnt} record${femaleCnt === 1 ? '' : 's'}`;
+      const curFilter = document.getElementById('genderFilter') ? document.getElementById('genderFilter').value : 'all';
+      selectedDeleteGender = '';
+      if (curFilter === 'Male' || curFilter === 'Female') {
+        selectDeleteGenderTarget(curFilter);
+      } else {
+        const noteEl = document.getElementById('deleteGenderSummaryNote');
+        if (noteEl) noteEl.textContent = 'Select Male or Female above. Only the selected group and their prize results will be deleted; the other group remains untouched.';
+        selectDeleteGenderTarget('');
+      }
+      openModal('deleteByGenderModal');
+    }
+
+    async function confirmDeleteByGenderUsers() {
+      if (!selectedDeleteGender) return;
+      const reqPhrase = selectedDeleteGender === 'Female' ? 'DELETE FEMALE' : 'DELETE MALE';
+      const inp = document.getElementById('deleteGenderConfirmInput');
+      const btn = document.getElementById('confirmDeleteByGenderBtn');
+      if (!inp || inp.value.trim().toUpperCase() !== reqPhrase) {
+        MSECPortal.showToast(`Please type ${reqPhrase} to confirm.`, 'warning');
+        return;
+      }
+      const targetGender = selectedDeleteGender;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `Deleting ${targetGender}...`;
+      }
+      try {
+        const res = await MSECPortal.deleteAdminApplicationsByGenderAsync(targetGender);
+        closeModal('deleteByGenderModal');
+        if (!res || !res.ok) {
+          MSECPortal.showToast((res && res.error) || `Failed to delete ${targetGender} records.`, 'error');
+          return;
+        }
+        populateAdminEventFilterOptions();
+        populateResultCategoryOptions();
+        renderAdminResultsSection();
+        renderQueue();
+        startUndoAutoCloseCountdown();
+        await refreshUndoBackupBanner();
+        if (res.driveSyncOk === false) {
+          MSECPortal.showToast(`Deleted ${res.deletedRegistrations || 0} ${targetGender} record(s) from Supabase DB, but Google Drive Trash sync had a warning.`, 'warning');
+        } else {
+          MSECPortal.showToast(`Deleted ${res.deletedRegistrations || 0} ${targetGender} record(s) from Supabase & Google Drive. Other gender untouched!`, 'warning');
+        }
+      } catch (err) {
+        closeModal('deleteByGenderModal');
+        MSECPortal.showToast(`Unexpected error while deleting ${targetGender} records.`, 'error');
       }
     }
 

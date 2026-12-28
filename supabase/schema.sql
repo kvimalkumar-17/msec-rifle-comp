@@ -1007,6 +1007,78 @@ begin
 end;
 $$;
 
+create or replace function public.admin_delete_registrations_by_gender(p_admin_id text, p_password text, p_gender text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_gender_raw text := lower(trim(coalesce(p_gender, '')));
+  v_gender text := case when v_gender_raw in ('male', 'men', 'm') then 'Male' when v_gender_raw in ('female', 'women', 'f') then 'Female' else '' end;
+  v_deleted_reg integer := 0;
+  v_deleted_res integer := 0;
+  v_regs jsonb := '[]'::jsonb;
+  v_ress jsonb := '[]'::jsonb;
+  v_uids jsonb := '[]'::jsonb;
+  v_snap_id bigint := null;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  if v_gender = '' then
+    raise exception 'Gender must be Male or Female.';
+  end if;
+
+  select
+    coalesce(jsonb_agg(to_jsonb(r) order by r.registration_order asc, r.id asc), '[]'::jsonb),
+    coalesce(jsonb_agg(upper(trim(r.uid))), '[]'::jsonb)
+  into v_regs, v_uids
+  from public.registrations r
+  where lower(trim(coalesce(r.gender, ''))) = lower(v_gender);
+
+  select coalesce(jsonb_agg(to_jsonb(re) order by re.category_code, re.position), '[]'::jsonb)
+  into v_ress
+  from public.result_entries re
+  where upper(trim(re.uid)) in (
+    select upper(trim(r.uid)) from public.registrations r
+    where lower(trim(coalesce(r.gender, ''))) = lower(v_gender)
+  );
+
+  if jsonb_array_length(v_regs) > 0 or jsonb_array_length(v_ress) > 0 then
+    begin
+      insert into public.admin_deleted_snapshots (
+        snapshot_kind, registrations_json, results_json, deleted_by
+      ) values (
+        'gender_delete_' || lower(v_gender), v_regs, v_ress, coalesce(p_admin_id, '')
+      )
+      returning id into v_snap_id;
+    exception when others then null;
+    end;
+  end if;
+
+  delete from public.result_entries re
+  where upper(trim(re.uid)) in (
+    select upper(trim(r.uid)) from public.registrations r
+    where lower(trim(coalesce(r.gender, ''))) = lower(v_gender)
+  );
+  get diagnostics v_deleted_res = row_count;
+
+  delete from public.registrations r
+  where lower(trim(coalesce(r.gender, ''))) = lower(v_gender);
+  get diagnostics v_deleted_reg = row_count;
+
+  return jsonb_build_object(
+    'ok', true,
+    'gender', v_gender,
+    'deleted_registrations', v_deleted_reg,
+    'deleted_results', v_deleted_res,
+    'deleted_uids', v_uids,
+    'snapshot_id', v_snap_id
+  );
+end;
+$$;
+
 create or replace function public.admin_get_latest_deleted_snapshot(p_admin_id text, p_password text)
 returns jsonb
 language plpgsql
@@ -1369,6 +1441,7 @@ grant execute on function public.admin_list_registrations(text, text) to anon, a
 grant execute on function public.admin_update_registration(text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_registration(text, text, text) to anon, authenticated;
 grant execute on function public.admin_delete_all_registrations(text, text) to anon, authenticated;
+grant execute on function public.admin_delete_registrations_by_gender(text, text, text) to anon, authenticated;
 grant execute on function public.admin_update_credentials(text, text, text, text) to anon, authenticated;
 grant execute on function public.admin_get_latest_deleted_snapshot(text, text) to anon, authenticated;
 grant execute on function public.admin_restore_deleted_snapshot(text, text, bigint) to anon, authenticated;

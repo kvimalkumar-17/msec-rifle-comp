@@ -170,8 +170,10 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, trashedId: folderId });
       }
       if (action === 'trash_participant_folder') {
-        const targetUid = String(body.uid || '').trim().toUpperCase();
-        const out = await setParticipantFoldersTrashedByUid({ uids: targetUid ? [targetUid] : [], trashed: true, trashAllInParent: false });
+        const uidList = Array.isArray(body.uids)
+          ? body.uids.map((u) => String(u || '').trim().toUpperCase()).filter(Boolean)
+          : (body.uid ? [String(body.uid).trim().toUpperCase()] : []);
+        const out = await setParticipantFoldersTrashedByUid({ uids: uidList, trashed: true, trashAllInParent: false });
         return res.status(200).json(out);
       }
       if (action === 'trash_all_participant_folders') {
