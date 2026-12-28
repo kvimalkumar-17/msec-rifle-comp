@@ -1734,7 +1734,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261243"></script>
+  <script src="js/portal.js?v=20261244"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -4710,7 +4710,7 @@
       document.getElementById('editWhatsapp').value = bWa;
       const samePhoneChk = document.getElementById('editSamePhoneCheck');
       if (samePhoneChk) {
-        const isSame = (bkup && typeof bkup.samePhone === 'boolean') ? bkup.samePhone : (!bWa || bWa === bPhone);
+        const isSame = (bkup && typeof bkup.samePhone === 'boolean') ? bkup.samePhone : Boolean(bPhone && bWa && bWa === bPhone);
         samePhoneChk.checked = isSame;
         toggleEditSamePhone(samePhoneChk);
       }

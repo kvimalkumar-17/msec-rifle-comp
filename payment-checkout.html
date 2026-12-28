@@ -728,7 +728,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261239"></script>
+  <script src="js/portal.js?v=20261244"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1517,7 +1517,7 @@
               category: finalRecord.category || '',
               phone: finalRecord.phone || '',
               whatsapp: finalRecord.whatsapp || '',
-              samePhone: typeof finalRecord.samePhone === 'boolean' ? finalRecord.samePhone : true,
+              samePhone: typeof finalRecord.samePhone === 'boolean' ? finalRecord.samePhone : false,
               email: finalRecord.email || '',
               motherName: finalRecord.motherName || '',
               fatherName: finalRecord.fatherName || '',

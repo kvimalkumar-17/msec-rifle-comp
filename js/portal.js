@@ -646,13 +646,17 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return deepClone(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
+      const athleteObj = Object.assign(deepClone(EMPTY_ATHLETE), parsed.athlete || {});
+      if (athleteObj.samePhone === true && !athleteObj.phone && !athleteObj.whatsapp) {
+        athleteObj.samePhone = false;
+      }
       return Object.assign(deepClone(DEFAULT_STATE), parsed, {
         users: Array.isArray(parsed.users) ? parsed.users : [],
         admins: deepClone(DEFAULT_STATE.admins),
         notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
         applications: Array.isArray(parsed.applications) ? parsed.applications : [],
         _deletedUids: Array.isArray(parsed._deletedUids) ? parsed._deletedUids : [],
-        athlete: Object.assign(deepClone(EMPTY_ATHLETE), parsed.athlete || {}),
+        athlete: athleteObj,
         fees: Object.assign(deepClone(DEFAULT_STATE.fees), parsed.fees || {}),
         payment: Object.assign(deepClone(DEFAULT_STATE.payment), parsed.payment || {}),
         allotment: Object.assign(deepClone(DEFAULT_STATE.allotment), parsed.allotment || {}),
@@ -1243,8 +1247,8 @@
       category_full: app.categoryFull || app.category || '',
       email: app.email || '',
       phone: app.phone || '',
-      whatsapp: app.whatsapp || app.phone || '',
-      same_phone: typeof app.samePhone === 'boolean' ? app.samePhone : true,
+      whatsapp: app.whatsapp || '',
+      same_phone: typeof app.samePhone === 'boolean' ? app.samePhone : false,
       father_name: app.fatherName || '',
       mother_name: app.motherName || '',
       marital_status: app.maritalStatus || '',
@@ -1353,7 +1357,7 @@
       email: row.email || local.email || '',
       phone: row.phone || local.phone || '',
       whatsapp: row.whatsapp || local.whatsapp || '',
-      samePhone: hasCol('same_phone') && typeof row.same_phone === 'boolean' ? row.same_phone : (typeof local.samePhone === 'boolean' ? local.samePhone : true),
+      samePhone: hasCol('same_phone') && typeof row.same_phone === 'boolean' ? row.same_phone : (typeof local.samePhone === 'boolean' ? local.samePhone : false),
       fatherName: row.father_name || local.fatherName || '',
       motherName: row.mother_name || local.motherName || '',
       maritalStatus: row.marital_status || local.maritalStatus || '',

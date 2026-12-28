@@ -551,7 +551,7 @@
                   </div>
                   <input
                     class="w-full h-10 px-space-md rounded-r border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
-                    id="whatsappNumber" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9842100000"
+                    id="whatsappNumber" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="Enter WhatsApp number"
                     required type="tel">
                 </div>
               </div>
@@ -1008,7 +1008,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261241"></script>
+  <script src="js/portal.js?v=20261244"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1475,7 +1475,10 @@
         waField.readOnly = false;
         waField.classList.remove("bg-surface-container");
         waField.classList.add("bg-surface", "focus:ring-2", "focus:ring-primary-container");
-        if (!skipFocus) waField.focus();
+        if (!skipFocus) {
+          if (phoneVal && waField.value === phoneVal) waField.value = "";
+          waField.focus();
+        }
       }
     }
 
@@ -2532,13 +2535,9 @@
       }
       if (a.phone) document.getElementById("phoneNumber").value = a.phone;
       if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;
-      if (typeof a.samePhone === 'boolean') {
-        document.getElementById("samePhoneCheck").checked = a.samePhone;
-        toggleSamePhone(document.getElementById("samePhoneCheck"), true);
-      } else {
-        document.getElementById("samePhoneCheck").checked = false;
-        toggleSamePhone(document.getElementById("samePhoneCheck"), true);
-      }
+      const shouldRestoreSame = Boolean(a.samePhone === true && a.phone && a.whatsapp && a.phone === a.whatsapp);
+      document.getElementById("samePhoneCheck").checked = shouldRestoreSame;
+      toggleSamePhone(document.getElementById("samePhoneCheck"), true);
       if (a.motherName) document.getElementById("motherName").value = a.motherName;
       if (a.fatherName) document.getElementById("fatherName").value = a.fatherName;
       if (a.maritalStatus) {
