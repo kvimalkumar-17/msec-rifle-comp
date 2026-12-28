@@ -599,9 +599,14 @@
                         <div id="proofFileMeta" class="font-body-sm font-semibold text-on-surface truncate">
                           screenshot.png</div>
                       </div>
-                      <button type="button" id="replaceProofBtn" onclick="triggerProofFilePicker()"
-                        class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/60 text-primary font-label-sm font-bold inline-flex items-center gap-1 shrink-0"><span
-                          class="material-symbols-outlined text-sm">swap_horiz</span><span>Replace</span></button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="replaceProofBtn" onclick="triggerProofFilePicker()"
+                          class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/60 text-primary font-label-sm font-bold inline-flex items-center gap-1"><span
+                            class="material-symbols-outlined text-sm">swap_horiz</span><span>Replace</span></button>
+                        <button type="button" id="removeProofBtn" onclick="removeSelectedProof()"
+                          class="px-3 py-1.5 rounded-lg bg-error-container/50 hover:bg-error-container border border-error/40 text-error font-label-sm font-bold inline-flex items-center gap-1"><span
+                            class="material-symbols-outlined text-sm">delete</span><span>Remove</span></button>
+                      </div>
                     </div>
                     <img id="proofPreviewImg" alt="Uploaded payment proof preview"
                       class="hidden max-h-60 w-auto mx-auto rounded-lg border border-outline-variant/40 object-contain bg-surface-container-low">
@@ -728,7 +733,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261244"></script>
+  <script src="js/portal.js?v=20261245"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -839,6 +844,34 @@
         mimeType: mime || (ext === 'png' ? 'image/png' : 'image/jpeg')
       }, selectedProofPreviewUrl);
       MSECPortal.showToast('Payment screenshot selected. Click "Submit Payment Proof & Complete Registration" to lock your registration and unlock your Payment Receipt.', 'success');
+    }
+
+    function removeSelectedProof() {
+      const st = MSECPortal.getState() || {};
+      const existingApp = getCheckoutAppRecord(st);
+      const pInfo = MSECPortal.getPaymentStatusInfo(existingApp || getSessionPaymentFallback(st));
+      if (pInfo.isVerified) {
+        MSECPortal.showToast('Verified payment proof cannot be removed.', 'warning');
+        return;
+      }
+      selectedProofFile = null;
+      if (selectedProofPreviewUrl && selectedProofPreviewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(selectedProofPreviewUrl);
+      }
+      selectedProofPreviewUrl = '';
+      const inpEl = document.getElementById('paymentProofInput');
+      if (inpEl) inpEl.value = '';
+      MSECPortal.updateState((s) => {
+        if (!s.payment) s.payment = {};
+        s.payment.proofPath = '';
+        s.payment.proofName = '';
+        s.payment.proofSize = '';
+        s.payment.proofMimeType = '';
+        s.payment.proofUploadedAt = '';
+      });
+      showProofValidationError('');
+      renderProofPreview(null, '');
+      MSECPortal.showToast('Payment screenshot removed.', 'info');
     }
 
     function getCheckoutAppRecord(st) {

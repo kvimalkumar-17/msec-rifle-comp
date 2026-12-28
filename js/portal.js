@@ -1662,6 +1662,20 @@
     return getPaymentProofBlobLocally(buildRegDocLocalKey(uid, docKey));
   }
 
+  async function deleteRegistrationDocBlobLocally(uid, docKey) {
+    const key = buildRegDocLocalKey(uid, docKey);
+    memoryProofCache.delete(key);
+    try {
+      const db = await openLocalFilesDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction('paymentProofs', 'readwrite');
+        tx.objectStore('paymentProofs').delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) { }
+  }
+
   async function clearRegistrationDocBlobsLocally(uid) {
     try {
       const db = await openLocalFilesDb();
@@ -5514,6 +5528,7 @@
     getPaymentProofBlobLocally,
     saveRegistrationDocBlobLocally,
     getRegistrationDocBlobLocally,
+    deleteRegistrationDocBlobLocally,
     clearRegistrationDocBlobsLocally,
     blobToDataUrlAsync,
     uploadPaymentProofToSupabase,

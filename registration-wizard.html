@@ -870,13 +870,20 @@
                   class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docPhotoBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
-                  <label
-                    class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
-                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
-                    <span>Choose File</span>
-                    <input type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden"
-                      onchange="handleDocReplace('photo', this)">
-                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="docPhotoRemoveBtn" onclick="handleDocRemove('photo')"
+                      class="hidden inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg border border-error/40 bg-error-container/50 hover:bg-error-container text-error font-label-md text-xs font-bold transition-all">
+                      <span class="material-symbols-outlined text-[16px]">delete</span>
+                      <span>Remove</span>
+                    </button>
+                    <label
+                      class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                      <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                      <span>Choose File</span>
+                      <input id="docPhotoInput" type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden"
+                        onchange="handleDocReplace('photo', this)">
+                    </label>
+                  </div>
                 </div>
               </div>
 
@@ -914,13 +921,20 @@
                   class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docAadharBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Pending</span>
-                  <label
-                    class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
-                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
-                    <span>Choose File</span>
-                    <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
-                      onchange="handleDocReplace('aadhar', this)">
-                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="docAadharRemoveBtn" onclick="handleDocRemove('aadhar')"
+                      class="hidden inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg border border-error/40 bg-error-container/50 hover:bg-error-container text-error font-label-md text-xs font-bold transition-all">
+                      <span class="material-symbols-outlined text-[16px]">delete</span>
+                      <span>Remove</span>
+                    </button>
+                    <label
+                      class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                      <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                      <span>Choose File</span>
+                      <input id="docAadharInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
+                        onchange="handleDocReplace('aadhar', this)">
+                    </label>
+                  </div>
                 </div>
               </div>
 
@@ -958,13 +972,20 @@
                   class="flex flex-wrap items-center justify-between gap-2 pt-space-sm mt-space-md border-t border-outline-variant/30">
                   <span id="docBirthBadge"
                     class="px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold">Optional</span>
-                  <label
-                    class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary hover:bg-primary text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
-                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
-                    <span>Choose File</span>
-                    <input type="file" accept=".pdf,image/*" class="hidden"
-                      onchange="handleDocReplace('birthCert', this)">
-                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="docBirthRemoveBtn" onclick="handleDocRemove('birthCert')"
+                      class="hidden inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg border border-error/40 bg-error-container/50 hover:bg-error-container text-error font-label-md text-xs font-bold transition-all">
+                      <span class="material-symbols-outlined text-[16px]">delete</span>
+                      <span>Remove</span>
+                    </button>
+                    <label
+                      class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary hover:bg-primary text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
+                      <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                      <span>Choose File</span>
+                      <input id="docBirthInput" type="file" accept=".pdf,image/*" class="hidden"
+                        onchange="handleDocReplace('birthCert', this)">
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1008,7 +1029,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261244"></script>
+  <script src="js/portal.js?v=20261245"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1595,15 +1616,57 @@
       MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
     }
 
+    function handleDocRemove(docKey) {
+      const cfg = {
+        photo: { inputId: 'docPhotoInput', nameId: 'docPhotoName', sizeId: 'docPhotoSize', fallbackSize: 'Pending upload', label: 'Passport Photo' },
+        aadhar: { inputId: 'docAadharInput', nameId: 'docAadharName', sizeId: 'docAadharSize', fallbackSize: 'Pending upload', label: 'Aadhaar Card' },
+        birthCert: { inputId: 'docBirthInput', nameId: 'docBirthName', sizeId: 'docBirthSize', fallbackSize: 'Optional upload', label: 'Optional Certificate' }
+      }[docKey];
+      if (!cfg) return;
+
+      delete pendingDriveFiles[docKey];
+      const inpEl = document.getElementById(cfg.inputId);
+      if (inpEl) inpEl.value = '';
+      const nameEl = document.getElementById(cfg.nameId);
+      if (nameEl) nameEl.textContent = 'No file selected';
+      const sizeEl = document.getElementById(cfg.sizeId);
+      if (sizeEl) sizeEl.textContent = cfg.fallbackSize;
+      setDocBadgeState(docKey, false);
+
+      const stNow = MSECPortal.getState() || {};
+      const uidsToClear = Array.from(new Set([stNow.uid, 'DRAFT'].filter(Boolean)));
+      MSECPortal.updateState((st) => {
+        if (!st.athlete) st.athlete = {};
+        if (!st.athlete.docs) st.athlete.docs = {};
+        st.athlete.docs[docKey] = {
+          name: 'Not uploaded yet',
+          size: '',
+          mimeType: '',
+          status: 'Pending Upload',
+          reviewStatus: docKey === 'birthCert' ? 'not_uploaded_optional' : 'pending'
+        };
+      });
+      if (MSECPortal.deleteRegistrationDocBlobLocally) {
+        uidsToClear.forEach((u) => {
+          MSECPortal.deleteRegistrationDocBlobLocally(u, docKey).catch(() => { });
+        });
+      }
+      MSECPortal.showToast(`${cfg.label} removed.`, 'info');
+    }
+
     function setDocBadgeState(docKey, isUploaded, labelText) {
       const cfg = {
-        photo: { badgeId: 'docPhotoBadge', sizeId: 'docPhotoSize', fallback: 'Pending' },
-        aadhar: { badgeId: 'docAadharBadge', sizeId: 'docAadharSize', fallback: 'Pending' },
-        birthCert: { badgeId: 'docBirthBadge', sizeId: 'docBirthSize', fallback: 'Optional' }
+        photo: { badgeId: 'docPhotoBadge', sizeId: 'docPhotoSize', removeBtnId: 'docPhotoRemoveBtn', fallback: 'Pending' },
+        aadhar: { badgeId: 'docAadharBadge', sizeId: 'docAadharSize', removeBtnId: 'docAadharRemoveBtn', fallback: 'Pending' },
+        birthCert: { badgeId: 'docBirthBadge', sizeId: 'docBirthSize', removeBtnId: 'docBirthRemoveBtn', fallback: 'Optional' }
       }[docKey];
       if (!cfg) return;
       const bEl = document.getElementById(cfg.badgeId);
       const sEl = document.getElementById(cfg.sizeId);
+      const rmBtn = document.getElementById(cfg.removeBtnId);
+      if (rmBtn) {
+        rmBtn.classList.toggle('hidden', !isUploaded);
+      }
       if (bEl) {
         if (isUploaded) {
           bEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-label-sm text-label-sm font-bold';
