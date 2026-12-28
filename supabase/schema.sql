@@ -1126,6 +1126,76 @@ begin
 end;
 $$;
 
+create or replace function public.admin_restore_uid_from_snapshot(p_admin_id text, p_password text, p_uid text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_target_uid text := upper(trim(coalesce(p_uid, '')));
+  v_snap public.admin_deleted_snapshots;
+  v_rec jsonb := null;
+  v_restored integer := 0;
+begin
+  if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
+    raise exception 'Unauthorized: Invalid Admin ID or Password';
+  end if;
+  if v_target_uid = '' then
+    raise exception 'UID is required';
+  end if;
+
+  for v_snap in
+    select * from public.admin_deleted_snapshots order by id desc limit 50
+  loop
+    select elem into v_rec
+    from jsonb_array_elements(coalesce(v_snap.registrations_json, '[]'::jsonb)) elem
+    where upper(trim(coalesce(elem->>'uid', ''))) = v_target_uid
+    limit 1;
+    exit when v_rec is not null;
+  end loop;
+
+  if v_rec is null then
+    return jsonb_build_object('ok', true, 'found', false, 'restored_registrations', 0);
+  end if;
+
+  insert into public.registrations (
+    uid, registration_order, name, gender, dob, dob_iso, age_years,
+    category, category_slug, category_full, email, phone, whatsapp, same_phone,
+    father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
+    nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
+    club, assoc_name, coach_name, selected_events, opted_category_count, disciplines, discipline_desc,
+    amount, fee_tier, per_event_fee, is_issf_qualified, lunch_required, lunch_count,
+    payu_txnid, payu_mihpayid, payu_status, payu_verified_amount, utr, razorpay_payment_id,
+    receipt_no, order_ref, payment_mode, payment_timestamp, payment_status,
+    payment_proof_path, payment_proof_name, payment_proof_size, payment_proof_mime,
+    payment_proof_uploaded_at, payment_verified_at, payment_verified_by, payment_rejection_reason,
+    registration_completed, status, bay, relay_window,
+    photo_name, photo_size, photo_status, aadhar_name, aadhar_size, aadhar_status,
+    optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
+  )
+  select
+    uid, registration_order, name, gender, dob, dob_iso, age_years,
+    category, category_slug, category_full, email, phone, whatsapp, same_phone,
+    father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
+    nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
+    club, assoc_name, coach_name, selected_events, opted_category_count, disciplines, discipline_desc,
+    amount, fee_tier, per_event_fee, is_issf_qualified, lunch_required, lunch_count,
+    payu_txnid, payu_mihpayid, payu_status, payu_verified_amount, utr, razorpay_payment_id,
+    receipt_no, order_ref, payment_mode, payment_timestamp, payment_status,
+    payment_proof_path, payment_proof_name, payment_proof_size, payment_proof_mime,
+    payment_proof_uploaded_at, payment_verified_at, payment_verified_by, payment_rejection_reason,
+    registration_completed, status, bay, relay_window,
+    photo_name, photo_size, photo_status, aadhar_name, aadhar_size, aadhar_status,
+    optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
+  from jsonb_populate_recordset(null::public.registrations, jsonb_build_array(v_rec))
+  on conflict (uid) do nothing;
+  get diagnostics v_restored = row_count;
+
+  return jsonb_build_object('ok', true, 'found', true, 'uid', v_target_uid, 'restored_registrations', v_restored, 'snapshot_id', v_snap.id);
+end;
+$$;
+
 create or replace function public.admin_list_results(p_admin_id text, p_password text)
 returns table(released boolean, released_at text, entries jsonb)
 language plpgsql
@@ -1291,6 +1361,7 @@ grant execute on function public.admin_delete_all_registrations(text, text) to a
 grant execute on function public.admin_update_credentials(text, text, text, text) to anon, authenticated;
 grant execute on function public.admin_get_latest_deleted_snapshot(text, text) to anon, authenticated;
 grant execute on function public.admin_restore_deleted_snapshot(text, text, bigint) to anon, authenticated;
+grant execute on function public.admin_restore_uid_from_snapshot(text, text, text) to anon, authenticated;
 grant execute on function public.admin_list_results(text, text) to anon, authenticated;
 grant execute on function public.admin_save_result(text, text, jsonb) to anon, authenticated;
 grant execute on function public.admin_delete_result(text, text, text) to anon, authenticated;

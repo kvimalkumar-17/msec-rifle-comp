@@ -1619,7 +1619,7 @@
 
   <!-- DOCUMENT & REGISTRATION PDF PREVIEW MODAL -->
   <div id="docPreviewModal"
-    class="fixed inset-0 z-[109] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4">
+    class="fixed inset-0 z-[115] hidden items-center justify-center bg-on-surface/60 backdrop-blur-sm p-4">
     <div
       class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between gap-3 shrink-0">
@@ -1669,7 +1669,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261237"></script>
+  <script src="js/portal.js?v=20261238"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -4415,10 +4415,40 @@
       renderEditModalEventsList();
     }
 
+    let editModalMode = 'edit';
+    let editRecoverContext = null;
+
+    function parseDriveFolderIdentity(folderItem) {
+      const rawName = String((folderItem && folderItem.name) || '').trim();
+      const uidMatch = rawName.toUpperCase().match(/(MSEC-[A-Z]+-\d+)/);
+      const aadhaarMatch = rawName.match(/(?:^|_)(\d{12})(?:_|$)/);
+      const uid = String((folderItem && folderItem.uid) || (uidMatch ? uidMatch[1] : '') || '').trim().toUpperCase();
+      const aadhaar = String((folderItem && folderItem.aadhaar) || (aadhaarMatch ? aadhaarMatch[1] : '') || '').replace(/\D/g, '').slice(0, 12);
+      let name = rawName;
+      if (aadhaarMatch) {
+        const idx = rawName.indexOf(`_${aadhaarMatch[1]}`);
+        if (idx > 0) name = rawName.slice(0, idx);
+      } else if (uidMatch) {
+        const idx = rawName.toUpperCase().indexOf(`_${uidMatch[1]}`);
+        if (idx > 0) name = rawName.slice(0, idx);
+      }
+      name = name.replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+      let district = 'Virudhunagar';
+      const distCodeMatch = uid.match(/^MSEC-([A-Z]+)-/);
+      if (distCodeMatch && MSECPortal.DISTRICT_CODES) {
+        const code = distCodeMatch[1];
+        const foundDist = Object.keys(MSECPortal.DISTRICT_CODES).find((d) => MSECPortal.DISTRICT_CODES[d] === code);
+        if (foundDist) district = foundDist;
+      }
+      return { uid, aadhaar, name, district, rawName };
+    }
+
     function openEditUser(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
 
+      editModalMode = 'edit';
+      editRecoverContext = null;
       editPendingDocFiles = {};
       ['editDocPhotoFile', 'editDocAadharFile', 'editDocBirthFile'].forEach((id) => {
         const fEl = document.getElementById(id);
@@ -4432,6 +4462,8 @@
         : String(app.disciplines || '').split(/[•,|]+/).map((c) => c.trim().toUpperCase()).filter(Boolean).map((c) => makeEventObjFromCatalog(c, null));
 
       document.getElementById('editModalHeading').textContent = `Edit ${app.uid}`;
+      const saveBtn = document.getElementById('saveEditUserBtn');
+      if (saveBtn) saveBtn.textContent = 'Save Changes to DB';
       document.getElementById('editUid').value = app.uid;
       document.getElementById('editName').value = app.name || '';
       document.getElementById('editAadhaar').value = MSECPortal.normalizeAadhaar(app.aadhaarNumber || '');
@@ -4540,6 +4572,115 @@
       openModal('notifDispatchModal');
     }
 
+    function openRecoverUserFromDrive(folderItem, driveFiles) {
+      const identity = parseDriveFolderIdentity(folderItem);
+      const files = Array.isArray(driveFiles) ? driveFiles : [];
+      const findByKey = (k) => files.find((f) => String((f && f.docKey) || '') === k);
+      const photoFile = findByKey('photo');
+      const aadharFile = findByKey('aadhar');
+      const certFile = findByKey('birthCert');
+      const paymentFile = findByKey('paymentProof');
+
+      editModalMode = 'recover';
+      editRecoverContext = {
+        folderId: folderItem && folderItem.id ? folderItem.id : '',
+        folderName: identity.rawName,
+        createdTime: folderItem && folderItem.createdTime ? folderItem.createdTime : '',
+        photoFile,
+        aadharFile,
+        certFile,
+        paymentFile
+      };
+      editPendingDocFiles = {};
+      ['editDocPhotoFile', 'editDocAadharFile', 'editDocBirthFile'].forEach((id) => {
+        const fEl = document.getElementById(id);
+        if (fEl) fEl.value = '';
+      });
+
+      editModalPerEventFee = Number((MSECPortal.getPricingTier && MSECPortal.getPricingTier().perEventFee) || 500);
+      editModalIsIssf = false;
+      editModalEventsState = [];
+
+      document.getElementById('editModalHeading').textContent = `Recover Missing DB Record • ${identity.uid || 'New UID'}`;
+      const saveBtn = document.getElementById('saveEditUserBtn');
+      if (saveBtn) saveBtn.textContent = 'Insert Recovered Record to DB';
+
+      document.getElementById('editUid').value = identity.uid || '';
+      document.getElementById('editName').value = identity.name || '';
+      document.getElementById('editAadhaar').value = identity.aadhaar || '';
+      const nrCheckEl = document.getElementById('editEventTypeNrCheck');
+      const issfCheckEl = document.getElementById('editEventTypeIssfCheck');
+      if (nrCheckEl) nrCheckEl.checked = true;
+      if (issfCheckEl) issfCheckEl.checked = false;
+      syncEditEventTypeBoxStyles();
+
+      document.getElementById('editPhone').value = '';
+      document.getElementById('editWhatsapp').value = '';
+      const samePhoneChk = document.getElementById('editSamePhoneCheck');
+      if (samePhoneChk) {
+        samePhoneChk.checked = true;
+        toggleEditSamePhone(samePhoneChk);
+      }
+      document.getElementById('editEmail').value = '';
+      const genderSel = document.getElementById('editGender');
+      if (genderSel) genderSel.value = 'Female';
+      document.getElementById('editDob').value = '';
+      syncEditModalDobCategories(false);
+
+      document.getElementById('editMotherName').value = '';
+      document.getElementById('editFatherName').value = '';
+      document.getElementById('editMaritalStatus').value = '';
+      document.getElementById('editPlaceOfBirth').value = '';
+      document.getElementById('editNationality').value = 'INDIAN';
+      document.getElementById('editNraiId').value = '';
+
+      document.getElementById('editState').value = 'Tamil Nadu';
+      const distInput = document.getElementById('editDistrict');
+      if (distInput) distInput.value = identity.district || '';
+      document.getElementById('editCity').value = '';
+      document.getElementById('editAddress').value = '';
+      document.getElementById('editPincode').value = '';
+
+      const compDistSel = document.getElementById('editCompDistrict');
+      const resolvedComp = (compDistSel && Array.from(compDistSel.options).some((o) => o.value === identity.district)) ? identity.district : 'Virudhunagar';
+      if (compDistSel) compDistSel.value = resolvedComp;
+      populateEditClubsForDistrict(resolvedComp, '');
+      document.getElementById('editAssocName').value = '';
+      document.getElementById('editCoachName').value = '';
+
+      const fmtSz = (bytes) => bytes ? `${Math.max(1, Math.round(Number(bytes) / 1024))} KB` : 'Drive file';
+      const bindRecoverDoc = (fileObj, infoId, statusId, isOpt) => {
+        const infoEl = document.getElementById(infoId);
+        const stEl = document.getElementById(statusId);
+        if (infoEl) {
+          infoEl.className = fileObj ? 'text-[11px] font-semibold text-primary truncate' : 'text-[11px] text-secondary truncate';
+          infoEl.textContent = fileObj ? `${fileObj.name} (${fmtSz(fileObj.sizeBytes)})` : (isOpt ? 'Not uploaded (Optional)' : 'Not found in Drive');
+        }
+        if (stEl) {
+          stEl.value = fileObj ? 'pending' : (isOpt ? 'not_uploaded_optional' : 'pending');
+        }
+      };
+      bindRecoverDoc(photoFile, 'editDocPhotoInfo', 'editDocPhotoStatus', false);
+      bindRecoverDoc(aadharFile, 'editDocAadharInfo', 'editDocAadharStatus', false);
+      bindRecoverDoc(certFile, 'editDocBirthInfo', 'editDocBirthStatus', true);
+
+      document.getElementById('editAmount').value = 0;
+      const lunchSel = document.getElementById('editLunch');
+      if (lunchSel) lunchSel.value = 'no';
+      const lunchCountInput = document.getElementById('editLunchCount');
+      if (lunchCountInput) lunchCountInput.value = '';
+      toggleEditLunchCount();
+      document.getElementById('editUtr').value = '';
+      document.getElementById('editStatus').value = 'pending';
+
+      const infoModal = document.getElementById('msecPortalModal');
+      if (infoModal) {
+        infoModal.classList.add('hidden');
+        infoModal.classList.remove('flex');
+      }
+      openModal('editUserModal');
+    }
+
     function toggleEditLunchCount() {
       const lunchSel = document.getElementById('editLunch');
       const wrap = document.getElementById('editLunchCountWrap');
@@ -4587,7 +4728,7 @@
       applyDocEdit('aadhar', 'editDocAadharStatus');
       applyDocEdit('birthCert', 'editDocBirthStatus');
 
-      if (nextStatus === 'approved') {
+      if (nextStatus === 'approved' && editModalMode !== 'recover') {
         const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, prevApp || {}, { docs: nextDocs, status: 'approved' }));
         const pInfoEdit = MSECPortal.getPaymentStatusInfo(prevApp || {});
         if (!pInfoEdit.isVerified) {
@@ -4715,6 +4856,53 @@
           ? `BATCH_STATE:PAY${maxBatchEdited}:APP${maxBatchEdited}`
           : (prevApp && prevApp.status === 'approved' ? `BATCH_STATE:PAY0:APP0` : undefined)
       };
+
+      if (editModalMode === 'recover') {
+        const admin = MSECPortal.requireAdminAuth();
+        const pf = editRecoverContext && editRecoverContext.paymentFile;
+        const phf = editRecoverContext && editRecoverContext.photoFile;
+        const af = editRecoverContext && editRecoverContext.aadharFile;
+        const cf = editRecoverContext && editRecoverContext.certFile;
+        const fmtSz = (bytes) => bytes ? `${Math.max(1, Math.round(Number(bytes) / 1024))} KB` : 'Attached';
+        if (phf && (!nextDocs.photo || !nextDocs.photo.name)) {
+          nextDocs.photo = Object.assign({}, nextDocs.photo || {}, { name: phf.name, size: fmtSz(phf.sizeBytes) });
+        }
+        if (af && (!nextDocs.aadhar || !nextDocs.aadhar.name)) {
+          nextDocs.aadhar = Object.assign({}, nextDocs.aadhar || {}, { name: af.name, size: fmtSz(af.sizeBytes) });
+        }
+        if (cf && (!nextDocs.birthCert || !nextDocs.birthCert.name)) {
+          nextDocs.birthCert = Object.assign({}, nextDocs.birthCert || {}, { name: cf.name, size: fmtSz(cf.sizeBytes) });
+        }
+        const nowIst = (MSECPortal.formatNowIst && MSECPortal.formatNowIst()) || new Date().toLocaleString('en-IN');
+        const recoverRecord = Object.assign({}, patch, {
+          uid,
+          feeTier: (MSECPortal.getPricingTier && MSECPortal.getPricingTier().phase) || 'normal',
+          perEventFee: editModalPerEventFee || 500,
+          paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
+          paymentTimestamp: nowIst,
+          paymentStatus: (nextStatus === 'approved') ? 'verified' : 'pending_verification',
+          paymentVerifiedAt: (nextStatus === 'approved') ? nowIst : '',
+          paymentVerifiedBy: (nextStatus === 'approved' && admin) ? (admin.name || admin.username || 'Admin') : '',
+          paymentProofPath: pf ? `drive:${pf.id}` : '',
+          paymentProofName: pf ? pf.name : '',
+          paymentProofSize: pf ? fmtSz(pf.sizeBytes) : '',
+          paymentProofMimeType: pf ? (pf.mimeType || 'image/jpeg') : '',
+          paymentProofUploadedAt: (pf && pf.createdTime) ? pf.createdTime : '',
+          registrationCompleted: true
+        });
+        const recRes = await MSECPortal.recoverOrphanRegistrationToDbAsync(recoverRecord);
+        closeModal('editUserModal');
+        editModalMode = 'edit';
+        editRecoverContext = null;
+        populateAdminEventFilterOptions();
+        renderQueue();
+        if (!recRes || !recRes.ok) {
+          MSECPortal.showToast((recRes && recRes.error) || `Could not insert recovered record for ${uid}.`, 'error');
+          return;
+        }
+        MSECPortal.showToast(`Recovered ${recoverRecord.name} (${uid}) into Supabase Database!`, 'success');
+        return;
+      }
 
       const saveRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       closeModal('editUserModal');
@@ -6046,6 +6234,133 @@
       }
     }
 
+    let driveSyncAuditState = {
+      itemsById: {},
+      filesByFolderId: {}
+    };
+
+    async function inspectDriveAuditFolder(folderId) {
+      const target = document.getElementById(`driveAuditInspect_${folderId}`);
+      if (!target) return;
+      target.classList.remove('hidden');
+      target.innerHTML = `<div class="text-xs text-primary font-semibold flex items-center gap-1.5 py-1"><span class="material-symbols-outlined text-[16px] animate-spin">sync</span><span>Loading files inside Google Drive folder...</span></div>`;
+      const res = await MSECPortal.callAdminDriveSyncAction('inspect_folder', { folderId });
+      if (!res || !res.ok) {
+        target.innerHTML = `<div class="text-xs text-error font-semibold py-1">${escapeHtml((res && res.error) || 'Failed to inspect Drive folder.')}</div>`;
+        return;
+      }
+      const files = (res.data && Array.isArray(res.data.files)) ? res.data.files : [];
+      driveSyncAuditState.filesByFolderId[folderId] = files;
+      const fmtSz = (b) => b ? `${Math.max(1, Math.round(Number(b) / 1024))} KB` : '—';
+      if (files.length === 0) {
+        target.innerHTML = `
+          <div class="text-xs text-secondary py-1">This Google Drive folder is completely empty (0 files). Safe to Move to Drive Trash.</div>
+        `;
+        return;
+      }
+      target.innerHTML = `
+        <div class="space-y-1.5 pt-1 border-t border-black/10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase text-on-surface">Drive Folder Files (${files.length})</span>
+            <button type="button" onclick="recoverFolderToEditModal('${escapeHtml(folderId)}')"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold hover:bg-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[14px]">person_add</span>
+              <span>Re-Enter / Recover to Database</span>
+            </button>
+          </div>
+          <div class="space-y-1">
+            ${files.map((f) => `
+              <div class="flex items-center justify-between gap-2 bg-surface px-2 py-1 rounded border border-outline-variant/40 text-xs">
+                <div class="min-w-0 truncate">
+                  <span class="font-bold text-primary uppercase text-[10px] mr-1">[${escapeHtml(f.docKey || 'file')}]</span>
+                  <span class="font-medium text-on-surface">${escapeHtml(f.name)}</span>
+                  <span class="text-[11px] text-secondary ml-1">(${escapeHtml(fmtSz(f.sizeBytes))})</span>
+                </div>
+                <button type="button" onclick="previewAuditDriveFile('${escapeHtml(folderId)}', '${escapeHtml(f.id)}')"
+                  class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container hover:bg-primary/10 text-primary text-[11px] font-bold border border-primary/25">
+                  <span class="material-symbols-outlined text-[13px]">visibility</span>
+                  <span>Preview</span>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function previewAuditDriveFile(folderId, fileId) {
+      const files = driveSyncAuditState.filesByFolderId[folderId] || [];
+      const f = files.find((item) => item.id === fileId) || { id: fileId, name: 'drive-file', mimeType: '' };
+      const res = await MSECPortal.callAdminDriveSyncAction('download_by_id', {
+        fileId: f.id,
+        fileName: f.name,
+        mimeType: f.mimeType || '',
+        expectBlob: true
+      });
+      if (!res || !res.ok || !res.blob) {
+        MSECPortal.showToast((res && res.error) || 'Could not preview Drive file.', 'error');
+        return;
+      }
+      if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = URL.createObjectURL(res.blob);
+      const mime = String(res.mimeType || res.blob.type || '').toLowerCase();
+      const titleEl = document.getElementById('docPreviewTitle');
+      const subEl = document.getElementById('docPreviewSub');
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+      const stage = document.getElementById('docPreviewStage');
+      if (subEl) subEl.textContent = 'Google Drive Recovery Inspection';
+      if (titleEl) titleEl.textContent = f.name || res.fileName || 'Drive File';
+      if (dlBtn) {
+        dlBtn.href = activePreviewBlobUrl;
+        dlBtn.setAttribute('download', f.name || res.fileName || 'drive-file');
+      }
+      if (mime.startsWith('image/')) {
+        stage.innerHTML = `<img src="${activePreviewBlobUrl}" alt="${escapeHtml(f.name)}" class="max-h-full max-w-full rounded-xl shadow-md object-contain bg-white" />`;
+      } else {
+        stage.innerHTML = `<iframe src="${activePreviewBlobUrl}" title="${escapeHtml(f.name)}" class="w-full h-full rounded-xl border border-outline-variant/50 bg-white"></iframe>`;
+      }
+      openModal('docPreviewModal');
+    }
+
+    function recoverFolderToEditModal(folderId) {
+      const folderItem = driveSyncAuditState.itemsById[folderId];
+      const files = driveSyncAuditState.filesByFolderId[folderId] || [];
+      if (!folderItem) {
+        MSECPortal.showToast('Folder metadata not loaded. Click Drive Sync Check again.', 'error');
+        return;
+      }
+      openRecoverUserFromDrive(folderItem, files);
+    }
+
+    async function tryRestoreUidFromDriveAudit(uid) {
+      const uidNorm = String(uid || '').trim().toUpperCase();
+      if (!uidNorm || uidNorm === 'UNKNOWN') return;
+      MSECPortal.showToast(`Checking deleted DB snapshots for ${uidNorm}...`, 'info');
+      const res = await MSECPortal.restoreUidFromDeletedSnapshotAsync(uidNorm);
+      if (res && res.ok) {
+        populateAdminEventFilterOptions();
+        populateResultCategoryOptions();
+        renderAdminResultsSection();
+        renderQueue();
+        MSECPortal.showToast(`Restored ${uidNorm} from Supabase backup snapshot! Refreshing Drive Sync Check...`, 'success');
+        await runDriveDbSyncCheck();
+      } else {
+        MSECPortal.showToast((res && res.error) || `No deleted snapshot for ${uidNorm}. Click "Inspect Files / Recover" to re-enter from her Drive files.`, 'warning');
+      }
+    }
+
+    async function trashOrphanDriveFolderFromAudit(folderId, label) {
+      const ok = window.confirm(`Move orphaned Google Drive item "${label}" to Google Drive Trash? (Reversible inside Google Drive Trash for 30 days.)`);
+      if (!ok) return;
+      const res = await MSECPortal.callAdminDriveSyncAction('trash_orphan_folder', { folderId });
+      if (!res || !res.ok) {
+        MSECPortal.showToast((res && res.error) || 'Could not move folder to Drive Trash.', 'error');
+        return;
+      }
+      MSECPortal.showToast(`Moved "${label}" to Google Drive Trash. Refreshing Sync Audit...`, 'success');
+      await runDriveDbSyncCheck();
+    }
+
     async function runDriveDbSyncCheck() {
       const admin = MSECPortal.requireAdminAuth();
       if (!admin || !admin._authPass) {
@@ -6076,12 +6391,14 @@
         const apps = MSECPortal.getApplications() || [];
         const dbUidSet = new Set(apps.map((a) => String(a && a.uid || '').trim().toUpperCase()).filter(Boolean));
         const driveItems = Array.isArray(data.items) ? data.items : [];
+        driveSyncAuditState = { itemsById: {}, filesByFolderId: {} };
         const seenUids = new Map();
         const extraOrUnmatched = [];
         const duplicateFolders = [];
         const matchedUids = new Set();
 
         driveItems.forEach((item) => {
+          if (item && item.id) driveSyncAuditState.itemsById[item.id] = item;
           const itemNameUpper = String(item.name || '').toUpperCase();
           let uidKey = String(item.uid || '').trim().toUpperCase();
           if (!uidKey) {
@@ -6106,14 +6423,42 @@
 
         const missingInDrive = apps.filter((a) => !matchedUids.has(String(a && a.uid || '').trim().toUpperCase()));
         const fmtDt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '';
-        const listBlock = (title, arr, toneCls) => arr.length === 0 ? '' : `
-          <div class="p-3 rounded-xl border ${toneCls} space-y-1.5">
+        const listBlock = (title, arr, toneCls, withActions) => arr.length === 0 ? '' : `
+          <div class="p-3 rounded-xl border ${toneCls} space-y-2">
             <div class="text-xs font-extrabold uppercase">${title} (${arr.length})</div>
-            <ul class="space-y-1 text-xs">
-              ${arr.map((x) => `<li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-white/80 px-2.5 py-1.5 rounded border border-black/10">
-                <div><strong class="font-mono">${escapeHtml(x.name || x.uid)}</strong> <span class="text-secondary">(${escapeHtml(x.reason || '')})</span></div>
-                <span class="text-[11px] text-secondary">${escapeHtml(fmtDt(x.createdTime))}</span>
-              </li>`).join('')}
+            <ul class="space-y-2 text-xs">
+              ${arr.map((x) => `
+                <li class="bg-white/90 px-3 py-2 rounded-lg border border-black/10 space-y-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <div><strong class="font-mono">${escapeHtml(x.name || x.uid)}</strong> <span class="text-secondary">(${escapeHtml(x.reason || '')})</span></div>
+                    <span class="text-[11px] text-secondary shrink-0">${escapeHtml(fmtDt(x.createdTime))}</span>
+                  </div>
+                  ${withActions && x.id ? `
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${x.isFolder !== false ? `
+                        <button type="button" onclick="inspectDriveAuditFolder('${escapeHtml(x.id)}')"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-bold text-[11px]">
+                          <span class="material-symbols-outlined text-[14px]">folder_open</span>
+                          <span>Inspect Files / Recover</span>
+                        </button>
+                      ` : ''}
+                      ${x.uid && x.uid !== 'Unknown' ? `
+                        <button type="button" onclick="tryRestoreUidFromDriveAudit('${escapeHtml(x.uid)}')"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-800 font-bold text-[11px]">
+                          <span class="material-symbols-outlined text-[14px]">settings_backup_restore</span>
+                          <span>Restore DB Backup</span>
+                        </button>
+                      ` : ''}
+                      <button type="button" onclick="trashOrphanDriveFolderFromAudit('${escapeHtml(x.id)}', '${escapeHtml(x.name || x.uid)}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-error/10 hover:bg-error/20 text-error font-bold text-[11px]">
+                        <span class="material-symbols-outlined text-[14px]">delete_outline</span>
+                        <span>Move to Drive Trash</span>
+                      </button>
+                    </div>
+                    <div id="driveAuditInspect_${escapeHtml(x.id)}" class="hidden"></div>
+                  ` : ''}
+                </li>
+              `).join('')}
             </ul>
           </div>
         `;
@@ -6121,22 +6466,24 @@
         MSECPortal.openInfoModal(
           `Drive vs Database Sync Audit`,
           `
-            <div class="grid grid-cols-2 gap-3 text-center">
-              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
-                <div class="text-xs text-secondary font-bold uppercase">Google Drive Items</div>
-                <div class="text-2xl font-extrabold text-primary">${driveItems.length}</div>
+            <div class="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
+                  <div class="text-xs text-secondary font-bold uppercase">Google Drive Items</div>
+                  <div class="text-2xl font-extrabold text-primary">${driveItems.length}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
+                  <div class="text-xs text-secondary font-bold uppercase">Admin Dashboard / DB</div>
+                  <div class="text-2xl font-extrabold text-primary">${apps.length}</div>
+                </div>
               </div>
-              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
-                <div class="text-xs text-secondary font-bold uppercase">Admin Dashboard / DB</div>
-                <div class="text-2xl font-extrabold text-primary">${apps.length}</div>
-              </div>
+              ${extraOrUnmatched.length === 0 && duplicateFolders.length === 0 && missingInDrive.length === 0
+                ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">Google Drive and Supabase Database match 100%!</div>`
+                : `${listBlock('Extra / Orphaned in Google Drive (Not in Dashboard)', extraOrUnmatched, 'bg-amber-50 border-amber-300 text-amber-950', true)}
+                   ${listBlock('Duplicate Folders in Google Drive (Same UID)', duplicateFolders, 'bg-amber-50 border-amber-300 text-amber-950', true)}
+                   ${listBlock('In Dashboard DB but No Drive Folder Found', missingInDrive.map((a) => ({ name: `${a.name} (${a.uid})`, reason: 'Missing Drive folder' })), 'bg-red-50 border-red-200 text-red-900', false)}`
+              }
             </div>
-            ${extraOrUnmatched.length === 0 && duplicateFolders.length === 0 && missingInDrive.length === 0
-              ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">Google Drive and Supabase Database match 100%!</div>`
-              : `${listBlock('Extra / Orphaned in Google Drive (Not in Dashboard)', extraOrUnmatched, 'bg-amber-50 border-amber-300 text-amber-950')}
-                 ${listBlock('Duplicate Folders in Google Drive (Same UID)', duplicateFolders, 'bg-amber-50 border-amber-300 text-amber-950')}
-                 ${listBlock('In Dashboard DB but No Drive Folder Found', missingInDrive.map((a) => ({ name: `${a.name} (${a.uid})`, reason: 'Missing Drive folder' })), 'bg-red-50 border-red-200 text-red-900')}`
-            }
           `
         );
       } catch (err) {

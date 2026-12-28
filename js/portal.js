@@ -2622,6 +2622,100 @@
     } catch (e) { }
   }
 
+  async function callAdminDriveSyncAction(action, extraPayload) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    }
+    if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+      return { ok: false, skippedLocal: true, error: 'Drive API unavailable on file:// preview.' };
+    }
+    const opts = extraPayload && typeof extraPayload === 'object' ? Object.assign({}, extraPayload) : {};
+    const expectBlob = Boolean(opts.expectBlob);
+    delete opts.expectBlob;
+    try {
+      const res = await fetch('/api/drive/file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, opts, {
+          action,
+          adminId: admin.adminId || admin.username,
+          adminPassword: admin._authPass
+        }))
+      });
+      if (expectBlob) {
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          return { ok: false, status: res.status, error: (errJson && errJson.error) || `Drive file fetch failed (${res.status})` };
+        }
+        const blob = await res.blob();
+        return {
+          ok: true,
+          blob,
+          fileName: res.headers.get('X-Drive-File-Name') || opts.fileName || 'drive-file',
+          mimeType: blob.type || opts.mimeType || ''
+        };
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data || !data.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          data,
+          error: (data && data.error) || `Drive sync action failed (${res.status})`
+        };
+      }
+      return { ok: true, status: res.status, data };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'Unable to reach Drive sync service.' };
+    }
+  }
+
+  async function restoreUidFromDeletedSnapshotAsync(uid) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    }
+    const uidNorm = String(uid || '').trim().toUpperCase();
+    if (!uidNorm) return { ok: false, error: 'Missing UID to restore.' };
+    const rpcRes = await supabaseRpc('admin_restore_uid_from_snapshot', {
+      p_admin_id: admin.adminId || admin.username,
+      p_password: admin._authPass,
+      p_uid: uidNorm
+    });
+    if (rpcRes && rpcRes.ok && rpcRes.data && rpcRes.data.ok) {
+      await callAdminDriveSyncAction('restore_trashed_folders', { uids: [uidNorm] }).catch(() => ({}));
+      await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+      return { ok: true, uid: uidNorm, data: rpcRes.data };
+    }
+    return { ok: false, error: (rpcRes && rpcRes.error) || `No deleted DB backup snapshot found for ${uidNorm}.` };
+  }
+
+  async function recoverOrphanRegistrationToDbAsync(appRecord) {
+    const admin = requireAdminAuth();
+    if (!admin || !admin._authPass) {
+      return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
+    }
+    if (!appRecord || !appRecord.uid) {
+      return { ok: false, error: 'Missing UID for recovery.' };
+    }
+    const upsertRes = await syncRegistrationToSupabase(appRecord);
+    if (!upsertRes || !upsertRes.ok) {
+      return { ok: false, error: (upsertRes && upsertRes.error) || 'Failed to recover registration into Supabase.' };
+    }
+    if (appRecord.paymentStatus === 'verified' || appRecord.status === 'approved' || appRecord.status === 'flagged') {
+      await updateAdminApplicationAsync(appRecord.uid, {
+        paymentStatus: appRecord.paymentStatus || 'pending_verification',
+        paymentVerifiedAt: appRecord.paymentVerifiedAt || '',
+        paymentVerifiedBy: appRecord.paymentVerifiedBy || '',
+        status: appRecord.status || 'pending',
+        relayWindow: appRecord.relayWindow || 'Tentative'
+      }).catch(() => ({}));
+    }
+    await fetchAdminApplicationsAsync();
+    return { ok: true, uid: String(appRecord.uid).trim().toUpperCase() };
+  }
+
   async function deleteAdminApplicationAsync(uid) {
     const admin = requireAdminAuth();
     if (!admin || !admin._authPass) return { ok: false, error: 'Unauthorized: Please sign in as Admin.' };
@@ -2635,7 +2729,13 @@
       clearLocalUndoBackup();
       deleteApplication(uidNorm);
       await clearRegistrationDocBlobsLocally(uidNorm);
-      return { ok: true, uid: uidNorm };
+      const driveRes = await callAdminDriveSyncAction('trash_participant_folder', { uid: uidNorm }).catch(() => ({ ok: false }));
+      return {
+        ok: true,
+        uid: uidNorm,
+        driveTrashedCount: (driveRes && driveRes.data && driveRes.data.updatedCount) || 0,
+        driveSyncOk: Boolean(driveRes && (driveRes.ok || driveRes.skippedLocal))
+      };
     }
     return { ok: false, error: (res && res.error) || 'Failed to delete registration from Supabase database.' };
   }
@@ -2757,12 +2857,14 @@
     clearLocalUndoBackup();
     clearAllLocalApplicationsState();
     await clearAllPaymentProofsIndexedDb();
+    const driveRes = await callAdminDriveSyncAction('trash_all_participant_folders', {}).catch(() => ({ ok: false }));
     return {
       ok: true,
       deletedRegistrations: (res.data && res.data.deleted_registrations) || 0,
       deletedResults: (res.data && res.data.deleted_results) || 0,
       snapshotId: (res.data && res.data.snapshot_id) || null,
-      fallbackUsed: Boolean(res.fallbackUsed)
+      fallbackUsed: Boolean(res.fallbackUsed),
+      driveTrashedCount: (driveRes && driveRes.data && driveRes.data.updatedCount) || 0
     };
   }
 
@@ -2807,6 +2909,10 @@
       clearLocalUndoBackup();
       updateState((s) => { s._deletedUids = []; });
       await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+      const restoredUids = (getApplications() || []).map((a) => String(a && a.uid || '').trim().toUpperCase()).filter(Boolean);
+      if (restoredUids.length > 0) {
+        await callAdminDriveSyncAction('restore_trashed_folders', { uids: restoredUids }).catch(() => ({}));
+      }
       return {
         ok: true,
         source: 'supabase',
@@ -5320,6 +5426,9 @@
     getApprovedCardPhotoUrl,
     fetchTakenUidsFromSupabase,
     fetchAdminApplicationsAsync,
+    callAdminDriveSyncAction,
+    restoreUidFromDeletedSnapshotAsync,
+    recoverOrphanRegistrationToDbAsync,
     updateAdminApplicationAsync,
     deleteAdminApplicationAsync,
     deleteAllAdminApplicationsAsync,

@@ -728,7 +728,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261237"></script>
+  <script src="js/portal.js?v=20261238"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1253,17 +1253,23 @@
         aadhaar,
         documents: chunk
       })));
+      const files = [];
+      let folderId = '';
+      let isNewFolder = false;
+      results.forEach((r) => {
+        if (r && r.ok) {
+          if (r.folderId && !folderId) folderId = r.folderId;
+          if (r.isNewFolder) isNewFolder = true;
+          if (Array.isArray(r.files)) files.push(...r.files);
+        }
+      });
       const unavailable = results.every((r) => r && (r.skippedLocal || r.status === 404 || r.status === 503));
       if (unavailable) return { ok: false, skippedLocal: true, status: results[0] && results[0].status };
       const firstErr = results.find((r) => !r || !r.ok);
       if (firstErr) {
-        return { ok: false, status: firstErr.status, error: firstErr.error || 'Google Drive upload failed.' };
+        return { ok: false, status: firstErr.status, error: firstErr.error || 'Google Drive upload failed.', files, folderId, isNewFolder };
       }
-      const files = [];
-      results.forEach((r) => {
-        if (r && Array.isArray(r.files)) files.push(...r.files);
-      });
-      return { ok: true, files };
+      return { ok: true, files, folderId, isNewFolder };
     }
 
     function startBackgroundPreUploadRegDocs(st) {
@@ -1517,6 +1523,16 @@
         }
 
         if (selectedProofFile && !driveSavedOk) {
+          const partialFileIds = (driveBatchRes && Array.isArray(driveBatchRes.files))
+            ? driveBatchRes.files.map((f) => f && f.fileId).filter(Boolean)
+            : [];
+          if ((partialFileIds.length > 0 || (driveBatchRes && driveBatchRes.folderId && driveBatchRes.isNewFolder)) && MSECPortal.rollbackDriveUploadAsync) {
+            await MSECPortal.rollbackDriveUploadAsync({
+              fileIds: partialFileIds,
+              folderId: (driveBatchRes && driveBatchRes.folderId) || '',
+              isNewFolder: Boolean(driveBatchRes && driveBatchRes.isNewFolder)
+            }).catch(() => { });
+          }
           if (MSECPortal.perf) MSECPortal.perf.end(trace, { ok: false, reason: 'drive_proof_upload_failed' });
           const errText = driveErrorMsg || (driveUnavailable ? 'Google Drive storage is not connected on this server yet.' : 'Could not upload payment screenshot to Google Drive. Your data is preserved — please retry.');
           showProofValidationError(errText);

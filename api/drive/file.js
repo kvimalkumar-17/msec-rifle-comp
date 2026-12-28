@@ -3,7 +3,10 @@ const {
   getAccessToken,
   findParticipantFolder,
   findDocumentInFolder,
+  listAllParticipantFolderFiles,
   listAllParticipantsDriveItems,
+  trashDriveItem,
+  setParticipantFoldersTrashedByUid,
   fetchDriveFileBytes,
   verifyAdminWithSupabase,
   verifyApprovedCardPhotoAccess,
@@ -106,7 +109,7 @@ module.exports = async (req, res) => {
     const adminPassword = String(body.adminPassword || '');
     const action = String(body.action || '').trim();
 
-    if (action === 'audit_folders') {
+    if (['audit_folders', 'inspect_folder', 'trash_orphan_folder', 'trash_participant_folder', 'trash_all_participant_folders', 'restore_trashed_folders', 'download_by_id'].includes(action)) {
       const [isAdmin] = await Promise.all([
         verifyAdminWithSupabase(adminId, adminPassword),
         getAccessToken().catch(() => null)
@@ -114,20 +117,72 @@ module.exports = async (req, res) => {
       if (!isAdmin) {
         return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Admin session.' });
       }
-      const { parentId, items } = await listAllParticipantsDriveItems();
-      return res.status(200).json({
-        ok: true,
-        parentId,
-        driveCount: items.length,
-        items: items.map((f) => ({
-          id: f.id,
-          name: f.name,
-          isFolder: f.mimeType === 'application/vnd.google-apps.folder',
-          createdTime: f.createdTime || '',
-          uid: (f.appProperties && f.appProperties.uid) ? String(f.appProperties.uid).toUpperCase() : '',
-          aadhaar: (f.appProperties && f.appProperties.aadhaar) ? normalizeAadhaar(f.appProperties.aadhaar) : ''
-        }))
-      });
+      if (action === 'audit_folders') {
+        const { parentId, items } = await listAllParticipantsDriveItems();
+        return res.status(200).json({
+          ok: true,
+          parentId,
+          driveCount: items.length,
+          items: items.map((f) => ({
+            id: f.id,
+            name: f.name,
+            isFolder: f.mimeType === 'application/vnd.google-apps.folder',
+            createdTime: f.createdTime || '',
+            uid: (f.appProperties && f.appProperties.uid) ? String(f.appProperties.uid).toUpperCase() : '',
+            aadhaar: (f.appProperties && f.appProperties.aadhaar) ? normalizeAadhaar(f.appProperties.aadhaar) : ''
+          }))
+        });
+      }
+      if (action === 'inspect_folder') {
+        const folderId = String(body.folderId || '').trim();
+        if (!folderId) return res.status(400).json({ ok: false, error: 'folderId is required.' });
+        const files = await listAllParticipantFolderFiles(folderId);
+        return res.status(200).json({
+          ok: true,
+          folderId,
+          files: files.map((f) => ({
+            id: f.id,
+            name: f.name,
+            mimeType: f.mimeType || '',
+            sizeBytes: Number(f.size || 0),
+            createdTime: f.createdTime || '',
+            docKey: (f.appProperties && f.appProperties.docKey) || ''
+          }))
+        });
+      }
+      if (action === 'download_by_id') {
+        const fileId = String(body.fileId || '').trim();
+        if (!fileId) return res.status(400).json({ ok: false, error: 'fileId is required.' });
+        const bytes = await fetchDriveFileBytes(fileId);
+        const safeName = safeDownloadFilename(body.fileName, 'drive-file');
+        res.setHeader('Content-Type', String(body.mimeType || 'application/octet-stream'));
+        res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+        res.setHeader('Cache-Control', 'private, no-store');
+        return res.status(200).send(bytes);
+      }
+      if (action === 'trash_orphan_folder') {
+        const folderId = String(body.folderId || '').trim();
+        if (!folderId) return res.status(400).json({ ok: false, error: 'folderId is required.' });
+        const { items } = await listAllParticipantsDriveItems();
+        const owned = items.find((f) => f && f.id === folderId);
+        if (!owned) return res.status(404).json({ ok: false, error: 'Target folder not found in PARTICIPANTS.' });
+        await trashDriveItem(folderId, true);
+        return res.status(200).json({ ok: true, trashedId: folderId });
+      }
+      if (action === 'trash_participant_folder') {
+        const targetUid = String(body.uid || '').trim().toUpperCase();
+        const out = await setParticipantFoldersTrashedByUid({ uids: targetUid ? [targetUid] : [], trashed: true, trashAllInParent: false });
+        return res.status(200).json(out);
+      }
+      if (action === 'trash_all_participant_folders') {
+        const out = await setParticipantFoldersTrashedByUid({ uids: [], trashed: true, trashAllInParent: true });
+        return res.status(200).json(out);
+      }
+      if (action === 'restore_trashed_folders') {
+        const targetUids = Array.isArray(body.uids) ? body.uids : [];
+        const out = await setParticipantFoldersTrashedByUid({ uids: targetUids, trashed: false, trashAllInParent: targetUids.length === 0 });
+        return res.status(200).json(out);
+      }
     }
 
     const uid = String(body.uid || '').trim().toUpperCase();
