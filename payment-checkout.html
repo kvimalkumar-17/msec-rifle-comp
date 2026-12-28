@@ -1504,7 +1504,7 @@
           if (docsToUpload.length === 0) {
             return preRes || { ok: true, skippedEmpty: true, files: [] };
           }
-          // Attach a tiny (~1.5 KB) text-only JSON recovery backup ONLY during upload; auto-trashed immediately after Supabase save succeeds
+          // Save a tiny (~1.5 KB) text-only JSON backup in the participant Drive folder (deleted only when Admin deletes the folder)
           try {
             const slimBackup = {
               uid: finalRecord.uid || '',
@@ -1555,7 +1555,7 @@
             const jsonStr = JSON.stringify(slimBackup);
             const b64Json = btoa(unescape(encodeURIComponent(jsonStr)));
             if (b64Json && b64Json.length < 48000) {
-              docsToUpload.push({
+              docsToUpload.unshift({
                 docKey: 'detailsBackup',
                 fileName: 'Registration_Details.json',
                 mimeType: 'application/json',
@@ -1648,19 +1648,7 @@
           return;
         }
 
-        // Both Google Drive & Supabase Cloud succeeded: remove the temporary JSON backup so Drive uses 0 extra bytes
-        const tempBackupFile = (driveBatchRes && Array.isArray(driveBatchRes.files))
-          ? driveBatchRes.files.find((f) => f && f.docKey === 'detailsBackup' && f.fileId)
-          : null;
-        if (tempBackupFile && MSECPortal.rollbackDriveUploadAsync) {
-          MSECPortal.rollbackDriveUploadAsync({
-            fileIds: [tempBackupFile.fileId],
-            folderId: driveBatchRes.folderId || '',
-            isNewFolder: false
-          }).catch(() => { });
-        }
-
-        // Never persist submitted applications in localStorage
+        // Both Google Drive & Supabase Cloud succeeded: keep Registration_Details.json in Drive folder until Admin deletes the registration; never persist submitted applications in localStorage
         MSECPortal.updateState((s) => {
           s.payment = Object.assign({}, candidateState.payment, {
             proofPath,

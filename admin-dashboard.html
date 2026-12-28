@@ -4941,8 +4941,6 @@
           paymentProofUploadedAt: nowIst,
           registrationCompleted: true
         });
-        const backupTempFile = editRecoverContext && editRecoverContext.detailsBackupFile;
-        const backupFolderId = editRecoverContext && editRecoverContext.folderId;
         const recRes = await MSECPortal.recoverOrphanRegistrationToDbAsync(recoverRecord);
         closeModal('editUserModal');
         editModalMode = 'edit';
@@ -4952,13 +4950,6 @@
         if (!recRes || !recRes.ok) {
           MSECPortal.showToast((recRes && recRes.error) || `Could not insert recovered record for ${uid}.`, 'error');
           return;
-        }
-        if (backupTempFile && backupTempFile.id && MSECPortal.rollbackDriveUploadAsync) {
-          MSECPortal.rollbackDriveUploadAsync({
-            fileIds: [backupTempFile.id],
-            folderId: backupFolderId || '',
-            isNewFolder: false
-          }).catch(() => { });
         }
         MSECPortal.showToast(`Recovered ${recoverRecord.name} (${uid}) to top of Supabase Database & Dashboard!`, 'success');
         return;
