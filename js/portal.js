@@ -1900,15 +1900,8 @@
     });
     if (!res.ok) {
       const errMsg = String(res.error || '');
-      if (/Peep Sight.*Open Sight/i.test(errMsg)) {
-        return {
-          ok: false,
-          schemaOutdated: true,
-          error: 'Database SQL rules in Supabase are outdated (`supabase/schema.sql` must be executed in Supabase SQL Editor for 2027 NR29–42 / ISSF events). Nothing was saved to Drive or Database.'
-        };
-      }
       if (res.status !== 404) {
-        return { ok: false, error: errMsg || 'Database validation failed.' };
+        return { ok: false, error: errMsg || SIGHT_RESTRICTION_MESSAGE };
       }
     }
     return { ok: true };
@@ -2170,13 +2163,119 @@
     return uploadGeneratedDocToDrive(appRecord, 'receipt', 'Payment receipt PDF upload failed');
   }
 
+  function purgeLocalAadhaarEntries(aadhaar, extraUid) {
+    const clean = normalizeAadhaar(aadhaar);
+    const uidUpper = String(extraUid || '').trim().toUpperCase();
+    return updateState((s) => {
+      const removedUids = new Set();
+      if (uidUpper) removedUids.add(uidUpper);
+      if (Array.isArray(s.applications)) {
+        s.applications = s.applications.filter((a) => {
+          const aClean = normalizeAadhaar(a && a.aadhaarNumber);
+          const aUid = String((a && a.uid) || '').trim().toUpperCase();
+          if ((clean.length === 12 && aClean === clean) || (uidUpper && aUid === uidUpper)) {
+            if (aUid) removedUids.add(aUid);
+            return false;
+          }
+          return true;
+        });
+      }
+      if (Array.isArray(s.users)) {
+        s.users = s.users.filter((u) => {
+          const uUid = String((u && u.uid) || '').trim().toUpperCase();
+          return !removedUids.has(uUid);
+        });
+      }
+      if (Array.isArray(s.notifications)) {
+        s.notifications = s.notifications.filter((n) => !removedUids.has(String((n && n.uid) || '').trim().toUpperCase()));
+      }
+      if (s._remoteAadhaarApps) {
+        if (clean.length === 12) delete s._remoteAadhaarApps[clean];
+        Object.keys(s._remoteAadhaarApps).forEach((k) => {
+          const entry = s._remoteAadhaarApps[k];
+          const eUid = String((entry && entry.uid) || '').trim().toUpperCase();
+          if ((clean.length === 12 && normalizeAadhaar(k) === clean) || removedUids.has(eUid)) {
+            delete s._remoteAadhaarApps[k];
+          }
+        });
+      }
+      if (s._remoteAadhaarUidMap) {
+        if (clean.length === 12) delete s._remoteAadhaarUidMap[clean];
+        Object.keys(s._remoteAadhaarUidMap).forEach((k) => {
+          const eUid = String(s._remoteAadhaarUidMap[k] || '').trim().toUpperCase();
+          if ((clean.length === 12 && normalizeAadhaar(k) === clean) || removedUids.has(eUid)) {
+            delete s._remoteAadhaarUidMap[k];
+          }
+        });
+      }
+      if (Array.isArray(s._remoteTakenUids)) {
+        s._remoteTakenUids = s._remoteTakenUids.filter((u) => !removedUids.has(String(u || '').trim().toUpperCase()));
+      }
+      const retUid = String((s._returningBaseApp && s._returningBaseApp.uid) || '').trim().toUpperCase();
+      const retAadhaar = normalizeAadhaar(s._returningBaseApp && s._returningBaseApp.aadhaarNumber);
+      if ((clean.length === 12 && retAadhaar === clean) || (retUid && removedUids.has(retUid))) {
+        s._returningBaseApp = null;
+      }
+      const draftUid = String(s.uid || '').trim().toUpperCase();
+      const draftAadhaar = normalizeAadhaar(s.athlete && s.athlete.aadhaarNumber);
+      if ((clean.length === 12 && draftAadhaar === clean && removedUids.has(draftUid)) || (uidUpper && draftUid === uidUpper)) {
+        s.uid = '';
+        s.selectedEvents = [];
+        s._returningBaseApp = null;
+        if (s.payment) {
+          s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), { mode: s.payment.mode || DEFAULT_STATE.payment.mode });
+        }
+      }
+    });
+  }
+
+  function reconcileLocalWithTakenUids(remoteUidList) {
+    const validSet = new Set((Array.isArray(remoteUidList) ? remoteUidList : []).map((u) => String(u || '').trim().toUpperCase()).filter(Boolean));
+    return updateState((s) => {
+      s._remoteTakenUids = Array.from(validSet);
+      if (Array.isArray(s.applications)) {
+        s.applications = s.applications.filter((a) => {
+          const u = String((a && a.uid) || '').trim().toUpperCase();
+          return Boolean(u && validSet.has(u));
+        });
+      }
+      if (s._remoteAadhaarApps) {
+        Object.keys(s._remoteAadhaarApps).forEach((k) => {
+          const entry = s._remoteAadhaarApps[k];
+          const u = String((entry && entry.uid) || '').trim().toUpperCase();
+          if (!u || !validSet.has(u)) delete s._remoteAadhaarApps[k];
+        });
+      }
+      if (s._remoteAadhaarUidMap) {
+        Object.keys(s._remoteAadhaarUidMap).forEach((k) => {
+          const u = String(s._remoteAadhaarUidMap[k] || '').trim().toUpperCase();
+          if (!u || !validSet.has(u)) delete s._remoteAadhaarUidMap[k];
+        });
+      }
+      if (s._returningBaseApp) {
+        const retUid = String(s._returningBaseApp.uid || '').trim().toUpperCase();
+        if (!retUid || !validSet.has(retUid)) {
+          s._returningBaseApp = null;
+          if (s.payment && (s.payment.submitted || s.payment.lastSubmittedRecord)) {
+            s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), { mode: s.payment.mode || DEFAULT_STATE.payment.mode });
+          }
+        }
+      }
+      if (validSet.size === 0) {
+        s.users = [];
+        s.notifications = [];
+        if (s.payment && (s.payment.submitted || s.payment.lastSubmittedRecord)) {
+          s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), { mode: s.payment.mode || DEFAULT_STATE.payment.mode });
+        }
+      }
+    });
+  }
+
   async function fetchTakenUidsFromSupabase() {
     const res = await supabaseRpc('get_taken_uids', {});
     if (!res.ok || !Array.isArray(res.data)) return [];
     const uids = res.data.map((r) => String(r.uid || '').trim().toUpperCase()).filter(Boolean);
-    updateState((s) => {
-      s._remoteTakenUids = uids;
-    });
+    reconcileLocalWithTakenUids(uids);
     return uids;
   }
 
@@ -2201,14 +2300,8 @@
         return { ok: true, aadhaar: clean, applications: mapped };
       }
 
-      // Authoritative 0-row response from Supabase: purge any stale draft mapping for this Aadhaar
-      updateState((s) => {
-        if (s._remoteAadhaarApps) delete s._remoteAadhaarApps[clean];
-        if (s._remoteAadhaarUidMap) delete s._remoteAadhaarUidMap[clean];
-        if (s._returningBaseApp && normalizeAadhaar(s._returningBaseApp.aadhaarNumber) === clean) {
-          s._returningBaseApp = null;
-        }
-      });
+      // Authoritative 0-row response from Supabase: purge all stale local/cache records for this Aadhaar
+      purgeLocalAadhaarEntries(clean);
       return { ok: true, aadhaar: clean, applications: [], fromSupabaseEmpty: true };
     }
     return { ok: false, error: res.error || 'Could not reach Supabase database to verify Aadhaar. Please try again.' };
@@ -2347,27 +2440,36 @@
     });
 
     const merged = mapped.slice().sort((a, b) => Number(a.registrationOrder || Number.MAX_SAFE_INTEGER) - Number(b.registrationOrder || Number.MAX_SAFE_INTEGER));
-    updateState((s) => {
-      s.applications = merged;
-      s._remoteTakenUids = Array.from(remoteUidSet);
-      if (s._remoteAadhaarApps) {
-        Object.keys(s._remoteAadhaarApps).forEach((aadKey) => {
-          const entry = s._remoteAadhaarApps[aadKey];
-          const uNorm = String((entry && entry.uid) || '').trim().toUpperCase();
-          if (!uNorm || !remoteUidSet.has(uNorm)) {
-            delete s._remoteAadhaarApps[aadKey];
-          }
-        });
-      }
-      if (s._remoteAadhaarUidMap) {
-        Object.keys(s._remoteAadhaarUidMap).forEach((aadKey) => {
-          const uNorm = String(s._remoteAadhaarUidMap[aadKey] || '').trim().toUpperCase();
-          if (!uNorm || !remoteUidSet.has(uNorm)) {
-            delete s._remoteAadhaarUidMap[aadKey];
-          }
-        });
-      }
-    });
+    if (merged.length === 0) {
+      clearAllLocalApplicationsState();
+      await clearAllPaymentProofsIndexedDb();
+    } else {
+      updateState((s) => {
+        s.applications = merged;
+        s._remoteTakenUids = Array.from(remoteUidSet);
+        if (s._remoteAadhaarApps) {
+          Object.keys(s._remoteAadhaarApps).forEach((aadKey) => {
+            const entry = s._remoteAadhaarApps[aadKey];
+            const uNorm = String((entry && entry.uid) || '').trim().toUpperCase();
+            if (!uNorm || !remoteUidSet.has(uNorm)) {
+              delete s._remoteAadhaarApps[aadKey];
+            }
+          });
+        }
+        if (s._remoteAadhaarUidMap) {
+          Object.keys(s._remoteAadhaarUidMap).forEach((aadKey) => {
+            const uNorm = String(s._remoteAadhaarUidMap[aadKey] || '').trim().toUpperCase();
+            if (!uNorm || !remoteUidSet.has(uNorm)) {
+              delete s._remoteAadhaarUidMap[aadKey];
+            }
+          });
+        }
+        if (s._returningBaseApp) {
+          const retUid = String(s._returningBaseApp.uid || '').trim().toUpperCase();
+          if (!retUid || !remoteUidSet.has(retUid)) s._returningBaseApp = null;
+        }
+      });
+    }
 
     return { ok: true, applications: merged, schemaNeedsMigration, localPreservedCount: 0 };
   }
@@ -2503,6 +2605,7 @@
     if (res && res.ok) {
       clearLocalUndoBackup();
       deleteApplication(uidNorm);
+      await clearRegistrationDocBlobsLocally(uidNorm);
       return { ok: true, uid: uidNorm };
     }
     return { ok: false, error: (res && res.error) || 'Failed to delete registration from Supabase database.' };
@@ -2522,32 +2625,33 @@
   }
 
   function clearAllLocalApplicationsState() {
-    updateState((s) => {
-      s.applications = [];
-      s.users = [];
-      s.notifications = [];
-      s._remoteAadhaarApps = {};
-      s._remoteAadhaarUidMap = {};
-      s._remoteTakenUids = [];
-      s._deletedUids = [];
-      s._returningBaseApp = null;
-      s.resultsPublication = { released: false, releasedAt: '', entries: [] };
-      if (s.payment) {
-        s.payment.submitted = false;
-        s.payment.status = 'pending';
-        s.payment.paymentStatus = 'pending_verification';
-        s.payment.proofPath = '';
-        s.payment.proofName = '';
-        s.payment.proofSize = '';
-        s.payment.proofMimeType = '';
-        s.payment.proofUploadedAt = '';
-        s.payment.verifiedAt = '';
-        s.payment.verifiedBy = '';
-        s.payment.rejectionReason = '';
-        s.payment.utr = '';
-        s.payment.timestamp = '';
-      }
-    });
+    const modeKeep = getRegistrationMode();
+    try {
+      const nextClean = Object.assign(deepClone(DEFAULT_STATE), { registrationOverride: modeKeep });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextClean));
+    } catch (e) {
+      updateState((s) => {
+        s.uid = '';
+        s.preferredGroup = '';
+        s.athlete = deepClone(EMPTY_ATHLETE);
+        s.selectedEvents = [];
+        s.applications = [];
+        s.users = [];
+        s.notifications = [];
+        s._remoteAadhaarApps = {};
+        s._remoteAadhaarUidMap = {};
+        s._remoteTakenUids = [];
+        s._deletedUids = [];
+        s._returningBaseApp = null;
+        s.resultsPublication = { released: false, releasedAt: '', entries: [] };
+        s.payment = deepClone(DEFAULT_STATE.payment);
+        s.allotment = deepClone(DEFAULT_STATE.allotment);
+      });
+    }
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch (e) { }
+    memoryProofCache.clear();
   }
 
   async function deleteAllAdminApplicationsAsync() {
@@ -2601,6 +2705,24 @@
 
     if (!res.ok) {
       return { ok: false, error: res.error || 'Failed to delete all database records.' };
+    }
+
+    // Verify in live Supabase that 0 registration rows remain; clean up any stragglers individually if needed
+    let remainingUids = await fetchTakenUidsFromSupabase().catch(() => []);
+    if (Array.isArray(remainingUids) && remainingUids.length > 0) {
+      await Promise.all(remainingUids.map((u) => supabaseRpc('admin_delete_registration', {
+        p_admin_id: adminId,
+        p_password: pass,
+        p_uid: u
+      }).catch(() => null)));
+      remainingUids = await fetchTakenUidsFromSupabase().catch(() => remainingUids);
+      if (Array.isArray(remainingUids) && remainingUids.length > 0) {
+        return {
+          ok: false,
+          remainingCount: remainingUids.length,
+          error: `${remainingUids.length} registration(s) could not be deleted from Supabase. Run the latest supabase/schema.sql in Supabase SQL Editor and retry.`
+        };
+      }
     }
 
     clearLocalUndoBackup();
@@ -4276,8 +4398,10 @@
         s._deletedUids = prevDeleted.slice(-100);
       }
       if (String(s.uid || '').trim().toUpperCase() === uidNorm) {
-        s.payment.submitted = false;
-        s.payment.status = 'pending';
+        s.uid = '';
+        s.selectedEvents = [];
+        s.athlete = deepClone(EMPTY_ATHLETE);
+        s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), { mode: (s.payment && s.payment.mode) || DEFAULT_STATE.payment.mode });
       }
     });
   }
@@ -5083,6 +5207,8 @@
     lookupVerifiedApplication,
     lookupApplicationsByAadhaar,
     lookupApplicationsByAadhaarAsync,
+    purgeLocalAadhaarEntries,
+    reconcileLocalWithTakenUids,
     preflightRegistrationDbAsync,
     rollbackDriveUploadAsync,
     syncRegistrationToSupabase,

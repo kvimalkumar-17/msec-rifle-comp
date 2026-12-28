@@ -728,7 +728,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261232"></script>
+  <script src="js/portal.js?v=20261233"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1428,6 +1428,26 @@
           rejectionReason: ''
         });
         const finalRecord = syncApplicationRecord(candidateState, totals, 'pending', false);
+
+        // Validate combined events (including prior entries if returning) before any cloud upload
+        const combinedIssfCheck = MSECPortal.validateIssfCombination
+          ? MSECPortal.validateIssfCombination(finalRecord.selectedEvents || [], Boolean(finalRecord.isIssfQualified))
+          : { ok: true };
+        if (!combinedIssfCheck.ok) {
+          showProofValidationError(combinedIssfCheck.message);
+          MSECPortal.showToast(combinedIssfCheck.message, 'error');
+          btn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified_user</span><span>Submit Payment Proof &amp; Complete Registration</span>`;
+          btn.disabled = false;
+          return;
+        }
+        const combinedSightCheck = MSECPortal.validateSightCombination(finalRecord.selectedEvents || []);
+        if (!combinedSightCheck.ok) {
+          showProofValidationError(combinedSightCheck.message);
+          MSECPortal.showToast(combinedSightCheck.message, 'error');
+          btn.innerHTML = `<span class="material-symbols-outlined text-title-md">verified_user</span><span>Submit Payment Proof &amp; Complete Registration</span>`;
+          btn.disabled = false;
+          return;
+        }
 
         // Step 1: Pre-flight Supabase rule check BEFORE uploading any binary file to Google Drive
         if (MSECPortal.preflightRegistrationDbAsync) {

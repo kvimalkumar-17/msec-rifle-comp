@@ -1130,16 +1130,29 @@
             </select>
           </div>
           <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDisciplines">Disciplines (e.g.
-              NR02 &bull; NR16)</label>
-            <input id="editDisciplines" type="text" required
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-            <div id="editDisciplinesHint" class="text-[11px] text-secondary mt-1"></div>
-          </div>
-          <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
             <input id="editAmount" type="number" min="0" required
               class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-label-md font-bold text-on-surface block" for="editAddEventSelect">Registered Match Categories (Add / Edit / Remove)</label>
+              <input id="editDisciplines" type="text" readonly
+                class="px-2.5 py-1 rounded bg-surface border border-outline-variant/50 font-mono text-xs font-bold text-primary w-auto min-w-[140px]">
+            </div>
+            <div id="editEventsListWrap" class="space-y-2"></div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <select id="editAddEventSelect"
+                class="flex-1 h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface text-sm">
+                <option value="">Select eligible match category to add...</option>
+              </select>
+              <button type="button" onclick="addEditModalEvent()"
+                class="h-10 px-4 rounded-lg bg-primary text-on-primary font-label-md font-bold hover:bg-primary-container inline-flex items-center justify-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>Add Category</span>
+              </button>
+            </div>
+            <div id="editDisciplinesHint" class="text-[11px] text-secondary"></div>
           </div>
           <div>
             <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunch">Lunch Preference</label>
@@ -1446,7 +1459,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261232"></script>
+  <script src="js/portal.js?v=20261233"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -3799,6 +3812,198 @@
       openModal('viewUserModal');
     }
 
+    let editModalEventsState = [];
+    let editModalPerEventFee = 500;
+    let editModalIsIssf = false;
+
+    function getEditModalCatalogOptions(dobIso, genderVal) {
+      const allCats = MSECPortal.getAllCompetitionCategories ? MSECPortal.getAllCompetitionCategories() : [];
+      const dobCalc = (dobIso && MSECPortal.parseAndValidateDob)
+        ? MSECPortal.parseAndValidateDob(dobIso, { gender: genderVal })
+        : null;
+      const eligibleSlugs = (dobCalc && dobCalc.ok && dobCalc.calc && Array.isArray(dobCalc.calc.eligibleSlugs))
+        ? new Set(dobCalc.calc.eligibleSlugs)
+        : null;
+      const genderLower = String(genderVal || '').trim().toLowerCase();
+      return allCats.filter((c) => {
+        if (genderLower && String(c.gender || '').toLowerCase() !== genderLower) return false;
+        if (eligibleSlugs && MSECPortal.getEligibleWeaponEvents) {
+          const evs = [
+            ...(MSECPortal.getEligibleWeaponEvents(dobCalc.dobIso, genderVal, undefined, { isIssfQualified: false }) || []),
+            ...(MSECPortal.getEligibleWeaponEvents(dobCalc.dobIso, genderVal, undefined, { isIssfQualified: true }) || [])
+          ];
+          return evs.some((ev) => String(ev.code || '').toUpperCase() === String(c.code || '').toUpperCase());
+        }
+        return true;
+      });
+    }
+
+    function syncEditModalEventsSummary(recalcFee) {
+      const discEl = document.getElementById('editDisciplines');
+      if (discEl) {
+        discEl.value = editModalEventsState.map((ev) => String(ev.code || '').toUpperCase()).filter(Boolean).join(' • ');
+      }
+      if (recalcFee) {
+        const amtEl = document.getElementById('editAmount');
+        if (amtEl) {
+          const total = editModalEventsState.reduce((sum, ev) => sum + (Number(ev.fee || 0) > 0 ? Number(ev.fee) : editModalPerEventFee), 0);
+          amtEl.value = total;
+        }
+      }
+    }
+
+    function renderEditModalEventsList() {
+      const wrap = document.getElementById('editEventsListWrap');
+      const addSel = document.getElementById('editAddEventSelect');
+      if (!wrap) return;
+      const dobVal = (document.getElementById('editDob') && document.getElementById('editDob').value.trim()) || '';
+      const genderVal = (document.getElementById('editGender') && document.getElementById('editGender').value) || 'Male';
+      const catalogOpts = getEditModalCatalogOptions(dobVal, genderVal);
+      const sightCheck = MSECPortal.validateSightCombination ? MSECPortal.validateSightCombination(editModalEventsState) : { ok: true, hasPeep: false, hasOpen: false };
+      const activeCodes = new Set(editModalEventsState.map((e) => String(e && e.code || '').toUpperCase()));
+
+      if (editModalEventsState.length === 0) {
+        wrap.innerHTML = `<div class="p-2.5 rounded-lg border border-dashed border-error/50 bg-error-container/20 text-xs text-error font-semibold">No categories left. Add at least one category below before saving.</div>`;
+      } else {
+        wrap.innerHTML = editModalEventsState.map((ev, idx) => {
+          const codeUp = String(ev && ev.code || '').toUpperCase();
+          const bIdx = Math.max(1, Number((ev && ev.batchIndex) || 1));
+          const evFee = Number((ev && ev.fee) || 0) > 0 ? Number(ev.fee) : editModalPerEventFee;
+          const hasInCatalog = catalogOpts.some((c) => c.code.toUpperCase() === codeUp);
+          const rowOptsHtml = [
+            !hasInCatalog ? `<option value="${escapeHtml(codeUp)}" selected>${escapeHtml(codeUp)} — ${escapeHtml(ev.title || ev.shortTitle || codeUp)}</option>` : '',
+            ...catalogOpts.map((c) => {
+              const cCode = c.code.toUpperCase();
+              const isSelf = cCode === codeUp;
+              const isDup = !isSelf && activeCodes.has(cCode);
+              return `<option value="${escapeHtml(cCode)}" ${isSelf ? 'selected' : ''} ${isDup ? 'disabled' : ''}>${escapeHtml(cCode)}: ${escapeHtml(c.title)}${isDup ? ' (Already Added)' : ''}</option>`;
+            })
+          ].join('');
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2 rounded-lg bg-surface border border-outline-variant/50">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-0.5 rounded font-mono text-[11px] font-bold bg-primary/10 text-primary">Entry #${bIdx}</span>
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-surface-container text-secondary">${MSECPortal.formatINR(evFee)}</span>
+              </div>
+              <select onchange="changeEditModalEvent(${idx}, this.value)"
+                class="flex-1 h-9 px-2.5 rounded-lg border border-outline-variant/60 bg-surface text-on-surface text-xs font-semibold min-w-0">
+                ${rowOptsHtml}
+              </select>
+              <button type="button" onclick="removeEditModalEvent(${idx})" title="Remove category"
+                class="h-9 px-2.5 rounded-lg border border-error/40 text-error hover:bg-error-container text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+                <span>Remove</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (addSel) {
+        const nrOpts = catalogOpts.filter((c) => c.categoryType === 'NR');
+        const issfOpts = catalogOpts.filter((c) => c.categoryType === 'ISSF');
+        const buildOpt = (c) => {
+          const cCode = c.code.toUpperCase();
+          const already = activeCodes.has(cCode);
+          const sightBlocked = !already && ((sightCheck.hasPeep && c.weaponType === 'open') || (sightCheck.hasOpen && c.weaponType === 'peep'));
+          const suffix = already ? ' (Added ✓)' : (sightBlocked ? ' (Sight Rule Conflict)' : '');
+          return `<option value="${escapeHtml(cCode)}" ${(already || sightBlocked) ? 'disabled' : ''}>${escapeHtml(cCode)}: ${escapeHtml(c.title)} (₹${editModalPerEventFee})${suffix}</option>`;
+        };
+        addSel.innerHTML = `<option value="">-- Select category to add --</option>`
+          + (nrOpts.length ? `<optgroup label="NR Categories (NR01–NR42)">${nrOpts.map(buildOpt).join('')}</optgroup>` : '')
+          + (issfOpts.length ? `<optgroup label="ISSF Categories (S01–S28)">${issfOpts.map(buildOpt).join('')}</optgroup>` : '');
+      }
+      syncEditModalEventsSummary(false);
+    }
+
+    function makeEventObjFromCatalog(codeUp, templateEv) {
+      const allCats = MSECPortal.getAllCompetitionCategories ? MSECPortal.getAllCompetitionCategories() : [];
+      const catDef = allCats.find((c) => String(c.code || '').toUpperCase() === codeUp);
+      const bIdx = Math.max(1, Number((templateEv && templateEv.batchIndex) || 1));
+      const evFee = (templateEv && Number(templateEv.fee) > 0) ? Number(templateEv.fee) : editModalPerEventFee;
+      const baseMeta = templateEv ? {
+        batchIndex: bIdx,
+        fee: evFee,
+        batchApproved: Boolean(templateEv.batchApproved),
+        batchPaymentVerified: Boolean(templateEv.batchPaymentVerified),
+        batchDateIso: templateEv.batchDateIso || '',
+        batchDateLabel: templateEv.batchDateLabel || '',
+        batchUtr: templateEv.batchUtr || ''
+      } : {
+        batchIndex: editModalEventsState.reduce((mx, ev) => Math.max(mx, Number((ev && ev.batchIndex) || 1)), 1),
+        fee: editModalPerEventFee,
+        batchApproved: document.getElementById('editStatus') && document.getElementById('editStatus').value === 'approved',
+        batchPaymentVerified: document.getElementById('editStatus') && document.getElementById('editStatus').value === 'approved'
+      };
+      if (catDef) {
+        return Object.assign({}, baseMeta, {
+          code: catDef.code,
+          group: catDef.group,
+          categoryType: catDef.categoryType,
+          weaponType: catDef.weaponType,
+          weaponLabel: catDef.weaponLabel,
+          categoryLabel: catDef.bracketLabel,
+          title: catDef.title,
+          shortTitle: catDef.shortLabel
+        });
+      }
+      return Object.assign({}, baseMeta, { code: codeUp, title: codeUp, shortTitle: codeUp });
+    }
+
+    function changeEditModalEvent(idx, newCode) {
+      const codeUp = String(newCode || '').trim().toUpperCase();
+      if (!codeUp || idx < 0 || idx >= editModalEventsState.length) return;
+      if (editModalEventsState.some((ev, i) => i !== idx && String(ev.code || '').toUpperCase() === codeUp)) {
+        MSECPortal.showToast(`${codeUp} is already in this participant's list.`, 'warning');
+        renderEditModalEventsList();
+        return;
+      }
+      const nextList = editModalEventsState.map((ev, i) => (i === idx ? makeEventObjFromCatalog(codeUp, ev) : ev));
+      const sightCheck = MSECPortal.validateSightCombination ? MSECPortal.validateSightCombination(nextList) : { ok: true };
+      if (!sightCheck.ok) {
+        MSECPortal.showToast(sightCheck.message || MSECPortal.SIGHT_RESTRICTION_MESSAGE, 'error');
+        renderEditModalEventsList();
+        return;
+      }
+      editModalEventsState = nextList;
+      syncEditModalEventsSummary(true);
+      renderEditModalEventsList();
+    }
+
+    function removeEditModalEvent(idx) {
+      if (idx < 0 || idx >= editModalEventsState.length) return;
+      const removed = editModalEventsState[idx];
+      editModalEventsState = editModalEventsState.filter((_, i) => i !== idx);
+      syncEditModalEventsSummary(true);
+      renderEditModalEventsList();
+      MSECPortal.showToast(`Removed ${removed && removed.code ? removed.code : 'category'}. Click "Save Changes to DB" to apply.`, 'info');
+    }
+
+    function addEditModalEvent() {
+      const addSel = document.getElementById('editAddEventSelect');
+      const codeUp = String((addSel && addSel.value) || '').trim().toUpperCase();
+      if (!codeUp) {
+        MSECPortal.showToast('Choose a category from the dropdown first.', 'warning');
+        return;
+      }
+      if (editModalEventsState.some((ev) => String(ev && ev.code || '').toUpperCase() === codeUp)) {
+        MSECPortal.showToast(`${codeUp} is already in this participant's list.`, 'info');
+        return;
+      }
+      const nextEv = makeEventObjFromCatalog(codeUp, null);
+      const nextList = [...editModalEventsState, nextEv];
+      const sightCheck = MSECPortal.validateSightCombination ? MSECPortal.validateSightCombination(nextList) : { ok: true };
+      if (!sightCheck.ok) {
+        MSECPortal.showToast(sightCheck.message || MSECPortal.SIGHT_RESTRICTION_MESSAGE, 'error');
+        return;
+      }
+      editModalEventsState = nextList;
+      syncEditModalEventsSummary(true);
+      renderEditModalEventsList();
+      if (addSel) addSel.value = '';
+      MSECPortal.showToast(`Added ${codeUp}. Click "Save Changes to DB" to apply.`, 'success');
+    }
+
     function syncEditModalDobCategories(preserveCurrent) {
       const dobInputEl = document.getElementById('editDob');
       const genderEl = document.getElementById('editGender');
@@ -3816,6 +4021,7 @@
           hintEl.textContent = dobStr ? (check && check.error ? check.error : 'Enter valid DD/MM/YYYY DOB.') : 'Enter DOB (DD/MM/YYYY) to compute eligible categories.';
         }
         if (discHintEl) discHintEl.textContent = '';
+        renderEditModalEventsList();
         return;
       }
       const calc = check.calc;
@@ -3835,18 +4041,25 @@
         hintEl.className = 'text-[11px] font-semibold text-primary mt-1';
         hintEl.textContent = `Age on 20 Jan 2027: ${calc.years} yrs • Primary: ${calc.matchedName} • Eligible: ${eligibleCats.map((c) => c.name).join(', ')}`;
       }
-      if (discHintEl && MSECPortal.getCategoriesForParticipant) {
-        const catsForMatch = MSECPortal.getCategoriesForParticipant(check.dobIso, genderVal, null) || [];
-        const previewCodes = catsForMatch.map((x) => x.code).slice(0, 12);
+      if (discHintEl && MSECPortal.getEligibleWeaponEvents) {
+        const catsForMatch = MSECPortal.getEligibleWeaponEvents(check.dobIso, genderVal, undefined, { isIssfQualified: editModalIsIssf }) || [];
+        const previewCodes = catsForMatch.map((x) => x.code).slice(0, 14);
         discHintEl.textContent = previewCodes.length
-          ? `Eligible match codes for this DOB & Gender: ${previewCodes.join(', ')}${catsForMatch.length > 12 ? '…' : ''}`
+          ? `Eligible match codes for this DOB & Gender: ${previewCodes.join(', ')}${catsForMatch.length > 14 ? '…' : ''}`
           : '';
       }
+      renderEditModalEventsList();
     }
 
     function openEditUser(uid) {
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
+
+      editModalPerEventFee = Number(app.perEventFee || (MSECPortal.getPricingTier && MSECPortal.getPricingTier().perEventFee) || 500);
+      editModalIsIssf = Boolean(app.isIssfQualified);
+      editModalEventsState = Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0
+        ? JSON.parse(JSON.stringify(app.selectedEvents))
+        : String(app.disciplines || '').split(/[•,|]+/).map((c) => c.trim().toUpperCase()).filter(Boolean).map((c) => makeEventObjFromCatalog(c, null));
 
       document.getElementById('editModalHeading').textContent = `Edit ${app.uid}`;
       document.getElementById('editUid').value = app.uid;
@@ -3876,8 +4089,8 @@
         const curComp = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || 'Virudhunagar');
         compDistSel.value = Array.from(compDistSel.options).some((o) => o.value === curComp) ? curComp : 'Virudhunagar';
       }
-      document.getElementById('editDisciplines').value = app.disciplines || '';
       document.getElementById('editAmount').value = app.amount || 0;
+      renderEditModalEventsList();
       const lunchSel = document.getElementById('editLunch');
       if (lunchSel) lunchSel.value = app.lunchRequired ? 'yes' : 'no';
       const lunchCountInput = document.getElementById('editLunchCount');
@@ -3961,38 +4174,18 @@
         MSECPortal.showToast(`Selected category "${chosenEditCat}" is not eligible for DOB ${dobCheck.dobDisplay}. Pick an eligible category from the dropdown.`, 'error');
         return;
       }
-      const editedDiscText = document.getElementById('editDisciplines').value.trim();
+      if (!Array.isArray(editModalEventsState) || editModalEventsState.length === 0) {
+        MSECPortal.showToast('Please add at least one category before saving (or delete the record).', 'error');
+        return;
+      }
+      const editSightCheck = MSECPortal.validateSightCombination ? MSECPortal.validateSightCombination(editModalEventsState) : { ok: true };
+      if (!editSightCheck.ok) {
+        MSECPortal.showToast(editSightCheck.message || MSECPortal.SIGHT_RESTRICTION_MESSAGE, 'error');
+        return;
+      }
+      const editedDiscText = editModalEventsState.map((ev) => String(ev && ev.code || '').toUpperCase()).filter(Boolean).join(' • ');
       const buildEditedEvents = () => {
-        const existingEvents = Array.isArray(prevApp && prevApp.selectedEvents) ? prevApp.selectedEvents : [];
-        const prevCodesText = existingEvents.map((ev) => String(ev && ev.code || '').toUpperCase()).filter(Boolean).join(' • ');
-        const rawTokens = editedDiscText.split(/[•,|]+|\s{2,}|\s+(?=[A-Z]+\d+)/).map((c) => c.trim().toUpperCase()).filter(Boolean);
-        let nextEvents = existingEvents.map((ev) => Object.assign({}, ev));
-        if (rawTokens.length > 0 && editedDiscText.toUpperCase() !== prevCodesText.toUpperCase() && MSECPortal.getAllCompetitionCategories) {
-          const allCats = MSECPortal.getAllCompetitionCategories();
-          const tierFee = (prevApp && prevApp.perEventFee) || MSECPortal.getPricingTier().perEventFee || 500;
-          const mapped = rawTokens.map((codeNorm) => {
-            const prevMatch = existingEvents.find((ev) => String(ev && ev.code || '').toUpperCase() === codeNorm);
-            if (prevMatch) return Object.assign({}, prevMatch);
-            const catDef = allCats.find((c) => c.code.toUpperCase() === codeNorm);
-            if (catDef) {
-              return {
-                code: catDef.code,
-                group: catDef.group,
-                categoryType: catDef.categoryType,
-                weaponType: catDef.weaponType,
-                weaponLabel: catDef.weaponLabel,
-                title: catDef.title,
-                shortTitle: catDef.shortLabel,
-                batchIndex: 1,
-                fee: tierFee,
-                batchApproved: nextStatus === 'approved',
-                batchPaymentVerified: nextStatus === 'approved'
-              };
-            }
-            return { code: codeNorm, title: codeNorm, shortTitle: codeNorm, batchIndex: 1, fee: tierFee, batchApproved: nextStatus === 'approved' };
-          });
-          if (mapped.length > 0) nextEvents = mapped;
-        }
+        let nextEvents = editModalEventsState.map((ev) => Object.assign({}, ev));
         if (nextStatus === 'approved') {
           return nextEvents.map((ev) => Object.assign({}, ev, { batchIndex: Number((ev && ev.batchIndex) || 1), batchApproved: true, batchPaymentVerified: true }));
         }
@@ -4033,6 +4226,7 @@
 
       const saveRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);
       closeModal('editUserModal');
+      populateAdminEventFilterOptions();
       renderQueue();
       if (!saveRes.ok) {
         MSECPortal.showToast(saveRes.error || 'Could not save edited record to database.', 'error');
@@ -4065,6 +4259,9 @@
         MSECPortal.showToast((delRes && delRes.error) || `Could not delete ${uid} from database.`, 'error');
         return;
       }
+      populateAdminEventFilterOptions();
+      populateResultCategoryOptions();
+      renderAdminResultsSection();
       renderQueue();
       startUndoAutoCloseCountdown();
       await refreshUndoBackupBanner();

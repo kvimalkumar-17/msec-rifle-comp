@@ -1008,7 +1008,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261232"></script>
+  <script src="js/portal.js?v=20261233"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -2013,12 +2013,9 @@
         return;
       }
 
-      const localMatch = MSECPortal.findExistingParticipantByAadhaar(clean);
-      if (localMatch && localMatch.uid) {
-        applyExistingAadhaarMatch(localMatch, true);
-      } else if (aadhaarHintEl) {
+      if (aadhaarHintEl) {
         aadhaarHintEl.className = 'text-[11px] font-semibold text-primary';
-        aadhaarHintEl.textContent = 'Checking existing registrations for this Aadhaar...';
+        aadhaarHintEl.textContent = 'Checking live database for this Aadhaar...';
       }
 
       if (clean !== lastLookedUpAadhaar) {
@@ -2028,12 +2025,18 @@
           lastLookedUpAadhaar = clean;
           if (res && res.ok && Array.isArray(res.applications) && res.applications.length > 0) {
             applyExistingAadhaarMatch(res.applications[0], true);
-          } else if (!localMatch) {
+          } else {
+            if (isReturningDetailsLocked || (lastAutoFilledAadhaar && lastAutoFilledAadhaar === clean)) {
+              clearAutoFilledAadhaarDetails();
+              document.getElementById('aadhaarNumber').value = clean;
+            }
             setParticipantNameLock(false, '');
             updateLiveDistrictAadhaarUid();
             if (aadhaarHintEl) {
               aadhaarHintEl.className = 'text-[11px] font-medium text-secondary';
-              aadhaarHintEl.textContent = 'New registration — please complete all personal details below.';
+              aadhaarHintEl.textContent = (res && !res.ok)
+                ? 'Could not reach database right now — please check internet connection and retry.'
+                : 'New registration — please complete all personal details below.';
             }
           }
           return res;
@@ -2547,7 +2550,12 @@
 
       updateLiveDistrictAadhaarUid();
       renderWizardCart();
-      MSECPortal.fetchTakenUidsFromSupabase().then(() => {
+      MSECPortal.fetchTakenUidsFromSupabase().then((uids) => {
+        const curSt = MSECPortal.getState();
+        const retUid = String((curSt && curSt._returningBaseApp && curSt._returningBaseApp.uid) || '').trim().toUpperCase();
+        if (retUid && Array.isArray(uids) && !uids.includes(retUid)) {
+          clearAutoFilledAadhaarDetails();
+        }
         updateLiveDistrictAadhaarUid();
       });
       if (a.aadhaarNumber && MSECPortal.normalizeAadhaar(a.aadhaarNumber).length === 12) {
