@@ -845,7 +845,7 @@
                       Only</span>
                   </div>
                   <p class="font-body-sm text-body-sm text-on-surface-variant">Recent color photo in <strong>JPG/JPEG
-                      format only</strong>. Max file size: <strong>500 KB</strong>.</p>
+                      format only</strong>. Max file size: <strong>1 MB</strong>.</p>
                   <div
                     class="mt-space-md p-space-sm bg-surface-container-lowest rounded-lg flex items-center gap-space-md shadow-sm border border-outline-variant/30">
                     <div
@@ -1525,9 +1525,9 @@
 
       if (docKey === 'photo') {
         const isJpg = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || file.type === 'image/jpeg';
-        if (!isJpg || file.size > 500 * 1024) {
+        if (!isJpg || file.size > 1024 * 1024) {
           input.value = '';
-          MSECPortal.showToast('Passport Photo must be JPG/JPEG format only and max 500 KB.', 'error');
+          MSECPortal.showToast('Passport Photo must be JPG/JPEG format only and max 1 MB.', 'error');
           return;
         }
       } else if (docKey === 'aadhar') {
@@ -2407,7 +2407,7 @@
         const hasAadhar = docHasValidMeta('aadhar') && aadharBlobOk;
         if (!hasPhoto || !hasAadhar) {
           const missing = [];
-          if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 500 KB)");
+          if (!hasPhoto) missing.push("Passport Size Photo (JPG, max 1 MB)");
           if (!hasAadhar) missing.push("Aadhar Card (JPG/PNG/PDF, max 1 MB)");
           scrollToStep("sec-documents");
           MSECPortal.showToast(`Mandatory files required before next page: ${missing.join(" and ")}.`, "error");
