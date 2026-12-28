@@ -562,7 +562,7 @@
     categoryBadge: '',
     phone: '',
     whatsapp: '',
-    samePhone: true,
+    samePhone: false,
     motherName: '',
     fatherName: '',
     maritalStatus: '',

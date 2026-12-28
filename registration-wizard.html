@@ -539,7 +539,7 @@
                     WhatsApp Number <span class="text-error font-bold">*</span>
                   </label>
                   <label class="inline-flex items-center gap-space-xs cursor-pointer">
-                    <input checked class="rounded text-primary-container focus:ring-primary-container"
+                    <input class="rounded text-primary-container focus:ring-primary-container"
                       id="samePhoneCheck" onchange="toggleSamePhone(this)" type="checkbox">
                     <span class="font-label-sm text-label-sm font-semibold text-secondary">Same</span>
                   </label>
@@ -550,8 +550,8 @@
                     +91
                   </div>
                   <input
-                    class="w-full h-10 px-space-md rounded-r border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md shadow-sm focus:outline-none"
-                    id="whatsappNumber" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9842100000" readonly
+                    class="w-full h-10 px-space-md rounded-r border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                    id="whatsappNumber" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9842100000"
                     required type="tel">
                 </div>
               </div>
@@ -1008,7 +1008,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261234"></script>
+  <script src="js/portal.js?v=20261241"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1463,19 +1463,19 @@
       }
     }
 
-    function toggleSamePhone(checkElem) {
+    function toggleSamePhone(checkElem, skipFocus) {
       const waField = document.getElementById("whatsappNumber");
       const phoneVal = document.getElementById("phoneNumber").value;
       if (checkElem.checked) {
         waField.value = phoneVal;
         waField.readOnly = true;
-        waField.classList.remove("bg-surface");
+        waField.classList.remove("bg-surface", "focus:ring-2", "focus:ring-primary-container");
         waField.classList.add("bg-surface-container");
       } else {
         waField.readOnly = false;
         waField.classList.remove("bg-surface-container");
-        waField.classList.add("bg-surface");
-        waField.focus();
+        waField.classList.add("bg-surface", "focus:ring-2", "focus:ring-primary-container");
+        if (!skipFocus) waField.focus();
       }
     }
 
@@ -1769,8 +1769,8 @@
         handleMaritalChange('');
       }
       if (document.getElementById('samePhoneCheck')) {
-        document.getElementById('samePhoneCheck').checked = true;
-        toggleSamePhone(document.getElementById('samePhoneCheck'));
+        document.getElementById('samePhoneCheck').checked = false;
+        toggleSamePhone(document.getElementById('samePhoneCheck'), true);
       }
       if (document.getElementById('compDistrict')) {
         document.getElementById('compDistrict').value = '';
@@ -2534,7 +2534,10 @@
       if (a.whatsapp) document.getElementById("whatsappNumber").value = a.whatsapp;
       if (typeof a.samePhone === 'boolean') {
         document.getElementById("samePhoneCheck").checked = a.samePhone;
-        toggleSamePhone(document.getElementById("samePhoneCheck"));
+        toggleSamePhone(document.getElementById("samePhoneCheck"), true);
+      } else {
+        document.getElementById("samePhoneCheck").checked = false;
+        toggleSamePhone(document.getElementById("samePhoneCheck"), true);
       }
       if (a.motherName) document.getElementById("motherName").value = a.motherName;
       if (a.fatherName) document.getElementById("fatherName").value = a.fatherName;
