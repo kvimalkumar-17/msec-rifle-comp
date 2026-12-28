@@ -1895,6 +1895,11 @@
     if (!localSight.ok) return { ok: false, error: localSight.message };
     const localIssf = validateIssfCombination(appRecord.selectedEvents || [], Boolean(appRecord.isIssfQualified));
     if (!localIssf.ok) return { ok: false, error: localIssf.message };
+    const localDist = validateEligibleDistrict(appRecord.competitionDistrict || appRecord.district, true);
+    if (!localDist.ok) return { ok: false, error: localDist.error };
+    if (normalizeAadhaar(appRecord.aadhaarNumber || '').length !== 12) {
+      return { ok: false, error: 'Valid 12-digit Aadhaar Number is required before upload.' };
+    }
     const res = await supabaseRpc('validate_sight_selection', {
       p_events: Array.isArray(appRecord.selectedEvents) ? appRecord.selectedEvents : [],
       p_disciplines: appRecord.disciplines || ''
@@ -2683,12 +2688,23 @@
       p_password: admin._authPass,
       p_uid: uidNorm
     });
-    if (rpcRes && rpcRes.ok && rpcRes.data && rpcRes.data.ok) {
-      await callAdminDriveSyncAction('restore_trashed_folders', { uids: [uidNorm] }).catch(() => ({}));
-      await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
-      return { ok: true, uid: uidNorm, data: rpcRes.data };
+    if (!rpcRes || !rpcRes.ok) {
+      return { ok: false, error: (rpcRes && rpcRes.error) || `Could not check DB backup snapshot for ${uidNorm}.` };
     }
-    return { ok: false, error: (rpcRes && rpcRes.error) || `No deleted DB backup snapshot found for ${uidNorm}.` };
+    const dataObj = rpcRes.data || {};
+    const restoredCount = Number(dataObj.restored_registrations || 0);
+    const foundInSnap = Boolean(dataObj.ok && dataObj.found !== false && restoredCount > 0);
+    if (!foundInSnap) {
+      return {
+        ok: false,
+        notFoundInSnapshots: true,
+        uid: uidNorm,
+        error: `${uidNorm} has no DB deletion backup (registration likely failed sync before saving to Supabase). Use "Inspect Files / Recover" to insert from Drive files.`
+      };
+    }
+    await callAdminDriveSyncAction('restore_trashed_folders', { uids: [uidNorm] }).catch(() => ({}));
+    await Promise.allSettled([fetchAdminApplicationsAsync(), fetchAdminResultsAsync()]);
+    return { ok: true, uid: uidNorm, restoredRegistrations: restoredCount, data: dataObj };
   }
 
   async function recoverOrphanRegistrationToDbAsync(appRecord) {
@@ -2699,21 +2715,37 @@
     if (!appRecord || !appRecord.uid) {
       return { ok: false, error: 'Missing UID for recovery.' };
     }
-    const upsertRes = await syncRegistrationToSupabase(appRecord);
+    const nowIso = new Date().toISOString();
+    const nowIst = formatNowIst();
+    const existingApps = getApplications() || [];
+    const maxOrder = existingApps.reduce((mx, a) => Math.max(mx, Number((a && a.registrationOrder) || 0)), 0);
+    const stampedEvents = (Array.isArray(appRecord.selectedEvents) ? appRecord.selectedEvents : []).map((ev) => Object.assign({}, ev, {
+      batchIndex: Number((ev && ev.batchIndex) || 1),
+      batchDateIso: nowIso,
+      batchDateLabel: nowIst
+    }));
+    const freshRecord = Object.assign({}, appRecord, {
+      registrationOrder: maxOrder + 1,
+      createdAt: nowIso,
+      paymentTimestamp: appRecord.paymentTimestamp || nowIst,
+      paymentProofUploadedAt: nowIst,
+      selectedEvents: stampedEvents
+    });
+    const upsertRes = await syncRegistrationToSupabase(freshRecord);
     if (!upsertRes || !upsertRes.ok) {
       return { ok: false, error: (upsertRes && upsertRes.error) || 'Failed to recover registration into Supabase.' };
     }
-    if (appRecord.paymentStatus === 'verified' || appRecord.status === 'approved' || appRecord.status === 'flagged') {
-      await updateAdminApplicationAsync(appRecord.uid, {
-        paymentStatus: appRecord.paymentStatus || 'pending_verification',
-        paymentVerifiedAt: appRecord.paymentVerifiedAt || '',
-        paymentVerifiedBy: appRecord.paymentVerifiedBy || '',
-        status: appRecord.status || 'pending',
-        relayWindow: appRecord.relayWindow || 'Tentative'
+    if (freshRecord.paymentStatus === 'verified' || freshRecord.status === 'approved' || freshRecord.status === 'flagged') {
+      await updateAdminApplicationAsync(freshRecord.uid, {
+        paymentStatus: freshRecord.paymentStatus || 'pending_verification',
+        paymentVerifiedAt: freshRecord.paymentVerifiedAt || '',
+        paymentVerifiedBy: freshRecord.paymentVerifiedBy || '',
+        status: freshRecord.status || 'pending',
+        relayWindow: freshRecord.relayWindow || 'Tentative'
       }).catch(() => ({}));
     }
     await fetchAdminApplicationsAsync();
-    return { ok: true, uid: String(appRecord.uid).trim().toUpperCase() };
+    return { ok: true, uid: String(freshRecord.uid).trim().toUpperCase() };
   }
 
   async function deleteAdminApplicationAsync(uid) {
@@ -2729,12 +2761,17 @@
       clearLocalUndoBackup();
       deleteApplication(uidNorm);
       await clearRegistrationDocBlobsLocally(uidNorm);
-      const driveRes = await callAdminDriveSyncAction('trash_participant_folder', { uid: uidNorm }).catch(() => ({ ok: false }));
+      let driveRes = await callAdminDriveSyncAction('trash_participant_folder', { uid: uidNorm }).catch(() => ({ ok: false }));
+      if (driveRes && !driveRes.ok && !driveRes.skippedLocal) {
+        await new Promise((r) => setTimeout(r, 600));
+        driveRes = await callAdminDriveSyncAction('trash_participant_folder', { uid: uidNorm }).catch(() => ({ ok: false }));
+      }
       return {
         ok: true,
         uid: uidNorm,
         driveTrashedCount: (driveRes && driveRes.data && driveRes.data.updatedCount) || 0,
-        driveSyncOk: Boolean(driveRes && (driveRes.ok || driveRes.skippedLocal))
+        driveSyncOk: Boolean(driveRes && (driveRes.ok || driveRes.skippedLocal)),
+        driveError: (driveRes && !driveRes.ok && !driveRes.skippedLocal) ? (driveRes.error || 'Could not trash Drive folder') : ''
       };
     }
     return { ok: false, error: (res && res.error) || 'Failed to delete registration from Supabase database.' };

@@ -1137,6 +1137,8 @@ declare
   v_snap public.admin_deleted_snapshots;
   v_rec jsonb := null;
   v_restored integer := 0;
+  v_next_order integer := 1;
+  v_now_ist text := '';
 begin
   if not exists (select 1 from public.verify_admin_credentials(p_admin_id, p_password)) then
     raise exception 'Unauthorized: Invalid Admin ID or Password';
@@ -1159,6 +1161,9 @@ begin
     return jsonb_build_object('ok', true, 'found', false, 'restored_registrations', 0);
   end if;
 
+  select coalesce(max(r2.registration_order), 0) + 1 into v_next_order from public.registrations r2;
+  v_now_ist := to_char(now() at time zone 'Asia/Kolkata', 'DD Mon YYYY, HH12:MI am') || ' IST';
+
   insert into public.registrations (
     uid, registration_order, name, gender, dob, dob_iso, age_years,
     category, category_slug, category_full, email, phone, whatsapp, same_phone,
@@ -1175,19 +1180,19 @@ begin
     optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
   )
   select
-    uid, registration_order, name, gender, dob, dob_iso, age_years,
+    uid, v_next_order, name, gender, dob, dob_iso, age_years,
     category, category_slug, category_full, email, phone, whatsapp, same_phone,
     father_name, mother_name, marital_status, spouse_name, nationality, place_of_birth,
     nrai_id, aadhaar_number, address, city, district, competition_district, state, pincode,
     club, assoc_name, coach_name, selected_events, opted_category_count, disciplines, discipline_desc,
     amount, fee_tier, per_event_fee, is_issf_qualified, lunch_required, lunch_count,
     payu_txnid, payu_mihpayid, payu_status, payu_verified_amount, utr, razorpay_payment_id,
-    receipt_no, order_ref, payment_mode, payment_timestamp, payment_status,
+    receipt_no, order_ref, payment_mode, coalesce(nullif(payment_timestamp, ''), v_now_ist), payment_status,
     payment_proof_path, payment_proof_name, payment_proof_size, payment_proof_mime,
-    payment_proof_uploaded_at, payment_verified_at, payment_verified_by, payment_rejection_reason,
+    v_now_ist, payment_verified_at, payment_verified_by, payment_rejection_reason,
     registration_completed, status, bay, relay_window,
     photo_name, photo_size, photo_status, aadhar_name, aadhar_size, aadhar_status,
-    optional_cert_name, optional_cert_size, optional_cert_status, created_at, updated_at
+    optional_cert_name, optional_cert_size, optional_cert_status, now(), now()
   from jsonb_populate_recordset(null::public.registrations, jsonb_build_array(v_rec))
   on conflict (uid) do nothing;
   get diagnostics v_restored = row_count;

@@ -728,7 +728,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261238"></script>
+  <script src="js/portal.js?v=20261239"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1247,27 +1247,33 @@
       }
       if (current.length > 0) chunks.push(current);
 
-      const results = await Promise.all(chunks.map((chunk) => MSECPortal.uploadDocumentBatchToDrive({
-        uid,
-        name,
-        aadhaar,
-        documents: chunk
-      })));
+      // Upload chunks sequentially so folder creation happens once cleanly without race conditions
       const files = [];
       let folderId = '';
       let isNewFolder = false;
-      results.forEach((r) => {
-        if (r && r.ok) {
-          if (r.folderId && !folderId) folderId = r.folderId;
-          if (r.isNewFolder) isNewFolder = true;
-          if (Array.isArray(r.files)) files.push(...r.files);
+      for (const chunk of chunks) {
+        const r = await MSECPortal.uploadDocumentBatchToDrive({
+          uid,
+          name,
+          aadhaar,
+          documents: chunk
+        });
+        if (r && r.folderId && !folderId) folderId = r.folderId;
+        if (r && r.isNewFolder) isNewFolder = true;
+        if (r && Array.isArray(r.files)) files.push(...r.files);
+        if (!r || !r.ok) {
+          if (r && (r.skippedLocal || r.status === 404 || r.status === 503)) {
+            return { ok: false, skippedLocal: true, status: r.status, files, folderId, isNewFolder };
+          }
+          return {
+            ok: false,
+            status: r && r.status,
+            error: (r && r.error) || 'Google Drive upload failed.',
+            files,
+            folderId,
+            isNewFolder
+          };
         }
-      });
-      const unavailable = results.every((r) => r && (r.skippedLocal || r.status === 404 || r.status === 503));
-      if (unavailable) return { ok: false, skippedLocal: true, status: results[0] && results[0].status };
-      const firstErr = results.find((r) => !r || !r.ok);
-      if (firstErr) {
-        return { ok: false, status: firstErr.status, error: firstErr.error || 'Google Drive upload failed.', files, folderId, isNewFolder };
       }
       return { ok: true, files, folderId, isNewFolder };
     }
@@ -1549,21 +1555,25 @@
           finalRecord.paymentProofPath = driveProofRef;
         }
 
-        // Step 3: Save ONLY text & metadata to authoritative Supabase database
-        const syncRes = finalRecord
+        // Step 3: Save ONLY text & metadata to authoritative Supabase database (with 1 automatic retry for transient mobile network hiccups)
+        let syncRes = finalRecord
           ? await MSECPortal.syncRegistrationToSupabase(finalRecord)
           : { ok: false, error: 'Missing registration record.' };
+        if ((!syncRes || !syncRes.ok) && finalRecord && (!syncRes.status || syncRes.status >= 500)) {
+          await new Promise((r) => setTimeout(r, 850));
+          syncRes = await MSECPortal.syncRegistrationToSupabase(finalRecord);
+        }
 
         if (MSECPortal.perf) {
           MSECPortal.perf.mark(trace, 'supabaseTextSync', { dbOk: Boolean(syncRes && syncRes.ok) });
         }
 
         if (!syncRes || !syncRes.ok) {
-          // Rollback Drive files uploaded in this attempt so Drive never has orphaned files missing from Supabase
+          // Rollback Drive files & newly created folder so Drive never retains orphaned folders missing from Supabase
           const uploadedFileIds = (driveBatchRes && Array.isArray(driveBatchRes.files))
             ? driveBatchRes.files.map((f) => f && f.fileId).filter(Boolean)
             : [];
-          if (uploadedFileIds.length > 0 && MSECPortal.rollbackDriveUploadAsync) {
+          if ((uploadedFileIds.length > 0 || (driveBatchRes && driveBatchRes.folderId && driveBatchRes.isNewFolder)) && MSECPortal.rollbackDriveUploadAsync) {
             await MSECPortal.rollbackDriveUploadAsync({
               fileIds: uploadedFileIds,
               folderId: driveBatchRes.folderId || '',

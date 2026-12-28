@@ -1669,7 +1669,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261238"></script>
+  <script src="js/portal.js?v=20261239"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -4873,9 +4873,11 @@
         if (cf && (!nextDocs.birthCert || !nextDocs.birthCert.name)) {
           nextDocs.birthCert = Object.assign({}, nextDocs.birthCert || {}, { name: cf.name, size: fmtSz(cf.sizeBytes) });
         }
+        const nowIso = new Date().toISOString();
         const nowIst = (MSECPortal.formatNowIst && MSECPortal.formatNowIst()) || new Date().toLocaleString('en-IN');
         const recoverRecord = Object.assign({}, patch, {
           uid,
+          createdAt: nowIso,
           feeTier: (MSECPortal.getPricingTier && MSECPortal.getPricingTier().phase) || 'normal',
           perEventFee: editModalPerEventFee || 500,
           paymentMode: 'Bank Transfer (UPI / IMPS / NEFT)',
@@ -4887,7 +4889,7 @@
           paymentProofName: pf ? pf.name : '',
           paymentProofSize: pf ? fmtSz(pf.sizeBytes) : '',
           paymentProofMimeType: pf ? (pf.mimeType || 'image/jpeg') : '',
-          paymentProofUploadedAt: (pf && pf.createdTime) ? pf.createdTime : '',
+          paymentProofUploadedAt: nowIst,
           registrationCompleted: true
         });
         const recRes = await MSECPortal.recoverOrphanRegistrationToDbAsync(recoverRecord);
@@ -4900,7 +4902,7 @@
           MSECPortal.showToast((recRes && recRes.error) || `Could not insert recovered record for ${uid}.`, 'error');
           return;
         }
-        MSECPortal.showToast(`Recovered ${recoverRecord.name} (${uid}) into Supabase Database!`, 'success');
+        MSECPortal.showToast(`Recovered ${recoverRecord.name} (${uid}) to top of Supabase Database & Dashboard!`, 'success');
         return;
       }
 
@@ -6332,20 +6334,25 @@
       openRecoverUserFromDrive(folderItem, files);
     }
 
-    async function tryRestoreUidFromDriveAudit(uid) {
+    async function tryRestoreUidFromDriveAudit(uid, folderId) {
       const uidNorm = String(uid || '').trim().toUpperCase();
       if (!uidNorm || uidNorm === 'UNKNOWN') return;
-      MSECPortal.showToast(`Checking deleted DB snapshots for ${uidNorm}...`, 'info');
+      MSECPortal.showToast(`Checking deleted DB backups for ${uidNorm}...`, 'info');
       const res = await MSECPortal.restoreUidFromDeletedSnapshotAsync(uidNorm);
       if (res && res.ok) {
+        const sortEl = document.getElementById('regSortOrder');
+        if (sortEl) sortEl.value = 'newest';
         populateAdminEventFilterOptions();
         populateResultCategoryOptions();
         renderAdminResultsSection();
         renderQueue();
-        MSECPortal.showToast(`Restored ${uidNorm} from Supabase backup snapshot! Refreshing Drive Sync Check...`, 'success');
+        MSECPortal.showToast(`Restored ${uidNorm} to #1 at the top of Admin Dashboard!`, 'success');
         await runDriveDbSyncCheck();
+      } else if (res && res.notFoundInSnapshots) {
+        MSECPortal.showToast(`${uidNorm} failed before saving to Supabase DB (no deletion backup). Preview Drive files & click "Re-Enter / Recover to Database".`, 'warning');
+        if (folderId) await inspectDriveAuditFolder(folderId);
       } else {
-        MSECPortal.showToast((res && res.error) || `No deleted snapshot for ${uidNorm}. Click "Inspect Files / Recover" to re-enter from her Drive files.`, 'warning');
+        MSECPortal.showToast((res && res.error) || `Could not restore ${uidNorm} from DB backup.`, 'warning');
       }
     }
 
@@ -6443,7 +6450,7 @@
                         </button>
                       ` : ''}
                       ${x.uid && x.uid !== 'Unknown' ? `
-                        <button type="button" onclick="tryRestoreUidFromDriveAudit('${escapeHtml(x.uid)}')"
+                        <button type="button" onclick="tryRestoreUidFromDriveAudit('${escapeHtml(x.uid)}', '${escapeHtml(x.id)}')"
                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-800 font-bold text-[11px]">
                           <span class="material-symbols-outlined text-[14px]">settings_backup_restore</span>
                           <span>Restore DB Backup</span>
