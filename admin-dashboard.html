@@ -1669,7 +1669,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261239"></script>
+  <script src="js/portal.js?v=20261240"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -4990,13 +4990,21 @@
         MSECPortal.showToast((delRes && delRes.error) || `Could not delete ${uid} from database.`, 'error');
         return;
       }
+      const verifySync = await MSECPortal.fetchAdminApplicationsAsync();
       populateAdminEventFilterOptions();
       populateResultCategoryOptions();
       renderAdminResultsSection();
       renderQueue();
       startUndoAutoCloseCountdown();
       await refreshUndoBackupBanner();
-      MSECPortal.showToast(`Record ${uid} deleted. Click "Undo / Retrieve" within 20 seconds to restore it.`, 'warning');
+      const stillExists = verifySync && verifySync.ok && (verifySync.applications || []).some((a) => String(a.uid || '').toUpperCase() === String(uid).toUpperCase());
+      if (stillExists) {
+        MSECPortal.showToast(`Warning: ${uid} still exists in Supabase DB! Check Supabase SQL / permissions.`, 'error');
+      } else if (delRes.driveSyncOk === false) {
+        MSECPortal.showToast(`Deleted ${uid} from Supabase DB, but Google Drive folder Trash failed (${delRes.driveError || 'check Drive'}).`, 'warning');
+      } else {
+        MSECPortal.showToast(`Record ${uid} deleted from Supabase & Google Drive. Click "Undo / Retrieve" within 20s to restore.`, 'warning');
+      }
     }
 
     function getApproveAllEligibleApps() {
@@ -5160,13 +5168,14 @@
           MSECPortal.showToast((res && res.error) || 'Failed to delete all records from database.', 'error');
           return;
         }
+        await MSECPortal.fetchAdminApplicationsAsync().catch(() => ({}));
         populateAdminEventFilterOptions();
         populateResultCategoryOptions();
         renderAdminResultsSection();
         renderQueue();
         startUndoAutoCloseCountdown();
         await refreshUndoBackupBanner();
-        MSECPortal.showToast(`Deleted all records (${res.deletedRegistrations || 0}). Click "Undo / Retrieve" within 20 seconds to restore.`, 'warning');
+        MSECPortal.showToast(`Deleted all records (${res.deletedRegistrations || 0}) from Supabase & Google Drive. Click "Undo / Retrieve" within 20 seconds to restore.`, 'warning');
       } catch (err) {
         closeModal('deleteAllModal');
         MSECPortal.showToast('Unexpected error while deleting all records.', 'error');
@@ -5476,6 +5485,9 @@
       sec.classList.toggle('hidden', !shouldShow);
       if (shouldShow) {
         renderFeeReportSection();
+        if (Date.now() - lastAdminSyncMs > 5000) {
+          refreshAdminData(true);
+        }
         sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
@@ -6610,7 +6622,10 @@
         document.getElementById('adminRestrictedGate').classList.remove('hidden');
         return;
       }
-      // Show dashboard shell & cached state immediately before network fetches settle
+      // Clear stale cached applications before live Supabase fetch so Fee Report & Filters never show old deleted data
+      if (window.location && window.location.protocol !== 'file:') {
+        MSECPortal.updateState((s) => { s.applications = []; });
+      }
       document.getElementById('adminAuthorizedContent').classList.remove('hidden');
       document.getElementById('adminSessionBadge').textContent = `Signed in as ${admin.name} (${admin.username})`;
       renderAdminRegGateControl();

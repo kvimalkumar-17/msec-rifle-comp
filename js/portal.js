@@ -2431,6 +2431,7 @@
       }).catch(() => ({ ok: true }))
     ]);
     if (!res.ok) {
+      updateState((s) => { s.applications = []; });
       return { ok: false, error: res.error || 'Failed to fetch registrations from Supabase.', applications: [] };
     }
     const remoteRows = Array.isArray(res.data) ? res.data : [];

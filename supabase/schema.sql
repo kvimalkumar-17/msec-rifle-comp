@@ -934,11 +934,14 @@ begin
   where upper(trim(re.uid)) = upper(trim(p_uid));
 
   if jsonb_array_length(v_regs) > 0 or jsonb_array_length(v_ress) > 0 then
-    insert into public.admin_deleted_snapshots (
-      snapshot_kind, registrations_json, results_json, deleted_by
-    ) values (
-      'single', v_regs, v_ress, coalesce(p_admin_id, '')
-    );
+    begin
+      insert into public.admin_deleted_snapshots (
+        snapshot_kind, registrations_json, results_json, deleted_by
+      ) values (
+        'single', v_regs, v_ress, coalesce(p_admin_id, '')
+      );
+    exception when others then null;
+    end;
   end if;
 
   delete from public.result_entries where upper(trim(uid)) = upper(trim(p_uid));
@@ -980,12 +983,15 @@ begin
   where rs.id = 1;
 
   if jsonb_array_length(v_regs) > 0 or jsonb_array_length(v_ress) > 0 then
-    insert into public.admin_deleted_snapshots (
-      snapshot_kind, registrations_json, results_json, results_released, results_released_at, deleted_by
-    ) values (
-      'delete_all', v_regs, v_ress, coalesce(v_rel, false), coalesce(v_rel_at, ''), coalesce(p_admin_id, '')
-    )
-    returning id into v_snap_id;
+    begin
+      insert into public.admin_deleted_snapshots (
+        snapshot_kind, registrations_json, results_json, results_released, results_released_at, deleted_by
+      ) values (
+        'delete_all', v_regs, v_ress, coalesce(v_rel, false), coalesce(v_rel_at, ''), coalesce(p_admin_id, '')
+      )
+      returning id into v_snap_id;
+    exception when others then null;
+    end;
   end if;
 
   delete from public.result_entries where true;
