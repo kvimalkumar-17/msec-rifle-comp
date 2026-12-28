@@ -356,6 +356,11 @@
                 <span class="material-symbols-outlined text-[18px]">sync</span>
                 <span>Refresh</span>
               </button>
+              <button type="button" id="adminDriveAuditBtn" onclick="runDriveDbSyncCheck()"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-primary">folder_open</span>
+                <span>Drive Sync Check</span>
+              </button>
               <button type="button" onclick="openAdminCredentialsModal()"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
@@ -6038,6 +6043,109 @@
         banner.classList.remove('hidden');
       } else if (res && res.ok) {
         banner.classList.add('hidden');
+      }
+    }
+
+    async function runDriveDbSyncCheck() {
+      const admin = MSECPortal.requireAdminAuth();
+      if (!admin || !admin._authPass) {
+        MSECPortal.showToast('Admin session expired. Please sign in again.', 'error');
+        return;
+      }
+      const btn = document.getElementById('adminDriveAuditBtn');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Checking Drive...</span>`;
+      }
+      try {
+        const res = await fetch('/api/drive/file', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'audit_folders',
+            adminId: admin.adminId || admin.username,
+            adminPassword: admin._authPass
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          MSECPortal.showToast((data && data.error) || 'Could not audit Google Drive folders.', 'error');
+          return;
+        }
+        const apps = MSECPortal.getApplications() || [];
+        const dbUidSet = new Set(apps.map((a) => String(a && a.uid || '').trim().toUpperCase()).filter(Boolean));
+        const driveItems = Array.isArray(data.items) ? data.items : [];
+        const seenUids = new Map();
+        const extraOrUnmatched = [];
+        const duplicateFolders = [];
+        const matchedUids = new Set();
+
+        driveItems.forEach((item) => {
+          const itemNameUpper = String(item.name || '').toUpperCase();
+          let uidKey = String(item.uid || '').trim().toUpperCase();
+          if (!uidKey) {
+            const m = itemNameUpper.match(/(MSEC-[A-Z]+-\d+)/);
+            if (m) uidKey = m[1];
+          }
+          if (!item.isFolder) {
+            extraOrUnmatched.push(Object.assign({}, item, { reason: 'Non-folder file inside PARTICIPANTS' }));
+            return;
+          }
+          if (!uidKey || !dbUidSet.has(uidKey)) {
+            extraOrUnmatched.push(Object.assign({}, item, { uid: uidKey || 'Unknown', reason: uidKey ? 'UID not in Supabase DB (Deleted / Failed Sync)' : 'No matching UID in DB' }));
+            return;
+          }
+          matchedUids.add(uidKey);
+          if (seenUids.has(uidKey)) {
+            duplicateFolders.push(Object.assign({}, item, { uid: uidKey, reason: `Duplicate Drive folder for ${uidKey}` }));
+          } else {
+            seenUids.set(uidKey, item);
+          }
+        });
+
+        const missingInDrive = apps.filter((a) => !matchedUids.has(String(a && a.uid || '').trim().toUpperCase()));
+        const fmtDt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '';
+        const listBlock = (title, arr, toneCls) => arr.length === 0 ? '' : `
+          <div class="p-3 rounded-xl border ${toneCls} space-y-1.5">
+            <div class="text-xs font-extrabold uppercase">${title} (${arr.length})</div>
+            <ul class="space-y-1 text-xs">
+              ${arr.map((x) => `<li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-white/80 px-2.5 py-1.5 rounded border border-black/10">
+                <div><strong class="font-mono">${escapeHtml(x.name || x.uid)}</strong> <span class="text-secondary">(${escapeHtml(x.reason || '')})</span></div>
+                <span class="text-[11px] text-secondary">${escapeHtml(fmtDt(x.createdTime))}</span>
+              </li>`).join('')}
+            </ul>
+          </div>
+        `;
+
+        MSECPortal.openInfoModal(
+          `Drive vs Database Sync Audit`,
+          `
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
+                <div class="text-xs text-secondary font-bold uppercase">Google Drive Items</div>
+                <div class="text-2xl font-extrabold text-primary">${driveItems.length}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
+                <div class="text-xs text-secondary font-bold uppercase">Admin Dashboard / DB</div>
+                <div class="text-2xl font-extrabold text-primary">${apps.length}</div>
+              </div>
+            </div>
+            ${extraOrUnmatched.length === 0 && duplicateFolders.length === 0 && missingInDrive.length === 0
+              ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">Google Drive and Supabase Database match 100%!</div>`
+              : `${listBlock('Extra / Orphaned in Google Drive (Not in Dashboard)', extraOrUnmatched, 'bg-amber-50 border-amber-300 text-amber-950')}
+                 ${listBlock('Duplicate Folders in Google Drive (Same UID)', duplicateFolders, 'bg-amber-50 border-amber-300 text-amber-950')}
+                 ${listBlock('In Dashboard DB but No Drive Folder Found', missingInDrive.map((a) => ({ name: `${a.name} (${a.uid})`, reason: 'Missing Drive folder' })), 'bg-red-50 border-red-200 text-red-900')}`
+            }
+          `
+        );
+      } catch (err) {
+        MSECPortal.showToast('Unable to check Drive sync right now.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml || `<span class="material-symbols-outlined text-[18px] text-primary">folder_open</span><span>Drive Sync Check</span>`;
+        }
       }
     }
 

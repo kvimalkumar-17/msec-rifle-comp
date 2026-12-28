@@ -3,6 +3,7 @@ const {
   getAccessToken,
   findParticipantFolder,
   findDocumentInFolder,
+  listAllParticipantsDriveItems,
   fetchDriveFileBytes,
   verifyAdminWithSupabase,
   verifyApprovedCardPhotoAccess,
@@ -103,6 +104,32 @@ module.exports = async (req, res) => {
     const body = await readJsonBody(req);
     const adminId = String(body.adminId || '').trim();
     const adminPassword = String(body.adminPassword || '');
+    const action = String(body.action || '').trim();
+
+    if (action === 'audit_folders') {
+      const [isAdmin] = await Promise.all([
+        verifyAdminWithSupabase(adminId, adminPassword),
+        getAccessToken().catch(() => null)
+      ]);
+      if (!isAdmin) {
+        return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Admin session.' });
+      }
+      const { parentId, items } = await listAllParticipantsDriveItems();
+      return res.status(200).json({
+        ok: true,
+        parentId,
+        driveCount: items.length,
+        items: items.map((f) => ({
+          id: f.id,
+          name: f.name,
+          isFolder: f.mimeType === 'application/vnd.google-apps.folder',
+          createdTime: f.createdTime || '',
+          uid: (f.appProperties && f.appProperties.uid) ? String(f.appProperties.uid).toUpperCase() : '',
+          aadhaar: (f.appProperties && f.appProperties.aadhaar) ? normalizeAadhaar(f.appProperties.aadhaar) : ''
+        }))
+      });
+    }
+
     const uid = String(body.uid || '').trim().toUpperCase();
     const name = String(body.name || '').trim();
     const aadhaar = normalizeAadhaar(body.aadhaar);
