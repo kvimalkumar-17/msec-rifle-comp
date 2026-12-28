@@ -565,7 +565,7 @@
     samePhone: true,
     motherName: '',
     fatherName: '',
-    maritalStatus: 'Unmarried',
+    maritalStatus: '',
     spouseName: '',
     placeOfBirth: '',
     nraiId: '',
@@ -576,7 +576,7 @@
     nationality: 'INDIAN',
     state: 'Tamil Nadu',
     district: '',
-    competitionDistrict: 'Virudhunagar',
+    competitionDistrict: '',
     city: '',
     address: '',
     pincode: '',
@@ -737,7 +737,7 @@
           categoryBadge: app.category || '',
           motherName: app.motherName || '',
           fatherName: app.fatherName || '',
-          maritalStatus: app.maritalStatus || 'Unmarried',
+          maritalStatus: app.maritalStatus || '',
           spouseName: app.spouseName || '',
           placeOfBirth: app.placeOfBirth || '',
           nraiId: app.nraiId || '',
@@ -746,7 +746,7 @@
           lunchCount: Boolean(app.lunchRequired) ? Math.max(1, parseInt(app.lunchCount, 10) || 1) : 0,
           state: app.state || 'Tamil Nadu',
           district: app.district || '',
-          competitionDistrict: app.competitionDistrict || app.district || 'Virudhunagar',
+          competitionDistrict: app.competitionDistrict || app.district || '',
           city: app.city || '',
           address: app.address || '',
           pincode: app.pincode || '',
@@ -889,13 +889,15 @@
   function ensureRegistrationDraft() {
     let st = getState();
     if (!st.uid) {
-      const dist = (st.athlete && (st.athlete.competitionDistrict || st.athlete.district)) || 'Virudhunagar';
+      const dist = (st.athlete && (st.athlete.competitionDistrict || st.athlete.district)) || '';
       const aadh = (st.athlete && st.athlete.aadhaarNumber) || '';
-      const genUid = aadh.length >= 3 ? generateDistrictAadhaarUid(dist, aadh, st.applications) : `MSEC-${DISTRICT_CODES[dist] || LEGACY_DISTRICT_CODES[dist] || 'VNR'}-000`;
+      const genUid = (dist && aadh.length >= 3)
+        ? generateDistrictAadhaarUid(dist, aadh, st.applications)
+        : (dist ? `MSEC-${DISTRICT_CODES[dist] || LEGACY_DISTRICT_CODES[dist] || 'VNR'}-000` : '');
       st = updateState((s) => {
         s.uid = genUid;
-        s.payment.receiptNo = `RCPT-MSEC-2027-${genUid.slice(-3)}`;
-        s.payment.orderRef = `#MSEC-2027-REG-${genUid.slice(-3)}`;
+        s.payment.receiptNo = genUid ? `RCPT-MSEC-2027-${genUid.slice(-3)}` : '';
+        s.payment.orderRef = genUid ? `#MSEC-2027-REG-${genUid.slice(-3)}` : '';
       });
     }
     return st;
@@ -903,15 +905,14 @@
 
   function startFreshRegistrationDraft() {
     return updateState((s) => {
-      const newUid = 'MSEC-VNR-000';
-      s.uid = newUid;
+      s.uid = '';
       s.preferredGroup = '';
       s.athlete = deepClone(EMPTY_ATHLETE);
       s.selectedEvents = [];
       s._returningBaseApp = null;
       s.payment = Object.assign(deepClone(DEFAULT_STATE.payment), {
-        receiptNo: 'RCPT-MSEC-2027-000',
-        orderRef: '#MSEC-2027-REG-000'
+        receiptNo: '',
+        orderRef: ''
       });
       s.allotment = deepClone(DEFAULT_STATE.allotment);
     });
@@ -1246,7 +1247,7 @@
       same_phone: typeof app.samePhone === 'boolean' ? app.samePhone : true,
       father_name: app.fatherName || '',
       mother_name: app.motherName || '',
-      marital_status: app.maritalStatus || 'Unmarried',
+      marital_status: app.maritalStatus || '',
       spouse_name: app.spouseName || '',
       nationality: app.nationality || 'Indian',
       place_of_birth: app.placeOfBirth || '',
@@ -1355,7 +1356,7 @@
       samePhone: hasCol('same_phone') && typeof row.same_phone === 'boolean' ? row.same_phone : (typeof local.samePhone === 'boolean' ? local.samePhone : true),
       fatherName: row.father_name || local.fatherName || '',
       motherName: row.mother_name || local.motherName || '',
-      maritalStatus: row.marital_status || local.maritalStatus || 'Unmarried',
+      maritalStatus: row.marital_status || local.maritalStatus || '',
       spouseName: row.spouse_name || local.spouseName || '',
       nationality: row.nationality || local.nationality || 'Indian',
       placeOfBirth: row.place_of_birth || local.placeOfBirth || '',
@@ -3252,14 +3253,16 @@
       const aadhaarClean = normalizeAadhaar(app.aadhaarNumber);
       const key = aadhaarClean || String(app.uid || '').trim().toUpperCase();
       if (!key) return;
-      const appPhone = String(app.phone || app.whatsapp || '').trim();
+      const appPhone = String(app.phone || '').trim();
+      const appWhatsapp = String(app.whatsapp || app.phone || '').trim();
       const appClub = String(app.club || '').trim();
       if (!map.has(key)) {
         map.set(key, {
           name: String(app.name || 'Participant').trim().toUpperCase(),
           aadhaar: aadhaarClean || String(app.aadhaarNumber || 'Not Provided'),
           uid: app.uid || '',
-          phone: appPhone || 'Not Provided',
+          phone: appPhone || appWhatsapp || 'Not Provided',
+          whatsapp: appWhatsapp || appPhone || 'Not Provided',
           club: appClub && appClub !== 'Pending' ? appClub : 'Not Provided',
           compDistrict: app.competitionDistrict || app.district || '',
           status: app.status || 'pending',
@@ -3269,7 +3272,10 @@
         });
       }
       const entry = map.get(key);
-      if ((!entry.phone || entry.phone === 'Not Provided') && appPhone) entry.phone = appPhone;
+      if ((!entry.phone || entry.phone === 'Not Provided') && (appPhone || appWhatsapp)) entry.phone = appPhone || appWhatsapp;
+      if (((!entry.whatsapp || entry.whatsapp === 'Not Provided') && appWhatsapp) || (app.whatsapp && String(app.whatsapp).trim())) {
+        entry.whatsapp = String(app.whatsapp || appWhatsapp).trim();
+      }
       if ((!entry.club || entry.club === 'Not Provided') && appClub && appClub !== 'Pending') entry.club = appClub;
       if (!entry.createdAt && (app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp)) {
         entry.createdAt = app.createdAt || app.paymentProofUploadedAt || app.paymentTimestamp || '';
@@ -3290,6 +3296,7 @@
         aadhaar: entry.aadhaar,
         uid: entry.uid,
         phone: entry.phone,
+        whatsapp: entry.whatsapp,
         club: entry.club,
         compDistrict: entry.compDistrict,
         status: entry.status,

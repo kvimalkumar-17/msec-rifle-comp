@@ -413,8 +413,7 @@
                 <div class="h-10 grid grid-cols-2 gap-2">
                   <label id="eventTypeNrLabel" for="eventTypeNrCheck"
                     class="flex items-center justify-center gap-2 px-3 rounded border border-outline-variant/60 bg-surface hover:bg-surface-container-low cursor-pointer font-body-md text-body-md font-bold text-on-surface shadow-sm select-none transition-colors">
-                    <input id="eventTypeNrCheck" type="checkbox"
-                      onchange="handleEventTypeTick('nr', this.checked)"
+                    <input id="eventTypeNrCheck" type="checkbox" onchange="handleEventTypeTick('nr', this.checked)"
                       class="w-4 h-4 rounded border-outline-variant accent-primary cursor-pointer">
                     <span>NR</span>
                   </label>
@@ -578,13 +577,14 @@
               </div>
               <div class="md:col-span-4 flex flex-col gap-space-xs">
                 <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="maritalStatus">
-                  Marital Status <span class="text-error font-bold">*</span>
+                  Marital Status <span class="text-xs font-normal text-secondary">(Optional)</span>
                 </label>
                 <div class="relative">
                   <select
                     class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
-                    id="maritalStatus" onchange="handleMaritalChange(this.value)" required>
-                    <option selected value="Unmarried">Unmarried</option>
+                    id="maritalStatus" onchange="handleMaritalChange(this.value)">
+                    <option selected value="">Select Marital Status (Optional)</option>
+                    <option value="Unmarried">Unmarried</option>
                     <option value="Married">Married</option>
                   </select>
                   <span
@@ -775,7 +775,7 @@
                 </label>
                 <input
                   class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
-                  id="assocName" placeholder="e.g. Virudhunagar District Rifle Association" type="text">
+                  id="assocName" placeholder="Enter District Rifle Association" type="text">
               </div>
 
               <div class="md:col-span-2 flex flex-col gap-space-xs">
@@ -1008,7 +1008,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261233"></script>
+  <script src="js/portal.js?v=20261234"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1554,15 +1554,15 @@
       if (docKey === 'photo') {
         document.getElementById('docPhotoName').textContent = file.name;
         document.getElementById('docPhotoSize').textContent = `Uploaded (${sizeLabel})`;
-        document.getElementById('docPhotoBadge').textContent = '✓ Uploaded';
+        setDocBadgeState('photo', true, 'Uploaded');
       } else if (docKey === 'birthCert') {
         document.getElementById('docBirthName').textContent = file.name;
         document.getElementById('docBirthSize').textContent = `Uploaded (${sizeLabel})`;
-        document.getElementById('docBirthBadge').textContent = '✓ Uploaded';
+        setDocBadgeState('birthCert', true, 'Uploaded');
       } else if (docKey === 'aadhar') {
         document.getElementById('docAadharName').textContent = file.name;
         document.getElementById('docAadharSize').textContent = `Uploaded (${sizeLabel})`;
-        document.getElementById('docAadharBadge').textContent = '✓ Uploaded';
+        setDocBadgeState('aadhar', true, 'Uploaded');
       }
 
       MSECPortal.updateState((st) => {
@@ -1592,6 +1592,31 @@
       MSECPortal.showToast(`${file.name} attached (${sizeLabel}).`, 'success');
     }
 
+    function setDocBadgeState(docKey, isUploaded, labelText) {
+      const cfg = {
+        photo: { badgeId: 'docPhotoBadge', sizeId: 'docPhotoSize', fallback: 'Pending' },
+        aadhar: { badgeId: 'docAadharBadge', sizeId: 'docAadharSize', fallback: 'Pending' },
+        birthCert: { badgeId: 'docBirthBadge', sizeId: 'docBirthSize', fallback: 'Optional' }
+      }[docKey];
+      if (!cfg) return;
+      const bEl = document.getElementById(cfg.badgeId);
+      const sEl = document.getElementById(cfg.sizeId);
+      if (bEl) {
+        if (isUploaded) {
+          bEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-label-sm text-label-sm font-bold';
+          bEl.innerHTML = `<span class="material-symbols-outlined text-[15px] text-emerald-700">check_circle</span><span>${labelText || 'Uploaded'}</span>`;
+        } else {
+          bEl.className = 'px-space-xs py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm font-bold';
+          bEl.textContent = labelText || cfg.fallback;
+        }
+      }
+      if (sEl) {
+        sEl.classList.toggle('text-emerald-700', Boolean(isUploaded));
+        sEl.classList.toggle('font-semibold', Boolean(isUploaded));
+        sEl.classList.toggle('text-secondary', !isUploaded);
+      }
+    }
+
     function syncPersonalExtraField(fieldKey, val) {
       MSECPortal.updateState((st) => {
         if (st.athlete) st.athlete[fieldKey] = val;
@@ -1599,23 +1624,28 @@
     }
 
     function updateLiveDistrictAadhaarUid() {
-      const compDist = (document.getElementById('compDistrict') && document.getElementById('compDistrict').value) || 'Virudhunagar';
+      const compDist = (document.getElementById('compDistrict') && document.getElementById('compDistrict').value) || '';
       const resDist = (document.getElementById('resDistrict') && document.getElementById('resDistrict').value.trim()) || '';
       const aadhaar = document.getElementById('aadhaarNumber').value.replace(/\D/g, '').slice(0, 12);
       const st = MSECPortal.getState();
       const matched = aadhaar.length === 12 ? MSECPortal.findExistingParticipantByAadhaar(aadhaar, st.applications) : null;
-      const distCode = (MSECPortal.DISTRICT_CODES && MSECPortal.DISTRICT_CODES[compDist]) || 'VNR';
+      const distCode = compDist ? ((MSECPortal.DISTRICT_CODES && MSECPortal.DISTRICT_CODES[compDist]) || 'VNR') : '';
       const pendingAadhaarLookup = aadhaar.length === 12 && !matched && aadhaar !== lastLookedUpAadhaar;
-      const uid = pendingAadhaarLookup
-        ? `MSEC-${distCode}-${aadhaar.slice(-3)}`
-        : MSECPortal.generateDistrictAadhaarUid(compDist, aadhaar, st.applications, st.uid);
+      let uid = '';
+      if (matched && matched.uid) {
+        uid = String(matched.uid).trim().toUpperCase();
+      } else if (compDist) {
+        uid = pendingAadhaarLookup
+          ? `MSEC-${distCode}-${aadhaar.slice(-3)}`
+          : MSECPortal.generateDistrictAadhaarUid(compDist, aadhaar, st.applications, st.uid);
+      }
       MSECPortal.updateState((s) => {
         s.uid = uid;
         s.athlete.district = resDist;
         s.athlete.competitionDistrict = compDist;
         s.athlete.aadhaarNumber = aadhaar;
-        s.payment.receiptNo = `RCPT-MSEC-2027-${uid.slice(-3)}`;
-        s.payment.orderRef = `#MSEC-2027-REG-${uid.slice(-3)}`;
+        s.payment.receiptNo = uid ? `RCPT-MSEC-2027-${uid.slice(-3)}` : '';
+        s.payment.orderRef = uid ? `#MSEC-2027-REG-${uid.slice(-3)}` : '';
         if (matched && matched.registrationCompleted && String(matched.uid || '').toUpperCase() === uid) {
           s._returningBaseApp = JSON.parse(JSON.stringify(matched));
           if (!s.payment.submitted) {
@@ -1635,7 +1665,7 @@
           s._returningBaseApp = null;
         }
       });
-      document.getElementById('wizardUidDisplay').textContent = uid;
+      document.getElementById('wizardUidDisplay').textContent = uid || 'Select District';
       renderWizardCart();
       return uid;
     }
@@ -1735,16 +1765,16 @@
       });
       if (document.getElementById('genderSelect')) document.getElementById('genderSelect').value = '';
       if (document.getElementById('maritalStatus')) {
-        document.getElementById('maritalStatus').value = 'Unmarried';
-        handleMaritalChange('Unmarried');
+        document.getElementById('maritalStatus').value = '';
+        handleMaritalChange('');
       }
       if (document.getElementById('samePhoneCheck')) {
         document.getElementById('samePhoneCheck').checked = true;
         toggleSamePhone(document.getElementById('samePhoneCheck'));
       }
       if (document.getElementById('compDistrict')) {
-        document.getElementById('compDistrict').value = 'Virudhunagar';
-        populateClubsForDistrict('Virudhunagar', '');
+        document.getElementById('compDistrict').value = '';
+        populateClubsForDistrict('', '');
       }
       if (document.getElementById('lunchRequiredSelect')) {
         document.getElementById('lunchRequiredSelect').value = 'no';
@@ -1753,18 +1783,17 @@
       setWizardEventTypeSelection(null);
       calculateShooterCategory();
 
-      const resetDocUi = (dk, nameId, sizeId, badgeId) => {
+      const resetDocUi = (dk, nameId, sizeId) => {
         if (pendingDriveFiles[dk]) return;
         const nEl = document.getElementById(nameId);
         const sEl = document.getElementById(sizeId);
-        const bEl = document.getElementById(badgeId);
-        if (nEl) nEl.textContent = 'Not uploaded yet';
-        if (sEl) sEl.textContent = dk === 'birthCert' ? 'Optional ID Proof' : 'Compulsory';
-        if (bEl) bEl.textContent = 'Pending';
+        if (nEl) nEl.textContent = 'No file selected';
+        if (sEl) sEl.textContent = dk === 'birthCert' ? 'Optional upload' : 'Pending upload';
+        setDocBadgeState(dk, false);
       };
-      resetDocUi('photo', 'docPhotoName', 'docPhotoSize', 'docPhotoBadge');
-      resetDocUi('aadhar', 'docAadharName', 'docAadharSize', 'docAadharBadge');
-      resetDocUi('birthCert', 'docBirthName', 'docBirthSize', 'docBirthBadge');
+      resetDocUi('photo', 'docPhotoName', 'docPhotoSize');
+      resetDocUi('aadhar', 'docAadharName', 'docAadharSize');
+      resetDocUi('birthCert', 'docBirthName', 'docBirthSize');
 
       MSECPortal.updateState((s) => {
         s.uid = '';
@@ -1796,7 +1825,7 @@
         );
         s.athlete = Object.assign({}, MSECPortal.EMPTY_ATHLETE || {}, {
           aadhaarNumber: cleanCurAadhaar,
-          competitionDistrict: 'Virudhunagar',
+          competitionDistrict: '',
           state: 'Tamil Nadu',
           docs: {
             photo: pendingDriveFiles.photo ? (s.athlete && s.athlete.docs && s.athlete.docs.photo) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' },
@@ -1969,17 +1998,17 @@
       if (!pendingDriveFiles.photo && pDocs.photo && pDocs.photo.size) {
         document.getElementById('docPhotoName').textContent = pDocs.photo.name;
         document.getElementById('docPhotoSize').textContent = `Previously Uploaded (${pDocs.photo.size})`;
-        document.getElementById('docPhotoBadge').textContent = '✓ Previously Uploaded';
+        setDocBadgeState('photo', true, 'Uploaded');
       }
       if (!pendingDriveFiles.aadhar && pDocs.aadhar && pDocs.aadhar.size) {
         document.getElementById('docAadharName').textContent = pDocs.aadhar.name;
         document.getElementById('docAadharSize').textContent = `Previously Uploaded (${pDocs.aadhar.size})`;
-        document.getElementById('docAadharBadge').textContent = '✓ Previously Uploaded';
+        setDocBadgeState('aadhar', true, 'Uploaded');
       }
       if (!pendingDriveFiles.birthCert && pDocs.birthCert && pDocs.birthCert.size) {
         document.getElementById('docBirthName').textContent = pDocs.birthCert.name;
         document.getElementById('docBirthSize').textContent = `Previously Uploaded (${pDocs.birthCert.size})`;
-        document.getElementById('docBirthBadge').textContent = '✓ Previously Uploaded';
+        setDocBadgeState('birthCert', true, 'Uploaded');
       }
 
       renderWizardCart();
@@ -2088,9 +2117,6 @@
         ? document.getElementById('clubName').value
         : document.getElementById('clubSelect').value;
       populateClubsForDistrict(district, prevClub);
-      if (district) {
-        document.getElementById('assocName').value = `${district} District Rifle Association`;
-      }
     }
 
     function handleClubSelectChange() {
@@ -2105,10 +2131,6 @@
         customInput.classList.add('hidden');
         customInput.required = false;
         customInput.value = sel.value;
-        const opt = sel.options[sel.selectedIndex];
-        if (opt && opt.dataset && opt.dataset.assoc) {
-          document.getElementById('assocName').value = opt.dataset.assoc;
-        }
       }
     }
 
@@ -2478,8 +2500,8 @@
       }
       document.getElementById("wizardMain").classList.remove("hidden");
       const a = st.athlete || {};
-      const mappedCompDist = (a.competitionDistrict === 'Kanyakumari' ? 'Kanniyakumari' : a.competitionDistrict) || (a.district === 'Kanyakumari' ? 'Kanniyakumari' : a.district);
-      const activeDist = (mappedCompDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(mappedCompDist)) ? mappedCompDist : 'Virudhunagar';
+      const mappedCompDist = (a.competitionDistrict === 'Kanyakumari' ? 'Kanniyakumari' : a.competitionDistrict) || '';
+      const activeDist = (mappedCompDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(mappedCompDist)) ? mappedCompDist : '';
       document.getElementById("resDistrict").value = a.district || '';
       document.getElementById("compDistrict").value = activeDist;
       document.getElementById("lunchRequiredSelect").value = a.lunchRequired ? 'yes' : 'no';
@@ -2519,6 +2541,9 @@
       if (a.maritalStatus) {
         document.getElementById("maritalStatus").value = a.maritalStatus;
         handleMaritalChange(a.maritalStatus);
+      } else {
+        document.getElementById("maritalStatus").value = '';
+        handleMaritalChange('');
       }
       if (a.spouseName) { const spEl = document.getElementById("spouseName"); if (spEl) spEl.value = a.spouseName; }
       if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
@@ -2528,23 +2553,23 @@
       if (a.city) document.getElementById("resCity").value = a.city;
       if (a.address) document.getElementById("resAddress").value = a.address;
       if (a.pincode) document.getElementById("resPincode").value = a.pincode;
-      document.getElementById("assocName").value = a.assocName || `${activeDist} District Rifle Association`;
+      document.getElementById("assocName").value = a.assocName || '';
       if (a.coachName) document.getElementById("coachName").value = a.coachName;
       if (a.docs) {
         if (a.docs.photo && a.docs.photo.size) {
           document.getElementById("docPhotoName").textContent = a.docs.photo.name;
           document.getElementById("docPhotoSize").textContent = `Uploaded (${a.docs.photo.size})`;
-          document.getElementById("docPhotoBadge").textContent = '✓ Uploaded';
+          setDocBadgeState('photo', true, 'Uploaded');
         }
         if (a.docs.birthCert && a.docs.birthCert.size) {
           document.getElementById("docBirthName").textContent = a.docs.birthCert.name;
           document.getElementById("docBirthSize").textContent = `Uploaded (${a.docs.birthCert.size})`;
-          document.getElementById("docBirthBadge").textContent = '✓ Uploaded';
+          setDocBadgeState('birthCert', true, 'Uploaded');
         }
         if (a.docs.aadhar && a.docs.aadhar.size) {
           document.getElementById("docAadharName").textContent = a.docs.aadhar.name;
           document.getElementById("docAadharSize").textContent = `Uploaded (${a.docs.aadhar.size})`;
-          document.getElementById("docAadharBadge").textContent = '✓ Uploaded';
+          setDocBadgeState('aadhar', true, 'Uploaded');
         }
       }
 

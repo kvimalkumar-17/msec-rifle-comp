@@ -1459,7 +1459,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261233"></script>
+  <script src="js/portal.js?v=20261234"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -2870,9 +2870,9 @@
           doc.setFontSize(7.6);
           doc.text('S.NO', 15.5, y + 5.8);
           doc.text('NAME', 25.5, y + 5.8);
-          doc.text('PHONE', 57.5, y + 5.8);
-          doc.text('CLUB', 81.5, y + 5.8);
-          doc.text('CATEGORIES', 112.5, y + 5.8);
+          doc.text('PHONE / WA', 57.5, y + 5.8);
+          doc.text('CLUB', 83.5, y + 5.8);
+          doc.text('CATEGORIES', 114.5, y + 5.8);
           doc.text('AADHAAR NO.', 165.5, y + 5.8);
           y += 9;
         };
@@ -2893,13 +2893,13 @@
             const rawCatLines = formatParticipantCategoryLines(p);
             const wrappedCatLines = [];
             rawCatLines.forEach((ln) => {
-              const splitLn = doc.splitTextToSize(ln, 50);
+              const splitLn = doc.splitTextToSize(ln, 48);
               wrappedCatLines.push(...splitLn);
             });
             const nameLines = doc.splitTextToSize(String(p.name || '-').toUpperCase(), 29).slice(0, 3);
             const clubLines = doc.splitTextToSize(String(p.club || 'Not Provided'), 28).slice(0, 3);
-            const maxLineCount = Math.max(nameLines.length, clubLines.length, wrappedCatLines.length, 1);
-            const rowH = Math.max(10, maxLineCount * 3.9 + 4);
+            const maxLineCount = Math.max(nameLines.length, clubLines.length, wrappedCatLines.length, 3);
+            const rowH = Math.max(13, maxLineCount * 3.9 + 4);
             if (y + rowH > 276) {
               doc.addPage();
               y = 10;
@@ -2913,8 +2913,8 @@
             doc.rect(14, y, 182, rowH, 'S');
             doc.line(24, y, 24, y + rowH);
             doc.line(56, y, 56, y + rowH);
-            doc.line(80, y, 80, y + rowH);
-            doc.line(111, y, 111, y + rowH);
+            doc.line(82, y, 82, y + rowH);
+            doc.line(113, y, 113, y + rowH);
             doc.line(164, y, 164, y + rowH);
 
             doc.setTextColor(11, 28, 48);
@@ -2928,29 +2928,36 @@
             });
 
             const formattedPhone = String(p.phone || 'Not Provided').slice(0, 14);
+            const formattedWa = String(p.whatsapp || p.phone || '').trim().slice(0, 14);
             const dtShort = formatExportRegDateTime(p.createdAt);
             doc.setFont('courier', 'bold');
-            doc.setFontSize(7.6);
-            doc.text(formattedPhone, 57.5, y + 5.2);
+            doc.setFontSize(7.4);
+            doc.text(formattedPhone, 57.5, y + 4.8);
+            if (formattedWa && formattedWa !== 'Not Provided') {
+              doc.setFont('courier', 'bold');
+              doc.setFontSize(6.9);
+              doc.setTextColor(0, 102, 68);
+              doc.text(`WA:${formattedWa}`, 57.5, y + 8.3);
+            }
             if (dtShort && dtShort !== '-') {
               doc.setFont('helvetica', 'normal');
-              doc.setFontSize(6.5);
+              doc.setFontSize(6.2);
               doc.setTextColor(67, 95, 137);
-              doc.text(doc.splitTextToSize(dtShort, 22)[0], 57.5, y + 8.8);
+              doc.text(doc.splitTextToSize(dtShort, 23)[0], 57.5, y + 11.7);
             }
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.3);
             doc.setTextColor(45, 58, 79);
             clubLines.forEach((clb, cbi) => {
-              doc.text(clb, 81.5, y + 5.2 + cbi * 3.9);
+              doc.text(clb, 83.5, y + 5.2 + cbi * 3.9);
             });
 
             wrappedCatLines.forEach((cl, cIdx) => {
               doc.setFont('helvetica', cIdx === 0 ? 'bold' : 'normal');
               doc.setFontSize(cIdx === 0 ? 7.4 : 7.2);
               doc.setTextColor(cIdx === 0 ? 0 : 30, cIdx === 0 ? 63 : 41, cIdx === 0 ? 138 : 59);
-              doc.text(cl, 112.5, y + 5.1 + cIdx * 3.9);
+              doc.text(cl, 114.5, y + 5.1 + cIdx * 3.9);
             });
 
             doc.setTextColor(11, 28, 48);
@@ -3299,6 +3306,7 @@
           'UID': String(p.uid || '-'),
           'Participant Name': String(p.name || '-').toUpperCase(),
           'Phone Number': String(p.phone || 'Not Provided'),
+          'WhatsApp Number': String(p.whatsapp || p.phone || 'Not Provided'),
           'Club Name': String(p.club || 'Not Provided'),
           'Competition District': String(p.compDistrict || '-'),
           'Aadhaar Number': String(p.aadhaar || 'Not Provided'),
@@ -3333,7 +3341,7 @@
         clubs.forEach((c) => {
           const rows = buildParticipantExcelRows(c.participants);
           const ws = window.XLSX.utils.json_to_sheet(rows);
-          ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 28 }, { wch: 16 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 12 }, { wch: 46 }, { wch: 13 }, { wch: 26 }];
+          ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 12 }, { wch: 46 }, { wch: 13 }, { wch: 26 }];
           let sName = String(c.club || 'Club').replace(/[\\/?*[\]:]/g, '').trim().slice(0, 28) || 'Club';
           let suffix = 2;
           while (usedNames.has(sName.toLowerCase())) {
@@ -3726,7 +3734,7 @@
       document.getElementById('viewModalBody').innerHTML = `
         ${approvalBannerHtml}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40">
-          <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
+          <div><span class="text-outline text-label-sm uppercase font-bold block">Mobile / WhatsApp</span><strong>${escapeHtml(app.phone || 'N/A')}${(app.whatsapp && app.whatsapp !== app.phone) ? ' / WA: ' + escapeHtml(app.whatsapp) : (app.whatsapp ? ' (Same on WA)' : '')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Email</span><strong>${escapeHtml(app.email || 'N/A')}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">DOB &amp; Category</span><strong>${escapeHtml(app.dob)} • ${escapeHtml(app.category)}</strong></div>
           <div><span class="text-outline text-label-sm uppercase font-bold block">Residential District</span><strong>${escapeHtml(app.district || 'N/A')}</strong></div>
