@@ -1035,13 +1035,13 @@
     </div>
   </div>
 
-  <!-- EDIT / UPDATE USER MODAL -->
+  <!-- EDIT / UPDATE USER MODAL (Full Registration Wizard Fields + Scrutiny) -->
   <div id="editUserModal"
-    class="fixed inset-0 z-[106] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4">
+    class="fixed inset-0 z-[106] hidden items-center justify-center bg-on-surface/50 backdrop-blur-sm p-3 sm:p-4">
     <div
-      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div
-        class="px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+        class="px-5 sm:px-6 py-4 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
         <div>
           <span class="font-label-sm uppercase tracking-wider text-primary font-bold">Update Database Record</span>
           <h3 id="editModalHeading" class="font-headline-sm font-bold text-on-surface">Edit Participant</h3>
@@ -1051,90 +1051,87 @@
           <span class="material-symbols-outlined text-title-md">close</span>
         </button>
       </div>
-      <form id="editUserForm" onsubmit="saveEditedUser(event)" class="p-6 overflow-y-auto space-y-4">
+      <form id="editUserForm" onsubmit="saveEditedUser(event)" class="p-4 sm:p-6 overflow-y-auto space-y-5">
         <input type="hidden" id="editUid">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Full Name *</label>
-            <input id="editName" type="text" required
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+
+        <!-- STEP 1: PERSONAL INFORMATION & DOB QUALIFICATION -->
+        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
+          <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
+            <span class="w-6 h-6 rounded bg-primary-container text-on-primary flex items-center justify-center text-xs font-bold">01</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 1: Personal Information &amp; DOB Qualification</h4>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Number *</label>
-            <input id="editPhone" type="tel" required
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div class="md:col-span-5">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Participant Full Name <span class="text-error">*</span></label>
+              <input id="editName" type="text" required
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            </div>
+            <div class="md:col-span-4">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAadhaar">12-Digit Aadhaar Number <span class="text-error">*</span></label>
+              <input id="editAadhaar" type="text" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}" required
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+            </div>
+            <div class="md:col-span-3">
+              <span class="font-label-md font-bold text-on-surface block mb-1">Event <span class="text-error">*</span></span>
+              <div class="h-10 grid grid-cols-2 gap-2">
+                <label id="editEventTypeNrLabel" for="editEventTypeNrCheck"
+                  class="flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-outline-variant/60 bg-surface cursor-pointer text-sm font-bold text-on-surface select-none">
+                  <input id="editEventTypeNrCheck" type="checkbox" onchange="handleEditEventTypeTick('nr', this.checked)"
+                    class="w-4 h-4 accent-primary cursor-pointer">
+                  <span>NR</span>
+                </label>
+                <label id="editEventTypeIssfLabel" for="editEventTypeIssfCheck"
+                  class="flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-outline-variant/60 bg-surface cursor-pointer text-sm font-bold text-on-surface select-none">
+                  <input id="editEventTypeIssfCheck" type="checkbox" onchange="handleEditEventTypeTick('issf', this.checked)"
+                    class="w-4 h-4 accent-primary cursor-pointer">
+                  <span>ISSF</span>
+                </label>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email Address</label>
-            <input id="editEmail" type="email"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editGender">Gender <span class="text-error">*</span></label>
+              <select id="editGender" onchange="syncEditModalDobCategories(true)"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="Male">Male (Men / Boys)</option>
+                <option value="Female">Female (Women / Girls)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth <span class="text-error">*</span></label>
+              <input id="editDob" type="date" min="1920-01-01" max="2027-01-20" required
+                onchange="syncEditModalDobCategories(true)" oninput="syncEditModalDobCategories(true)"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface cursor-pointer">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Primary Eligible Category</label>
+              <select id="editCategory"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
+                <option value="Youth Men">Youth - Men (Below 19)</option>
+                <option value="Junior Men">Juniors - Men (Below 21)</option>
+                <option value="Men">Men (Above 21)</option>
+                <option value="Masters Men">Masters - Men (45–59)</option>
+                <option value="Senior Masters Men">Senior Masters - Men (60–69)</option>
+                <option value="Super Masters Men">Super Masters - Men (70+)</option>
+                <option value="Sub Youth Women">Sub Youth - Women (Below 16)</option>
+                <option value="Youth Women">Youth - Women (Below 19)</option>
+                <option value="Junior Women">Juniors - Women (Below 21)</option>
+                <option value="Women">Women (Above 21)</option>
+                <option value="Masters Women">Masters - Women (45–59)</option>
+                <option value="Senior Masters Women">Senior Masters - Women (60–69)</option>
+                <option value="Super Masters Women">Super Masters - Women (70+)</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editGender">Gender *</label>
-            <select id="editGender" onchange="syncEditModalDobCategories(true)"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="Male">Male (Men / Boys)</option>
-              <option value="Female">Female (Women / Girls)</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth
-              (DD/MM/YYYY) *</label>
-            <input id="editDob" type="text" placeholder="DD/MM/YYYY" maxlength="10" required
-              oninput="syncEditModalDobCategories(true)"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Eligible Category
-              (Based on DOB)</label>
-            <select id="editCategory"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
-              <option value="Youth Men">Youth - Men (Below 19)</option>
-              <option value="Junior Men">Juniors - Men (Below 21)</option>
-              <option value="Men">Men (Above 21)</option>
-              <option value="Masters Men">Masters - Men (45–59)</option>
-              <option value="Senior Masters Men">Senior Masters - Men (60–69)</option>
-              <option value="Super Masters Men">Super Masters - Men (70+)</option>
-              <option value="Sub Youth Women">Sub Youth - Women (Below 16)</option>
-              <option value="Youth Women">Youth - Women (Below 19)</option>
-              <option value="Junior Women">Juniors - Women (Below 21)</option>
-              <option value="Women">Women (Above 21)</option>
-              <option value="Masters Women">Masters - Women (45–59)</option>
-              <option value="Senior Masters Women">Senior Masters - Women (60–69)</option>
-              <option value="Super Masters Women">Super Masters - Women (70+)</option>
-            </select>
-            <div id="editDobCategoryHint" class="text-[11px] font-semibold text-primary mt-1"></div>
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editClub">Club / Institution</label>
-            <input id="editClub" type="text" required
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">Residential
-              District</label>
-            <input id="editDistrict" type="text"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editCompDistrict">Competition
-              District</label>
-            <select id="editCompDistrict"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="Virudhunagar">Virudhunagar</option>
-              <option value="Tirunelveli">Tirunelveli</option>
-              <option value="Thoothukudi">Thoothukudi</option>
-              <option value="Tenkasi">Tenkasi</option>
-              <option value="Kanniyakumari">Kanniyakumari</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR)</label>
-            <input id="editAmount" type="number" min="0" required
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-          </div>
-          <div class="sm:col-span-2 p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 space-y-2.5">
+          <div id="editDobCategoryHint" class="text-[11px] font-semibold text-primary"></div>
+
+          <!-- Eligible Categories & Weapon Disciplines Cart -->
+          <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="font-label-md font-bold text-on-surface block" for="editAddEventSelect">Registered Match Categories (Add / Edit / Remove)</label>
               <input id="editDisciplines" type="text" readonly
@@ -1154,45 +1151,253 @@
             </div>
             <div id="editDisciplinesHint" class="text-[11px] text-secondary"></div>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunch">Lunch Preference</label>
-            <select id="editLunch" onchange="toggleEditLunchCount()"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
-            </select>
+
+          <!-- Email, Mobile, WhatsApp -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email ID <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <input id="editEmail" type="email"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Phone Number <span class="text-error">*</span></label>
+              <input id="editPhone" type="tel" maxlength="10" oninput="syncEditWhatsapp(this.value)" required
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-label-md font-bold text-on-surface" for="editWhatsapp">WhatsApp Number <span class="text-error">*</span></label>
+                <label class="inline-flex items-center gap-1 text-xs font-semibold text-secondary cursor-pointer">
+                  <input id="editSamePhoneCheck" type="checkbox" onchange="toggleEditSamePhone(this)" class="rounded accent-primary">
+                  <span>Same</span>
+                </label>
+              </div>
+              <input id="editWhatsapp" type="tel" maxlength="10" required
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
           </div>
-          <div id="editLunchCountWrap" class="hidden">
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunchCount">Number of Lunches
-              Required</label>
-            <input id="editLunchCount" type="number" min="1" step="1" inputmode="numeric"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+
+          <!-- Parents & Marital Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMotherName">Mother's Name</label>
+              <input id="editMotherName" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editFatherName">Father's Name</label>
+              <input id="editFatherName" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMaritalStatus">Marital Status <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <select id="editMaritalStatus"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="">Select Marital Status (Optional)</option>
+                <option value="Unmarried">Unmarried</option>
+                <option value="Married">Married</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (if
-              available)</label>
-            <input id="editUtr" type="text"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
-          </div>
-          <div>
-            <label class="font-label-md font-bold text-on-surface block mb-1" for="editStatus">Scrutiny Status</label>
-            <select id="editStatus"
-              class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-semibold">
-              <option value="pending">Pending Review</option>
-              <option value="approved">Approved</option>
-              <option value="flagged">Action Required (Flagged)</option>
-            </select>
+
+          <!-- Place of Birth, Nationality, NRAI ID -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPlaceOfBirth">Place of Birth</label>
+              <input id="editPlaceOfBirth" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editNationality">Nationality</label>
+              <input id="editNationality" type="text" value="INDIAN" readonly
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container text-on-surface font-bold uppercase">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editNraiId">NRAI ID <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <input id="editNraiId" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
           </div>
         </div>
-        <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Postal Address</label>
-          <textarea id="editAddress" rows="2"
-            class="w-full p-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
+
+        <!-- STEP 2: RESIDENTIAL ADDRESS -->
+        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
+          <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
+            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">02</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 2: Residential Address</h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editState">Residential State</label>
+              <input id="editState" type="text" value="Tamil Nadu"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">Residential District</label>
+              <input id="editDistrict" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCity">City / Taluk</label>
+              <input id="editCity" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div class="sm:col-span-8">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Permanent Postal Address</label>
+              <textarea id="editAddress" rows="2"
+                class="w-full p-2.5 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPincode">Postal Pincode</label>
+              <input id="editPincode" type="text" maxlength="6" pattern="[0-9]{6}"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+            </div>
+          </div>
         </div>
+
+        <!-- STEP 3: CLUB AFFILIATION & COACH -->
+        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
+          <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
+            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">03</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 3: Club Affiliation &amp; Coach Endorsement</h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCompDistrict">Competition District <span class="text-error">*</span></label>
+              <select id="editCompDistrict" onchange="handleEditCompDistrictChange(this.value)"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="Virudhunagar">Virudhunagar</option>
+                <option value="Tirunelveli">Tirunelveli</option>
+                <option value="Thoothukudi">Thoothukudi</option>
+                <option value="Tenkasi">Tenkasi</option>
+                <option value="Kanniyakumari">Kanniyakumari</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editClubSelect">Club / Shooting Range Name <span class="text-error">*</span></label>
+              <select id="editClubSelect" onchange="handleEditClubSelectChange()"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="">Select Club / Shooting Range...</option>
+              </select>
+              <input id="editClub" type="text" required placeholder="Enter Club / Shooting Range Name"
+                class="hidden mt-2 w-full h-10 px-3 rounded-lg border border-primary/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAssocName">District Rifle Association</label>
+              <input id="editAssocName" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCoachName">Mentor / Coach</label>
+              <input id="editCoachName" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunch">Lunch Preference</label>
+              <select id="editLunch" onchange="toggleEditLunchCount()"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div id="editLunchCountWrap" class="hidden">
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunchCount">Number of Lunches Required</label>
+              <input id="editLunchCount" type="number" min="1" step="1" inputmode="numeric"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: DOCUMENTS, PAYMENT & SCRUTINY -->
+        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
+          <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
+            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">04</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 4: Documents, Payment &amp; Scrutiny</h4>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-on-surface">1. Passport Photo (JPG ≤500KB)</span>
+              </div>
+              <div id="editDocPhotoInfo" class="text-[11px] text-secondary truncate">Not uploaded</div>
+              <select id="editDocPhotoStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
+                <span class="material-symbols-outlined text-[14px]">upload_file</span>
+                <span>Replace File</span>
+                <input id="editDocPhotoFile" type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden" onchange="handleEditDocReplace('photo', this)">
+              </label>
+            </div>
+
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-on-surface">2. Aadhar Card (≤1MB)</span>
+              </div>
+              <div id="editDocAadharInfo" class="text-[11px] text-secondary truncate">Not uploaded</div>
+              <select id="editDocAadharStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
+                <span class="material-symbols-outlined text-[14px]">upload_file</span>
+                <span>Replace File</span>
+                <input id="editDocAadharFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden" onchange="handleEditDocReplace('aadhar', this)">
+              </label>
+            </div>
+
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-on-surface">3. Optional Cert (≤1MB)</span>
+              </div>
+              <div id="editDocBirthInfo" class="text-[11px] text-secondary truncate">Optional</div>
+              <select id="editDocBirthStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+                <option value="not_uploaded_optional">Not Uploaded (Optional)</option>
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-bold">
+                <span class="material-symbols-outlined text-[14px]">upload_file</span>
+                <span>Replace File</span>
+                <input id="editDocBirthFile" type="file" accept=".pdf,image/*" class="hidden" onchange="handleEditDocReplace('birthCert', this)">
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR) <span class="text-error">*</span></label>
+              <input id="editAmount" type="number" min="0" required
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-bold">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (Optional)</label>
+              <input id="editUtr" type="text"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
+            </div>
+            <div>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editStatus">Scrutiny Status</label>
+              <select id="editStatus"
+                class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-semibold">
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="flagged">Action Required (Flagged)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
           <button type="button" onclick="closeModal('editUserModal')"
             class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
-          <button type="submit"
+          <button type="submit" id="saveEditUserBtn"
             class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save
             Changes to DB</button>
         </div>
@@ -1459,7 +1664,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261234"></script>
+  <script src="js/portal.js?v=20261236"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -3823,6 +4028,142 @@
     let editModalEventsState = [];
     let editModalPerEventFee = 500;
     let editModalIsIssf = false;
+    let editPendingDocFiles = {};
+
+    function syncEditEventTypeBoxStyles() {
+      const nrEl = document.getElementById('editEventTypeNrCheck');
+      const issfEl = document.getElementById('editEventTypeIssfCheck');
+      const nrLbl = document.getElementById('editEventTypeNrLabel');
+      const issfLbl = document.getElementById('editEventTypeIssfLabel');
+      const activeCls = 'flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-primary bg-primary-fixed/35 cursor-pointer text-sm font-bold text-primary select-none';
+      const idleCls = 'flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-outline-variant/60 bg-surface cursor-pointer text-sm font-bold text-on-surface select-none';
+      if (nrLbl && nrEl) nrLbl.className = nrEl.checked ? activeCls : idleCls;
+      if (issfLbl && issfEl) issfLbl.className = issfEl.checked ? activeCls : idleCls;
+    }
+
+    function handleEditEventTypeTick(which, isChecked) {
+      const nrEl = document.getElementById('editEventTypeNrCheck');
+      const issfEl = document.getElementById('editEventTypeIssfCheck');
+      if (which === 'issf' && isChecked && nrEl) nrEl.checked = false;
+      if (which === 'nr' && isChecked && issfEl) issfEl.checked = false;
+      if (issfEl && issfEl.checked) editModalIsIssf = true;
+      else if (nrEl && nrEl.checked) editModalIsIssf = false;
+      syncEditEventTypeBoxStyles();
+      syncEditModalDobCategories(true);
+    }
+
+    function syncEditWhatsapp(phoneVal) {
+      const sameEl = document.getElementById('editSamePhoneCheck');
+      const waEl = document.getElementById('editWhatsapp');
+      if (sameEl && sameEl.checked && waEl) {
+        waEl.value = phoneVal;
+      }
+    }
+
+    function toggleEditSamePhone(checkElem) {
+      const waEl = document.getElementById('editWhatsapp');
+      const phEl = document.getElementById('editPhone');
+      if (!waEl || !phEl) return;
+      if (checkElem && checkElem.checked) {
+        waEl.value = phEl.value;
+        waEl.readOnly = true;
+        waEl.classList.add('bg-surface-container');
+      } else {
+        waEl.readOnly = false;
+        waEl.classList.remove('bg-surface-container');
+      }
+    }
+
+    function populateEditClubsForDistrict(district, selectedVal) {
+      const sel = document.getElementById('editClubSelect');
+      const customInput = document.getElementById('editClub');
+      if (!sel || !customInput) return;
+      const localClubs = district ? MSECPortal.CLUB_CATALOG.filter((c) => c.district === district) : [];
+      const otherClubs = district ? MSECPortal.CLUB_CATALOG.filter((c) => c.district !== district) : MSECPortal.CLUB_CATALOG;
+      let html = `<option value="">Select Club / Shooting Range...</option>`;
+      if (localClubs.length) {
+        html += `<optgroup label="${escapeHtml(district)} District Clubs">${localClubs.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`;
+      }
+      if (otherClubs.length) {
+        html += `<optgroup label="Clubs">${otherClubs.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`;
+      }
+      html += `<option value="__OTHER__">+ Other (Add New Club / Shooting Range Name)</option>`;
+      sel.innerHTML = html;
+
+      if (selectedVal) {
+        const matchOpt = Array.from(sel.options).find((o) => o.value === selectedVal);
+        if (matchOpt) {
+          sel.value = selectedVal;
+          customInput.value = selectedVal;
+          customInput.classList.add('hidden');
+          customInput.required = false;
+        } else {
+          sel.value = '__OTHER__';
+          customInput.value = selectedVal;
+          customInput.classList.remove('hidden');
+          customInput.required = true;
+        }
+      } else {
+        sel.value = '';
+        customInput.value = '';
+        customInput.classList.add('hidden');
+        customInput.required = false;
+      }
+    }
+
+    function handleEditCompDistrictChange(district) {
+      const sel = document.getElementById('editClubSelect');
+      const customInput = document.getElementById('editClub');
+      const prevClub = (sel && sel.value === '__OTHER__') ? (customInput && customInput.value) : (sel && sel.value);
+      populateEditClubsForDistrict(district, prevClub || '');
+    }
+
+    function handleEditClubSelectChange() {
+      const sel = document.getElementById('editClubSelect');
+      const customInput = document.getElementById('editClub');
+      if (!sel || !customInput) return;
+      if (sel.value === '__OTHER__') {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+        customInput.value = '';
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = sel.value;
+      }
+    }
+
+    function handleEditDocReplace(docKey, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const lowerName = (file.name || '').toLowerCase();
+      if (docKey === 'photo') {
+        const isJpg = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || file.type === 'image/jpeg';
+        if (!isJpg || file.size > 500 * 1024) {
+          input.value = '';
+          MSECPortal.showToast('Passport Photo must be JPG/JPEG format only and max 500 KB.', 'error');
+          return;
+        }
+      } else {
+        const isValid = /\.(jpe?g|png|pdf)$/i.test(lowerName) || ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
+        if (!isValid || file.size > 1024 * 1024) {
+          input.value = '';
+          MSECPortal.showToast('Document must be JPG, PNG, or PDF and max 1 MB.', 'error');
+          return;
+        }
+      }
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
+      editPendingDocFiles[docKey] = { file, name: file.name, size: sizeLabel, mimeType: file.type || '' };
+      const infoMap = { photo: 'editDocPhotoInfo', aadhar: 'editDocAadharInfo', birthCert: 'editDocBirthInfo' };
+      const infoEl = document.getElementById(infoMap[docKey]);
+      if (infoEl) {
+        infoEl.className = 'text-[11px] font-bold text-emerald-700 truncate';
+        infoEl.textContent = `✓ New file: ${file.name} (${sizeLabel})`;
+      }
+      MSECPortal.showToast(`${file.name} staged for replacement. Click "Save Changes to DB" to upload & save.`, 'success');
+    }
 
     function getEditModalCatalogOptions(dobIso, genderVal) {
       const allCats = MSECPortal.getAllCompetitionCategories ? MSECPortal.getAllCompetitionCategories() : [];
@@ -3910,6 +4251,9 @@
       if (addSel) {
         const nrOpts = catalogOpts.filter((c) => c.categoryType === 'NR');
         const issfOpts = catalogOpts.filter((c) => c.categoryType === 'ISSF');
+        const nrEl = document.getElementById('editEventTypeNrCheck');
+        const issfEl = document.getElementById('editEventTypeIssfCheck');
+        const filterMode = (issfEl && issfEl.checked) ? 'ISSF' : ((nrEl && nrEl.checked) ? 'NR' : 'ALL');
         const buildOpt = (c) => {
           const cCode = c.code.toUpperCase();
           const already = activeCodes.has(cCode);
@@ -3918,8 +4262,8 @@
           return `<option value="${escapeHtml(cCode)}" ${(already || sightBlocked) ? 'disabled' : ''}>${escapeHtml(cCode)}: ${escapeHtml(c.title)} (₹${editModalPerEventFee})${suffix}</option>`;
         };
         addSel.innerHTML = `<option value="">-- Select category to add --</option>`
-          + (nrOpts.length ? `<optgroup label="NR Categories (NR01–NR42)">${nrOpts.map(buildOpt).join('')}</optgroup>` : '')
-          + (issfOpts.length ? `<optgroup label="ISSF Categories (S01–S28)">${issfOpts.map(buildOpt).join('')}</optgroup>` : '');
+          + ((filterMode === 'NR' || filterMode === 'ALL') && nrOpts.length ? `<optgroup label="NR Categories (NR01–NR42)">${nrOpts.map(buildOpt).join('')}</optgroup>` : '')
+          + ((filterMode === 'ISSF' || filterMode === 'ALL') && issfOpts.length ? `<optgroup label="ISSF Categories (S01–S28)">${issfOpts.map(buildOpt).join('')}</optgroup>` : '');
       }
       syncEditModalEventsSummary(false);
     }
@@ -4063,6 +4407,12 @@
       const app = MSECPortal.getApplications().find((a) => a.uid === uid);
       if (!app) return;
 
+      editPendingDocFiles = {};
+      ['editDocPhotoFile', 'editDocAadharFile', 'editDocBirthFile'].forEach((id) => {
+        const fEl = document.getElementById(id);
+        if (fEl) fEl.value = '';
+      });
+
       editModalPerEventFee = Number(app.perEventFee || (MSECPortal.getPricingTier && MSECPortal.getPricingTier().perEventFee) || 500);
       editModalIsIssf = Boolean(app.isIssfQualified);
       editModalEventsState = Array.isArray(app.selectedEvents) && app.selectedEvents.length > 0
@@ -4072,15 +4422,30 @@
       document.getElementById('editModalHeading').textContent = `Edit ${app.uid}`;
       document.getElementById('editUid').value = app.uid;
       document.getElementById('editName').value = app.name || '';
+      document.getElementById('editAadhaar').value = MSECPortal.normalizeAadhaar(app.aadhaarNumber || '');
+      const nrCheckEl = document.getElementById('editEventTypeNrCheck');
+      const issfCheckEl = document.getElementById('editEventTypeIssfCheck');
+      if (nrCheckEl) nrCheckEl.checked = !editModalIsIssf;
+      if (issfCheckEl) issfCheckEl.checked = editModalIsIssf;
+      syncEditEventTypeBoxStyles();
+
       document.getElementById('editPhone').value = app.phone || '';
+      const waVal = app.whatsapp || app.phone || '';
+      document.getElementById('editWhatsapp').value = waVal;
+      const samePhoneChk = document.getElementById('editSamePhoneCheck');
+      if (samePhoneChk) {
+        const isSame = typeof app.samePhone === 'boolean' ? app.samePhone : (!app.whatsapp || app.whatsapp === app.phone);
+        samePhoneChk.checked = isSame;
+        toggleEditSamePhone(samePhoneChk);
+      }
       document.getElementById('editEmail').value = app.email || '';
       const genderSel = document.getElementById('editGender');
       if (genderSel) {
         const gNorm = String(app.gender || '').toLowerCase() === 'female' ? 'Female' : 'Male';
         genderSel.value = gNorm;
       }
-      const rawEditDob = MSECPortal.formatDisplayDob(app.dobIso || app.dob || '');
-      document.getElementById('editDob').value = rawEditDob === 'Not set' ? '' : rawEditDob;
+      const isoDob = MSECPortal.toIsoDateString ? MSECPortal.toIsoDateString(app.dobIso || app.dob || '') : '';
+      document.getElementById('editDob').value = isoDob || '';
       const rawCat = String(app.category || 'Youth Men').trim();
       const mappedCat = rawCat === 'Senior Men' ? 'Men' : (rawCat === 'Senior Women' ? 'Women' : rawCat);
       const editCatEl = document.getElementById('editCategory');
@@ -4089,14 +4454,46 @@
       if (Array.from(editCatEl.options).some((o) => o.value === mappedCat)) {
         editCatEl.value = mappedCat;
       }
-      document.getElementById('editClub').value = app.club || '';
+
+      document.getElementById('editMotherName').value = app.motherName || '';
+      document.getElementById('editFatherName').value = app.fatherName || '';
+      document.getElementById('editMaritalStatus').value = app.maritalStatus || '';
+      document.getElementById('editPlaceOfBirth').value = app.placeOfBirth || '';
+      document.getElementById('editNationality').value = app.nationality || 'INDIAN';
+      document.getElementById('editNraiId').value = app.nraiId || '';
+
+      document.getElementById('editState').value = app.state || 'Tamil Nadu';
       const distInput = document.getElementById('editDistrict');
       if (distInput) distInput.value = app.district || '';
+      document.getElementById('editCity').value = app.city || '';
+      document.getElementById('editAddress').value = app.address || '';
+      document.getElementById('editPincode').value = app.pincode || '';
+
       const compDistSel = document.getElementById('editCompDistrict');
-      if (compDistSel) {
-        const curComp = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || 'Virudhunagar');
-        compDistSel.value = Array.from(compDistSel.options).some((o) => o.value === curComp) ? curComp : 'Virudhunagar';
-      }
+      const curComp = (app.competitionDistrict || app.district) === 'Kanyakumari' ? 'Kanniyakumari' : (app.competitionDistrict || app.district || 'Virudhunagar');
+      const resolvedComp = (compDistSel && Array.from(compDistSel.options).some((o) => o.value === curComp)) ? curComp : 'Virudhunagar';
+      if (compDistSel) compDistSel.value = resolvedComp;
+      populateEditClubsForDistrict(resolvedComp, app.club || '');
+      document.getElementById('editAssocName').value = app.assocName || '';
+      document.getElementById('editCoachName').value = app.coachName || '';
+
+      const docs = app.docs || {};
+      const bindDocRow = (docObj, infoId, statusId, isOpt) => {
+        const infoEl = document.getElementById(infoId);
+        const stEl = document.getElementById(statusId);
+        const stObj = MSECPortal.getDocReviewState(docObj, isOpt);
+        if (infoEl) {
+          infoEl.className = stObj.isUploaded ? 'text-[11px] font-semibold text-primary truncate' : 'text-[11px] text-secondary truncate';
+          infoEl.textContent = stObj.isUploaded ? `${docObj.name || 'Uploaded'} (${docObj.size || ''})` : (isOpt ? 'Not uploaded (Optional)' : 'Not uploaded');
+        }
+        if (stEl) {
+          stEl.value = Array.from(stEl.options).some((o) => o.value === stObj.reviewStatus) ? stObj.reviewStatus : (isOpt ? 'not_uploaded_optional' : 'pending');
+        }
+      };
+      bindDocRow(docs.photo, 'editDocPhotoInfo', 'editDocPhotoStatus', false);
+      bindDocRow(docs.aadhar, 'editDocAadharInfo', 'editDocAadharStatus', false);
+      bindDocRow(docs.birthCert, 'editDocBirthInfo', 'editDocBirthStatus', true);
+
       document.getElementById('editAmount').value = app.amount || 0;
       renderEditModalEventsList();
       const lunchSel = document.getElementById('editLunch');
@@ -4106,7 +4503,6 @@
       toggleEditLunchCount();
       document.getElementById('editUtr').value = app.utr || '';
       document.getElementById('editStatus').value = app.status || 'pending';
-      document.getElementById('editAddress').value = app.address || '';
 
       openModal('editUserModal');
     }
@@ -4155,15 +4551,39 @@
       }
       const prevApp = MSECPortal.getApplications().find((a) => a.uid === uid);
       const nextStatus = document.getElementById('editStatus').value;
+      const aadhaarVal = MSECPortal.normalizeAadhaar(document.getElementById('editAadhaar') ? document.getElementById('editAadhaar').value : (prevApp && prevApp.aadhaarNumber) || '');
+      if (aadhaarVal.length !== 12) {
+        MSECPortal.showToast('Please enter a valid 12-digit Aadhaar Number.', 'error');
+        return;
+      }
+      const nextDocs = JSON.parse(JSON.stringify((prevApp && prevApp.docs) || {}));
+      const applyDocEdit = (dk, statusElId) => {
+        const stVal = document.getElementById(statusElId) ? document.getElementById(statusElId).value : '';
+        const staged = editPendingDocFiles[dk];
+        nextDocs[dk] = Object.assign({}, nextDocs[dk] || {});
+        if (staged) {
+          nextDocs[dk].name = staged.name;
+          nextDocs[dk].size = staged.size;
+          nextDocs[dk].mimeType = staged.mimeType;
+        }
+        if (stVal) {
+          nextDocs[dk].reviewStatus = stVal;
+          nextDocs[dk].status = stVal === 'approved' ? 'Approved' : (stVal === 'rejected' ? 'Rejected' : (stVal === 'not_uploaded_optional' ? 'Pending Upload' : 'Pending Review'));
+        }
+      };
+      applyDocEdit('photo', 'editDocPhotoStatus');
+      applyDocEdit('aadhar', 'editDocAadharStatus');
+      applyDocEdit('birthCert', 'editDocBirthStatus');
+
       if (nextStatus === 'approved') {
-        const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, prevApp || {}, { status: 'approved' }));
+        const docEval = MSECPortal.evaluateDocumentVerification(Object.assign({}, prevApp || {}, { docs: nextDocs, status: 'approved' }));
         const pInfoEdit = MSECPortal.getPaymentStatusInfo(prevApp || {});
         if (!pInfoEdit.isVerified) {
           MSECPortal.showToast('Cannot approve application until Payment Screenshot is verified.', 'error');
           return;
         }
         if (!docEval.allSubmittedDocsApproved) {
-          MSECPortal.showToast('Cannot approve application until all submitted documents are verified and approved in View.', 'error');
+          MSECPortal.showToast('Cannot approve application until all submitted documents are verified and approved.', 'error');
           return;
         }
       }
@@ -4172,7 +4592,7 @@
         gender: editGenderVal
       });
       if (!dobCheck.ok) {
-        MSECPortal.showToast(dobCheck.error || 'Please enter a valid Date of Birth in DD/MM/YYYY format.', 'error');
+        MSECPortal.showToast(dobCheck.error || 'Please enter a valid Date of Birth.', 'error');
         return;
       }
       const chosenEditCat = document.getElementById('editCategory').value;
@@ -4204,10 +4624,50 @@
       };
       const nextSelectedEvents = buildEditedEvents();
       const maxBatchEdited = nextSelectedEvents.reduce((mx, ev) => Math.max(mx, Number((ev && ev.batchIndex) || 1)), 1);
+      const clubSelEl = document.getElementById('editClubSelect');
+      const clubInpEl = document.getElementById('editClub');
+      const resolvedEditClub = (clubSelEl && clubSelEl.value === '__OTHER__')
+        ? String((clubInpEl && clubInpEl.value) || '').trim()
+        : String((clubSelEl && clubSelEl.value) || (clubInpEl && clubInpEl.value) || '').trim();
+      if (!resolvedEditClub) {
+        MSECPortal.showToast('Please select or enter Club / Shooting Range Name.', 'error');
+        return;
+      }
+      const phoneVal = document.getElementById('editPhone').value.trim();
+      const samePhoneChecked = document.getElementById('editSamePhoneCheck') ? document.getElementById('editSamePhoneCheck').checked : true;
+      const whatsappVal = samePhoneChecked ? phoneVal : (document.getElementById('editWhatsapp').value.trim() || phoneVal);
+      const isIssfVal = document.getElementById('editEventTypeIssfCheck') ? document.getElementById('editEventTypeIssfCheck').checked : Boolean(editModalIsIssf);
+
+      const stagedDocKeys = Object.keys(editPendingDocFiles).filter((k) => editPendingDocFiles[k] && editPendingDocFiles[k].file);
+      if (stagedDocKeys.length > 0 && MSECPortal.uploadDocumentBatchToDrive && MSECPortal.blobToDataUrlAsync) {
+        const items = [];
+        for (const dk of stagedDocKeys) {
+          const stFile = editPendingDocFiles[dk];
+          const dataUrl = await MSECPortal.blobToDataUrlAsync(stFile.file).catch(() => '');
+          if (dataUrl) items.push({ docKey: dk, fileName: stFile.name, mimeType: stFile.mimeType, dataUrl });
+        }
+        if (items.length > 0) {
+          const upRes = await MSECPortal.uploadDocumentBatchToDrive({
+            uid,
+            name: document.getElementById('editName').value.trim().toUpperCase(),
+            aadhaar: aadhaarVal,
+            documents: items
+          }).catch(() => ({ ok: false }));
+          if (upRes && !upRes.ok && !upRes.skippedLocal && upRes.status !== 404 && upRes.status !== 503) {
+            MSECPortal.showToast(upRes.error || 'Could not upload replacement file to Google Drive.', 'error');
+            return;
+          }
+        }
+      }
+
       const patch = {
         name: document.getElementById('editName').value.trim().toUpperCase(),
+        aadhaarNumber: aadhaarVal,
+        isIssfQualified: isIssfVal,
         gender: editGenderVal,
-        phone: document.getElementById('editPhone').value.trim(),
+        phone: phoneVal,
+        whatsapp: whatsappVal,
+        samePhone: samePhoneChecked,
         email: document.getElementById('editEmail').value.trim(),
         dob: dobCheck.dobDisplay,
         dobIso: dobCheck.dobIso,
@@ -4215,9 +4675,22 @@
         category: chosenEditCat,
         categorySlug: (chosenCatObj && chosenCatObj.slug) || (dobCheck.calc && dobCheck.calc.matchedSlug) || '',
         categoryFull: (chosenCatObj && `${chosenCatObj.name} (${chosenCatObj.ageLabel})`) || chosenEditCat,
-        club: document.getElementById('editClub').value.trim(),
+        motherName: document.getElementById('editMotherName').value.trim().toUpperCase(),
+        fatherName: document.getElementById('editFatherName').value.trim().toUpperCase(),
+        maritalStatus: document.getElementById('editMaritalStatus').value,
+        placeOfBirth: document.getElementById('editPlaceOfBirth').value.trim().toUpperCase(),
+        nationality: document.getElementById('editNationality').value.trim().toUpperCase() || 'INDIAN',
+        nraiId: document.getElementById('editNraiId').value.trim(),
+        state: document.getElementById('editState').value.trim() || 'Tamil Nadu',
         district: document.getElementById('editDistrict').value.trim(),
+        city: document.getElementById('editCity').value.trim().toUpperCase(),
+        address: document.getElementById('editAddress').value.trim(),
+        pincode: document.getElementById('editPincode').value.trim(),
+        club: resolvedEditClub,
         competitionDistrict: document.getElementById('editCompDistrict').value,
+        assocName: document.getElementById('editAssocName').value.trim(),
+        coachName: document.getElementById('editCoachName').value.trim(),
+        docs: nextDocs,
         disciplines: editedDiscText,
         optedCategoryCount: nextSelectedEvents.length || (prevApp && prevApp.optedCategoryCount) || 1,
         selectedEvents: nextSelectedEvents,
@@ -4228,8 +4701,7 @@
         status: nextStatus,
         relayWindow: nextStatus === 'approved'
           ? `BATCH_STATE:PAY${maxBatchEdited}:APP${maxBatchEdited}`
-          : (prevApp && prevApp.status === 'approved' ? `BATCH_STATE:PAY0:APP0` : undefined),
-        address: document.getElementById('editAddress').value.trim()
+          : (prevApp && prevApp.status === 'approved' ? `BATCH_STATE:PAY0:APP0` : undefined)
       };
 
       const saveRes = await MSECPortal.updateAdminApplicationAsync(uid, patch);

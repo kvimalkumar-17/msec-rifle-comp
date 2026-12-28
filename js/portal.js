@@ -2494,11 +2494,39 @@
 
     const dbPatch = Object.assign({}, patch || {});
     if (patch && patch.docs) {
-      if (patch.docs.photo) dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
-      if (patch.docs.aadhar) dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
-      if (patch.docs.birthCert) dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
+      if (patch.docs.photo) {
+        dbPatch.photo_status = patch.docs.photo.reviewStatus || (patch.docs.photo.status === 'Approved' ? 'approved' : (patch.docs.photo.status === 'Rejected' ? 'rejected' : 'pending'));
+        if (patch.docs.photo.name && patch.docs.photo.name !== 'Not uploaded yet') dbPatch.photo_name = patch.docs.photo.name;
+        if (patch.docs.photo.size) dbPatch.photo_size = patch.docs.photo.size;
+      }
+      if (patch.docs.aadhar) {
+        dbPatch.aadhar_status = patch.docs.aadhar.reviewStatus || (patch.docs.aadhar.status === 'Approved' ? 'approved' : (patch.docs.aadhar.status === 'Rejected' ? 'rejected' : 'pending'));
+        if (patch.docs.aadhar.name && patch.docs.aadhar.name !== 'Not uploaded yet') dbPatch.aadhar_name = patch.docs.aadhar.name;
+        if (patch.docs.aadhar.size) dbPatch.aadhar_size = patch.docs.aadhar.size;
+      }
+      if (patch.docs.birthCert) {
+        dbPatch.optional_cert_status = patch.docs.birthCert.reviewStatus || (patch.docs.birthCert.status === 'Approved' ? 'approved' : (patch.docs.birthCert.status === 'Rejected' ? 'rejected' : 'not_uploaded_optional'));
+        if (patch.docs.birthCert.name && patch.docs.birthCert.name !== 'Not uploaded yet') dbPatch.optional_cert_name = patch.docs.birthCert.name;
+        if (patch.docs.birthCert.size) dbPatch.optional_cert_size = patch.docs.birthCert.size;
+      }
     }
     if (patch && patch.gender !== undefined) dbPatch.gender = patch.gender;
+    if (patch && patch.aadhaarNumber !== undefined) dbPatch.aadhaar_number = normalizeAadhaar(patch.aadhaarNumber);
+    if (patch && patch.isIssfQualified !== undefined) dbPatch.is_issf_qualified = Boolean(patch.isIssfQualified);
+    if (patch && patch.whatsapp !== undefined) dbPatch.whatsapp = patch.whatsapp;
+    if (patch && patch.samePhone !== undefined) dbPatch.same_phone = Boolean(patch.samePhone);
+    if (patch && patch.motherName !== undefined) dbPatch.mother_name = patch.motherName;
+    if (patch && patch.fatherName !== undefined) dbPatch.father_name = patch.fatherName;
+    if (patch && patch.maritalStatus !== undefined) dbPatch.marital_status = patch.maritalStatus;
+    if (patch && patch.spouseName !== undefined) dbPatch.spouse_name = patch.spouseName;
+    if (patch && patch.nationality !== undefined) dbPatch.nationality = patch.nationality;
+    if (patch && patch.placeOfBirth !== undefined) dbPatch.place_of_birth = patch.placeOfBirth;
+    if (patch && patch.nraiId !== undefined) dbPatch.nrai_id = patch.nraiId;
+    if (patch && patch.state !== undefined) dbPatch.state = patch.state;
+    if (patch && patch.city !== undefined) dbPatch.city = patch.city;
+    if (patch && patch.pincode !== undefined) dbPatch.pincode = patch.pincode;
+    if (patch && patch.assocName !== undefined) dbPatch.assoc_name = patch.assocName;
+    if (patch && patch.coachName !== undefined) dbPatch.coach_name = patch.coachName;
     if (patch && patch.categorySlug !== undefined) dbPatch.category_slug = patch.categorySlug;
     if (patch && patch.categoryFull !== undefined) dbPatch.category_full = patch.categoryFull;
     if (patch && patch.dobIso !== undefined) dbPatch.dob_iso = patch.dobIso;
@@ -5260,6 +5288,7 @@
     getCategoryWinnersGrouped,
     normalizeAadhaar,
     maskAadhaar,
+    getDocReviewState,
     evaluateDocumentVerification,
     getParticipantCategories,
     getParticipantCardBatches,
