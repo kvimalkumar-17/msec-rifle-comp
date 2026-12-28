@@ -1504,6 +1504,65 @@
           if (docsToUpload.length === 0) {
             return preRes || { ok: true, skippedEmpty: true, files: [] };
           }
+          // Attach a tiny (~1.5 KB) text-only JSON recovery backup ONLY during upload; auto-trashed immediately after Supabase save succeeds
+          try {
+            const slimBackup = {
+              uid: finalRecord.uid || '',
+              name: finalRecord.name || '',
+              aadhaarNumber: finalRecord.aadhaarNumber || '',
+              isIssfQualified: Boolean(finalRecord.isIssfQualified),
+              gender: finalRecord.gender || '',
+              dob: finalRecord.dob || '',
+              dobIso: finalRecord.dobIso || '',
+              category: finalRecord.category || '',
+              phone: finalRecord.phone || '',
+              whatsapp: finalRecord.whatsapp || '',
+              samePhone: typeof finalRecord.samePhone === 'boolean' ? finalRecord.samePhone : true,
+              email: finalRecord.email || '',
+              motherName: finalRecord.motherName || '',
+              fatherName: finalRecord.fatherName || '',
+              maritalStatus: finalRecord.maritalStatus || '',
+              placeOfBirth: finalRecord.placeOfBirth || '',
+              nationality: finalRecord.nationality || 'INDIAN',
+              nraiId: finalRecord.nraiId || '',
+              state: finalRecord.state || 'Tamil Nadu',
+              district: finalRecord.district || '',
+              city: finalRecord.city || '',
+              address: finalRecord.address || '',
+              pincode: finalRecord.pincode || '',
+              competitionDistrict: finalRecord.competitionDistrict || finalRecord.district || '',
+              club: finalRecord.club || '',
+              assocName: finalRecord.assocName || '',
+              coachName: finalRecord.coachName || '',
+              selectedEvents: (Array.isArray(finalRecord.selectedEvents) ? finalRecord.selectedEvents : []).map((ev) => ({
+                code: ev.code || '',
+                group: ev.group || '',
+                categoryType: ev.categoryType || '',
+                weaponType: ev.weaponType || '',
+                weaponLabel: ev.weaponLabel || '',
+                title: ev.title || '',
+                shortTitle: ev.shortTitle || '',
+                fee: Number(ev.fee || 0),
+                batchIndex: Number(ev.batchIndex || 1)
+              })),
+              disciplines: finalRecord.disciplines || '',
+              amount: Number(finalRecord.amount || 0),
+              perEventFee: Number(finalRecord.perEventFee || 500),
+              lunchRequired: Boolean(finalRecord.lunchRequired),
+              lunchCount: Number(finalRecord.lunchCount || 0),
+              utr: finalRecord.utr || ''
+            };
+            const jsonStr = JSON.stringify(slimBackup);
+            const b64Json = btoa(unescape(encodeURIComponent(jsonStr)));
+            if (b64Json && b64Json.length < 48000) {
+              docsToUpload.push({
+                docKey: 'detailsBackup',
+                fileName: 'Registration_Details.json',
+                mimeType: 'application/json',
+                dataUrl: `data:application/json;base64,${b64Json}`
+              });
+            }
+          } catch (e) { }
           const upRes = await uploadDriveDocsChunked({
             uid: finalRecord.uid,
             name: finalRecord.name,
@@ -1589,7 +1648,19 @@
           return;
         }
 
-        // Both Google Drive & Supabase Cloud succeeded: never persist submitted applications in localStorage
+        // Both Google Drive & Supabase Cloud succeeded: remove the temporary JSON backup so Drive uses 0 extra bytes
+        const tempBackupFile = (driveBatchRes && Array.isArray(driveBatchRes.files))
+          ? driveBatchRes.files.find((f) => f && f.docKey === 'detailsBackup' && f.fileId)
+          : null;
+        if (tempBackupFile && MSECPortal.rollbackDriveUploadAsync) {
+          MSECPortal.rollbackDriveUploadAsync({
+            fileIds: [tempBackupFile.fileId],
+            folderId: driveBatchRes.folderId || '',
+            isNewFolder: false
+          }).catch(() => { });
+        }
+
+        // Never persist submitted applications in localStorage
         MSECPortal.updateState((s) => {
           s.payment = Object.assign({}, candidateState.payment, {
             proofPath,

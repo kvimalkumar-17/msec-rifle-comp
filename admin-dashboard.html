@@ -4572,7 +4572,7 @@
       openModal('notifDispatchModal');
     }
 
-    function openRecoverUserFromDrive(folderItem, driveFiles) {
+    async function openRecoverUserFromDrive(folderItem, driveFiles) {
       const identity = parseDriveFolderIdentity(folderItem);
       const files = Array.isArray(driveFiles) ? driveFiles : [];
       const findByKey = (k) => files.find((f) => String((f && f.docKey) || '') === k);
@@ -4580,6 +4580,25 @@
       const aadharFile = findByKey('aadhar');
       const certFile = findByKey('birthCert');
       const paymentFile = findByKey('paymentProof');
+      const detailsBackupFile = findByKey('detailsBackup') || files.find((f) => /Registration_Details\.json$/i.test(String((f && f.name) || '')));
+
+      let bkup = null;
+      if (detailsBackupFile && detailsBackupFile.id && MSECPortal.callAdminDriveSyncAction) {
+        try {
+          MSECPortal.showToast('Loading saved form backup from Drive...', 'info');
+          const bRes = await MSECPortal.callAdminDriveSyncAction('download_by_id', {
+            fileId: detailsBackupFile.id,
+            fileName: detailsBackupFile.name || 'Registration_Details.json',
+            mimeType: 'application/json',
+            expectBlob: true
+          });
+          if (bRes && bRes.ok && bRes.blob) {
+            const rawJson = await bRes.blob.text();
+            const parsed = JSON.parse(rawJson);
+            if (parsed && typeof parsed === 'object') bkup = parsed;
+          }
+        } catch (e) { }
+      }
 
       editModalMode = 'recover';
       editRecoverContext = {
@@ -4589,7 +4608,8 @@
         photoFile,
         aadharFile,
         certFile,
-        paymentFile
+        paymentFile,
+        detailsBackupFile
       };
       editPendingDocFiles = {};
       ['editDocPhotoFile', 'editDocAadharFile', 'editDocBirthFile'].forEach((id) => {
@@ -4597,56 +4617,79 @@
         if (fEl) fEl.value = '';
       });
 
-      editModalPerEventFee = Number((MSECPortal.getPricingTier && MSECPortal.getPricingTier().perEventFee) || 500);
-      editModalIsIssf = false;
-      editModalEventsState = [];
+      editModalPerEventFee = Number((bkup && bkup.perEventFee) || (MSECPortal.getPricingTier && MSECPortal.getPricingTier().perEventFee) || 500);
+      editModalIsIssf = Boolean(bkup && bkup.isIssfQualified);
+      editModalEventsState = (bkup && Array.isArray(bkup.selectedEvents) && bkup.selectedEvents.length > 0)
+        ? JSON.parse(JSON.stringify(bkup.selectedEvents))
+        : (bkup && bkup.disciplines ? String(bkup.disciplines).split(/[•,|]+/).map((c) => c.trim().toUpperCase()).filter(Boolean).map((c) => makeEventObjFromCatalog(c, null)) : []);
 
-      document.getElementById('editModalHeading').textContent = `Recover Missing DB Record • ${identity.uid || 'New UID'}`;
+      const resolvedUid = String((bkup && bkup.uid) || identity.uid || '').trim().toUpperCase();
+      document.getElementById('editModalHeading').textContent = bkup
+        ? `Recover Full Backup • ${resolvedUid || 'UID'}`
+        : `Recover Missing DB Record • ${resolvedUid || 'New UID'}`;
       const saveBtn = document.getElementById('saveEditUserBtn');
       if (saveBtn) saveBtn.textContent = 'Insert Recovered Record to DB';
 
-      document.getElementById('editUid').value = identity.uid || '';
-      document.getElementById('editName').value = identity.name || '';
-      document.getElementById('editAadhaar').value = identity.aadhaar || '';
+      document.getElementById('editUid').value = resolvedUid;
+      document.getElementById('editName').value = String((bkup && bkup.name) || identity.name || '').trim().toUpperCase();
+      document.getElementById('editAadhaar').value = MSECPortal.normalizeAadhaar((bkup && bkup.aadhaarNumber) || identity.aadhaar || '');
       const nrCheckEl = document.getElementById('editEventTypeNrCheck');
       const issfCheckEl = document.getElementById('editEventTypeIssfCheck');
-      if (nrCheckEl) nrCheckEl.checked = true;
-      if (issfCheckEl) issfCheckEl.checked = false;
+      if (nrCheckEl) nrCheckEl.checked = !editModalIsIssf;
+      if (issfCheckEl) issfCheckEl.checked = editModalIsIssf;
       syncEditEventTypeBoxStyles();
 
-      document.getElementById('editPhone').value = '';
-      document.getElementById('editWhatsapp').value = '';
+      const bPhone = (bkup && bkup.phone) || '';
+      const bWa = (bkup && bkup.whatsapp) || bPhone;
+      document.getElementById('editPhone').value = bPhone;
+      document.getElementById('editWhatsapp').value = bWa;
       const samePhoneChk = document.getElementById('editSamePhoneCheck');
       if (samePhoneChk) {
-        samePhoneChk.checked = true;
+        const isSame = (bkup && typeof bkup.samePhone === 'boolean') ? bkup.samePhone : (!bWa || bWa === bPhone);
+        samePhoneChk.checked = isSame;
         toggleEditSamePhone(samePhoneChk);
       }
-      document.getElementById('editEmail').value = '';
+      document.getElementById('editEmail').value = (bkup && bkup.email) || '';
       const genderSel = document.getElementById('editGender');
-      if (genderSel) genderSel.value = 'Female';
-      document.getElementById('editDob').value = '';
-      syncEditModalDobCategories(false);
+      if (genderSel) {
+        const gRaw = String((bkup && bkup.gender) || 'Female').toLowerCase();
+        genderSel.value = gRaw === 'male' ? 'Male' : 'Female';
+      }
+      const bIsoDob = (bkup && (bkup.dobIso || bkup.dob) && MSECPortal.toIsoDateString)
+        ? MSECPortal.toIsoDateString(bkup.dobIso || bkup.dob)
+        : '';
+      document.getElementById('editDob').value = bIsoDob || '';
+      syncEditModalDobCategories(Boolean(bkup && bkup.category));
+      if (bkup && bkup.category) {
+        const editCatEl = document.getElementById('editCategory');
+        const mappedCat = bkup.category === 'Senior Men' ? 'Men' : (bkup.category === 'Senior Women' ? 'Women' : bkup.category);
+        if (editCatEl && Array.from(editCatEl.options).some((o) => o.value === mappedCat)) {
+          editCatEl.value = mappedCat;
+        }
+      }
 
-      document.getElementById('editMotherName').value = '';
-      document.getElementById('editFatherName').value = '';
-      document.getElementById('editMaritalStatus').value = '';
-      document.getElementById('editPlaceOfBirth').value = '';
-      document.getElementById('editNationality').value = 'INDIAN';
-      document.getElementById('editNraiId').value = '';
+      document.getElementById('editMotherName').value = (bkup && bkup.motherName) || '';
+      document.getElementById('editFatherName').value = (bkup && bkup.fatherName) || '';
+      document.getElementById('editMaritalStatus').value = (bkup && bkup.maritalStatus) || '';
+      document.getElementById('editPlaceOfBirth').value = (bkup && bkup.placeOfBirth) || '';
+      document.getElementById('editNationality').value = (bkup && bkup.nationality) || 'INDIAN';
+      document.getElementById('editNraiId').value = (bkup && bkup.nraiId) || '';
 
-      document.getElementById('editState').value = 'Tamil Nadu';
+      document.getElementById('editState').value = (bkup && bkup.state) || 'Tamil Nadu';
+      const bDistrict = (bkup && bkup.district) || identity.district || '';
       const distInput = document.getElementById('editDistrict');
-      if (distInput) distInput.value = identity.district || '';
-      document.getElementById('editCity').value = '';
-      document.getElementById('editAddress').value = '';
-      document.getElementById('editPincode').value = '';
+      if (distInput) distInput.value = bDistrict;
+      document.getElementById('editCity').value = (bkup && bkup.city) || '';
+      document.getElementById('editAddress').value = (bkup && bkup.address) || '';
+      document.getElementById('editPincode').value = (bkup && bkup.pincode) || '';
 
       const compDistSel = document.getElementById('editCompDistrict');
-      const resolvedComp = (compDistSel && Array.from(compDistSel.options).some((o) => o.value === identity.district)) ? identity.district : 'Virudhunagar';
+      const candComp = (bkup && (bkup.competitionDistrict || bkup.district)) || identity.district || 'Virudhunagar';
+      const resolvedComp = (compDistSel && Array.from(compDistSel.options).some((o) => o.value === candComp)) ? candComp : 'Virudhunagar';
       if (compDistSel) compDistSel.value = resolvedComp;
-      populateEditClubsForDistrict(resolvedComp, '');
-      document.getElementById('editAssocName').value = '';
-      document.getElementById('editCoachName').value = '';
+      populateEditClubsForDistrict(resolvedComp, (bkup && bkup.club) || '');
+      document.getElementById('editAssocName').value = (bkup && bkup.assocName) || '';
+      document.getElementById('editCoachName').value = (bkup && bkup.coachName) || '';
 
       const fmtSz = (bytes) => bytes ? `${Math.max(1, Math.round(Number(bytes) / 1024))} KB` : 'Drive file';
       const bindRecoverDoc = (fileObj, infoId, statusId, isOpt) => {
@@ -4664,13 +4707,16 @@
       bindRecoverDoc(aadharFile, 'editDocAadharInfo', 'editDocAadharStatus', false);
       bindRecoverDoc(certFile, 'editDocBirthInfo', 'editDocBirthStatus', true);
 
-      document.getElementById('editAmount').value = 0;
+      renderEditModalEventsList();
+      if (bkup && typeof bkup.amount === 'number' && bkup.amount > 0) {
+        document.getElementById('editAmount').value = bkup.amount;
+      }
       const lunchSel = document.getElementById('editLunch');
-      if (lunchSel) lunchSel.value = 'no';
+      if (lunchSel) lunchSel.value = (bkup && bkup.lunchRequired) ? 'yes' : 'no';
       const lunchCountInput = document.getElementById('editLunchCount');
-      if (lunchCountInput) lunchCountInput.value = '';
+      if (lunchCountInput) lunchCountInput.value = (bkup && bkup.lunchRequired) ? Math.max(1, parseInt(bkup.lunchCount, 10) || 1) : '';
       toggleEditLunchCount();
-      document.getElementById('editUtr').value = '';
+      document.getElementById('editUtr').value = (bkup && bkup.utr) || '';
       document.getElementById('editStatus').value = 'pending';
 
       const infoModal = document.getElementById('msecPortalModal');
@@ -4679,6 +4725,9 @@
         infoModal.classList.remove('flex');
       }
       openModal('editUserModal');
+      if (bkup) {
+        MSECPortal.showToast(`Auto-filled all saved details from Registration_Details.json for ${resolvedUid}!`, 'success');
+      }
     }
 
     function toggleEditLunchCount() {
@@ -4892,6 +4941,8 @@
           paymentProofUploadedAt: nowIst,
           registrationCompleted: true
         });
+        const backupTempFile = editRecoverContext && editRecoverContext.detailsBackupFile;
+        const backupFolderId = editRecoverContext && editRecoverContext.folderId;
         const recRes = await MSECPortal.recoverOrphanRegistrationToDbAsync(recoverRecord);
         closeModal('editUserModal');
         editModalMode = 'edit';
@@ -4901,6 +4952,13 @@
         if (!recRes || !recRes.ok) {
           MSECPortal.showToast((recRes && recRes.error) || `Could not insert recovered record for ${uid}.`, 'error');
           return;
+        }
+        if (backupTempFile && backupTempFile.id && MSECPortal.rollbackDriveUploadAsync) {
+          MSECPortal.rollbackDriveUploadAsync({
+            fileIds: [backupTempFile.id],
+            folderId: backupFolderId || '',
+            isNewFolder: false
+          }).catch(() => { });
         }
         MSECPortal.showToast(`Recovered ${recoverRecord.name} (${uid}) to top of Supabase Database & Dashboard!`, 'success');
         return;
@@ -6260,14 +6318,15 @@
         `;
         return;
       }
+      const hasAutoBackupJson = files.some((f) => f && (f.docKey === 'detailsBackup' || /Registration_Details\.json$/i.test(String(f.name || ''))));
       target.innerHTML = `
         <div class="space-y-1.5 pt-1 border-t border-black/10">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase text-on-surface">Drive Folder Files (${files.length})</span>
+            <span class="text-[11px] font-extrabold uppercase text-on-surface">Drive Folder Files (${files.length})${hasAutoBackupJson ? ' • <span class="text-emerald-700">Auto-Recovery JSON Ready</span>' : ''}</span>
             <button type="button" onclick="recoverFolderToEditModal('${escapeHtml(folderId)}')"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold hover:bg-primary-container transition-colors">
               <span class="material-symbols-outlined text-[14px]">person_add</span>
-              <span>Re-Enter / Recover to Database</span>
+              <span>${hasAutoBackupJson ? 'Auto-Fill &amp; Recover to DB' : 'Re-Enter / Recover to Database'}</span>
             </button>
           </div>
           <div class="space-y-1">
@@ -6324,14 +6383,14 @@
       openModal('docPreviewModal');
     }
 
-    function recoverFolderToEditModal(folderId) {
+    async function recoverFolderToEditModal(folderId) {
       const folderItem = driveSyncAuditState.itemsById[folderId];
       const files = driveSyncAuditState.filesByFolderId[folderId] || [];
       if (!folderItem) {
         MSECPortal.showToast('Folder metadata not loaded. Click Drive Sync Check again.', 'error');
         return;
       }
-      openRecoverUserFromDrive(folderItem, files);
+      await openRecoverUserFromDrive(folderItem, files);
     }
 
     async function tryRestoreUidFromDriveAudit(uid, folderId) {
