@@ -3618,25 +3618,37 @@
     const catCode = String(p.categoryCode || '').trim();
     const catLabel = String(p.categoryLabel || '').trim();
     const weaponLabel = String(p.weaponLabel || '').trim();
-    const uidNorm = String(p.uid || '').trim().toUpperCase();
+    let uidNorm = String(p.uid || '').trim().toUpperCase();
+    const enteredName = String(p.name || '').trim().toUpperCase();
+    const enteredClub = String(p.club || '').trim();
     const position = parseInt(p.position || '0', 10);
     const score = String(p.score || '').trim();
 
     if (!catCode || !catLabel) {
       return { ok: false, error: 'Please select a competition category.' };
     }
-    if (!uidNorm) {
-      return { ok: false, error: 'Please enter a valid participant UID.' };
+    if (!uidNorm && !enteredName) {
+      return { ok: false, error: 'Please enter a Participant Name or UID.' };
     }
     if (![1, 2, 3].includes(position)) {
       return { ok: false, error: 'Invalid prize position. Please select 1st Prize, 2nd Prize, or 3rd Prize.' };
     }
 
     const points = PRIZE_POINTS[position];
-    const participant = lookupParticipantByUid(uidNorm);
-    if (!participant) {
-      return { ok: false, error: `No registered participant found with UID "${uidNorm}".` };
+    let participant = uidNorm ? lookupParticipantByUid(uidNorm) : null;
+    if (!participant && !uidNorm && enteredName) {
+      const nameMatches = getApplications().filter((a) => String((a && a.name) || '').trim().toUpperCase() === enteredName);
+      if (nameMatches.length === 1) {
+        participant = lookupParticipantByUid(nameMatches[0].uid);
+        if (participant) uidNorm = String(participant.uid || '').trim().toUpperCase();
+      }
     }
+    if (!participant && !enteredName) {
+      return { ok: false, error: `No registered participant found with UID "${uidNorm}". Please enter Participant Name.` };
+    }
+    const finalUid = (participant && participant.uid) || uidNorm || (`MANUAL-${Date.now().toString(36).toUpperCase()}`);
+    const finalName = enteredName || (participant && participant.name) || 'PARTICIPANT';
+    const finalClub = enteredClub || (participant && participant.club) || 'Unspecified Club';
 
     const st = getState();
     const existingList = (st.resultsPublication && Array.isArray(st.resultsPublication.entries))
@@ -3644,11 +3656,11 @@
       : [];
     const duplicateEntry = existingList.find((e) =>
       String(e.categoryCode || '').trim().toUpperCase() === catCode.toUpperCase() &&
-      String(e.uid || '').trim().toUpperCase() === uidNorm &&
+      String(e.uid || '').trim().toUpperCase() === finalUid.toUpperCase() &&
       (!p.id || e.id !== p.id)
     );
     if (duplicateEntry) {
-      return { ok: false, error: `Participant ${uidNorm} already has ${getPrizeLabel(duplicateEntry.position)} assigned in ${catCode}.` };
+      return { ok: false, error: `Participant ${finalName} (${finalUid}) already has ${getPrizeLabel(duplicateEntry.position)} assigned in ${catCode}.` };
     }
 
     const nowLabel = new Date().toLocaleString('en-IN', {
@@ -3666,10 +3678,10 @@
         categoryCode: catCode,
         categoryLabel: catLabel,
         weaponLabel: weaponLabel || catLabel.split('—')[0].trim(),
-        uid: participant.uid,
-        name: participant.name,
-        club: participant.club,
-        photoDataUrl: String(p.photoDataUrl || participant.photoDataUrl || '').trim(),
+        uid: finalUid,
+        name: finalName,
+        club: finalClub,
+        photoDataUrl: String(p.photoDataUrl || (participant && participant.photoDataUrl) || '').trim(),
         position,
         points,
         score,

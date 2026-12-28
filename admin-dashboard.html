@@ -677,13 +677,30 @@
                   class="text-xs font-bold text-primary hover:underline">Clear Form</button>
               </div>
 
+              <div class="space-y-1 relative">
+                <label class="font-label-md font-bold text-on-surface block" for="resNameInput">Participant Name <span
+                    class="text-error">*</span></label>
+                <input id="resNameInput" type="text" required autocomplete="off"
+                  oninput="handleResultNameInput(this.value)"
+                  placeholder="Type participant name to search or enter..."
+                  class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-on-surface uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
+                <div id="resNameMatchList"
+                  class="hidden absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg divide-y divide-surface-container"></div>
+              </div>
+
               <div class="space-y-1">
                 <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span
-                    class="text-error">*</span></label>
-                <input id="resUidInput" type="text" list="resUidSuggestions" required
+                    class="text-xs font-normal text-secondary">(Auto-fills from Name or enter UID)</span></label>
+                <input id="resUidInput" type="text" list="resUidSuggestions"
                   oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-VNR-101)"
                   class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
                 <datalist id="resUidSuggestions"></datalist>
+              </div>
+
+              <div id="resClubInputWrap" class="hidden space-y-1">
+                <label class="font-label-md font-bold text-on-surface block" for="resClubInput">Club / Shooting Range Name</label>
+                <input id="resClubInput" type="text" placeholder="Enter Club / Shooting Range (for offline/manual entry)"
+                  class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
               </div>
 
               <!-- Auto-Loaded Participant Photo, Name, Club & Participated Events Preview -->
@@ -1669,7 +1686,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261240"></script>
+  <script src="js/portal.js?v=20261242"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -5402,8 +5419,27 @@
       const prevVal = preferredCode !== undefined ? String(preferredCode || '') : String(sel.value || '');
 
       if (!app) {
-        sel.innerHTML = `<option value="">Enter a registered Participant UID first...</option>`;
-        sel.value = '';
+        const hasNameOrUid = Boolean(
+          String((document.getElementById('resNameInput') && document.getElementById('resNameInput').value) || '').trim() ||
+          String((document.getElementById('resUidInput') && document.getElementById('resUidInput').value) || '').trim()
+        );
+        if (!hasNameOrUid) {
+          sel.innerHTML = `<option value="">Type Participant Name or UID above...</option>`;
+          sel.value = '';
+          return [];
+        }
+        const groupsAll = {};
+        allCats.forEach((c) => {
+          const gKey = c.weaponLabel || 'Categories';
+          if (!groupsAll[gKey]) groupsAll[gKey] = [];
+          groupsAll[gKey].push(c);
+        });
+        sel.innerHTML = `<option value="">Select Category (${allCats.length})...</option>` + Object.entries(groupsAll).map(([wLabel, items]) => `
+          <optgroup label="${escapeHtml(wLabel)}">
+            ${items.map((c) => `<option value="${escapeHtml(c.code)}" data-label="${escapeHtml(c.label)}" data-weapon="${escapeHtml(c.weaponLabel)}">${escapeHtml(c.label)}</option>`).join('')}
+          </optgroup>
+        `).join('');
+        sel.value = (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) ? prevVal : '';
         return [];
       }
 
@@ -5945,7 +5981,86 @@
 
     let latestResultAutoPhotoDataUrl = '';
 
-    async function handleResultUidInput(uidVal, preferredCategoryCode) {
+    function hideResultNameMatches() {
+      const listEl = document.getElementById('resNameMatchList');
+      if (listEl) {
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+      }
+    }
+
+    async function selectResultParticipantByUid(uidVal) {
+      hideResultNameMatches();
+      const uidInput = document.getElementById('resUidInput');
+      if (uidInput) uidInput.value = String(uidVal || '').trim().toUpperCase();
+      await handleResultUidInput(uidVal);
+    }
+
+    function handleResultNameInput(nameVal) {
+      const raw = String(nameVal || '').trim();
+      const q = raw.toUpperCase();
+      const listEl = document.getElementById('resNameMatchList');
+      const apps = MSECPortal.getApplications() || [];
+      if (!q) {
+        hideResultNameMatches();
+        const curUid = String((document.getElementById('resUidInput') && document.getElementById('resUidInput').value) || '').trim();
+        if (!curUid) {
+          handleResultUidInput('', undefined, { keepNameInput: true });
+        }
+        return;
+      }
+
+      const matches = apps.filter((a) => {
+        const nm = String((a && a.name) || '').toUpperCase();
+        const uid = String((a && a.uid) || '').toUpperCase();
+        return nm.includes(q) || uid.includes(q);
+      });
+
+      const exactMatches = apps.filter((a) => String((a && a.name) || '').trim().toUpperCase() === q);
+      if (exactMatches.length === 1) {
+        const ex = exactMatches[0];
+        const uidEl = document.getElementById('resUidInput');
+        if (uidEl && String(uidEl.value || '').trim().toUpperCase() !== String(ex.uid || '').toUpperCase()) {
+          uidEl.value = String(ex.uid || '').toUpperCase();
+        }
+        handleResultUidInput(ex.uid, undefined, { keepNameInput: true });
+      }
+
+      if (listEl) {
+        if (matches.length === 0) {
+          listEl.innerHTML = `<div class="px-3 py-2 text-xs text-secondary">No online registration matched "${escapeHtml(raw)}". You can still enter UID/Club below and save.</div>`;
+          listEl.classList.remove('hidden');
+          const curUid = String((document.getElementById('resUidInput') && document.getElementById('resUidInput').value) || '').trim().toUpperCase();
+          if (!curUid || !MSECPortal.lookupParticipantByUid(curUid)) {
+            const clubWrap = document.getElementById('resClubInputWrap');
+            if (clubWrap) clubWrap.classList.remove('hidden');
+            const nameEl = document.getElementById('resAutoName');
+            if (nameEl) {
+              nameEl.textContent = q;
+              nameEl.className = 'font-title-md font-extrabold text-on-surface uppercase truncate';
+            }
+            const clubEl = document.getElementById('resAutoClub');
+            if (clubEl) clubEl.textContent = 'Manual / Offline participant entry — enter UID (optional) & Club below';
+            renderResultCategorySelectForParticipant(null);
+          }
+        } else {
+          listEl.innerHTML = matches.slice(0, 8).map((a) => `
+            <button type="button" onclick="selectResultParticipantByUid('${escapeHtml(a.uid)}')"
+              class="w-full text-left px-3 py-2 hover:bg-primary/10 transition-colors flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-on-surface uppercase truncate">${escapeHtml(a.name)}</div>
+                <div class="text-[11px] text-secondary truncate">${escapeHtml(a.club || 'Unspecified Club')} ${a.disciplines ? '• ' + escapeHtml(a.disciplines) : ''}</div>
+              </div>
+              <span class="shrink-0 font-mono text-[11px] font-bold text-primary">${escapeHtml(a.uid)}</span>
+            </button>
+          `).join('');
+          listEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function handleResultUidInput(uidVal, preferredCategoryCode, opts) {
+      const keepNameInput = Boolean(opts && opts.keepNameInput);
       const uidNorm = String(uidVal || '').trim().toUpperCase();
       const p = MSECPortal.lookupParticipantByUid(uidNorm);
       const app = uidNorm ? MSECPortal.getApplications().find((a) => String(a.uid || '').trim().toUpperCase() === uidNorm) : null;
@@ -5953,17 +6068,38 @@
       const nameEl = document.getElementById('resAutoName');
       const clubEl = document.getElementById('resAutoClub');
       const eventsEl = document.getElementById('resAutoEvents');
+      const nameInputEl = document.getElementById('resNameInput');
+      const clubWrap = document.getElementById('resClubInputWrap');
+      const clubInputEl = document.getElementById('resClubInput');
 
       if (!p || !app) {
         latestResultAutoPhotoDataUrl = '';
         photoWrap.innerHTML = `<span class="material-symbols-outlined text-title-md text-outline">person</span>`;
-        nameEl.textContent = uidVal.trim() ? 'UID not found in registrations' : 'Type a registered UID above';
-        nameEl.className = 'font-title-md font-bold text-secondary truncate';
-        clubEl.textContent = 'Photo, Name, Club & Participated Categories will load automatically';
+        const typedName = String((nameInputEl && nameInputEl.value) || '').trim().toUpperCase();
+        if (typedName) {
+          if (clubWrap) clubWrap.classList.remove('hidden');
+          nameEl.textContent = typedName;
+          nameEl.className = 'font-title-md font-extrabold text-on-surface uppercase truncate';
+          clubEl.textContent = uidNorm
+            ? `${uidNorm} • Manual / Offline entry (select Category & Prize)`
+            : 'Manual / Offline participant entry — enter Club (optional) & Category';
+        } else {
+          if (clubWrap) clubWrap.classList.add('hidden');
+          nameEl.textContent = uidVal.trim() ? 'UID not found — enter Name above to upload manually' : 'Type Name or registered UID above';
+          nameEl.className = 'font-title-md font-bold text-secondary truncate';
+          clubEl.textContent = 'Photo, Name, Club & Participated Categories will load automatically';
+        }
         if (eventsEl) eventsEl.textContent = '';
-        renderResultCategorySelectForParticipant(null, '');
+        renderResultCategorySelectForParticipant(null, preferredCategoryCode || '');
         return;
       }
+
+      if (clubWrap) clubWrap.classList.add('hidden');
+      if (clubInputEl) clubInputEl.value = '';
+      if (!keepNameInput && nameInputEl) {
+        nameInputEl.value = p.name || '';
+      }
+      hideResultNameMatches();
 
       const immediatePhoto = (MSECPortal.getWinnerPhotoSrc && MSECPortal.getWinnerPhotoSrc({ uid: uidNorm, photoDataUrl: p.photoDataUrl }, false)) || p.photoDataUrl || '';
       latestResultAutoPhotoDataUrl = immediatePhoto;
@@ -6005,6 +6141,13 @@
     function resetResultForm() {
       document.getElementById('resEditEntryId').value = '';
       document.getElementById('resCategorySelect').value = '';
+      const nameInp = document.getElementById('resNameInput');
+      if (nameInp) nameInp.value = '';
+      const clubInp = document.getElementById('resClubInput');
+      if (clubInp) clubInp.value = '';
+      const clubWrap = document.getElementById('resClubInputWrap');
+      if (clubWrap) clubWrap.classList.add('hidden');
+      hideResultNameMatches();
       document.getElementById('resUidInput').value = '';
       document.getElementById('resPositionSelect').value = '1';
       syncResultPointsPreview();
@@ -6015,15 +6158,20 @@
 
     async function submitResultEntry(e) {
       e.preventDefault();
+      hideResultNameMatches();
       const sel = document.getElementById('resCategorySelect');
       const opt = sel.options[sel.selectedIndex];
       const posVal = parseInt(document.getElementById('resPositionSelect').value || '0', 10);
+      const nameInputEl = document.getElementById('resNameInput');
+      const clubInputEl = document.getElementById('resClubInput');
       const payload = {
         id: document.getElementById('resEditEntryId').value || undefined,
         categoryCode: sel.value,
         categoryLabel: (opt && opt.getAttribute('data-label')) || sel.value,
         weaponLabel: (opt && opt.getAttribute('data-weapon')) || '',
         uid: document.getElementById('resUidInput').value,
+        name: nameInputEl ? nameInputEl.value : '',
+        club: clubInputEl ? clubInputEl.value : '',
         photoDataUrl: latestResultAutoPhotoDataUrl || '',
         position: posVal,
         points: MSECPortal.getPrizePoints(posVal),
@@ -6044,13 +6192,18 @@
       const state = MSECPortal.getResultsState(false);
       const entry = state.entries.find((x) => x.id === entryId);
       if (!entry) return;
+      hideResultNameMatches();
       document.getElementById('resEditEntryId').value = entry.id;
+      const nameInp = document.getElementById('resNameInput');
+      if (nameInp) nameInp.value = entry.name || '';
+      const clubInp = document.getElementById('resClubInput');
+      if (clubInp) clubInp.value = entry.club || '';
       document.getElementById('resUidInput').value = entry.uid;
       document.getElementById('resPositionSelect').value = String(entry.position || 1);
       syncResultPointsPreview();
       document.getElementById('resScoreInput').value = entry.score || '';
       document.getElementById('resSubmitBtnLabel').textContent = 'Update Category Result';
-      handleResultUidInput(entry.uid, entry.categoryCode);
+      handleResultUidInput(entry.uid, entry.categoryCode, { keepNameInput: true });
     }
 
     async function removeResultEntry(entryId) {
