@@ -604,20 +604,19 @@
                   id="placeOfBirth" placeholder="Town / City &amp; District" required type="text">
               </div>
               <div class="md:col-span-4 flex flex-col gap-space-xs">
-                <label
-                  class="font-label-lg text-label-lg font-semibold text-on-surface flex items-center justify-between"
-                  for="nationality">
-                  <span>Nationality <span class="text-error font-bold">*</span></span>
-                  <span class="font-label-sm text-label-sm font-bold text-primary flex items-center gap-0.5">
-                    <span class="material-symbols-outlined text-body-sm">verified</span> Verified Citizen
-                  </span>
+                <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="nationality">
+                  Nationality <span class="text-error font-bold">*</span>
                 </label>
                 <div class="relative">
-                  <input
-                    class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md font-bold uppercase shadow-sm"
-                    id="nationality" readonly type="text" value="INDIAN">
+                  <select
+                    class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
+                    id="nationality" onchange="syncPersonalExtraField('nationality', this.value)" required>
+                    <option value="">Select Nationality</option>
+                    <option value="INDIAN">INDIAN</option>
+                    <option value="OTHER">OTHER</option>
+                  </select>
                   <span
-                    class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md">lock</span>
+                    class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
               </div>
               <div class="md:col-span-4 flex flex-col gap-space-xs">
@@ -658,12 +657,18 @@
                 </label>
                 <div class="relative">
                   <select
-                    class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface-container text-on-surface font-body-md text-body-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
-                    id="resState" required>
-                    <option selected value="Tamil Nadu">Tamil Nadu</option>
+                    class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none"
+                    id="resState" onchange="syncPersonalExtraField('state', this.value)" required>
+                    <option value="">Select Residential State</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Puducherry">Puducherry</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Other">Other State / UT</option>
                   </select>
                   <span
-                    class="absolute right-3 top-2.5 material-symbols-outlined text-primary text-title-md pointer-events-none">lock</span>
+                    class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
                 </div>
               </div>
 
@@ -793,13 +798,18 @@
               <div class="md:col-span-5 flex flex-col gap-space-sm">
                 <div class="flex flex-col gap-space-xs">
                   <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchRequiredSelect">
-                    Lunch Preference
+                    Lunch Preference <span class="text-error font-bold">*</span>
                   </label>
-                  <select id="lunchRequiredSelect" onchange="handleLunchPrefChange()"
-                    class="w-full h-10 px-space-md rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                  </select>
+                  <div class="relative">
+                    <select id="lunchRequiredSelect" onchange="handleLunchPrefChange()" required
+                      class="w-full h-10 px-space-md pr-8 rounded border border-outline-variant/60 bg-surface text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none">
+                      <option value="">Select Lunch Preference</option>
+                      <option value="no">No</option>
+                      <option value="yes">Yes</option>
+                    </select>
+                    <span
+                      class="absolute right-3 top-2.5 material-symbols-outlined text-secondary text-title-md pointer-events-none">expand_more</span>
+                  </div>
                 </div>
                 <div id="lunchCountContainer" class="hidden flex flex-col gap-space-xs">
                   <label class="font-label-lg text-label-lg font-semibold text-on-surface" for="lunchCountInput">
@@ -1030,7 +1040,7 @@
     </div>
   </footer>
 
-  <script src="js/portal.js?v=20261245"></script>
+  <script src="js/portal.js?v=20261247"></script>
   <script>
     let eligibleEventMap = {};
     const pendingDriveFiles = {};
@@ -1106,7 +1116,8 @@
     }
 
     function handleLunchPrefChange(isInitialRestore) {
-      const wantsLunch = document.getElementById('lunchRequiredSelect').value === 'yes';
+      const selVal = (document.getElementById('lunchRequiredSelect') && document.getElementById('lunchRequiredSelect').value) || '';
+      const wantsLunch = selVal === 'yes';
       const countContainer = document.getElementById('lunchCountContainer');
       const countInput = document.getElementById('lunchCountInput');
       if (countContainer) countContainer.classList.toggle('hidden', !wantsLunch);
@@ -1120,7 +1131,7 @@
         const parsedCount = wantsLunch ? Math.max(0, parseInt((countInput && countInput.value) || '0', 10) || 0) : 0;
         MSECPortal.updateState((st) => {
           if (st.athlete) {
-            st.athlete.lunchRequired = wantsLunch;
+            st.athlete.lunchRequired = selVal === 'yes' ? true : (selVal === 'no' ? false : null);
             st.athlete.lunchCount = parsedCount;
           }
         });
@@ -1747,7 +1758,7 @@
     ];
     const RETURNING_LOCKED_SELECT_IDS = [
       'eventTypeNrCheck', 'eventTypeIssfCheck', 'genderSelect', 'dobInput', 'maritalStatus', 'samePhoneCheck',
-      'compDistrict', 'clubSelect', 'lunchRequiredSelect'
+      'nationality', 'resState', 'compDistrict', 'clubSelect', 'lunchRequiredSelect'
     ];
 
     function setReturningRegistrationLock(locked, canonicalUid, lockedDocs) {
@@ -1839,12 +1850,14 @@
         document.getElementById('samePhoneCheck').checked = false;
         toggleSamePhone(document.getElementById('samePhoneCheck'), true);
       }
+      if (document.getElementById('nationality')) document.getElementById('nationality').value = '';
+      if (document.getElementById('resState')) document.getElementById('resState').value = '';
       if (document.getElementById('compDistrict')) {
         document.getElementById('compDistrict').value = '';
         populateClubsForDistrict('', '');
       }
       if (document.getElementById('lunchRequiredSelect')) {
-        document.getElementById('lunchRequiredSelect').value = 'no';
+        document.getElementById('lunchRequiredSelect').value = '';
         handleLunchPrefChange(true);
       }
       setWizardEventTypeSelection(null);
@@ -1893,7 +1906,9 @@
         s.athlete = Object.assign({}, MSECPortal.EMPTY_ATHLETE || {}, {
           aadhaarNumber: cleanCurAadhaar,
           competitionDistrict: '',
-          state: 'Tamil Nadu',
+          nationality: '',
+          state: '',
+          lunchRequired: null,
           docs: {
             photo: pendingDriveFiles.photo ? (s.athlete && s.athlete.docs && s.athlete.docs.photo) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' },
             birthCert: pendingDriveFiles.birthCert ? (s.athlete && s.athlete.docs && s.athlete.docs.birthCert) : { name: 'Not uploaded yet', size: '', status: 'Pending Upload' },
@@ -1962,7 +1977,15 @@
       }
       setVal('spouseName', existingApp.spouseName, true);
       setVal('placeOfBirth', existingApp.placeOfBirth, true);
+      if (existingApp.nationality) {
+        const nEl = document.getElementById('nationality');
+        if (nEl) nEl.value = String(existingApp.nationality).toUpperCase() === 'INDIAN' ? 'INDIAN' : 'OTHER';
+      }
       setVal('nraiId', existingApp.nraiId, true);
+      if (existingApp.state) {
+        const sEl = document.getElementById('resState');
+        if (sEl) sEl.value = existingApp.state;
+      }
       setVal('resDistrict', existingApp.district, true);
       setVal('resCity', existingApp.city, true);
       setVal('resAddress', existingApp.address, true);
@@ -2002,7 +2025,9 @@
         if (existingApp.maritalStatus) s.athlete.maritalStatus = existingApp.maritalStatus;
         if (existingApp.spouseName) s.athlete.spouseName = existingApp.spouseName;
         if (existingApp.placeOfBirth) s.athlete.placeOfBirth = existingApp.placeOfBirth;
+        if (existingApp.nationality) s.athlete.nationality = String(existingApp.nationality).toUpperCase();
         if (existingApp.nraiId) s.athlete.nraiId = existingApp.nraiId;
+        if (existingApp.state) s.athlete.state = existingApp.state;
         if (existingApp.district) s.athlete.district = existingApp.district;
         if (resolvedCompDist) s.athlete.competitionDistrict = resolvedCompDist;
         if (existingApp.city) s.athlete.city = existingApp.city;
@@ -2149,7 +2174,7 @@
         html += `<optgroup label="${district} District Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       if (otherClubs.length) {
-        html += `<optgroup label="Host Club">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="Clubs">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       html += `<option value="__OTHER__">+ Other (Add New Club / Shooting Range Name)</option>`;
       sel.innerHTML = html;
@@ -2252,7 +2277,8 @@
         st.athlete.placeOfBirth = (base && base.placeOfBirth) ? String(base.placeOfBirth).toUpperCase() : document.getElementById("placeOfBirth").value.trim().toUpperCase();
         st.athlete.nraiId = (base && base.nraiId !== undefined && base.nraiId !== '') ? base.nraiId : document.getElementById("nraiId").value.trim();
         st.athlete.aadhaarNumber = document.getElementById("aadhaarNumber").value.replace(/\D/g, '').slice(0, 12);
-        st.athlete.state = 'Tamil Nadu';
+        st.athlete.nationality = (base && base.nationality) ? String(base.nationality).toUpperCase() : document.getElementById("nationality").value;
+        st.athlete.state = (base && base.state) ? base.state : document.getElementById("resState").value;
         st.athlete.district = (base && base.district) ? base.district : document.getElementById("resDistrict").value.trim();
         st.athlete.competitionDistrict = (base && base.competitionDistrict) ? base.competitionDistrict : document.getElementById("compDistrict").value;
         st.athlete.city = (base && base.city) ? base.city : document.getElementById("resCity").value.trim();
@@ -2320,7 +2346,16 @@
       setBtnBusy(true);
       const wizTrace = MSECPortal.perf ? MSECPortal.perf.start('wizard_proceed_to_checkout') : null;
       try {
-        const wantsLunch = document.getElementById("lunchRequiredSelect").value === 'yes';
+        const lunchSelEl = document.getElementById("lunchRequiredSelect");
+        const lunchPrefVal = lunchSelEl ? lunchSelEl.value : '';
+        if (!lunchPrefVal) {
+          scrollToStep("sec-club");
+          if (lunchSelEl) lunchSelEl.focus();
+          MSECPortal.showToast("Please select your Lunch Preference (Yes or No).", "error");
+          setBtnBusy(false);
+          return;
+        }
+        const wantsLunch = lunchPrefVal === 'yes';
         const lunchCountEl = document.getElementById("lunchCountInput");
         if (wantsLunch) {
           const rawLc = String((lunchCountEl && lunchCountEl.value) || '').trim();
@@ -2571,7 +2606,7 @@
       const activeDist = (mappedCompDist && MSECPortal.ELIGIBLE_DISTRICTS.includes(mappedCompDist)) ? mappedCompDist : '';
       document.getElementById("resDistrict").value = a.district || '';
       document.getElementById("compDistrict").value = activeDist;
-      document.getElementById("lunchRequiredSelect").value = a.lunchRequired ? 'yes' : 'no';
+      document.getElementById("lunchRequiredSelect").value = a.lunchRequired === true ? 'yes' : (a.lunchRequired === false ? 'no' : '');
       if (document.getElementById("lunchCountInput")) {
         document.getElementById("lunchCountInput").value = (a.lunchRequired && Number(a.lunchCount) > 0) ? String(a.lunchCount) : '';
       }
@@ -2613,9 +2648,10 @@
       }
       if (a.spouseName) { const spEl = document.getElementById("spouseName"); if (spEl) spEl.value = a.spouseName; }
       if (a.placeOfBirth) document.getElementById("placeOfBirth").value = a.placeOfBirth;
+      document.getElementById("nationality").value = a.nationality || '';
       if (a.nraiId) document.getElementById("nraiId").value = a.nraiId;
       if (a.aadhaarNumber) document.getElementById("aadhaarNumber").value = a.aadhaarNumber;
-      document.getElementById("resState").value = 'Tamil Nadu';
+      document.getElementById("resState").value = a.state || '';
       if (a.city) document.getElementById("resCity").value = a.city;
       if (a.address) document.getElementById("resAddress").value = a.address;
       if (a.pincode) document.getElementById("resPincode").value = a.pincode;

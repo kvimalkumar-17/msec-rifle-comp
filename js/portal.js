@@ -267,7 +267,14 @@
   const ELIGIBLE_DISTRICTS = Object.keys(DISTRICT_CODES);
 
   const CLUB_CATALOG = [
-    { name: 'MSEC Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' }
+    { name: 'MSEC Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Bell Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
+    { name: 'Kanniyakumari District Rifle Club', district: 'Kanniyakumari', assoc: 'Kanniyakumari District Rifle Association' },
+    { name: 'Rajapalayam Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
+    { name: 'Tuticorin Rifle Club', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
+    { name: 'Tenkasi District Rifle Club', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' },
+    { name: 'Victory Nellai Rifle Club', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
+    { name: 'Virudhunagar District Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' }
   ];
 
   const ISSF_RESTRICTION_MESSAGE = 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
@@ -562,10 +569,10 @@
     nraiId: '',
     aadhaarNumber: '',
     isIssfQualified: null,
-    lunchRequired: false,
+    lunchRequired: null,
     lunchCount: 0,
-    nationality: 'INDIAN',
-    state: 'Tamil Nadu',
+    nationality: '',
+    state: '',
     district: '',
     competitionDistrict: '',
     city: '',
