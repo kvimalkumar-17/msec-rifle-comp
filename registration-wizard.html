@@ -539,8 +539,8 @@
                     WhatsApp Number <span class="text-error font-bold">*</span>
                   </label>
                   <label class="inline-flex items-center gap-space-xs cursor-pointer">
-                    <input class="rounded text-primary-container focus:ring-primary-container"
-                      id="samePhoneCheck" onchange="toggleSamePhone(this)" type="checkbox">
+                    <input class="rounded text-primary-container focus:ring-primary-container" id="samePhoneCheck"
+                      onchange="toggleSamePhone(this)" type="checkbox">
                     <span class="font-label-sm text-label-sm font-semibold text-secondary">Same</span>
                   </label>
                 </div>
@@ -931,7 +931,8 @@
                       class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-sm font-bold shadow-sm transition-all">
                       <span class="material-symbols-outlined text-[18px]">upload_file</span>
                       <span>Choose File</span>
-                      <input id="docAadharInput" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
+                      <input id="docAadharInput" type="file"
+                        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
                         onchange="handleDocReplace('aadhar', this)">
                     </label>
                   </div>
@@ -2148,7 +2149,7 @@
         html += `<optgroup label="${district} District Clubs">${localClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       if (otherClubs.length) {
-        html += `<optgroup label="Clubs">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="Host Club">${otherClubs.map((c) => `<option value="${c.name}" data-assoc="${c.assoc}">${c.name}</option>`).join('')}</optgroup>`;
       }
       html += `<option value="__OTHER__">+ Other (Add New Club / Shooting Range Name)</option>`;
       sel.innerHTML = html;

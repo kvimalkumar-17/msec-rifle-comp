@@ -50,7 +50,7 @@
     auspices: 'Tamil Nadu Shooting Association',
     matchDatesLabel: '23 & 24 January 2027 (Saturday & Sunday)',
     matchDatesShort: '23–24 Jan 2027',
-    matchStartIso: '2027-01-23T08:00:00+05:30',
+    matchStartIso: '2027-01-23T09:00:00+05:30',
     normalDeadlineIso: '2027-01-20T17:00:00+05:30',
     lateDeadlineIso: '2027-01-23T21:30:00+05:30',
     regDeadlineIso: '2027-01-20T17:00:00+05:30',
@@ -66,8 +66,6 @@
     dmsLabel: '9°31\'28.8"N 77°51\'19.4"E',
     contacts: [
       { role: 'President, MSEC Air Rifle Club', name: 'Dr. S. Arivazhagan', org: 'MSEC Air Rifle Club', mobile: '' },
-      { role: 'Director of Competition', name: 'Mr. S. Velshankar', org: 'Hon. Secretary, The Madurai Rifle Club', mobile: '' },
-      { role: 'Director, Mepco Sports Academy', name: 'Dr. K. Devaraju', org: 'Mepco Sports Academy, Sivakasi', mobile: '' },
       { role: 'Organising Secretary', name: 'Lt. Dr. S. Rajkumaran', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '8870252038', email: 'msecairrifle@mepcoeng.ac.in' },
       { role: 'Joint Organising Secretary', name: 'Dr. N. Lingaraj', org: 'Mepco Schlenk Engineering College, Sivakasi', mobile: '9994149674', email: 'msecairrifle@mepcoeng.ac.in' }
     ],
@@ -269,14 +267,7 @@
   const ELIGIBLE_DISTRICTS = Object.keys(DISTRICT_CODES);
 
   const CLUB_CATALOG = [
-    { name: 'MSEC Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'Bell Shooting Academy', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
-    { name: 'Kanniyakumari District Rifle Club', district: 'Kanniyakumari', assoc: 'Kanniyakumari District Rifle Association' },
-    { name: 'Rajapalayam Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' },
-    { name: 'Tuticorin Rifle Club', district: 'Thoothukudi', assoc: 'Thoothukudi District Rifle Association' },
-    { name: 'Tenkasi District Rifle Club', district: 'Tenkasi', assoc: 'Tenkasi District Rifle Association' },
-    { name: 'Victory Nellai Rifle Club', district: 'Tirunelveli', assoc: 'Tirunelveli District Rifle Association' },
-    { name: 'Virudhunagar District Rifle Club', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' }
+    { name: 'MSEC Air Rifle Club (Mepco Schlenk Engineering College, Sivakasi)', district: 'Virudhunagar', assoc: 'Virudhunagar District Rifle Association' }
   ];
 
   const ISSF_RESTRICTION_MESSAGE = 'Athletes taking part in ISSF category cannot participate in NR category in that event and vice versa.';
@@ -625,7 +616,7 @@
       bay: 'Pending Clearance',
       relayWindow: '23 Jan 2027 • Tentative',
       confirmedBay: 'Range A • Lane 07',
-      confirmedRelay: '23 Jan 2027 • 08:30 AM'
+      confirmedRelay: '23 Jan 2027 • 09:00 AM'
     },
     notifications: [],
     applications: [],
@@ -4416,7 +4407,7 @@
           name: 'ARJUN KARTHICK R',
           gender: 'Male',
           email: 'demo.localhost@msec.edu.in',
-          club: 'MSEC Rifle & Pistol Shooting Academy',
+          club: 'MSEC Air Rifle Club',
           assocName: 'Virudhunagar District Rifle Association',
           coachName: 'Range Scrutiny Demo Coach',
           category: 'Youth Men',
@@ -4505,7 +4496,7 @@
           registrationOrder: 1,
           status: 'approved',
           bay: 'Range A • Lane 07',
-          relayWindow: '23 Jan 2027 • 08:30 AM',
+          relayWindow: '23 Jan 2027 • 09:00 AM',
           isDemoLocalhost: true,
           demoSeedVersion: 5
         }
@@ -4527,7 +4518,7 @@
           name: 'PRIYA DHARSHINI S',
           gender: 'Female',
           email: 'demo2.localhost@msec.edu.in',
-          club: 'MSEC Rifle & Pistol Shooting Academy',
+          club: 'MSEC Air Rifle Club',
           assocName: 'Virudhunagar District Rifle Association',
           coachName: 'Range Scrutiny Demo Coach',
           category: 'Juniors Women',
