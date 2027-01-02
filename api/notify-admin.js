@@ -113,7 +113,7 @@ function buildRegistrationEmailContent(payload) {
 
 async function sendViaGmailSmtp(recipients, content) {
   const user = String(process.env.ADMIN_SMTP_USER || '').trim();
-  const pass = String(process.env.ADMIN_SMTP_PASS || '').trim();
+  const pass = String(process.env.ADMIN_SMTP_PASS || '').replace(/\s+/g, '');
   if (!user || !pass) return null;
 
   let nodemailer;
