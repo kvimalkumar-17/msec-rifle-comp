@@ -4,6 +4,9 @@
   "functions": {
     "api/drive/*.js": {
       "maxDuration": 30
+    },
+    "api/notify-admin.js": {
+      "maxDuration": 15
     }
   },
   "headers": [

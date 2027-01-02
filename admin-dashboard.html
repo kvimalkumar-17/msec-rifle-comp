@@ -196,7 +196,8 @@
   <!-- World-Class Executive Navigation Bar -->
   <header
     class="sticky top-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,40,84,0.08)] border-b border-[#003f8a]/15">
-    <div class="h-16 w-full max-w-7xl mx-auto px-3 sm:px-gutter flex items-center justify-between gap-2 xl:gap-space-sm">
+    <div
+      class="h-16 w-full max-w-7xl mx-auto px-3 sm:px-gutter flex items-center justify-between gap-2 xl:gap-space-sm">
       <a href="index.html" class="flex items-center gap-2 min-w-0 shrink group">
         <img src="assets/club-shield.png" alt="MSEC Air Rifle Club"
           class="w-8 h-8 xl:w-9 xl:h-9 object-contain shrink-0 drop-shadow-sm">
@@ -204,7 +205,9 @@
           <span
             class="font-['Noto_Serif',Georgia,serif] text-[12px] xl:text-[14px] font-extrabold text-[#0b2854] tracking-tight group-hover:text-primary transition-colors">MSEC
             AIR RIFLE CLUB</span>
-          <span class="text-[9.5px] xl:text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6200] mt-0.5">Championship 2027</span>
+          <span
+            class="text-[9.5px] xl:text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6200] mt-0.5">Championship
+            2027</span>
         </div>
       </a>
 
@@ -262,13 +265,16 @@
       <a data-path="home" href="index.html"
         class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Home</a>
       <a data-path="competition-and-events" href="competition-events.html"
-        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Explore Events</a>
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Explore
+        Events</a>
       <a data-path="registration-wizard" href="registration-wizard.html"
         class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Register</a>
       <a data-path="participant-status" href="participant-status.html"
-        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Participant Status</a>
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Participant
+        Status</a>
       <a data-path="about-club" href="about-club.html"
-        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">About Club</a>
+        class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">About
+        Club</a>
       <a href="index.html#further-contact"
         class="px-3 py-1 rounded-full bg-white border border-[#003f8a]/15 text-[#0b2854] text-xs font-semibold whitespace-nowrap shrink-0">Contact</a>
     </nav>
@@ -295,7 +301,9 @@
         <a aria-current="page"
           class="px-3 py-2.5 rounded-lg bg-[#0f2b54] text-white font-title-md text-body-md font-bold flex items-center justify-between shadow-sm"
           data-path="admin-dashboard" href="admin-login.html">
-          <span class="flex items-center gap-2"><span class="material-symbols-outlined text-body-md">admin_panel_settings</span><span>Admin Dashboard</span></span>
+          <span class="flex items-center gap-2"><span
+              class="material-symbols-outlined text-body-md">admin_panel_settings</span><span>Admin
+              Dashboard</span></span>
           <span class="w-2 h-2 rounded-full bg-white"></span>
         </a>
         <a class="w-full inline-flex items-center justify-center font-label-lg text-label-lg px-3 py-2.5 bg-gradient-to-r from-[#003f8a] to-[#2457a7] text-white rounded-lg shadow-sm"
@@ -337,7 +345,8 @@
 
     <div id="adminAuthorizedContent" class="hidden">
       <!-- Top Admin Console Header -->
-      <section class="w-full bg-surface-container-low border-b border-outline-variant/40 py-4 sm:py-space-lg px-3 sm:px-4 lg:px-6">
+      <section
+        class="w-full bg-surface-container-low border-b border-outline-variant/40 py-4 sm:py-space-lg px-3 sm:px-4 lg:px-6">
         <div class="max-w-[1440px] mx-auto space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
@@ -351,6 +360,12 @@
               </h1>
             </div>
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0">
+              <button type="button" id="adminSoundToggleBtn" onclick="toggleAdminNotifSound()"
+                title="Toggle sound alert for new incoming registrations"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0"></span>
+                <span id="adminSoundToggleLabel">Live Alerts: ON</span>
+              </button>
               <button type="button" id="adminRefreshBtn" onclick="refreshAdminData(false)"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-primary-container/40 bg-surface-container-lowest text-primary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">sync</span>
@@ -375,7 +390,8 @@
           </div>
 
           <!-- Unified Executive Quick Tools Row -->
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-3 border-t border-outline-variant/30">
+          <div
+            class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-3 border-t border-outline-variant/30">
             <!-- 3-Dash Statistics Selector Menu -->
             <div id="statsMenuWrapper" class="relative">
               <button id="statsMenuToggleBtn" type="button" onclick="toggleStatsMenu()"
@@ -460,7 +476,8 @@
             <span><strong>One-time Supabase SQL update required:</strong> Run <code
                 class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-xs">supabase/schema.sql</code> in your <a
                 href="https://supabase.com/dashboard/project/btcvzvvkrgyyrdsmolst/sql/new" target="_blank"
-                rel="noopener noreferrer" class="underline font-bold">Supabase SQL Editor &rarr;</a> to update 2027 NR/ISSF registration rules, Edit DOB sync, and Admin Undo/Credentials RPCs.</span>
+                rel="noopener noreferrer" class="underline font-bold">Supabase SQL Editor &rarr;</a> to update 2027
+              NR/ISSF registration rules, Edit DOB sync, and Admin Undo/Credentials RPCs.</span>
           </div>
           <button type="button" onclick="document.getElementById('adminSchemaNoticeBanner').classList.add('hidden')"
             class="px-2 py-1 rounded text-xs font-bold text-amber-900 hover:bg-amber-200/70">Dismiss</button>
@@ -545,7 +562,7 @@
               </div>
             </div>
             <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
-                <button type="button" onclick="exportFeeReportPdf('date', 'download')"
+              <button type="button" onclick="exportFeeReportPdf('date', 'download')"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-sm font-bold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-body-md">download</span>
                 <span>Download Date PDF</span>
@@ -681,25 +698,27 @@
                 <label class="font-label-md font-bold text-on-surface block" for="resNameInput">Participant Name <span
                     class="text-error">*</span></label>
                 <input id="resNameInput" type="text" required autocomplete="off"
-                  oninput="handleResultNameInput(this.value)"
-                  placeholder="Type participant name to search or enter..."
+                  oninput="handleResultNameInput(this.value)" placeholder="Type participant name to search or enter..."
                   class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-bold text-on-surface uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
                 <div id="resNameMatchList"
-                  class="hidden absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg divide-y divide-surface-container"></div>
+                  class="hidden absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg divide-y divide-surface-container">
+                </div>
               </div>
 
               <div class="space-y-1">
                 <label class="font-label-md font-bold text-on-surface block" for="resUidInput">Participant UID <span
                     class="text-xs font-normal text-secondary">(Auto-fills from Name or enter UID)</span></label>
-                <input id="resUidInput" type="text" list="resUidSuggestions"
-                  oninput="handleResultUidInput(this.value)" placeholder="Enter UID (e.g. MSEC-VNR-101)"
+                <input id="resUidInput" type="text" list="resUidSuggestions" oninput="handleResultUidInput(this.value)"
+                  placeholder="Enter UID (e.g. MSEC-VNR-101)"
                   class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest font-mono font-bold text-primary uppercase focus:outline-none focus:ring-2 focus:ring-primary-container">
                 <datalist id="resUidSuggestions"></datalist>
               </div>
 
               <div id="resClubInputWrap" class="hidden space-y-1">
-                <label class="font-label-md font-bold text-on-surface block" for="resClubInput">Club / Shooting Range Name</label>
-                <input id="resClubInput" type="text" placeholder="Enter Club / Shooting Range (for offline/manual entry)"
+                <label class="font-label-md font-bold text-on-surface block" for="resClubInput">Club / Shooting Range
+                  Name</label>
+                <input id="resClubInput" type="text"
+                  placeholder="Enter Club / Shooting Range (for offline/manual entry)"
                   class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
               </div>
 
@@ -792,6 +811,28 @@
           </div>
         </section>
 
+        <!-- Live Newly Arrived Registration Alert Banner (Auto-Sync 20s) -->
+        <div id="adminNewRegAlertBanner"
+          class="hidden bg-emerald-50 border-2 border-emerald-500 text-emerald-950 rounded-xl p-space-md shadow-sm space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md">mark_email_unread</span>
+              </span>
+              <div>
+                <h3 id="adminNewRegAlertTitle" class="font-title-md font-extrabold text-emerald-950">New Registration Received</h3>
+                <p class="font-body-sm text-xs text-emerald-900">Newly submitted registration(s) synced live from Supabase. Click to review payment &amp; documents.</p>
+              </div>
+            </div>
+            <button type="button" onclick="dismissNewRegAlerts()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-label-sm font-bold inline-flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[15px]">done_all</span>
+              <span>Mark Seen</span>
+            </button>
+          </div>
+          <div id="adminNewRegAlertList" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
         <!-- 2nd Registration Pending Admin Approval Notification Banner -->
         <div id="adminSecondRegAlertBanner"
           class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-xl p-space-md shadow-sm space-y-2">
@@ -826,11 +867,13 @@
             </span>
             <div>
               <h3 class="font-title-md font-extrabold text-emerald-950">Deleted Records Backup Available</h3>
-              <p id="adminUndoBannerDesc" class="font-body-sm text-xs text-emerald-900">Deleted registrations can be retrieved back into the database.</p>
+              <p id="adminUndoBannerDesc" class="font-body-sm text-xs text-emerald-900">Deleted registrations can be
+                retrieved back into the database.</p>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-950 font-mono text-xs font-extrabold" id="adminUndoCountdownPill">20s</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-950 font-mono text-xs font-extrabold"
+              id="adminUndoCountdownPill">20s</span>
             <button type="button" onclick="openUndoDeleteModal()"
               class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-md font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
               <span class="material-symbols-outlined text-[16px]">undo</span>
@@ -934,7 +977,9 @@
                     class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-md pointer-events-none">search</span>
                   <input
                     class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/60 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"
-                    id="adminSearch" oninput="filterQueue()" onkeydown="if(event.key==='Enter'){event.preventDefault();filterQueue();}" placeholder="Search UID, Aadhaar, name, club, mobile..." type="text">
+                    id="adminSearch" oninput="filterQueue()"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();filterQueue();}"
+                    placeholder="Search UID, Aadhaar, name, club, mobile..." type="text">
                 </div>
                 <button type="button" id="adminSearchBtn" onclick="filterQueue()"
                   class="h-9 px-3.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-sm font-bold inline-flex items-center gap-1 shadow-sm transition-colors shrink-0">
@@ -1014,7 +1059,8 @@
 
           <!-- Table (Readable typography + clean desktop fit without horizontal page shift or cramped action buttons) -->
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[1120px] xl:table-fixed text-left border-collapse text-sm scroll-mt-20" id="scrutinyTable">
+            <table class="w-full min-w-[1120px] xl:table-fixed text-left border-collapse text-sm scroll-mt-20"
+              id="scrutinyTable">
               <thead>
                 <tr
                   class="bg-surface-container text-on-surface-variant text-xs font-bold uppercase tracking-wider divide-x divide-outline-variant/40 border-b border-outline-variant/60">
@@ -1084,34 +1130,41 @@
         <!-- STEP 1: PERSONAL INFORMATION & DOB QUALIFICATION -->
         <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
           <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
-            <span class="w-6 h-6 rounded bg-primary-container text-on-primary flex items-center justify-center text-xs font-bold">01</span>
-            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 1: Personal Information &amp; DOB Qualification</h4>
+            <span
+              class="w-6 h-6 rounded bg-primary-container text-on-primary flex items-center justify-center text-xs font-bold">01</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 1: Personal Information
+              &amp; DOB Qualification</h4>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
             <div class="md:col-span-5">
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Participant Full Name <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editName">Participant Full Name
+                <span class="text-error">*</span></label>
               <input id="editName" type="text" required
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
             </div>
             <div class="md:col-span-4">
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAadhaar">12-Digit Aadhaar Number <span class="text-error">*</span></label>
-              <input id="editAadhaar" type="text" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}" required
-                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)"
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAadhaar">12-Digit Aadhaar
+                Number <span class="text-error">*</span></label>
+              <input id="editAadhaar" type="text" inputmode="numeric" minlength="12" maxlength="12" pattern="[0-9]{12}"
+                required oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
             </div>
             <div class="md:col-span-3">
-              <span class="font-label-md font-bold text-on-surface block mb-1">Event <span class="text-error">*</span></span>
+              <span class="font-label-md font-bold text-on-surface block mb-1">Event <span
+                  class="text-error">*</span></span>
               <div class="h-10 grid grid-cols-2 gap-2">
                 <label id="editEventTypeNrLabel" for="editEventTypeNrCheck"
                   class="flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-outline-variant/60 bg-surface cursor-pointer text-sm font-bold text-on-surface select-none">
-                  <input id="editEventTypeNrCheck" type="checkbox" onchange="handleEditEventTypeTick('nr', this.checked)"
+                  <input id="editEventTypeNrCheck" type="checkbox"
+                    onchange="handleEditEventTypeTick('nr', this.checked)"
                     class="w-4 h-4 accent-primary cursor-pointer">
                   <span>NR</span>
                 </label>
                 <label id="editEventTypeIssfLabel" for="editEventTypeIssfCheck"
                   class="flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-outline-variant/60 bg-surface cursor-pointer text-sm font-bold text-on-surface select-none">
-                  <input id="editEventTypeIssfCheck" type="checkbox" onchange="handleEditEventTypeTick('issf', this.checked)"
+                  <input id="editEventTypeIssfCheck" type="checkbox"
+                    onchange="handleEditEventTypeTick('issf', this.checked)"
                     class="w-4 h-4 accent-primary cursor-pointer">
                   <span>ISSF</span>
                 </label>
@@ -1121,7 +1174,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editGender">Gender <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editGender">Gender <span
+                  class="text-error">*</span></label>
               <select id="editGender" onchange="syncEditModalDobCategories(true)"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
                 <option value="Male">Male (Men / Boys)</option>
@@ -1129,13 +1183,15 @@
               </select>
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDob">Date of Birth <span
+                  class="text-error">*</span></label>
               <input id="editDob" type="date" min="1920-01-01" max="2027-01-20" required
                 onchange="syncEditModalDobCategories(true)" oninput="syncEditModalDobCategories(true)"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface cursor-pointer">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Primary Eligible Category</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCategory">Primary Eligible
+                Category</label>
               <select id="editCategory"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
                 <option value="Sub Youth Men">Sub Youth - Men (Below 16)</option>
@@ -1160,7 +1216,8 @@
           <!-- Eligible Categories & Weapon Disciplines Cart -->
           <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="font-label-md font-bold text-on-surface block" for="editAddEventSelect">Registered Match Categories (Add / Edit / Remove)</label>
+              <label class="font-label-md font-bold text-on-surface block" for="editAddEventSelect">Registered Match
+                Categories (Add / Edit / Remove)</label>
               <input id="editDisciplines" type="text" readonly
                 class="px-2.5 py-1 rounded bg-surface border border-outline-variant/50 font-mono text-xs font-bold text-primary w-auto min-w-[140px]">
             </div>
@@ -1182,20 +1239,24 @@
           <!-- Email, Mobile, WhatsApp -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email ID <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editEmail">Email ID <span
+                  class="text-xs font-normal text-secondary">(Optional)</span></label>
               <input id="editEmail" type="email"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Phone Number <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPhone">Mobile Phone Number
+                <span class="text-error">*</span></label>
               <input id="editPhone" type="tel" maxlength="10" oninput="syncEditWhatsapp(this.value)" required
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="font-label-md font-bold text-on-surface" for="editWhatsapp">WhatsApp Number <span class="text-error">*</span></label>
+                <label class="font-label-md font-bold text-on-surface" for="editWhatsapp">WhatsApp Number <span
+                    class="text-error">*</span></label>
                 <label class="inline-flex items-center gap-1 text-xs font-semibold text-secondary cursor-pointer">
-                  <input id="editSamePhoneCheck" type="checkbox" onchange="toggleEditSamePhone(this)" class="rounded accent-primary">
+                  <input id="editSamePhoneCheck" type="checkbox" onchange="toggleEditSamePhone(this)"
+                    class="rounded accent-primary">
                   <span>Same</span>
                 </label>
               </div>
@@ -1207,17 +1268,20 @@
           <!-- Parents & Marital Status -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMotherName">Mother's Name</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMotherName">Mother's
+                Name</label>
               <input id="editMotherName" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editFatherName">Father's Name</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editFatherName">Father's
+                Name</label>
               <input id="editFatherName" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMaritalStatus">Marital Status <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editMaritalStatus">Marital Status
+                <span class="text-xs font-normal text-secondary">(Optional)</span></label>
               <select id="editMaritalStatus"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
                 <option value="">Select Marital Status (Optional)</option>
@@ -1230,17 +1294,20 @@
           <!-- Place of Birth, Nationality, NRAI ID -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPlaceOfBirth">Place of Birth</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editPlaceOfBirth">Place of
+                Birth</label>
               <input id="editPlaceOfBirth" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface uppercase">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editNationality">Nationality</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1"
+                for="editNationality">Nationality</label>
               <input id="editNationality" type="text" value="INDIAN" readonly
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container text-on-surface font-bold uppercase">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editNraiId">NRAI ID <span class="text-xs font-normal text-secondary">(Optional)</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editNraiId">NRAI ID <span
+                  class="text-xs font-normal text-secondary">(Optional)</span></label>
               <input id="editNraiId" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
@@ -1250,17 +1317,21 @@
         <!-- STEP 2: RESIDENTIAL ADDRESS -->
         <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
           <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
-            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">02</span>
-            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 2: Residential Address</h4>
+            <span
+              class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">02</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 2: Residential Address
+            </h4>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editState">Residential State</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editState">Residential
+                State</label>
               <input id="editState" type="text" value="Tamil Nadu"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">Residential District</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editDistrict">Residential
+                District</label>
               <input id="editDistrict" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
@@ -1272,7 +1343,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
             <div class="sm:col-span-8">
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Permanent Postal Address</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAddress">Permanent Postal
+                Address</label>
               <textarea id="editAddress" rows="2"
                 class="w-full p-2.5 rounded-lg border border-outline-variant/60 bg-surface text-on-surface"></textarea>
             </div>
@@ -1287,12 +1359,15 @@
         <!-- STEP 3: CLUB AFFILIATION & COACH -->
         <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
           <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
-            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">03</span>
-            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 3: Club Affiliation &amp; Coach Endorsement</h4>
+            <span
+              class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">03</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 3: Club Affiliation &amp;
+              Coach Endorsement</h4>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCompDistrict">Competition District <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCompDistrict">Competition
+                District <span class="text-error">*</span></label>
               <select id="editCompDistrict" onchange="handleEditCompDistrictChange(this.value)"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
                 <option value="Virudhunagar">Virudhunagar</option>
@@ -1303,7 +1378,8 @@
               </select>
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editClubSelect">Club / Shooting Range Name <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editClubSelect">Club / Shooting
+                Range Name <span class="text-error">*</span></label>
               <select id="editClubSelect" onchange="handleEditClubSelectChange()"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
                 <option value="">Select Club / Shooting Range...</option>
@@ -1312,12 +1388,14 @@
                 class="hidden mt-2 w-full h-10 px-3 rounded-lg border border-primary/60 bg-surface text-on-surface">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAssocName">District Rifle Association</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAssocName">District Rifle
+                Association</label>
               <input id="editAssocName" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCoachName">Mentor / Coach</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editCoachName">Mentor /
+                Coach</label>
               <input id="editCoachName" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
@@ -1330,7 +1408,8 @@
               </select>
             </div>
             <div id="editLunchCountWrap" class="hidden">
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunchCount">Number of Lunches Required</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editLunchCount">Number of Lunches
+                Required</label>
               <input id="editLunchCount" type="number" min="1" step="1" inputmode="numeric"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface">
             </div>
@@ -1340,8 +1419,10 @@
         <!-- STEP 4: DOCUMENTS, PAYMENT & SCRUTINY -->
         <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 space-y-3.5">
           <div class="flex items-center gap-2 pb-2 border-b border-outline-variant/30">
-            <span class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">04</span>
-            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 4: Documents, Payment &amp; Scrutiny</h4>
+            <span
+              class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">04</span>
+            <h4 class="font-title-sm font-bold text-on-surface uppercase tracking-tight">Step 4: Documents, Payment
+              &amp; Scrutiny</h4>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1350,15 +1431,18 @@
                 <span class="text-xs font-bold text-on-surface">1. Passport Photo (JPG ≤1MB)</span>
               </div>
               <div id="editDocPhotoInfo" class="text-[11px] text-secondary truncate">Not uploaded</div>
-              <select id="editDocPhotoStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+              <select id="editDocPhotoStatus"
+                class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
                 <option value="pending">Pending Review</option>
                 <option value="approved">Approved</option>
                 <option value="rejected">Rejected</option>
               </select>
-              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
+              <label
+                class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">upload_file</span>
                 <span>Replace File</span>
-                <input id="editDocPhotoFile" type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden" onchange="handleEditDocReplace('photo', this)">
+                <input id="editDocPhotoFile" type="file" accept=".jpg,.jpeg,image/jpeg" class="hidden"
+                  onchange="handleEditDocReplace('photo', this)">
               </label>
             </div>
 
@@ -1367,15 +1451,19 @@
                 <span class="text-xs font-bold text-on-surface">2. Aadhar Card (≤1MB)</span>
               </div>
               <div id="editDocAadharInfo" class="text-[11px] text-secondary truncate">Not uploaded</div>
-              <select id="editDocAadharStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+              <select id="editDocAadharStatus"
+                class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
                 <option value="pending">Pending Review</option>
                 <option value="approved">Approved</option>
                 <option value="rejected">Rejected</option>
               </select>
-              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
+              <label
+                class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">upload_file</span>
                 <span>Replace File</span>
-                <input id="editDocAadharFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden" onchange="handleEditDocReplace('aadhar', this)">
+                <input id="editDocAadharFile" type="file"
+                  accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden"
+                  onchange="handleEditDocReplace('aadhar', this)">
               </label>
             </div>
 
@@ -1384,28 +1472,33 @@
                 <span class="text-xs font-bold text-on-surface">3. Optional Cert (≤1MB)</span>
               </div>
               <div id="editDocBirthInfo" class="text-[11px] text-secondary truncate">Optional</div>
-              <select id="editDocBirthStatus" class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
+              <select id="editDocBirthStatus"
+                class="w-full h-8 px-2 rounded border border-outline-variant/60 bg-surface text-xs font-semibold">
                 <option value="not_uploaded_optional">Not Uploaded (Optional)</option>
                 <option value="pending">Pending Review</option>
                 <option value="approved">Approved</option>
                 <option value="rejected">Rejected</option>
               </select>
-              <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-bold">
+              <label
+                class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">upload_file</span>
                 <span>Replace File</span>
-                <input id="editDocBirthFile" type="file" accept=".pdf,image/*" class="hidden" onchange="handleEditDocReplace('birthCert', this)">
+                <input id="editDocBirthFile" type="file" accept=".pdf,image/*" class="hidden"
+                  onchange="handleEditDocReplace('birthCert', this)">
               </label>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR) <span class="text-error">*</span></label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editAmount">Total Fee (INR) <span
+                  class="text-error">*</span></label>
               <input id="editAmount" type="number" min="0" required
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-bold">
             </div>
             <div>
-              <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference (Optional)</label>
+              <label class="font-label-md font-bold text-on-surface block mb-1" for="editUtr">UTR Reference
+                (Optional)</label>
               <input id="editUtr" type="text"
                 class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono">
             </div>
@@ -1467,8 +1560,10 @@
         <h3 class="font-headline-sm font-bold">Approve All Pending Registrations?</h3>
       </div>
       <div class="p-6 space-y-3 text-body-sm text-on-surface-variant">
-        <p>This will verify payments, approve uploaded documents, and unlock Official Payment Receipts &amp; Competitor Cards for <strong id="approveAllCountLabel" class="text-emerald-800">0 pending registrations</strong>.</p>
-        <p id="approveAllSkipNote" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></p>
+        <p>This will verify payments, approve uploaded documents, and unlock Official Payment Receipts &amp; Competitor
+          Cards for <strong id="approveAllCountLabel" class="text-emerald-800">0 pending registrations</strong>.</p>
+        <p id="approveAllSkipNote"
+          class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></p>
       </div>
       <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
         <button type="button" onclick="closeModal('approveAllModal')"
@@ -1519,7 +1614,8 @@
         <h3 class="font-headline-sm font-bold">Delete Male / Female Records Only</h3>
       </div>
       <div class="p-6 space-y-3 text-body-sm text-on-surface-variant">
-        <p class="font-semibold text-on-surface">Choose which gender group to remove from Supabase Database &amp; Google Drive:</p>
+        <p class="font-semibold text-on-surface">Choose which gender group to remove from Supabase Database &amp; Google
+          Drive:</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" id="delGenderBtnMale" onclick="selectDeleteGenderTarget('Male')"
             class="p-3 rounded-xl border-2 border-outline-variant/60 bg-surface hover:border-error/60 text-left transition-colors">
@@ -1532,12 +1628,15 @@
             <div id="delGenderCountFemale" class="text-xs font-bold text-primary mt-0.5">0 records</div>
           </button>
         </div>
-        <p id="deleteGenderSummaryNote" class="text-xs text-secondary bg-surface-container-low rounded-lg p-2.5 border border-outline-variant/40">
-          Select Male or Female above. Only the selected group and their prize results will be deleted; the other group remains untouched.
+        <p id="deleteGenderSummaryNote"
+          class="text-xs text-secondary bg-surface-container-low rounded-lg p-2.5 border border-outline-variant/40">
+          Select Male or Female above. Only the selected group and their prize results will be deleted; the other group
+          remains untouched.
         </p>
         <div id="deleteGenderConfirmWrap" class="hidden space-y-1.5">
           <p class="font-semibold text-on-surface">Type <code id="deleteGenderRequiredCode"
-              class="px-1.5 py-0.5 rounded bg-surface-container font-mono font-bold text-error">DELETE MALE</code> below to confirm:</p>
+              class="px-1.5 py-0.5 rounded bg-surface-container font-mono font-bold text-error">DELETE MALE</code> below
+            to confirm:</p>
           <input id="deleteGenderConfirmInput" type="text" autocomplete="off" placeholder="Type confirmation text"
             oninput="updateDeleteByGenderButtonState()"
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface font-mono font-bold text-on-surface uppercase focus:outline-none focus:ring-2 focus:ring-error">
@@ -1547,7 +1646,8 @@
         <button type="button" onclick="closeModal('deleteByGenderModal')"
           class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
         <button type="button" id="confirmDeleteByGenderBtn" onclick="confirmDeleteByGenderUsers()" disabled
-          class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">Delete Selected</button>
+          class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">Delete
+          Selected</button>
       </div>
     </div>
   </div>
@@ -1562,8 +1662,10 @@
         <h3 class="font-headline-sm font-bold">Retrieve Deleted Records?</h3>
       </div>
       <div class="p-6 space-y-2.5 text-body-sm text-on-surface-variant">
-        <p id="undoDeleteSummaryText">Restore deleted participant registrations and prize results back into the database.</p>
-        <p class="text-xs text-secondary">Restored records keep their UID, selected events, approval status, and payment details.</p>
+        <p id="undoDeleteSummaryText">Restore deleted participant registrations and prize results back into the
+          database.</p>
+        <p class="text-xs text-secondary">Restored records keep their UID, selected events, approval status, and payment
+          details.</p>
       </div>
       <div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant/40 flex justify-end gap-2">
         <button type="button" onclick="closeModal('undoDeleteModal')"
@@ -1596,35 +1698,44 @@
         <div id="adminCredErrorBox"
           class="hidden p-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold"></div>
         <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="credCurrentUsername">Current Admin Username</label>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credCurrentUsername">Current Admin
+            Username</label>
           <input id="credCurrentUsername" type="text" readonly
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface-container text-secondary font-mono font-bold">
         </div>
         <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="credOldPassword">Current (Old) Password *</label>
-          <input id="credOldPassword" type="password" required autocomplete="current-password" placeholder="Enter your current password"
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credOldPassword">Current (Old) Password
+            *</label>
+          <input id="credOldPassword" type="password" required autocomplete="current-password"
+            placeholder="Enter your current password"
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
         </div>
         <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewUsername">New Admin Username *</label>
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewUsername">New Admin Username
+            *</label>
           <input id="credNewUsername" type="text" required minlength="3" placeholder="Enter username (min 3 chars)"
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-mono focus:outline-none focus:ring-2 focus:ring-primary-container">
         </div>
         <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewPassword">New Password <span class="text-xs font-normal text-secondary">(Leave blank to keep old password)</span></label>
-          <input id="credNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new password (min 6 chars)"
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credNewPassword">New Password <span
+              class="text-xs font-normal text-secondary">(Leave blank to keep old password)</span></label>
+          <input id="credNewPassword" type="password" minlength="6" autocomplete="new-password"
+            placeholder="Enter new password (min 6 chars)"
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
         </div>
         <div>
-          <label class="font-label-md font-bold text-on-surface block mb-1" for="credConfirmPassword">Confirm New Password</label>
-          <input id="credConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"
+          <label class="font-label-md font-bold text-on-surface block mb-1" for="credConfirmPassword">Confirm New
+            Password</label>
+          <input id="credConfirmPassword" type="password" autocomplete="new-password"
+            placeholder="Re-enter new password"
             class="w-full h-10 px-3 rounded-lg border border-outline-variant/60 bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container">
         </div>
         <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
           <button type="button" onclick="closeModal('adminCredentialsModal')"
             class="px-4 py-2 rounded-lg border border-outline-variant text-secondary font-label-lg font-semibold hover:bg-surface-container">Cancel</button>
           <button type="submit" id="adminCredSaveBtn"
-            class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save Credentials</button>
+            class="px-5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg font-bold shadow-sm">Save
+            Credentials</button>
         </div>
       </form>
     </div>
@@ -1736,7 +1847,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="js/portal.js?v=20261244"></script>
+  <script src="js/portal.js?v=20261249"></script>
   <script>
     let pendingDeleteUid = null;
     let activePreviewBlobUrl = null;
@@ -2126,15 +2237,7 @@
         isImage = false;
         if (!/\.pdf$/i.test(filename)) filename += '.pdf';
       } else {
-        if (!downloadOnly) {
-          showPreviewModalLoading(
-            filename,
-            `${labelMap[docKey] || 'Document'} • ${app.uid} • ${app.club || 'Club Not Provided'}`,
-            app
-          );
-        } else {
-          MSECPortal.showToast(`Responding... Loading ${labelMap[docKey] || 'document'}...`, 'info');
-        }
+        MSECPortal.showToast(`Responding... Loading ${labelMap[docKey] || 'document'}...`, 'info');
         const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -2143,15 +2246,6 @@
           download: Boolean(downloadOnly)
         });
         if (!driveRes.ok || !driveRes.blob) {
-          if (!downloadOnly) {
-            document.getElementById('docPreviewStage').innerHTML = `
-              <div class="flex flex-col items-center justify-center gap-2 p-8 text-center">
-                <span class="material-symbols-outlined text-headline-lg text-error">broken_image</span>
-                <div class="font-title-md font-bold text-on-surface">${escapeHtml(labelMap[docKey] || 'Document')} Unavailable</div>
-                <div class="font-body-sm text-secondary max-w-md">${escapeHtml(driveRes.error || 'Document is not available yet.')}</div>
-              </div>
-            `;
-          }
           MSECPortal.showToast(driveRes.error || 'Document is not available yet.', 'warning');
           return;
         }
@@ -6145,7 +6239,7 @@
         const a = document.createElement('a');
         a.href = url; a.download = fileSlug; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 3000);
-      MSECPortal.showToast(`Downloaded ${fileSlug}`, 'success');
+        MSECPortal.showToast(`Downloaded ${fileSlug}`, 'success');
       }
     }
 
@@ -6933,11 +7027,11 @@
                 </div>
               </div>
               ${extraOrUnmatched.length === 0 && duplicateFolders.length === 0 && missingInDrive.length === 0
-                ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">Google Drive and Supabase Database match 100%!</div>`
-                : `${listBlock('Extra / Orphaned in Google Drive (Not in Dashboard)', extraOrUnmatched, 'bg-amber-50 border-amber-300 text-amber-950', true)}
+            ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">Google Drive and Supabase Database match 100%!</div>`
+            : `${listBlock('Extra / Orphaned in Google Drive (Not in Dashboard)', extraOrUnmatched, 'bg-amber-50 border-amber-300 text-amber-950', true)}
                    ${listBlock('Duplicate Folders in Google Drive (Same UID)', duplicateFolders, 'bg-amber-50 border-amber-300 text-amber-950', true)}
                    ${listBlock('In Dashboard DB but No Drive Folder Found', missingInDrive.map((a) => ({ name: `${a.name} (${a.uid})`, reason: 'Missing Drive folder' })), 'bg-red-50 border-red-200 text-red-900', false)}`
-              }
+          }
             </div>
           `
         );
@@ -6969,6 +7063,9 @@
           if (MSECPortal.perf) MSECPortal.perf.mark(trace, 'registrationsFetch', { ok: Boolean(appsRes && appsRes.ok), count: appsRes && appsRes.applications ? appsRes.applications.length : 0 });
           if (!appsRes.ok && appsRes.error && !silent) {
             MSECPortal.showToast(`Server load notice: ${appsRes.error}`, 'warning');
+          }
+          if (appsRes && appsRes.ok && Array.isArray(appsRes.applications)) {
+            detectAndNotifyNewRegistrations(appsRes.applications);
           }
           maybeNotifySchemaMigration(appsRes);
           populateAdminEventFilterOptions();
@@ -7052,7 +7149,143 @@
           refreshAdminData(true);
         }
       });
+
+      // Live auto-poll every 20s while Admin tab stays visible & not editing
+      setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        const editM = document.getElementById('editUserModal');
+        const isEditing = editM && !editM.classList.contains('hidden');
+        if (isEditing || isRefreshingAdminData) return;
+        if (Date.now() - lastAdminSyncMs >= 19500) {
+          refreshAdminData(true);
+        }
+      }, 20000);
     });
+
+    const ADMIN_BASE_TITLE = 'Admin Dashboard | MSEC Air Rifle Club';
+    let adminSoundEnabled = true;
+    let adminSeenBaselineInitialized = false;
+    const seenRegistrationSignatureMap = new Map();
+    const unreadNewRegistrations = [];
+
+    function buildAdminRegSignature(app) {
+      const evLen = Array.isArray(app && app.selectedEvents) ? app.selectedEvents.length : 0;
+      return `${evLen}::${Number((app && app.amount) || 0)}::${String((app && (app.paymentProofUploadedAt || app.paymentTimestamp || app.createdAt)) || '')}`;
+    }
+
+    function playAdminNewRegChime() {
+      if (!adminSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.24);
+        });
+      } catch (e) { }
+    }
+
+    function toggleAdminNotifSound() {
+      adminSoundEnabled = !adminSoundEnabled;
+      const lbl = document.getElementById('adminSoundToggleLabel');
+      const btn = document.getElementById('adminSoundToggleBtn');
+      if (lbl) lbl.textContent = adminSoundEnabled ? 'Live Alerts: ON' : 'Live Alerts: MUTED';
+      if (btn) {
+        btn.className = adminSoundEnabled
+          ? 'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 text-xs sm:text-sm font-bold shadow-sm transition-colors'
+          : 'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-secondary hover:bg-surface-container text-xs sm:text-sm font-bold shadow-sm transition-colors';
+      }
+      if (adminSoundEnabled) playAdminNewRegChime();
+    }
+
+    function renderAdminNewRegAlertBanner() {
+      const banner = document.getElementById('adminNewRegAlertBanner');
+      const titleEl = document.getElementById('adminNewRegAlertTitle');
+      const listEl = document.getElementById('adminNewRegAlertList');
+      if (!banner || !titleEl || !listEl) return;
+      if (unreadNewRegistrations.length === 0) {
+        banner.classList.add('hidden');
+        listEl.innerHTML = '';
+        document.title = ADMIN_BASE_TITLE;
+        return;
+      }
+      document.title = `(${unreadNewRegistrations.length} New) ${ADMIN_BASE_TITLE}`;
+      banner.classList.remove('hidden');
+      titleEl.textContent = `New Registration${unreadNewRegistrations.length === 1 ? '' : 's'} Received (${unreadNewRegistrations.length})`;
+      listEl.innerHTML = unreadNewRegistrations.map((item) => `
+        <button type="button" onclick="openViewUser('${escapeHtml(item.uid)}')"
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-400 text-emerald-950 font-label-sm font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <span class="font-mono text-primary">${escapeHtml(item.uid)}</span>
+          <span>&bull; ${escapeHtml(item.name)}</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">From Club: ${escapeHtml(item.club || 'Not Provided')}</span>
+          <span class="text-[11px] font-mono text-secondary">${escapeHtml(MSECPortal.formatINR(item.amount || 0))}</span>
+          <span class="underline text-primary">Review &rarr;</span>
+        </button>
+      `).join('');
+    }
+
+    function dismissNewRegAlerts() {
+      unreadNewRegistrations.length = 0;
+      renderAdminNewRegAlertBanner();
+    }
+
+    function detectAndNotifyNewRegistrations(apps) {
+      const list = Array.isArray(apps) ? apps : [];
+      if (!adminSeenBaselineInitialized) {
+        list.forEach((a) => {
+          if (!a || !a.uid) return;
+          seenRegistrationSignatureMap.set(String(a.uid).toUpperCase(), buildAdminRegSignature(a));
+        });
+        adminSeenBaselineInitialized = true;
+        return;
+      }
+
+      const newlyArrived = [];
+      list.forEach((a) => {
+        if (!a || !a.uid || a.isDraft) return;
+        const uidKey = String(a.uid).toUpperCase();
+        const sig = buildAdminRegSignature(a);
+        const prevSig = seenRegistrationSignatureMap.get(uidKey);
+        if (!prevSig || prevSig !== sig) {
+          seenRegistrationSignatureMap.set(uidKey, sig);
+          if (!prevSig || Number((a.selectedEvents || []).length) > parseInt(prevSig.split('::')[0] || '0', 10)) {
+            newlyArrived.push({
+              uid: uidKey,
+              name: a.name || 'Shooter',
+              club: a.club || 'Not Provided',
+              amount: Number(a.amount || 0)
+            });
+          }
+        }
+      });
+
+      if (newlyArrived.length > 0) {
+        newlyArrived.forEach((item) => {
+          if (!unreadNewRegistrations.some((x) => x.uid === item.uid)) {
+            unreadNewRegistrations.unshift(item);
+          }
+        });
+        renderAdminNewRegAlertBanner();
+        playAdminNewRegChime();
+        const first = newlyArrived[0];
+        MSECPortal.showToast(
+          newlyArrived.length === 1
+            ? `New registration: ${first.name} (${first.uid}) • From Club: ${first.club}`
+            : `${newlyArrived.length} new registrations received!`,
+          'success'
+        );
+      }
+    }
   </script>
 </body>
 

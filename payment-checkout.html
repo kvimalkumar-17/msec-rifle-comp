@@ -733,7 +733,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="js/portal.js?v=20261245"></script>
+  <script src="js/portal.js?v=20261249"></script>
   <script>
     const PAYMENT_MODE_LABEL = 'Bank Transfer (UPI / IMPS / NEFT)';
     const MAX_PROOF_BYTES = 1024 * 1024;
@@ -1694,6 +1694,14 @@
 
         if (finalRecord && MSECPortal.clearRegistrationDocBlobsLocally) {
           MSECPortal.clearRegistrationDocBlobsLocally(finalRecord.uid);
+        }
+
+        if (finalRecord && MSECPortal.notifyAdminRegistrationAsync) {
+          const allBatchesNow = MSECPortal.getRegistrationPaymentBatches ? MSECPortal.getRegistrationPaymentBatches(finalRecord) : [];
+          MSECPortal.notifyAdminRegistrationAsync(finalRecord, {
+            entryNumber: Math.max(1, allBatchesNow.length || 1),
+            isReturningEntry: Boolean(allBatchesNow.length > 1)
+          }).catch(() => { });
         }
 
         updateConfirmationPanelState(MSECPortal.getState(), finalRecord);

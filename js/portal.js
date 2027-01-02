@@ -1003,6 +1003,49 @@
     return { ok: true, dispatchedLive, receiptEntry };
   }
 
+  async function notifyAdminRegistrationAsync(appRecord, extraMeta) {
+    if (!appRecord || !appRecord.uid || !appRecord.name) {
+      return { ok: false, error: 'Missing registration details.' };
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+      return { ok: true, skippedLocal: true };
+    }
+    const meta = extraMeta || {};
+    const payload = {
+      uid: String(appRecord.uid || '').trim().toUpperCase(),
+      name: String(appRecord.name || '').trim().toUpperCase(),
+      isReturningEntry: Boolean(meta.isReturningEntry || Number(meta.entryNumber || 1) > 1),
+      entryNumber: Number(meta.entryNumber || 1),
+      club: String(appRecord.club || 'Not Provided').trim(),
+      competitionDistrict: String(appRecord.competitionDistrict || appRecord.district || '').trim(),
+      district: String(appRecord.district || '').trim(),
+      phone: String(appRecord.phone || '').trim(),
+      whatsapp: String(appRecord.whatsapp || appRecord.phone || '').trim(),
+      email: String(appRecord.email || '').trim(),
+      aadhaarMasked: maskAadhaar(appRecord.aadhaarNumber),
+      disciplines: String(appRecord.disciplines || '').trim(),
+      disciplineDesc: String(appRecord.disciplineDesc || '').trim(),
+      amount: Number(appRecord.amount || 0),
+      feeTier: appRecord.feeTier || 'normal',
+      lunchRequired: Boolean(appRecord.lunchRequired),
+      lunchCount: Boolean(appRecord.lunchRequired) ? Math.max(1, parseInt(appRecord.lunchCount, 10) || 1) : 0,
+      utr: String(appRecord.utr || 'Pending Verification').trim(),
+      paymentMode: String(appRecord.paymentMode || 'Bank Transfer (UPI / IMPS / NEFT)').trim(),
+      paymentTimestamp: String(appRecord.paymentTimestamp || formatNowIst()).trim()
+    };
+    try {
+      const res = await fetch('/api/notify-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      return Object.assign({ ok: res.ok, status: res.status }, data);
+    } catch (err) {
+      return { ok: false, error: (err && err.message) || 'Network error dispatching admin email.' };
+    }
+  }
+
   function generateNextUid(users) {
     let seq = 1001 + (users ? users.length : 0);
     const list = users || [];
@@ -5628,6 +5671,7 @@
     ensureLocalhostDemoParticipant,
     ensureLocalhostDemoTestCases,
     dispatchStatusNotification,
+    notifyAdminRegistrationAsync,
     getUserNotifications,
     formatINR,
     formatDisplayDob,
