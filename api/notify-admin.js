@@ -111,9 +111,16 @@ function buildRegistrationEmailContent(payload) {
   return { subject, text, html };
 }
 
+function maskEmailHint(email) {
+  const s = String(email || '').trim();
+  const at = s.indexOf('@');
+  if (at <= 2) return s ? `***${s.slice(Math.max(0, at))}` : '';
+  return `${s.slice(0, 2)}***${s.slice(at)}`;
+}
+
 async function sendViaGmailSmtp(recipients, content) {
-  const user = String(process.env.ADMIN_SMTP_USER || '').trim();
-  const pass = String(process.env.ADMIN_SMTP_PASS || '').replace(/\s+/g, '');
+  const user = String(process.env.ADMIN_SMTP_USER || '').replace(/^["']|["']$/g, '').trim();
+  const pass = String(process.env.ADMIN_SMTP_PASS || '').replace(/^["']|["']$/g, '').replace(/\s+/g, '');
   if (!user || !pass) return null;
 
   let nodemailer;
@@ -204,20 +211,43 @@ module.exports = async (req, res) => {
 
     const recipients = resolveAdminRecipients();
     const content = buildRegistrationEmailContent(body);
+    const errors = [];
 
-    const smtpRes = await sendViaGmailSmtp(recipients, content);
-    if (smtpRes) {
-      return res.status(200).json({ ok: true, emailSent: true, recipients, ...smtpRes });
+    try {
+      const smtpRes = await sendViaGmailSmtp(recipients, content);
+      if (smtpRes) {
+        return res.status(200).json({ ok: true, emailSent: true, recipients, ...smtpRes });
+      }
+    } catch (smtpErr) {
+      const rawUser = String(process.env.ADMIN_SMTP_USER || '').replace(/^["']|["']$/g, '').trim();
+      const rawPass = String(process.env.ADMIN_SMTP_PASS || '').replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+      errors.push(`Gmail SMTP (${maskEmailHint(rawUser)}, passLen=${rawPass.length}): ${(smtpErr && smtpErr.message) || 'failed'}`);
     }
 
-    const hookRes = await sendViaAppsScriptWebhook(recipients, body, content);
-    if (hookRes) {
-      return res.status(200).json({ ok: true, emailSent: true, recipients, ...hookRes });
+    try {
+      const hookRes = await sendViaAppsScriptWebhook(recipients, body, content);
+      if (hookRes) {
+        return res.status(200).json({ ok: true, emailSent: true, recipients, ...hookRes });
+      }
+    } catch (hookErr) {
+      errors.push(`Apps Script: ${(hookErr && hookErr.message) || 'failed'}`);
     }
 
-    const resendRes = await sendViaResend(recipients, content);
-    if (resendRes) {
-      return res.status(200).json({ ok: true, emailSent: true, recipients, ...resendRes });
+    try {
+      const resendRes = await sendViaResend(recipients, content);
+      if (resendRes) {
+        return res.status(200).json({ ok: true, emailSent: true, recipients, ...resendRes });
+      }
+    } catch (resendErr) {
+      errors.push(`Resend: ${(resendErr && resendErr.message) || 'failed'}`);
+    }
+
+    if (errors.length > 0) {
+      return res.status(500).json({
+        ok: false,
+        emailSent: false,
+        error: errors.join(' | ')
+      });
     }
 
     return res.status(200).json({
