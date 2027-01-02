@@ -1711,6 +1711,8 @@
           </button>
         </div>
       </div>
+      <div id="docPreviewClubBar"
+        class="hidden px-6 py-2.5 bg-surface-container border-b border-outline-variant/50 shrink-0"></div>
       <div id="docPreviewStage"
         class="flex-1 bg-surface-container-low p-4 overflow-auto flex items-center justify-center"></div>
     </div>
@@ -1760,8 +1762,40 @@
       m.classList.remove('flex');
     }
 
+    function setDocPreviewClubBanner(app) {
+      const bar = document.getElementById('docPreviewClubBar');
+      if (!bar) return;
+      if (!app) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const clubLabel = String(app.club || 'Not Provided').trim();
+      const distLabel = String(app.competitionDistrict || app.district || '').trim();
+      const aadhaarLabel = String(app.aadhaarNumber || 'N/A').trim();
+      const phoneLabel = String(app.phone || 'N/A').trim();
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-on-primary font-bold text-xs shadow-sm">
+              <span class="material-symbols-outlined text-[15px]">shield</span>
+              <span>From Club: ${escapeHtml(clubLabel)}</span>
+            </span>
+            ${distLabel ? `<span class="px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/50 text-secondary font-bold text-xs">${escapeHtml(distLabel)}</span>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-on-surface-variant">
+            <span><strong>Name:</strong> ${escapeHtml(String(app.name || 'N/A').toUpperCase())}</span>
+            <span><strong>Aadhaar:</strong> ${escapeHtml(aadhaarLabel)}</span>
+            <span><strong>Phone:</strong> ${escapeHtml(phoneLabel)}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function closePreviewModal() {
       closeModal('docPreviewModal');
+      setDocPreviewClubBanner(null);
       document.getElementById('docPreviewStage').innerHTML = '';
       if (activePreviewBlobUrl) {
         URL.revokeObjectURL(activePreviewBlobUrl);
@@ -1970,7 +2004,8 @@
 
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `Registration Dossier PDF • ${app.uid}`;
+      setDocPreviewClubBanner(app);
+      document.getElementById('docPreviewSub').textContent = `Registration Dossier PDF • ${app.uid} • ${app.club || 'Club Not Provided'}`;
       document.getElementById('docPreviewTitle').textContent = `${app.name} (${app.uid})`;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
@@ -2091,7 +2126,15 @@
         isImage = false;
         if (!/\.pdf$/i.test(filename)) filename += '.pdf';
       } else {
-        MSECPortal.showToast(`Responding... Loading ${labelMap[docKey] || 'document'}...`, 'info');
+        if (!downloadOnly) {
+          showPreviewModalLoading(
+            filename,
+            `${labelMap[docKey] || 'Document'} • ${app.uid} • ${app.club || 'Club Not Provided'}`,
+            app
+          );
+        } else {
+          MSECPortal.showToast(`Responding... Loading ${labelMap[docKey] || 'document'}...`, 'info');
+        }
         const driveRes = await MSECPortal.fetchAdminDriveDocumentBlob({
           uid: app.uid,
           aadhaar: app.aadhaarNumber,
@@ -2100,6 +2143,15 @@
           download: Boolean(downloadOnly)
         });
         if (!driveRes.ok || !driveRes.blob) {
+          if (!downloadOnly) {
+            document.getElementById('docPreviewStage').innerHTML = `
+              <div class="flex flex-col items-center justify-center gap-2 p-8 text-center">
+                <span class="material-symbols-outlined text-headline-lg text-error">broken_image</span>
+                <div class="font-title-md font-bold text-on-surface">${escapeHtml(labelMap[docKey] || 'Document')} Unavailable</div>
+                <div class="font-body-sm text-secondary max-w-md">${escapeHtml(driveRes.error || 'Document is not available yet.')}</div>
+              </div>
+            `;
+          }
           MSECPortal.showToast(driveRes.error || 'Document is not available yet.', 'warning');
           return;
         }
@@ -2124,7 +2176,8 @@
 
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
-      document.getElementById('docPreviewSub').textContent = `${labelMap[docKey] || 'Document'} • ${app.uid}`;
+      setDocPreviewClubBanner(app);
+      document.getElementById('docPreviewSub').textContent = `${labelMap[docKey] || 'Document'} • ${app.uid} • ${app.club || 'Club Not Provided'}`;
       const sizeText = docObj.size ? ` (${docObj.size})` : '';
       document.getElementById('docPreviewTitle').textContent = `${filename}${sizeText}`;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
@@ -2142,7 +2195,8 @@
 
     let activePreviewRequestSeq = 0;
 
-    function showPreviewModalLoading(title, subtitle) {
+    function showPreviewModalLoading(title, subtitle, app) {
+      setDocPreviewClubBanner(app || null);
       document.getElementById('docPreviewSub').textContent = subtitle || 'Loading document...';
       document.getElementById('docPreviewTitle').textContent = title || 'Loading...';
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
@@ -2170,7 +2224,8 @@
       if (!downloadOnly) {
         showPreviewModalLoading(
           app.paymentProofName || `${app.uid} Payment Screenshot`,
-          `Payment Screenshot • ${app.uid}`
+          `Payment Screenshot • ${app.uid} • ${app.club || 'Club Not Provided'}`,
+          app
         );
       } else {
         MSECPortal.showToast('Downloading payment screenshot...', 'info');
@@ -2256,9 +2311,10 @@
       activePreviewBlobUrl = url;
       const totalProofs = Number(proofCount || 0);
       const curIdx = Number(proofIndex || 0);
+      setDocPreviewClubBanner(app);
       document.getElementById('docPreviewSub').textContent = totalProofs > 1
-        ? `Payment Screenshot ${curIdx + 1} of ${totalProofs} • ${app.uid}`
-        : `Payment Screenshot • ${app.uid}`;
+        ? `Payment Screenshot ${curIdx + 1} of ${totalProofs} • ${app.uid} • ${app.club || 'Club Not Provided'}`
+        : `Payment Screenshot • ${app.uid} • ${app.club || 'Club Not Provided'}`;
       document.getElementById('docPreviewTitle').textContent = `${filename}${app.paymentProofSize ? ' (' + app.paymentProofSize + ')' : ''}`;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
       dlBtn.href = url;
@@ -2850,6 +2906,10 @@
                   <div class="text-[15px] font-bold text-on-surface uppercase pt-0.5 break-words leading-snug">${escapeHtml(app.name)}</div>
                   <div class="font-mono text-xs text-secondary break-all">Aadhaar: <strong>${escapeHtml(app.aadhaarNumber || 'Not set')}</strong></div>
                   <div class="text-[11px] text-secondary break-all">Phone: <strong>${escapeHtml(app.phone || 'N/A')}</strong></div>
+                  <div class="inline-flex items-start gap-1 px-2 py-1 rounded-md bg-primary/10 border border-primary/25 text-primary text-[11px] font-bold break-words leading-tight w-full">
+                    <span class="material-symbols-outlined text-[14px] shrink-0 mt-0.5">shield</span>
+                    <span>From Club: ${escapeHtml(app.club || 'Not Provided')}${app.competitionDistrict ? ` (${escapeHtml(app.competitionDistrict)})` : ''}</span>
+                  </div>
                   <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-[10.5px] font-semibold text-primary">
                     <span class="material-symbols-outlined text-[12px]">schedule</span>
                     <span>${escapeHtml(regDtMeta.display)}</span>
@@ -3314,6 +3374,7 @@
 
       if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
       activePreviewBlobUrl = url;
+      setDocPreviewClubBanner(null);
       document.getElementById('docPreviewSub').textContent = `Participant Report PDF (${participants.length} Participant${participants.length === 1 ? '' : 's'}) • Name, Phone, Club, Categories & Aadhaar`;
       document.getElementById('docPreviewTitle').textContent = reportTitle;
       const dlBtn = document.getElementById('docPreviewDownloadBtn');
@@ -6692,6 +6753,13 @@
       const stage = document.getElementById('docPreviewStage');
       if (subEl) subEl.textContent = 'Google Drive Recovery Inspection';
       if (titleEl) titleEl.textContent = f.name || res.fileName || 'Drive File';
+      const folderMeta = (driveSyncAuditState.itemsById && driveSyncAuditState.itemsById[folderId]) || null;
+      const folderParsed = folderMeta ? parseDriveFolderIdentity(folderMeta) : {};
+      const matchedAppForAudit = (MSECPortal.getApplications() || []).find((a) =>
+        (folderParsed.uid && String(a.uid || '').toUpperCase() === String(folderParsed.uid).toUpperCase()) ||
+        (folderParsed.aadhaar && MSECPortal.normalizeAadhaar(a.aadhaarNumber) === folderParsed.aadhaar)
+      ) || null;
+      setDocPreviewClubBanner(matchedAppForAudit);
       if (dlBtn) {
         dlBtn.href = activePreviewBlobUrl;
         dlBtn.setAttribute('download', f.name || res.fileName || 'drive-file');
